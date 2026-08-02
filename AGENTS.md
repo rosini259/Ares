@@ -20,7 +20,7 @@ Run these automatically after every edit, not just at the end of a task:
 
 1. **Lint:** `oxlint` — zero warnings or errors. Do not suppress rules with inline disables unless the user explicitly approves an exception.
 2. **Format:** `prettier` (with `prettier-plugin-tailwindcss` for automatic Tailwind class sorting) — run automatically after every edit, not left for the user to trigger.
-3. **Type-check:** `tsc --noEmit` — zero errors. No `any`, no `@ts-ignore`, no `@ts-expect-error` without an explicit, user-approved reason.
+3. **Type-check:** `tsc -b --noEmit` (project-references build — `pnpm typecheck`) — zero errors, with `strict: true`. No `any`, no `@ts-ignore`, no `@ts-expect-error` without an explicit, user-approved reason. The solution references `tsconfig.test.json`, so test files are type-checked too.
 4. **Tests:** every new feature ships with a matching test at the correct level —
    - **Vitest + React Testing Library** for unit/integration tests (component behavior, hooks, data-access functions).
    - **Playwright** for end-to-end flows (a full user journey — e.g., "coach creates a client, assigns a plan, logs a check-in").
@@ -75,6 +75,18 @@ If any gate fails, fix it before presenting the work as done. Do not present cod
 - **Type-safe stores:** define an explicit TypeScript interface for state + actions combined before creating any store. No untyped or partially-typed stores.
 - **State colocation:** keep state as close as possible to where it's used. Only lift state into Zustand when it's genuinely shared across unrelated components — not by default.
 - **Server state vs. client state:** anything that comes from the data-access layer (`SPEC.md` §4.2) belongs in TanStack Query, not Zustand. Zustand is for UI-only state (sidebar, filters, toast queue).
+- **Query keys — centralized factory only:** every `useQuery`/`useMutation` must use the key factories in `src/lib/queryKeys.ts` (e.g., `clientKeys.list(filters)`, `planKeys.forClient(clientId)`), never ad-hoc inline arrays. The factories are the single source of truth for every key; a typo in a raw string (`'client'` vs `'clients'`) becomes a type error, not a silent invalidation bug. `planKeys` uses separate top-level namespaces — `planKeys.templates(coachId)` for unassigned Plan Builder templates (`clientId: null`) and `planKeys.forClient(clientId)` for assigned plans — because a template list must be invalidatable independently of any client.
+
+### Data Layer Access Architecture
+
+These rules are non-negotiable — any code that violates them is wrong and must be fixed, whether newly written or already committed.
+
+1. **Store singleton:** `getDatabase()` is a module-level singleton in `src/data/fixtures/index.ts`, seeded once from `seed.ts` at load time, returned by reference (no cloning per call). This is correct as-is — do not change it.
+2. **Access boundary:** only functions inside `src/data/*.ts` may read or write `getDatabase()`'s contents. No component, hook, or file outside `data/` may import or call `getDatabase()` (or `seedDatabase()`) directly — ever.
+3. **Reads go through Query hooks:** every read from the data layer must be consumed via a TanStack Query hook in the relevant `features/*/hooks/` file (e.g., `useClients()` wrapping `getClients()`). Never call a `data/*.ts` function directly from a component.
+4. **Mutations invalidate on success:** every mutation function in `data/*.ts` (e.g., `archiveClient`, `saveNewPlanVersion`, `renewClientPackage`) must be wrapped in a corresponding `useMutation` hook that calls `queryClient.invalidateQueries({ queryKey: [...] })` on success — targeting **every** query key whose data the mutation affects.
+5. **Multi-entity invalidation:** if a mutation affects more than one entity (e.g., `renewClientPackage` touches both `Client` and `ClientPackage`; `checkAndArchiveExpiredPackages` touches packages, clients, and toasts), invalidate every affected query key, not just the primary one.
+6. **Ambiguous query keys:** if the correct query keys to invalidate for a mutation are ambiguous, stop and ask the user — never guess.
 
 ### Performance
 
@@ -102,9 +114,10 @@ If any gate fails, fix it before presenting the work as done. Do not present cod
 
 ## 6. Error Handling
 
+- **Business outcomes are typed results, never exceptions.** Expected failure cases — version cap reached, expired package, validation failure, deleting the last plan version — return discriminated-union results from `data/*.ts` (e.g., `saveNewPlanVersion`'s `{ success: false, reason: 'version_cap_reached' }`), which the calling component maps to toasts/UI states. Do not `throw` for these.
+- **`throw`/`catch` is reserved for genuine invariants only** — states that indicate a bug (e.g., a required entity missing from the store) that callers cannot handle meaningfully. When a `throw` is used, it must be justified as an invariant violation, not a control-flow mechanism.
 - Handle errors at the boundary where they occur (form validation, data-access call, async fetch) — don't let them propagate silently.
-- Use a top-level React Error Boundary for unexpected render-time errors, separate from expected error states (e.g., `saveNewPlanVersion`'s `{ success: false, reason: 'version_cap_reached' }` union, which should be handled explicitly in the calling component, not thrown as an exception).
-- Prefer typed result values (discriminated unions) over throwing exceptions for expected failure cases, matching the pattern already established in `SPEC.md` §4.2.
+- Use a top-level React Error Boundary for unexpected render-time errors, separate from expected error states (which are handled via the typed-result pattern above, never thrown).
 
 ---
 
