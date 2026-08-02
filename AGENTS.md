@@ -96,6 +96,7 @@ If any gate fails, fix it before presenting the work as done. Do not present cod
 - **No placeholders, ever.** Never write `// TODO: implement later`, `... rest of code`, or any stub standing in for real logic. If something is genuinely out of scope for the current task, say so in your response to the user and leave it out entirely — don't leave a marker in the code.
 - **Auto-fix after every edit:** run the linter and formatter automatically after each change, before presenting it as done. Don't wait for the user to notice a lint failure.
 - **Commits:** follow **Conventional Commits** (`feat:`, `fix:`, `chore:`, `refactor:`, `test:`) per `SPEC.md` §1's Gitflow rule. One logical change per commit.
+- **Review before push, always:** Never `git push`, merge a branch into `develop`/`main`, or create/merge a PR without first stopping and asking the user for explicit permission to push. After finishing a task locally, present the summary and the commands you intend to run (or the diff/branch), then wait for the user's go-ahead before pushing to any remote. Do not push pre-emptively even if a flow "looks complete."
 
 ---
 
