@@ -1,0 +1,147 @@
+import { beforeEach, describe, expect, it } from 'vitest'
+import { resetDatabase } from '@/data/fixtures'
+import {
+  archiveClient,
+  createClient,
+  getAllTags,
+  getClientById,
+  getClients,
+  getPresetTags,
+  reactivateClient,
+  updateClientTags,
+} from '@/data/clients'
+
+describe('getClients', () => {
+  beforeEach(() => {
+    resetDatabase()
+  })
+
+  it('returns all clients with pagination', () => {
+    const { clients, total } = getClients(undefined, 1, 5)
+    expect(clients).toHaveLength(5)
+    expect(total).toBe(8)
+  })
+
+  it('matches clients by name', () => {
+    const { clients } = getClients('Aya')
+    expect(clients).toHaveLength(1)
+    expect(clients[0]?.name).toBe('Aya Mansour')
+  })
+
+  it('matches clients by contact info', () => {
+    const { clients } = getClients('+201000000006')
+    expect(clients).toHaveLength(1)
+    expect(clients[0]?.name).toBe('Tarek Zaki')
+  })
+
+  it('matches clients by tag', () => {
+    const { clients } = getClients('VIP')
+    expect(clients).toHaveLength(2)
+  })
+
+  it('matches clients by plan title', () => {
+    const { clients } = getClients('Hypertrophy')
+    expect(clients).toHaveLength(1)
+    expect(clients[0]?.name).toBe('Omar Haddad')
+  })
+
+  it('matches clients by activity log text', () => {
+    const { clients } = getClients('Progress photo')
+    expect(clients).toHaveLength(1)
+    expect(clients[0]?.name).toBe('Karim Nour')
+  })
+
+  it('returns empty results when nothing matches', () => {
+    const { clients, total } = getClients('does-not-exist')
+    expect(clients).toHaveLength(0)
+    expect(total).toBe(0)
+  })
+})
+
+describe('getClientById', () => {
+  beforeEach(() => {
+    resetDatabase()
+  })
+
+  it('returns the matching client', () => {
+    const client = getClientById('client-1')
+    expect(client?.name).toBe('Aya Mansour')
+  })
+
+  it('returns null for an unknown id', () => {
+    expect(getClientById('missing')).toBeNull()
+  })
+})
+
+describe('createClient', () => {
+  beforeEach(() => {
+    resetDatabase()
+  })
+
+  it('creates an active client with the current coach', () => {
+    const client = createClient({
+      name: 'Nadine Adel',
+      contactInfo: '+201000000009',
+      intakeNotes: 'Beginner',
+      tags: ['New Client'],
+    })
+    expect(client.name).toBe('Nadine Adel')
+    expect(client.coachId).toBe('coach-1')
+    expect(client.isActive).toBe(true)
+    expect(client.id).toBeTruthy()
+    expect(client.createdAt).toBeTruthy()
+    expect(getClientById(client.id)?.name).toBe('Nadine Adel')
+  })
+})
+
+describe('archiveClient and reactivateClient', () => {
+  beforeEach(() => {
+    resetDatabase()
+  })
+
+  it('archives a client', () => {
+    archiveClient('client-1')
+    expect(getClientById('client-1')?.isActive).toBe(false)
+  })
+
+  it('reactivates an archived client', () => {
+    archiveClient('client-1')
+    reactivateClient('client-1')
+    expect(getClientById('client-1')?.isActive).toBe(true)
+  })
+})
+
+describe('updateClientTags', () => {
+  beforeEach(() => {
+    resetDatabase()
+  })
+
+  it('replaces the tags of a client', () => {
+    const client = updateClientTags('client-1', ['VIP', 'Weight Loss'])
+    expect(client.tags).toEqual(['VIP', 'Weight Loss'])
+    expect(getClientById('client-1')?.tags).toEqual(['VIP', 'Weight Loss'])
+  })
+})
+
+describe('getPresetTags and getAllTags', () => {
+  beforeEach(() => {
+    resetDatabase()
+  })
+
+  it('returns the preset tag list', () => {
+    expect(getPresetTags()).toEqual([
+      'Weight Loss',
+      'Strength',
+      'Nutrition-only',
+      'VIP',
+      'New Client',
+    ])
+  })
+
+  it('merges preset and custom tags without duplicates', () => {
+    const tags = getAllTags('coach-1')
+    expect(tags).toContain('Weight Loss')
+    expect(tags).toContain('Athlete')
+    expect(tags.indexOf('Weight Loss')).toBe(tags.lastIndexOf('Weight Loss'))
+  })
+})

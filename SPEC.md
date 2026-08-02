@@ -226,11 +226,17 @@ interface Plan {
   createdAt: string
 }
 
+type PlanType = 'workout' | 'nutrition' | 'cardio'
+
+type CheckInFrequency = 'daily' | 'weekly' | 'monthly'
+
+type PlanContent = WorkoutPlanContent | NutritionPlanContent | CardioPlanContent
+
 interface PlanVersion {
   id: string
   planId: string
   versionNumber: number // 1-3, capped
-  content: WorkoutPlanContent | NutritionPlanContent | CardioPlanContent
+  content: PlanContent
   createdAt: string
 }
 
@@ -371,7 +377,9 @@ getPlanVersions(planId: string): PlanVersion[]
 saveNewPlanVersion(planId: string, content: PlanContent):
   | { success: true; version: PlanVersion }
   | { success: false; reason: 'version_cap_reached' }
-deletePlanVersion(versionId: string): void
+deletePlanVersion(versionId: string):
+  | { success: true }
+  | { success: false; reason: 'last_version' } // deleting the only remaining version is rejected as a typed result, not thrown
 
 // Check-ins
 getCheckIns(clientId: string, planId?: string): CheckIn[]
@@ -438,6 +446,7 @@ coach-saas/
 │   │
 │   ├── data/                         # data-access layer (fixtures now -> Supabase later)
 │   │   ├── fixtures/
+│   │   ├── coach.ts                  # getCurrentCoach
 │   │   ├── clients.ts
 │   │   ├── plans.ts
 │   │   ├── checkIns.ts
@@ -445,6 +454,7 @@ coach-saas/
 │   │   ├── subscriptions.ts
 │   │   ├── toasts.ts
 │   │   ├── activityLog.ts
+│   │   ├── search.ts                 # searchAll (Global Search)
 │   │   └── types.ts                  # §4.1 interfaces live here
 │   │
 │   ├── components/
@@ -457,6 +467,7 @@ coach-saas/
 │   │
 │   ├── lib/
 │   │   ├── queryClient.ts
+│   │   ├── queryKeys.ts                # single source of truth for every query key (see access rules below)
 │   │   ├── validation/                 # Zod schemas
 │   │   └── utils.ts
 │   │
@@ -487,6 +498,13 @@ coach-saas/
 | `/settings` | Settings |
 
 **Design rule:** `data/` is the single seam between UI and backend. Every feature hook calls `data/*.ts` functions — never fixtures directly — so swapping to real Supabase calls in v2 touches only this folder.
+
+**Data-access access rules (enforced, see AGENTS.md §3):**
+- `getDatabase()` is a module-level singleton, seeded once from `seed.ts` at load time, returned by reference (no cloning per call).
+- Only functions inside `data/*.ts` may read or write `getDatabase()`'s contents. Nothing outside `data/` may import or call `getDatabase()` or `seedDatabase()`.
+- Reads are consumed only via TanStack Query hooks in `features/*/hooks/` — never call a `data/*.ts` function directly from a component.
+- Every mutation in `data/*.ts` is wrapped in a `useMutation` hook that invalidates **every** affected query key on success (e.g., `renewClientPackage` invalidates both `Client` and `ClientPackage` keys).
+- **Query keys are never ad-hoc inline arrays.** Every `useQuery`/`useMutation` uses the factory in `src/lib/queryKeys.ts` (e.g., `clientKeys.list(filters)`, `planKeys.forClient(clientId)`, `planKeys.templates(coachId)`). `planKeys` keeps separate top-level namespaces — `templates(coachId)` for unassigned Plan Builder templates (`clientId: null`) and `forClient(clientId)` for assigned plans — so a template list is invalidatable independently of any client. A typo in a raw string becomes a type error, not a silent invalidation bug.
 
 ---
 
