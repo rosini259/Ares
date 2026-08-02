@@ -40,6 +40,7 @@ If any gate fails, fix it before presenting the work as done. Do not present cod
 ## 3. Software Design Principles
 
 ### SOLID, adapted for functional React (not classic OOP)
+
 - **Single Responsibility:** one component/hook/function does one thing. If a component both fetches data, manages complex local state, and renders a large UI tree, split it.
 - **Open/Closed:** prefer composition (children, render props, hook composition) over modifying a shared component's internals for one new use case.
 - **Liskov Substitution:** any component implementing a shared prop interface (e.g., a `PlanContent` variant) must be usable wherever that interface is expected, with no special-casing by the caller.
@@ -47,31 +48,36 @@ If any gate fails, fix it before presenting the work as done. Do not present cod
 - **Dependency Inversion:** components/hooks depend on the typed interfaces defined in `SPEC.md` §4 (`Client`, `Plan`, `CheckIn`, etc.) and on the data-access function signatures — never on a concrete fixture/Supabase implementation detail directly.
 
 ### DRY & Reusability
+
 - Before writing new logic, check whether a shared component, hook, or utility already covers it. Extract instead of duplicating.
 - If a Tailwind utility string exceeds ~12 classes or spans multiple lines, extract it via `clsx` into a named variant, not repeated inline.
 
 ### Naming & Readability
+
 - **Intention-revealing names.** A function/variable name should make its purpose obvious without needing a comment.
 - **Self-documenting code, comments only for non-obvious logic.** Prefer intention-revealing names and small functions so code reads clearly without comments; if logic is complex, restructure with clearer names/smaller functions first. Per SPEC §2, a comment is warranted only for non-obvious, decision-bearing logic (e.g., why the version cap defaults to 3, why compliance is per-plan-type not blended) — never for what the code plainly does. Never write `// TODO`, `/* ... */` stubs, or JSDoc.
 - **Casing:**
   - `camelCase` — variables, functions, hooks, non-component files (`useClients.ts`, `formatDate.ts`).
-  - `PascalCase` — React components, component files (`ClientTable.tsx`), TypeScript types/interfaces. *(This is a necessary exception to camelCase — React requires it for JSX to treat a name as a component, and it's the TypeScript convention for types.)*
+  - `PascalCase` — React components, component files (`ClientTable.tsx`), TypeScript types/interfaces. _(This is a necessary exception to camelCase — React requires it for JSX to treat a name as a component, and it's the TypeScript convention for types.)_
 - **Explicit typing:** every exported function has an explicit return type. Never use `any`. Never bypass the compiler.
 - **Fail fast / guard clauses:** exit early on invalid input or an unmet precondition. Avoid nested `if/else` — flatten with early returns instead.
 - **Pure functions preferred:** avoid side effects and input mutation wherever possible. If a function must have a side effect (e.g., writing to a data-access layer), keep that boundary small and explicit.
 
 ### File & Folder Structure
+
 - Follow the feature-based structure defined in `SPEC.md` §5 exactly. Do not introduce a competing organizational pattern (no MVC-style `controllers/`/`models/` folders).
 - **No barrel files** (`index.ts` re-exporting everything from a folder). They silently defeat tree-shaking, which conflicts with this project's explicit small-bundle requirement. Import directly from the specific file.
 - If a component file grows past ~150–200 lines or clearly does more than one job, extract sub-components or hooks rather than letting it grow further.
 
 ### State Management
+
 - **Zustand — atomic selectors only.** Components must select the smallest possible slice of state (e.g., `useStore(s => s.sidebarOpen)`), never the whole store object, to avoid unnecessary re-renders.
 - **Type-safe stores:** define an explicit TypeScript interface for state + actions combined before creating any store. No untyped or partially-typed stores.
 - **State colocation:** keep state as close as possible to where it's used. Only lift state into Zustand when it's genuinely shared across unrelated components — not by default.
 - **Server state vs. client state:** anything that comes from the data-access layer (`SPEC.md` §4.2) belongs in TanStack Query, not Zustand. Zustand is for UI-only state (sidebar, filters, toast queue).
 
 ### Performance
+
 - Do not reach for `React.memo`, `useMemo`, or `useCallback` by default. Add them only when there's a concrete, identifiable re-render or computation cost — premature memoization adds complexity without proven benefit and works against "self-documenting, simple code."
 
 ---
@@ -86,7 +92,7 @@ If any gate fails, fix it before presenting the work as done. Do not present cod
 
 ## 5. Editing Behavior
 
-- **No code dumping on edits.** When modifying an existing file, output only the changed lines/diff — never rewrite and repaste an entire file for a small change. *(This does not apply to creating a brand-new file, which naturally requires full content.)*
+- **No code dumping on edits.** When modifying an existing file, output only the changed lines/diff — never rewrite and repaste an entire file for a small change. _(This does not apply to creating a brand-new file, which naturally requires full content.)_
 - **No placeholders, ever.** Never write `// TODO: implement later`, `... rest of code`, or any stub standing in for real logic. If something is genuinely out of scope for the current task, say so in your response to the user and leave it out entirely — don't leave a marker in the code.
 - **Auto-fix after every edit:** run the linter and formatter automatically after each change, before presenting it as done. Don't wait for the user to notice a lint failure.
 - **Commits:** follow **Conventional Commits** (`feat:`, `fix:`, `chore:`, `refactor:`, `test:`) per `SPEC.md` §1's Gitflow rule. One logical change per commit.

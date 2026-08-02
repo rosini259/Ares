@@ -7,7 +7,7 @@ compatibility: opencode
 
 # Component Generator
 
-Read `SPEC.md` §4 (Data Architecture) and §5 (Project Structure) before starting. This skill only covers *how* to structure a new component — it does not override any data shape or folder placement defined there.
+Read `SPEC.md` §4 (Data Architecture) and §5 (Project Structure) before starting. This skill only covers _how_ to structure a new component — it does not override any data shape or folder placement defined there.
 
 ## Step 1 — Classify the component
 
@@ -19,6 +19,7 @@ If it's unclear which one you're building, ask the user before proceeding.
 ## Step 2 — Define the prop interface first
 
 Before writing the component body:
+
 - Name the prop interface `<ComponentName>Props`.
 - Every prop type must trace back to a `SPEC.md` §4.1 entity or a derived subset of one — never invent an ad hoc shape for data that already has a type.
 - Explicit return type on the component function. No `any`.
@@ -27,12 +28,14 @@ Before writing the component body:
 ## Step 3 — Cover every required state
 
 Every domain component that displays data must explicitly handle:
+
 - **Loading** — skeleton loader matching the shape of the real content (never a generic spinner for content areas).
 - **Empty** — simple text per `SPEC.md` §3.15 (e.g. "You have no clients yet"), no illustration.
 - **Error** — a clear, non-technical message; never let a thrown error reach the user unhandled.
 - **Populated** — the normal case.
 
 Interactive elements (buttons, rows, cards) must additionally support, per `SPEC.md` §6 / AGENTS.md §4:
+
 - Hover (color shift + shadow bump)
 - Active/pressed (deeper shift + scale)
 - Focus (visible ring, keyboard-navigable)

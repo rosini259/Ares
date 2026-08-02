@@ -24,11 +24,12 @@ describe('<ComponentOrFunctionName>', () => {
     // arrange: render with typed props matching a SPEC.md §4.1 entity, or set up fixture data
     // act: user interaction via RTL's userEvent, or call the function directly
     // assert: query by role/label/text (not by test-id or class name — mirrors how a real user finds things)
-  });
-});
+  })
+})
 ```
 
 Rules:
+
 - Test names describe **behavior**, not implementation ("shows an error toast when the version cap is reached", not "calls saveNewPlanVersion").
 - Query elements the way a user would: `getByRole`, `getByLabelText`, `getByText` — avoid `getByTestId` unless there's genuinely no accessible way to select the element (and if that's the case, it may indicate an accessibility gap worth flagging).
 - For data-access functions, test against the same fixture data structure defined in `data/fixtures/` — do not invent parallel test-only fixtures unless a specific edge case requires data the standard fixtures don't cover.
@@ -42,10 +43,11 @@ test('<end-to-end journey in plain language>', async ({ page }) => {
   // Each step should read like a script of what the coach actually does,
   // asserting on visible outcomes (toasts, page content) at each meaningful step —
   // not just at the very end.
-});
+})
 ```
 
 Rules:
+
 - Name the test after the user journey, not the feature ("coach edits an overdue plan and clears the toast", not "plan overdue flow").
 - Assert at intermediate steps where `SPEC.md` §3 specifies a visible outcome (e.g., after logging a check-in, assert the compliance rate updates — don't just check the final screen).
 - Keep each Playwright test to one coherent journey. If a journey branches into unrelated territory, split it into a second test.
