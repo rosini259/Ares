@@ -30,6 +30,7 @@ Read `SPEC.md` §6 (Design System) before styling anything. This skill operation
 ## Step 4 — Glassmorphism is scoped, not default
 
 Glass effect (`backdrop-blur` + semi-transparent background + subtle border) is used **only** on:
+
 - Modals
 - The toast host
 - The sidebar (when content scrolls beneath it)
@@ -40,12 +41,12 @@ Never apply glass styling to ordinary cards, tables, or list items — this was 
 
 Every interactive element needs all of these (see `AGENTS.md` §4 for the source rule):
 
-| State | Implementation |
-|---|---|
-| Hover | 8–10% color shift (darken/lighten the element's own token) + shadow bump (`shadow-sm` → still flat by default, add on hover) + `transition-all duration-150 ease-out` |
-| Active/pressed | Deeper color shift + `active:scale-[0.98]` + `duration-100` |
-| Focus (keyboard) | `focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2` — never remove the default focus outline without replacing it with this |
-| Disabled | `disabled:opacity-40 disabled:cursor-not-allowed disabled:pointer-events-none` |
+| State            | Implementation                                                                                                                                                        |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Hover            | 8–10% color shift (darken/lighten the element's own token) + shadow bump (`shadow-sm` → still flat by default, add on hover) + `transition-all duration-150 ease-out` |
+| Active/pressed   | Deeper color shift + `active:scale-[0.98]` + `duration-100`                                                                                                           |
+| Focus (keyboard) | `focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2` — never remove the default focus outline without replacing it with this                  |
+| Disabled         | `disabled:opacity-40 disabled:cursor-not-allowed disabled:pointer-events-none`                                                                                        |
 
 Use Framer Motion (`LazyMotion` + `domAnimation`) only for enter/exit and orchestrated sequences (toasts, modals) — simple hover/active states should stay plain Tailwind transitions, not Framer Motion, to keep bundle weight down.
 

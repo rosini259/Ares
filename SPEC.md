@@ -6,6 +6,7 @@
 > Any feature change, logic update, or code modification made during implementation **must be reflected here immediately**.
 
 ---
+
 ---
 
 ## 1. Project Overview
@@ -13,34 +14,35 @@
 - **Project Name:** Coach SaaS (working name)
 - **Goal:** Replace independent fitness/life/business coaches' fragmented workflow (Excel, WhatsApp, Notes) with a single professional platform for managing clients, coaching plans, and check-ins.
 - **Release 1 Scope:** Coach Dashboard only — no client-facing app, no client login. All client/plan/check-in/subscription data is mocked/local. Coach auth is real (Supabase Auth).
-- **Release 2 (future, out of scope now):** Client Companion App — client login, self-submitted check-ins (becomes the *primary* flow; coach manual entry becomes the fallback), invite-to-claim onboarding, external notifications (push/WhatsApp/email), full real backend (Supabase Auth + Postgres + Storage).
+- **Release 2 (future, out of scope now):** Client Companion App — client login, self-submitted check-ins (becomes the _primary_ flow; coach manual entry becomes the fallback), invite-to-claim onboarding, external notifications (push/WhatsApp/email), full real backend (Supabase Auth + Postgres + Storage).
 
 ### Tech Stack & Constraints (The Golden Rules)
 
-| Layer | Choice |
-|---|---|
-| Package manager | **pnpm** |
-| Build tool | **Vite** (client-side SPA — explicitly **NOT** Next.js, no SSR) |
-| Framework | **React** + **TypeScript** (strict mode, no `any`) |
-| Styling | **Tailwind CSS** v4 (CSS-first — no `tailwind.config.ts`; `@theme` + token overrides via CSS), design tokens as CSS root variables (see §Design System) |
-| UI components | **shadcn/ui** (Radix + Tailwind, copied into repo — not Chakra, not both) |
-| Routing | **TanStack Router** (chosen over React Router for type-safety + built-in code-splitting) |
-| Server state | **TanStack Query** |
-| Client/UI state | **Zustand** (not Redux — overkill for this scale) |
-| Forms | **React Hook Form** + **Zod** validation |
-| Animation | **Framer Motion**, using `LazyMotion` + `domAnimation` (default) / `domMax` (only where strictly needed) to minimize bundle size |
-| Icons | **lucide-react** |
-| Charts | **Recharts** (for measurement/progress charts) |
-| Auth (v1) | **Supabase Auth only** — single coach account, no team/agency roles |
-| Data (v1) | **Direct in-memory/local data-access functions returning fixture data** — see note below |
-| Backend (v2) | Full Supabase (Auth + Postgres + Storage) |
-| Testing | **Vitest** + **React Testing Library** (unit/integration), **Playwright** (e2e) |
-| Lint | **oxlint** — zero warnings/errors (no inline disables without user-approved exception) |
-| Format | **prettier** + **prettier-plugin-tailwindcss** (auto Tailwind class sort) — run after every edit |
-| Accessibility | **WCAG 2.1 AA** minimum, on every shared component |
+| Layer           | Choice                                                                                                                                                                                            |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Package manager | **pnpm**                                                                                                                                                                                          |
+| Build tool      | **Vite** (client-side SPA — explicitly **NOT** Next.js, no SSR)                                                                                                                                   |
+| Framework       | **React** + **TypeScript** (strict mode, no `any`)                                                                                                                                                |
+| Styling         | **Tailwind CSS** v4 (CSS-first — no `tailwind.config.ts`; `@theme` + token overrides via CSS), design tokens as CSS root variables (see §Design System)                                           |
+| UI components   | **shadcn/ui** (Radix + Tailwind, copied into repo — not Chakra, not both)                                                                                                                         |
+| Routing         | **TanStack Router** (chosen over React Router for type-safety + built-in code-splitting)                                                                                                          |
+| Server state    | **TanStack Query**                                                                                                                                                                                |
+| Client/UI state | **Zustand** (not Redux — overkill for this scale)                                                                                                                                                 |
+| Forms           | **React Hook Form** + **Zod** validation                                                                                                                                                          |
+| Animation       | **Framer Motion**, using `LazyMotion` + `domAnimation` (default) / `domMax` (only where strictly needed) to minimize bundle size                                                                  |
+| Icons           | **lucide-react**                                                                                                                                                                                  |
+| Charts          | **Recharts** (for measurement/progress charts)                                                                                                                                                    |
+| Auth (v1)       | **Supabase Auth only** — single coach account, no team/agency roles                                                                                                                               |
+| Data (v1)       | **Direct in-memory/local data-access functions returning fixture data** — see note below                                                                                                          |
+| Backend (v2)    | Full Supabase (Auth + Postgres + Storage)                                                                                                                                                         |
+| Testing         | **Vitest** + **React Testing Library** (unit/integration), **Playwright** (e2e)                                                                                                                   |
+| Lint            | **oxlint** — zero warnings/errors (no inline disables without user-approved exception)                                                                                                            |
+| Format          | **prettier** + **prettier-plugin-tailwindcss** (auto Tailwind class sort) — run after every edit                                                                                                  |
+| Accessibility   | **WCAG 2.1 AA** minimum, on every shared component                                                                                                                                                |
 | Version control | **Gitflow**: `main` (production-ready) ← `release/*` ← `develop` ← `feature/*`; `hotfix/*` branches from `main`. Commits follow **Conventional Commits** (`feat:`, `fix:`, `chore:`, `refactor:`) |
 
 **Do Not Use:**
+
 - Next.js / any SSR framework (this is a client-side SPA)
 - Redux (use Zustand)
 - Chakra UI (use shadcn/ui only — do not mix UI libraries)
@@ -70,11 +72,13 @@
 ## 3. Core Features (MVP Scope)
 
 ### 3.1 Authentication
+
 - **Description:** Coach signs up/logs in via Supabase Auth. Single account per coach; no roles, teams, or permission tiers.
 - **User Flow:** Coach visits app → signs up or logs in → lands on Home.
 - **Acceptance Criteria:** Unauthenticated users cannot access any route except login/signup. Session persists across reloads.
 
 ### 3.2 Client Management
+
 - **Description:** Coach manually creates, views, searches, tags, archives, and reactivates clients.
 - **User Flow:** Coach clicks "Add Client" → enters name, contact info, intake notes, optional tags → client appears in list (active).
 - **Acceptance Criteria:**
@@ -84,17 +88,20 @@
   - Tags: small preset list (e.g., Weight Loss, Strength, Nutrition-only, VIP, New Client) + custom tags allowed.
 
 ### 3.3 Client Page (Anchor Screen)
+
 - **Description:** The primary screen per client — not a generic dashboard. Contains: Plans (with versions), Check-ins, Progress Photos, Body Measurements, Compliance Rate — all scoped to that one client.
 - **Acceptance Criteria:** All of the above sections are reachable from one client detail view without further top-level navigation.
 
 ### 3.4 Plan Builder
+
 - **Description:** Coach builds a general plan (Workout, Nutrition, or Cardio type) independent of any specific client — a reusable template — then assigns it to a client later.
 - **User Flow:** Coach opens Plan Builder → creates/edits a template (sets exercises/macros/cardio targets) → later selects "Assign to Client" → picks client + sets checkpoint date + check-in frequency.
 - **Acceptance Criteria:**
   - Assignment is a **copy**, not a live link: editing the original template afterward does **not** affect any already-assigned client's plan.
-  - Each client can have up to 3 plan *types* concurrently (Workout, Nutrition, Cardio), each independent.
+  - Each client can have up to 3 plan _types_ concurrently (Workout, Nutrition, Cardio), each independent.
 
 ### 3.5 Plans (Assigned) & Versioning
+
 - **Description:** Each assigned plan has an estimated checkpoint date. At checkpoint, coach reviews and chooses to continue or edit.
 - **Acceptance Criteria:**
   - Editing saves a new version; the newest version becomes the active/default plan for that type.
@@ -103,6 +110,7 @@
   - **Future roadmap note:** the 3-version cap may increase for coaches on higher (mocked, then real) subscription tiers in v2/v3 — not implemented in v1, just noted for forward compatibility.
 
 ### 3.6 Check-ins
+
 - **Description:** Coach manually enters check-in data on the client's behalf (transcribed from external sources like WhatsApp), using a full structured form (not a quick single-field entry).
 - **Acceptance Criteria:**
   - Frequency configurable per client/plan: daily, weekly, or monthly.
@@ -114,18 +122,22 @@
   - **Concurrency rule:** last-write-wins, no conflict warning needed.
 
 ### 3.7 Progress Tracking
+
 - **Description:** Progress photos and body measurements (waist, chest, hips, arms, thighs), tracked over time, displayed inside the Client Page.
 - **Acceptance Criteria:** Chronological photo gallery; measurement history rendered via Recharts line chart.
 
 ### 3.8 Compliance / Adherence Rate
+
 - **Description:** Computed (not stored) view comparing actual check-ins logged vs. expected cadence.
 - **Acceptance Criteria:** Shown **per plan type** (Workout / Nutrition / Cardio separately) — never as one blended client-level number. Supports week / month / 90-day windows.
 
 ### 3.9 Global Search
+
 - **Description:** Search across clients, plan titles, tags, and activity log text.
 - **Acceptance Criteria:** Simple in-memory string matching is sufficient for v1 fixture-scale data (no indexing/optimization needed yet — deferred to v2 real-data scale).
 
 ### 3.10 Subscriptions (Mocked, No Real Payments)
+
 - **Description:** Two independent-but-linked concepts:
   1. **Coach's own subscription to Coach SaaS** — mocked tiers (`starter` / `pro` / `elite`), gates things like the plan-version cap (future).
   2. **Client's paid package/subscription to the coach** — mocked, has an expiry date.
@@ -135,6 +147,7 @@
   - No real payment processing anywhere in v1.
 
 ### 3.11 In-App Toasts & Notifications Page
+
 - **Description:** Coach-facing alerts only (no external notifications in v1).
 - **Types:** `plan_overdue`, `package_expired`, `version_cap_reached`.
 - **Acceptance Criteria:**
@@ -144,20 +157,25 @@
   - Max **5 toasts visible at once**, overflow queues.
 
 ### 3.12 Home / Dashboard
+
 - **Description:** Sidebar-accessible overview page: mocked revenue, active client count, active toasts.
 - Layout/IA beyond this rough shape to be finalized during implementation.
 
 ### 3.13 Coach Profile & Settings
+
 - **Description:** Coach profile (photo, bio/experience) — in scope for v1. Settings page: profile editing, toast preferences, mocked subscription tier management.
 
 ### 3.14 Activity Log
+
 - **Description:** Per-client audit trail — what changed and when (e.g., "Workout plan edited v2 → v3").
 
 ### 3.15 Empty & Loading States
+
 - **Empty:** simple text only (e.g., "You have no clients yet") — no illustrations.
 - **Loading:** skeleton loaders for content; spinner + auto-disable for in-flight button actions.
 
 ### Explicitly Out of Scope for Release 1
+
 - Client login / Client App (Release 2)
 - External notifications — push, WhatsApp, email (Release 2)
 - Real payments/billing
@@ -176,149 +194,150 @@
 
 ```typescript
 interface Coach {
-  id: string;
-  name: string;
-  email: string;
-  photoUrl?: string;
-  bio?: string;
-  subscriptionTier: 'starter' | 'pro' | 'elite'; // mocked
-  createdAt: string;
+  id: string
+  name: string
+  email: string
+  photoUrl?: string
+  bio?: string
+  subscriptionTier: 'starter' | 'pro' | 'elite' // mocked
+  createdAt: string
 }
 
 interface Client {
-  id: string;
-  coachId: string;
-  name: string;
-  contactInfo: string;
-  intakeNotes?: string;
-  isActive: boolean; // false = archived (manual OR expiry-triggered — same state, no distinction)
-  tags: string[]; // preset + custom
-  createdAt: string;
+  id: string
+  coachId: string
+  name: string
+  contactInfo: string
+  intakeNotes?: string
+  isActive: boolean // false = archived (manual OR expiry-triggered — same state, no distinction)
+  tags: string[] // preset + custom
+  createdAt: string
 }
 
 interface Plan {
-  id: string;
-  coachId: string;
-  clientId: string | null; // null = unassigned template (Plan Builder)
-  type: 'workout' | 'nutrition' | 'cardio';
-  title: string;
-  checkpointDate: string | null; // set only once assigned
-  checkInFrequency: 'daily' | 'weekly' | 'monthly' | null; // set once assigned
-  isActive: boolean; // true = current default/live plan for this client+type
-  createdAt: string;
+  id: string
+  coachId: string
+  clientId: string | null // null = unassigned template (Plan Builder)
+  type: 'workout' | 'nutrition' | 'cardio'
+  title: string
+  checkpointDate: string | null // set only once assigned
+  checkInFrequency: 'daily' | 'weekly' | 'monthly' | null // set once assigned
+  isActive: boolean // true = current default/live plan for this client+type
+  createdAt: string
 }
 
 interface PlanVersion {
-  id: string;
-  planId: string;
-  versionNumber: number; // 1-3, capped
-  content: WorkoutPlanContent | NutritionPlanContent | CardioPlanContent;
-  createdAt: string;
+  id: string
+  planId: string
+  versionNumber: number // 1-3, capped
+  content: WorkoutPlanContent | NutritionPlanContent | CardioPlanContent
+  createdAt: string
 }
 
 interface WorkoutPlanContent {
-  exercises: { name: string; targetSets: number; targetReps: number; notes?: string }[];
+  exercises: { name: string; targetSets: number; targetReps: number; notes?: string }[]
 }
 
 interface NutritionPlanContent {
-  targetCalories: number;
-  targetMacros: { protein: number; carbs: number; fat: number };
-  targetWater: number;
-  notes?: string;
+  targetCalories: number
+  targetMacros: { protein: number; carbs: number; fat: number }
+  targetWater: number
+  notes?: string
 }
 
 interface CardioPlanContent {
   exercises: {
-    name: string;
-    reps?: number;              // rep-based cardio
-    durationSeconds?: number;   // time-based cardio (use one or the other)
-    sets: number;
-    targetCalories?: number;
-    notes?: string;
-  }[];
+    name: string
+    reps?: number // rep-based cardio
+    durationSeconds?: number // time-based cardio (use one or the other)
+    sets: number
+    targetCalories?: number
+    notes?: string
+  }[]
 }
 
 interface CheckIn {
-  id: string;
-  clientId: string;
-  planId: string; // check-ins are reviewed per plan-type independently
-  date: string;
-  workoutLog?: WorkoutLogEntry[];
-  nutritionLog?: NutritionLogEntry;
-  cardioLog?: CardioLogEntry[];
-  coachNotes?: string;
+  id: string
+  clientId: string
+  planId: string // check-ins are reviewed per plan-type independently
+  date: string
+  workoutLog?: WorkoutLogEntry[]
+  nutritionLog?: NutritionLogEntry
+  cardioLog?: CardioLogEntry[]
+  coachNotes?: string
 }
 
 interface WorkoutLogEntry {
-  exerciseName: string;
-  weight?: number;
-  reps: number;
-  sets: number;
-  notes?: string;
+  exerciseName: string
+  weight?: number
+  reps: number
+  sets: number
+  notes?: string
 }
 
 interface NutritionLogEntry {
-  calories: number;
-  macros: { protein: number; carbs: number; fat: number };
-  water: number;
-  bodyWeight?: number; // present only per client's configured frequency
-  notes?: string;
+  calories: number
+  macros: { protein: number; carbs: number; fat: number }
+  water: number
+  bodyWeight?: number // present only per client's configured frequency
+  notes?: string
 }
 
 interface CardioLogEntry {
-  exerciseName: string;
-  reps?: number;
-  durationSeconds?: number;
-  sets: number;
-  caloriesBurned?: number;
-  notes?: string;
+  exerciseName: string
+  reps?: number
+  durationSeconds?: number
+  sets: number
+  caloriesBurned?: number
+  notes?: string
 }
 
 interface ProgressPhoto {
-  id: string;
-  clientId: string;
-  imageUrl: string; // mocked path in v1, real Supabase Storage URL in v2
-  date: string;
-  notes?: string;
+  id: string
+  clientId: string
+  imageUrl: string // mocked path in v1, real Supabase Storage URL in v2
+  date: string
+  notes?: string
 }
 
 interface BodyMeasurement {
-  id: string;
-  clientId: string;
-  date: string;
-  waist?: number;
-  chest?: number;
-  hips?: number;
-  arms?: number;
-  thighs?: number;
-  notes?: string;
+  id: string
+  clientId: string
+  date: string
+  waist?: number
+  chest?: number
+  hips?: number
+  arms?: number
+  thighs?: number
+  notes?: string
 }
 
-interface ClientPackage { // client's mocked paid package to the coach
-  id: string;
-  clientId: string;
-  startDate: string;
-  expiryDate: string;
-  isActive: boolean; // mirrors Client.isActive when this drives the archive
+interface ClientPackage {
+  // client's mocked paid package to the coach
+  id: string
+  clientId: string
+  startDate: string
+  expiryDate: string
+  isActive: boolean // mirrors Client.isActive when this drives the archive
 }
 
 interface ActivityLogEntry {
-  id: string;
-  clientId: string;
-  description: string;
-  timestamp: string;
+  id: string
+  clientId: string
+  description: string
+  timestamp: string
 }
 
 interface Toast {
-  id: string;
-  coachId: string;
-  type: 'plan_overdue' | 'package_expired' | 'version_cap_reached';
-  clientId: string;
-  planType?: 'workout' | 'nutrition' | 'cardio'; // needed for plan_overdue, version_cap_reached
-  message: string; // static text — elapsed time computed at render, not baked in
-  triggerDate: string; // checkpoint date / expiry date — used to compute elapsed time dynamically
-  dismissed: boolean;
-  createdAt: string;
+  id: string
+  coachId: string
+  type: 'plan_overdue' | 'package_expired' | 'version_cap_reached'
+  clientId: string
+  planType?: 'workout' | 'nutrition' | 'cardio' // needed for plan_overdue, version_cap_reached
+  message: string // static text — elapsed time computed at render, not baked in
+  triggerDate: string // checkpoint date / expiry date — used to compute elapsed time dynamically
+  dismissed: boolean
+  createdAt: string
 }
 ```
 
@@ -449,9 +468,10 @@ coach-saas/
 ```
 
 > **Tailwind config:** Tailwind **v4 CSS-first** approach — no `tailwind.config.ts`. Theme tokens, `@theme` directives, and the `@import "tailwindcss"` entry live in `src/styles/globals.css`, which is also where the CSS root variables (§6) are defined.
-├── vite.config.ts
-├── tsconfig.json
-└── package.json
+> ├── vite.config.ts
+> ├── tsconfig.json
+> └── package.json
+
 ```
 
 **Routing map:**
@@ -535,3 +555,4 @@ Each milestone is broken into smaller tasks at implementation time, following th
 ---
 
 *End of SPEC.md — Release 1 (MVP) — Coach Dashboard, coach-only, mocked data, Supabase Auth.*
+```

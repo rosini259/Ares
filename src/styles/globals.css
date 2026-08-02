@@ -1,0 +1,77 @@
+@import 'tailwindcss';
+
+@theme inline {
+  --color-background: hsl(var(--background));
+  --color-foreground: hsl(var(--foreground));
+  --color-surface: hsl(var(--surface));
+  --color-card: hsl(var(--card));
+  --color-card-foreground: hsl(var(--card-foreground));
+  --color-border: hsl(var(--border));
+  --color-muted: hsl(var(--muted));
+  --color-muted-foreground: hsl(var(--muted-foreground));
+  --color-accent: hsl(var(--accent));
+  --color-accent-foreground: hsl(var(--accent-foreground));
+  --color-success: hsl(var(--success));
+  --color-warning: hsl(var(--warning));
+  --color-destructive: hsl(var(--destructive));
+
+  --font-sans: 'Cabin', ui-sans-serif, system-ui, sans-serif;
+  --font-heading: 'Montserrat', ui-sans-serif, system-ui, sans-serif;
+
+  --radius-lg: 8px;
+  --radius-md: 6px;
+  --radius-sm: 4px;
+}
+
+:root {
+  --background: 0 0% 100%;
+  --foreground: 0 0% 9%;
+
+  --surface: 0 0% 98%;
+  --card: 0 0% 100%;
+  --card-foreground: 0 0% 9%;
+
+  --border: 0 0% 82%;
+  --muted: 0 0% 94%;
+  --muted-foreground: 0 0% 42%;
+
+  --accent: 240 70% 52%;
+  --accent-foreground: 0 0% 100%;
+
+  --success: 145 35% 40%;
+  --warning: 38 55% 45%;
+  --destructive: 4 60% 45%;
+}
+
+.dark {
+  --background: 0 0% 6%;
+  --foreground: 0 0% 96%;
+
+  --surface: 0 0% 9%;
+  --card: 0 0% 10%;
+  --card-foreground: 0 0% 96%;
+
+  --border: 0 0% 22%;
+  --muted: 0 0% 16%;
+  --muted-foreground: 0 0% 62%;
+
+  --accent: 240 70% 62%;
+  --accent-foreground: 0 0% 100%;
+
+  --success: 145 35% 55%;
+  --warning: 38 55% 55%;
+  --destructive: 4 60% 55%;
+}
+
+@layer base {
+  * {
+    border-color: hsl(var(--border));
+    outline-color: hsl(var(--accent));
+  }
+
+  body {
+    background-color: hsl(var(--background));
+    color: hsl(var(--foreground));
+    font-family: var(--font-sans);
+  }
+}

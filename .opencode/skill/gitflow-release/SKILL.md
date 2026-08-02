@@ -26,6 +26,7 @@ Read `SPEC.md` §1 (Tech Stack & Constraints — version control row) and §7 (I
 ## Step 2 — Committing
 
 Follow **Conventional Commits** exactly:
+
 - `feat: <description>` — a new feature or capability.
 - `fix: <description>` — a bug fix.
 - `refactor: <description>` — code change with no behavior change.
@@ -37,6 +38,7 @@ One logical change per commit — don't bundle an unrelated fix into a feature c
 ## Step 3 — Finishing a feature branch
 
 Before merging `feature/*` into `develop`:
+
 - All of `AGENTS.md` §2's quality gates pass (lint, format, type-check, tests, a11y, security).
 - Run the `accessibility-security-review` skill if the feature touches UI or user input.
 - Merge via a pull request if the user's workflow uses one, or a direct merge if working solo — ask which, if unclear, the first time this comes up.

@@ -17,6 +17,7 @@ Read `SPEC.md` §4 (Data Architecture & API Interfaces) in full before writing a
 ## Step 2 — Implementation shape
 
 Per the project's confirmed decision (`SPEC.md` §1 note on Mock Data Strategy): these are **direct in-memory functions**, not simulated HTTP endpoints. Each function:
+
 - Operates on the fixture data in `data/fixtures/`.
 - Returns a typed value or a `Promise` of one (async-ready, so v2's real Supabase calls are a drop-in swap — same name, same shape, different internals).
 - Never reaches into another feature's fixtures directly — e.g., `plans.ts` functions read/write plan fixtures, not client fixtures; if cross-entity data is needed, compose at the hook layer, not inside the data function.
@@ -26,9 +27,10 @@ Per the project's confirmed decision (`SPEC.md` §1 note on Mock Data Strategy):
 Follow the existing pattern (`saveNewPlanVersion` is the reference example): expected failure cases are a discriminated union, not a thrown error.
 
 ```typescript
-function saveNewPlanVersion(planId: string, content: PlanContent):
-  | { success: true; version: PlanVersion }
-  | { success: false; reason: 'version_cap_reached' } {
+function saveNewPlanVersion(
+  planId: string,
+  content: PlanContent,
+): { success: true; version: PlanVersion } | { success: false; reason: 'version_cap_reached' } {
   // guard clause: check the cap first, return the failure case immediately
   // then perform the mutation and return the success case
 }
