@@ -1,5 +1,23 @@
-const App = () => {
-  return <div>App</div>
+import type { ReactElement } from 'react'
+import { RouterProvider, createRouter } from '@tanstack/react-router'
+import { QueryClientProvider } from '@tanstack/react-query'
+import { routeTree } from './routeTree.gen'
+import { queryClient } from './lib/queryClient'
+
+const router = createRouter({ routeTree })
+
+declare module '@tanstack/react-router' {
+  interface Register {
+    router: typeof router
+  }
+}
+
+function App(): ReactElement {
+  return (
+    <QueryClientProvider client={queryClient}>
+      <RouterProvider router={router} />
+    </QueryClientProvider>
+  )
 }
 
 export default App

@@ -10,33 +10,115 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as CheckInsIndexRouteImport } from './routes/check-ins/index'
+import { Route as ClientsIndexRouteImport } from './routes/clients/index'
+import { Route as ClientsClientIdRouteImport } from './routes/clients/$clientId'
+import { Route as NotificationsIndexRouteImport } from './routes/notifications/index'
+import { Route as PlanBuilderIndexRouteImport } from './routes/plan-builder/index'
+import { Route as SettingsIndexRouteImport } from './routes/settings/index'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CheckInsIndexRoute = CheckInsIndexRouteImport.update({
+  id: '/check-ins/',
+  path: '/check-ins/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ClientsIndexRoute = ClientsIndexRouteImport.update({
+  id: '/clients/',
+  path: '/clients/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ClientsClientIdRoute = ClientsClientIdRouteImport.update({
+  id: '/clients/$clientId',
+  path: '/clients/$clientId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NotificationsIndexRoute = NotificationsIndexRouteImport.update({
+  id: '/notifications/',
+  path: '/notifications/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PlanBuilderIndexRoute = PlanBuilderIndexRouteImport.update({
+  id: '/plan-builder/',
+  path: '/plan-builder/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SettingsIndexRoute = SettingsIndexRouteImport.update({
+  id: '/settings/',
+  path: '/settings/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/clients/$clientId': typeof ClientsClientIdRoute
+  '/check-ins/': typeof CheckInsIndexRoute
+  '/clients/': typeof ClientsIndexRoute
+  '/notifications/': typeof NotificationsIndexRoute
+  '/plan-builder/': typeof PlanBuilderIndexRoute
+  '/settings/': typeof SettingsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/clients/$clientId': typeof ClientsClientIdRoute
+  '/check-ins': typeof CheckInsIndexRoute
+  '/clients': typeof ClientsIndexRoute
+  '/notifications': typeof NotificationsIndexRoute
+  '/plan-builder': typeof PlanBuilderIndexRoute
+  '/settings': typeof SettingsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/clients/$clientId': typeof ClientsClientIdRoute
+  '/check-ins/': typeof CheckInsIndexRoute
+  '/clients/': typeof ClientsIndexRoute
+  '/notifications/': typeof NotificationsIndexRoute
+  '/plan-builder/': typeof PlanBuilderIndexRoute
+  '/settings/': typeof SettingsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/clients/$clientId'
+    | '/check-ins/'
+    | '/clients/'
+    | '/notifications/'
+    | '/plan-builder/'
+    | '/settings/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/clients/$clientId'
+    | '/check-ins'
+    | '/clients'
+    | '/notifications'
+    | '/plan-builder'
+    | '/settings'
+  id:
+    | '__root__'
+    | '/'
+    | '/clients/$clientId'
+    | '/check-ins/'
+    | '/clients/'
+    | '/notifications/'
+    | '/plan-builder/'
+    | '/settings/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  ClientsClientIdRoute: typeof ClientsClientIdRoute
+  CheckInsIndexRoute: typeof CheckInsIndexRoute
+  ClientsIndexRoute: typeof ClientsIndexRoute
+  NotificationsIndexRoute: typeof NotificationsIndexRoute
+  PlanBuilderIndexRoute: typeof PlanBuilderIndexRoute
+  SettingsIndexRoute: typeof SettingsIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +130,59 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/check-ins/': {
+      id: '/check-ins/'
+      path: '/check-ins'
+      fullPath: '/check-ins/'
+      preLoaderRoute: typeof CheckInsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/clients/': {
+      id: '/clients/'
+      path: '/clients'
+      fullPath: '/clients/'
+      preLoaderRoute: typeof ClientsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/clients/$clientId': {
+      id: '/clients/$clientId'
+      path: '/clients/$clientId'
+      fullPath: '/clients/$clientId'
+      preLoaderRoute: typeof ClientsClientIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/notifications/': {
+      id: '/notifications/'
+      path: '/notifications'
+      fullPath: '/notifications/'
+      preLoaderRoute: typeof NotificationsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/plan-builder/': {
+      id: '/plan-builder/'
+      path: '/plan-builder'
+      fullPath: '/plan-builder/'
+      preLoaderRoute: typeof PlanBuilderIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/settings/': {
+      id: '/settings/'
+      path: '/settings'
+      fullPath: '/settings/'
+      preLoaderRoute: typeof SettingsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  ClientsClientIdRoute: ClientsClientIdRoute,
+  CheckInsIndexRoute: CheckInsIndexRoute,
+  ClientsIndexRoute: ClientsIndexRoute,
+  NotificationsIndexRoute: NotificationsIndexRoute,
+  PlanBuilderIndexRoute: PlanBuilderIndexRoute,
+  SettingsIndexRoute: SettingsIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
