@@ -16,7 +16,7 @@ export function logCheckIn(
 ): CheckIn {
   const checkIn: CheckIn = {
     ...data,
-    id: createId('checkin'),
+    id: createId(),
     clientId,
     planId,
   }

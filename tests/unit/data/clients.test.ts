@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { resetDatabase } from '@/data/fixtures'
+import { ids, resetDatabase } from '@/data/fixtures'
 import {
   archiveClient,
   createClient,
@@ -64,7 +64,7 @@ describe('getClientById', () => {
   })
 
   it('returns the matching client', () => {
-    const client = getClientById('client-1')
+    const client = getClientById(ids['client-1'])
     expect(client?.name).toBe('Aya Mansour')
   })
 
@@ -86,9 +86,9 @@ describe('createClient', () => {
       tags: ['New Client'],
     })
     expect(client.name).toBe('Nadine Adel')
-    expect(client.coachId).toBe('coach-1')
+    expect(client.coachId).toBe(ids['coach-1'])
     expect(client.isActive).toBe(true)
-    expect(client.id).toBeTruthy()
+    expect(client.id).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i)
     expect(client.createdAt).toBeTruthy()
     expect(getClientById(client.id)?.name).toBe('Nadine Adel')
   })
@@ -100,14 +100,14 @@ describe('archiveClient and reactivateClient', () => {
   })
 
   it('archives a client', () => {
-    archiveClient('client-1')
-    expect(getClientById('client-1')?.isActive).toBe(false)
+    archiveClient(ids['client-1'])
+    expect(getClientById(ids['client-1'])?.isActive).toBe(false)
   })
 
   it('reactivates an archived client', () => {
-    archiveClient('client-1')
-    reactivateClient('client-1')
-    expect(getClientById('client-1')?.isActive).toBe(true)
+    archiveClient(ids['client-1'])
+    reactivateClient(ids['client-1'])
+    expect(getClientById(ids['client-1'])?.isActive).toBe(true)
   })
 })
 
@@ -117,9 +117,9 @@ describe('updateClientTags', () => {
   })
 
   it('replaces the tags of a client', () => {
-    const client = updateClientTags('client-1', ['VIP', 'Weight Loss'])
+    const client = updateClientTags(ids['client-1'], ['VIP', 'Weight Loss'])
     expect(client.tags).toEqual(['VIP', 'Weight Loss'])
-    expect(getClientById('client-1')?.tags).toEqual(['VIP', 'Weight Loss'])
+    expect(getClientById(ids['client-1'])?.tags).toEqual(['VIP', 'Weight Loss'])
   })
 })
 
@@ -139,7 +139,7 @@ describe('getPresetTags and getAllTags', () => {
   })
 
   it('merges preset and custom tags without duplicates', () => {
-    const tags = getAllTags('coach-1')
+    const tags = getAllTags(ids['coach-1'])
     expect(tags).toContain('Weight Loss')
     expect(tags).toContain('Athlete')
     expect(tags.indexOf('Weight Loss')).toBe(tags.lastIndexOf('Weight Loss'))

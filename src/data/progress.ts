@@ -14,7 +14,7 @@ export function addProgressPhoto(
   notes?: string,
 ): ProgressPhoto {
   const photo: ProgressPhoto = {
-    id: createId('photo'),
+    id: createId(),
     clientId,
     imageUrl,
     date,
@@ -36,7 +36,7 @@ export function addBodyMeasurement(
 ): BodyMeasurement {
   const measurement: BodyMeasurement = {
     ...data,
-    id: createId('measure'),
+    id: createId(),
     clientId,
   }
   getDatabase().bodyMeasurements.push(measurement)

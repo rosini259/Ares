@@ -12,6 +12,7 @@ import type {
   ProgressPhoto,
   Toast,
 } from '../types'
+import { ids } from './ids'
 
 const DAY_MS = 86_400_000
 
@@ -39,12 +40,12 @@ export interface Database {
   toasts: Toast[]
 }
 
-export function createId(prefix: string): string {
-  return `${prefix}-${crypto.randomUUID()}`
+export function createId(): string {
+  return crypto.randomUUID()
 }
 
 const coach: Coach = {
-  id: 'coach-1',
+  id: ids['coach-1'],
   name: 'Coach Maya',
   email: 'maya@ares.test',
   photoUrl: undefined,
@@ -55,7 +56,7 @@ const coach: Coach = {
 
 const clients: Client[] = [
   {
-    id: 'client-1',
+    id: ids['client-1'],
     coachId: coach.id,
     name: 'Aya Mansour',
     contactInfo: '+201000000001 | aya@example.test',
@@ -65,7 +66,7 @@ const clients: Client[] = [
     createdAt: daysAgo(300),
   },
   {
-    id: 'client-2',
+    id: ids['client-2'],
     coachId: coach.id,
     name: 'Omar Haddad',
     contactInfo: '+201000000002 | omar@example.test',
@@ -75,7 +76,7 @@ const clients: Client[] = [
     createdAt: daysAgo(280),
   },
   {
-    id: 'client-3',
+    id: ids['client-3'],
     coachId: coach.id,
     name: 'Lina Saleh',
     contactInfo: '+201000000003 | lina@example.test',
@@ -85,7 +86,7 @@ const clients: Client[] = [
     createdAt: daysAgo(250),
   },
   {
-    id: 'client-4',
+    id: ids['client-4'],
     coachId: coach.id,
     name: 'Karim Nour',
     contactInfo: '+201000000004 | karim@example.test',
@@ -95,7 +96,7 @@ const clients: Client[] = [
     createdAt: daysAgo(220),
   },
   {
-    id: 'client-5',
+    id: ids['client-5'],
     coachId: coach.id,
     name: 'Sarah Younes',
     contactInfo: '+201000000005 | sarah@example.test',
@@ -105,7 +106,7 @@ const clients: Client[] = [
     createdAt: daysAgo(200),
   },
   {
-    id: 'client-6',
+    id: ids['client-6'],
     coachId: coach.id,
     name: 'Tarek Zaki',
     contactInfo: '+201000000006 | tarek@example.test',
@@ -115,7 +116,7 @@ const clients: Client[] = [
     createdAt: daysAgo(90),
   },
   {
-    id: 'client-7',
+    id: ids['client-7'],
     coachId: coach.id,
     name: 'Dina Adel',
     contactInfo: '+201000000007 | dina@example.test',
@@ -125,7 +126,7 @@ const clients: Client[] = [
     createdAt: daysAgo(180),
   },
   {
-    id: 'client-8',
+    id: ids['client-8'],
     coachId: coach.id,
     name: 'Hany Farouk',
     contactInfo: '+201000000008 | hany@example.test',
@@ -160,7 +161,7 @@ const templateCardioContent: PlanContent = {
 
 const plans: Plan[] = [
   {
-    id: 'template-workout',
+    id: ids['template-workout'],
     coachId: coach.id,
     clientId: null,
     type: 'workout',
@@ -171,7 +172,7 @@ const plans: Plan[] = [
     createdAt: daysAgo(310),
   },
   {
-    id: 'template-nutrition',
+    id: ids['template-nutrition'],
     coachId: coach.id,
     clientId: null,
     type: 'nutrition',
@@ -182,7 +183,7 @@ const plans: Plan[] = [
     createdAt: daysAgo(310),
   },
   {
-    id: 'template-cardio',
+    id: ids['template-cardio'],
     coachId: coach.id,
     clientId: null,
     type: 'cardio',
@@ -193,9 +194,9 @@ const plans: Plan[] = [
     createdAt: daysAgo(310),
   },
   {
-    id: 'plan-1',
+    id: ids['plan-1'],
     coachId: coach.id,
-    clientId: 'client-1',
+    clientId: ids['client-1'],
     type: 'workout',
     title: 'Full Body Foundation',
     checkpointDate: daysFromNow(20),
@@ -204,9 +205,9 @@ const plans: Plan[] = [
     createdAt: daysAgo(300),
   },
   {
-    id: 'plan-2',
+    id: ids['plan-2'],
     coachId: coach.id,
-    clientId: 'client-1',
+    clientId: ids['client-1'],
     type: 'nutrition',
     title: 'Cutting Nutrition',
     checkpointDate: daysFromNow(30),
@@ -215,9 +216,9 @@ const plans: Plan[] = [
     createdAt: daysAgo(60),
   },
   {
-    id: 'plan-3',
+    id: ids['plan-3'],
     coachId: coach.id,
-    clientId: 'client-2',
+    clientId: ids['client-2'],
     type: 'workout',
     title: 'Hypertrophy Split',
     checkpointDate: daysFromNow(10),
@@ -226,9 +227,9 @@ const plans: Plan[] = [
     createdAt: daysAgo(280),
   },
   {
-    id: 'plan-4',
+    id: ids['plan-4'],
     coachId: coach.id,
-    clientId: 'client-2',
+    clientId: ids['client-2'],
     type: 'nutrition',
     title: 'Maintenance Nutrition',
     checkpointDate: daysFromNow(15),
@@ -237,9 +238,9 @@ const plans: Plan[] = [
     createdAt: daysAgo(120),
   },
   {
-    id: 'plan-5',
+    id: ids['plan-5'],
     coachId: coach.id,
-    clientId: 'client-3',
+    clientId: ids['client-3'],
     type: 'cardio',
     title: 'Endurance Cardio',
     checkpointDate: daysFromNow(5),
@@ -248,9 +249,9 @@ const plans: Plan[] = [
     createdAt: daysAgo(250),
   },
   {
-    id: 'plan-6',
+    id: ids['plan-6'],
     coachId: coach.id,
-    clientId: 'client-4',
+    clientId: ids['client-4'],
     type: 'workout',
     title: 'Strength Block',
     checkpointDate: daysAgo(2),
@@ -259,9 +260,9 @@ const plans: Plan[] = [
     createdAt: daysAgo(220),
   },
   {
-    id: 'plan-7',
+    id: ids['plan-7'],
     coachId: coach.id,
-    clientId: 'client-4',
+    clientId: ids['client-4'],
     type: 'nutrition',
     title: 'Lean Nutrition',
     checkpointDate: daysAgo(2),
@@ -270,9 +271,9 @@ const plans: Plan[] = [
     createdAt: daysAgo(100),
   },
   {
-    id: 'plan-8',
+    id: ids['plan-8'],
     coachId: coach.id,
-    clientId: 'client-6',
+    clientId: ids['client-6'],
     type: 'cardio',
     title: 'Recovery Cardio',
     checkpointDate: daysFromNow(14),
@@ -281,9 +282,9 @@ const plans: Plan[] = [
     createdAt: daysAgo(60),
   },
   {
-    id: 'plan-9',
+    id: ids['plan-9'],
     coachId: coach.id,
-    clientId: 'client-8',
+    clientId: ids['client-8'],
     type: 'workout',
     title: 'Home Program',
     checkpointDate: daysFromNow(30),
@@ -292,9 +293,9 @@ const plans: Plan[] = [
     createdAt: daysAgo(80),
   },
   {
-    id: 'plan-10',
+    id: ids['plan-10'],
     coachId: coach.id,
-    clientId: 'client-1',
+    clientId: ids['client-1'],
     type: 'workout',
     title: 'Old Strength Plan',
     checkpointDate: daysAgo(100),
@@ -306,36 +307,36 @@ const plans: Plan[] = [
 
 const planVersions: PlanVersion[] = [
   {
-    id: 'version-template-workout-1',
-    planId: 'template-workout',
+    id: ids['version-template-workout-1'],
+    planId: ids['template-workout'],
     versionNumber: 1,
     content: templateWorkoutContent,
     createdAt: daysAgo(310),
   },
   {
-    id: 'version-template-nutrition-1',
-    planId: 'template-nutrition',
+    id: ids['version-template-nutrition-1'],
+    planId: ids['template-nutrition'],
     versionNumber: 1,
     content: templateNutritionContent,
     createdAt: daysAgo(310),
   },
   {
-    id: 'version-template-cardio-1',
-    planId: 'template-cardio',
+    id: ids['version-template-cardio-1'],
+    planId: ids['template-cardio'],
     versionNumber: 1,
     content: templateCardioContent,
     createdAt: daysAgo(310),
   },
   {
-    id: 'version-plan-1-1',
-    planId: 'plan-1',
+    id: ids['version-plan-1-1'],
+    planId: ids['plan-1'],
     versionNumber: 1,
     content: templateWorkoutContent,
     createdAt: daysAgo(300),
   },
   {
-    id: 'version-plan-2-1',
-    planId: 'plan-2',
+    id: ids['version-plan-2-1'],
+    planId: ids['plan-2'],
     versionNumber: 1,
     content: {
       targetCalories: 2000,
@@ -346,8 +347,8 @@ const planVersions: PlanVersion[] = [
     createdAt: daysAgo(60),
   },
   {
-    id: 'version-plan-3-1',
-    planId: 'plan-3',
+    id: ids['version-plan-3-1'],
+    planId: ids['plan-3'],
     versionNumber: 1,
     content: {
       exercises: [
@@ -358,8 +359,8 @@ const planVersions: PlanVersion[] = [
     createdAt: daysAgo(280),
   },
   {
-    id: 'version-plan-3-2',
-    planId: 'plan-3',
+    id: ids['version-plan-3-2'],
+    planId: ids['plan-3'],
     versionNumber: 2,
     content: {
       exercises: [
@@ -371,8 +372,8 @@ const planVersions: PlanVersion[] = [
     createdAt: daysAgo(180),
   },
   {
-    id: 'version-plan-3-3',
-    planId: 'plan-3',
+    id: ids['version-plan-3-3'],
+    planId: ids['plan-3'],
     versionNumber: 3,
     content: {
       exercises: [
@@ -385,8 +386,8 @@ const planVersions: PlanVersion[] = [
     createdAt: daysAgo(80),
   },
   {
-    id: 'version-plan-4-1',
-    planId: 'plan-4',
+    id: ids['version-plan-4-1'],
+    planId: ids['plan-4'],
     versionNumber: 1,
     content: {
       targetCalories: 2600,
@@ -396,8 +397,8 @@ const planVersions: PlanVersion[] = [
     createdAt: daysAgo(120),
   },
   {
-    id: 'version-plan-5-1',
-    planId: 'plan-5',
+    id: ids['version-plan-5-1'],
+    planId: ids['plan-5'],
     versionNumber: 1,
     content: {
       exercises: [{ name: 'Zone 2 Bike', durationSeconds: 2400, sets: 1, targetCalories: 300 }],
@@ -405,15 +406,15 @@ const planVersions: PlanVersion[] = [
     createdAt: daysAgo(250),
   },
   {
-    id: 'version-plan-6-1',
-    planId: 'plan-6',
+    id: ids['version-plan-6-1'],
+    planId: ids['plan-6'],
     versionNumber: 1,
     content: templateWorkoutContent,
     createdAt: daysAgo(220),
   },
   {
-    id: 'version-plan-6-2',
-    planId: 'plan-6',
+    id: ids['version-plan-6-2'],
+    planId: ids['plan-6'],
     versionNumber: 2,
     content: {
       exercises: [
@@ -425,8 +426,8 @@ const planVersions: PlanVersion[] = [
     createdAt: daysAgo(90),
   },
   {
-    id: 'version-plan-7-1',
-    planId: 'plan-7',
+    id: ids['version-plan-7-1'],
+    planId: ids['plan-7'],
     versionNumber: 1,
     content: {
       targetCalories: 2100,
@@ -436,8 +437,8 @@ const planVersions: PlanVersion[] = [
     createdAt: daysAgo(100),
   },
   {
-    id: 'version-plan-8-1',
-    planId: 'plan-8',
+    id: ids['version-plan-8-1'],
+    planId: ids['plan-8'],
     versionNumber: 1,
     content: {
       exercises: [{ name: 'Recovery Walk', durationSeconds: 1800, sets: 1 }],
@@ -445,8 +446,8 @@ const planVersions: PlanVersion[] = [
     createdAt: daysAgo(60),
   },
   {
-    id: 'version-plan-9-1',
-    planId: 'plan-9',
+    id: ids['version-plan-9-1'],
+    planId: ids['plan-9'],
     versionNumber: 1,
     content: {
       exercises: [
@@ -458,8 +459,8 @@ const planVersions: PlanVersion[] = [
     createdAt: daysAgo(80),
   },
   {
-    id: 'version-plan-10-1',
-    planId: 'plan-10',
+    id: ids['version-plan-10-1'],
+    planId: ids['plan-10'],
     versionNumber: 1,
     content: templateWorkoutContent,
     createdAt: daysAgo(320),
@@ -468,9 +469,9 @@ const planVersions: PlanVersion[] = [
 
 const checkIns: CheckIn[] = [
   {
-    id: 'checkin-1',
-    clientId: 'client-1',
-    planId: 'plan-1',
+    id: ids['checkin-1'],
+    clientId: ids['client-1'],
+    planId: ids['plan-1'],
     date: daysAgo(21),
     workoutLog: [
       { exerciseName: 'Barbell Squat', weight: 60, reps: 8, sets: 4 },
@@ -479,9 +480,9 @@ const checkIns: CheckIn[] = [
     coachNotes: 'Strong session, form good on squats.',
   },
   {
-    id: 'checkin-2',
-    clientId: 'client-1',
-    planId: 'plan-1',
+    id: ids['checkin-2'],
+    clientId: ids['client-1'],
+    planId: ids['plan-1'],
     date: daysAgo(14),
     workoutLog: [
       { exerciseName: 'Barbell Squat', weight: 62.5, reps: 8, sets: 4 },
@@ -489,9 +490,9 @@ const checkIns: CheckIn[] = [
     ],
   },
   {
-    id: 'checkin-3',
-    clientId: 'client-1',
-    planId: 'plan-1',
+    id: ids['checkin-3'],
+    clientId: ids['client-1'],
+    planId: ids['plan-1'],
     date: daysAgo(7),
     workoutLog: [
       { exerciseName: 'Barbell Squat', weight: 65, reps: 8, sets: 4 },
@@ -499,9 +500,9 @@ const checkIns: CheckIn[] = [
     ],
   },
   {
-    id: 'checkin-4',
-    clientId: 'client-1',
-    planId: 'plan-2',
+    id: ids['checkin-4'],
+    clientId: ids['client-1'],
+    planId: ids['plan-2'],
     date: daysAgo(3),
     nutritionLog: {
       calories: 2050,
@@ -511,9 +512,9 @@ const checkIns: CheckIn[] = [
     },
   },
   {
-    id: 'checkin-5',
-    clientId: 'client-2',
-    planId: 'plan-3',
+    id: ids['checkin-5'],
+    clientId: ids['client-2'],
+    planId: ids['plan-3'],
     date: daysAgo(14),
     workoutLog: [
       { exerciseName: 'Squat', weight: 100, reps: 8, sets: 4 },
@@ -521,9 +522,9 @@ const checkIns: CheckIn[] = [
     ],
   },
   {
-    id: 'checkin-6',
-    clientId: 'client-2',
-    planId: 'plan-3',
+    id: ids['checkin-6'],
+    clientId: ids['client-2'],
+    planId: ids['plan-3'],
     date: daysAgo(7),
     workoutLog: [
       { exerciseName: 'Squat', weight: 105, reps: 8, sets: 4 },
@@ -532,9 +533,9 @@ const checkIns: CheckIn[] = [
     ],
   },
   {
-    id: 'checkin-7',
-    clientId: 'client-2',
-    planId: 'plan-4',
+    id: ids['checkin-7'],
+    clientId: ids['client-2'],
+    planId: ids['plan-4'],
     date: daysAgo(5),
     nutritionLog: {
       calories: 2650,
@@ -543,25 +544,25 @@ const checkIns: CheckIn[] = [
     },
   },
   {
-    id: 'checkin-8',
-    clientId: 'client-3',
-    planId: 'plan-5',
+    id: ids['checkin-8'],
+    clientId: ids['client-3'],
+    planId: ids['plan-5'],
     date: daysAgo(3),
     cardioLog: [
       { exerciseName: 'Zone 2 Bike', durationSeconds: 2400, sets: 1, caloriesBurned: 310 },
     ],
   },
   {
-    id: 'checkin-9',
-    clientId: 'client-4',
-    planId: 'plan-6',
+    id: ids['checkin-9'],
+    clientId: ids['client-4'],
+    planId: ids['plan-6'],
     date: daysAgo(10),
     workoutLog: [{ exerciseName: 'Barbell Squat', weight: 80, reps: 5, sets: 5 }],
   },
   {
-    id: 'checkin-10',
-    clientId: 'client-4',
-    planId: 'plan-6',
+    id: ids['checkin-10'],
+    clientId: ids['client-4'],
+    planId: ids['plan-6'],
     date: daysAgo(3),
     workoutLog: [
       { exerciseName: 'Barbell Squat', weight: 85, reps: 5, sets: 5 },
@@ -569,9 +570,9 @@ const checkIns: CheckIn[] = [
     ],
   },
   {
-    id: 'checkin-11',
-    clientId: 'client-8',
-    planId: 'plan-9',
+    id: ids['checkin-11'],
+    clientId: ids['client-8'],
+    planId: ids['plan-9'],
     date: daysAgo(4),
     workoutLog: [{ exerciseName: 'Push Ups', reps: 15, sets: 4 }],
   },
@@ -579,41 +580,41 @@ const checkIns: CheckIn[] = [
 
 const progressPhotos: ProgressPhoto[] = [
   {
-    id: 'photo-1',
-    clientId: 'client-1',
+    id: ids['photo-1'],
+    clientId: ids['client-1'],
     imageUrl: '/fixtures/photos/aya-1.jpg',
     date: daysAgo(60),
     notes: 'Front',
   },
   {
-    id: 'photo-2',
-    clientId: 'client-1',
+    id: ids['photo-2'],
+    clientId: ids['client-1'],
     imageUrl: '/fixtures/photos/aya-2.jpg',
     date: daysAgo(30),
     notes: 'Front',
   },
   {
-    id: 'photo-3',
-    clientId: 'client-1',
+    id: ids['photo-3'],
+    clientId: ids['client-1'],
     imageUrl: '/fixtures/photos/aya-3.jpg',
     date: daysAgo(2),
     notes: 'Side',
   },
   {
-    id: 'photo-4',
-    clientId: 'client-2',
+    id: ids['photo-4'],
+    clientId: ids['client-2'],
     imageUrl: '/fixtures/photos/omar-1.jpg',
     date: daysAgo(40),
   },
   {
-    id: 'photo-5',
-    clientId: 'client-2',
+    id: ids['photo-5'],
+    clientId: ids['client-2'],
     imageUrl: '/fixtures/photos/omar-2.jpg',
     date: daysAgo(5),
   },
   {
-    id: 'photo-6',
-    clientId: 'client-4',
+    id: ids['photo-6'],
+    clientId: ids['client-4'],
     imageUrl: '/fixtures/photos/karim-1.jpg',
     date: daysAgo(20),
   },
@@ -621,8 +622,8 @@ const progressPhotos: ProgressPhoto[] = [
 
 const bodyMeasurements: BodyMeasurement[] = [
   {
-    id: 'measure-1',
-    clientId: 'client-1',
+    id: ids['measure-1'],
+    clientId: ids['client-1'],
     date: daysAgo(60),
     waist: 82,
     chest: 92,
@@ -631,8 +632,8 @@ const bodyMeasurements: BodyMeasurement[] = [
     thighs: 56,
   },
   {
-    id: 'measure-2',
-    clientId: 'client-1',
+    id: ids['measure-2'],
+    clientId: ids['client-1'],
     date: daysAgo(30),
     waist: 79,
     chest: 93,
@@ -641,8 +642,8 @@ const bodyMeasurements: BodyMeasurement[] = [
     thighs: 55.5,
   },
   {
-    id: 'measure-3',
-    clientId: 'client-1',
+    id: ids['measure-3'],
+    clientId: ids['client-1'],
     date: daysAgo(2),
     waist: 76,
     chest: 94,
@@ -651,16 +652,16 @@ const bodyMeasurements: BodyMeasurement[] = [
     thighs: 55,
   },
   {
-    id: 'measure-4',
-    clientId: 'client-3',
+    id: ids['measure-4'],
+    clientId: ids['client-3'],
     date: daysAgo(30),
     waist: 70,
     chest: 88,
     hips: 92,
   },
   {
-    id: 'measure-5',
-    clientId: 'client-3',
+    id: ids['measure-5'],
+    clientId: ids['client-3'],
     date: daysAgo(5),
     waist: 68,
     chest: 88.5,
@@ -670,57 +671,57 @@ const bodyMeasurements: BodyMeasurement[] = [
 
 const clientPackages: ClientPackage[] = [
   {
-    id: 'package-1',
-    clientId: 'client-1',
+    id: ids['package-1'],
+    clientId: ids['client-1'],
     startDate: daysAgo(300),
     expiryDate: daysFromNow(65),
     isActive: true,
   },
   {
-    id: 'package-2',
-    clientId: 'client-2',
+    id: ids['package-2'],
+    clientId: ids['client-2'],
     startDate: daysAgo(280),
     expiryDate: daysFromNow(85),
     isActive: true,
   },
   {
-    id: 'package-3',
-    clientId: 'client-3',
+    id: ids['package-3'],
+    clientId: ids['client-3'],
     startDate: daysAgo(250),
     expiryDate: daysFromNow(115),
     isActive: true,
   },
   {
-    id: 'package-4',
-    clientId: 'client-4',
+    id: ids['package-4'],
+    clientId: ids['client-4'],
     startDate: daysAgo(220),
     expiryDate: daysAgo(2),
     isActive: true,
   },
   {
-    id: 'package-5',
-    clientId: 'client-5',
+    id: ids['package-5'],
+    clientId: ids['client-5'],
     startDate: daysAgo(200),
     expiryDate: daysAgo(10),
     isActive: false,
   },
   {
-    id: 'package-6',
-    clientId: 'client-6',
+    id: ids['package-6'],
+    clientId: ids['client-6'],
     startDate: daysAgo(90),
     expiryDate: daysFromNow(95),
     isActive: true,
   },
   {
-    id: 'package-7',
-    clientId: 'client-7',
+    id: ids['package-7'],
+    clientId: ids['client-7'],
     startDate: daysAgo(180),
     expiryDate: daysAgo(30),
     isActive: false,
   },
   {
-    id: 'package-8',
-    clientId: 'client-8',
+    id: ids['package-8'],
+    clientId: ids['client-8'],
     startDate: daysAgo(90),
     expiryDate: daysFromNow(95),
     isActive: true,
@@ -728,47 +729,72 @@ const clientPackages: ClientPackage[] = [
 ]
 
 const activityLogs: ActivityLogEntry[] = [
-  { id: 'log-1', clientId: 'client-1', description: 'Client created', timestamp: daysAgo(300) },
   {
-    id: 'log-2',
-    clientId: 'client-1',
+    id: ids['log-1'],
+    clientId: ids['client-1'],
+    description: 'Client created',
+    timestamp: daysAgo(300),
+  },
+  {
+    id: ids['log-2'],
+    clientId: ids['client-1'],
     description: 'Full Body Foundation assigned',
     timestamp: daysAgo(300),
   },
-  { id: 'log-3', clientId: 'client-1', description: 'Check-in logged', timestamp: daysAgo(7) },
-  { id: 'log-4', clientId: 'client-2', description: 'Client created', timestamp: daysAgo(280) },
   {
-    id: 'log-5',
-    clientId: 'client-2',
+    id: ids['log-3'],
+    clientId: ids['client-1'],
+    description: 'Check-in logged',
+    timestamp: daysAgo(7),
+  },
+  {
+    id: ids['log-4'],
+    clientId: ids['client-2'],
+    description: 'Client created',
+    timestamp: daysAgo(280),
+  },
+  {
+    id: ids['log-5'],
+    clientId: ids['client-2'],
     description: 'Workout plan edited v2 → v3',
     timestamp: daysAgo(80),
   },
-  { id: 'log-6', clientId: 'client-4', description: 'Check-in logged', timestamp: daysAgo(3) },
   {
-    id: 'log-7',
-    clientId: 'client-4',
+    id: ids['log-6'],
+    clientId: ids['client-4'],
+    description: 'Check-in logged',
+    timestamp: daysAgo(3),
+  },
+  {
+    id: ids['log-7'],
+    clientId: ids['client-4'],
     description: 'Progress photo added',
     timestamp: daysAgo(20),
   },
-  { id: 'log-8', clientId: 'client-6', description: 'Client created', timestamp: daysAgo(90) },
+  {
+    id: ids['log-8'],
+    clientId: ids['client-6'],
+    description: 'Client created',
+    timestamp: daysAgo(90),
+  },
 ]
 
 const toasts: Toast[] = [
   {
-    id: 'toast-1',
+    id: ids['toast-1'],
     coachId: coach.id,
     type: 'package_expired',
-    clientId: 'client-4',
+    clientId: ids['client-4'],
     message: "Karim Nour's package expired",
     triggerDate: daysAgo(2),
     dismissed: false,
     createdAt: daysAgo(2),
   },
   {
-    id: 'toast-2',
+    id: ids['toast-2'],
     coachId: coach.id,
     type: 'plan_overdue',
-    clientId: 'client-4',
+    clientId: ids['client-4'],
     planType: 'workout',
     message: "Karim Nour's workout plan checkpoint is overdue",
     triggerDate: daysAgo(2),
@@ -776,10 +802,10 @@ const toasts: Toast[] = [
     createdAt: daysAgo(2),
   },
   {
-    id: 'toast-3',
+    id: ids['toast-3'],
     coachId: coach.id,
     type: 'plan_overdue',
-    clientId: 'client-4',
+    clientId: ids['client-4'],
     planType: 'nutrition',
     message: "Karim Nour's nutrition plan checkpoint is overdue",
     triggerDate: daysAgo(2),
@@ -787,10 +813,10 @@ const toasts: Toast[] = [
     createdAt: daysAgo(2),
   },
   {
-    id: 'toast-4',
+    id: ids['toast-4'],
     coachId: coach.id,
     type: 'version_cap_reached',
-    clientId: 'client-2',
+    clientId: ids['client-2'],
     planType: 'workout',
     message: "Omar Haddad's workout plan reached the 3-version limit",
     triggerDate: daysAgo(5),
@@ -798,10 +824,10 @@ const toasts: Toast[] = [
     createdAt: daysAgo(5),
   },
   {
-    id: 'toast-5',
+    id: ids['toast-5'],
     coachId: coach.id,
     type: 'plan_overdue',
-    clientId: 'client-5',
+    clientId: ids['client-5'],
     planType: 'workout',
     message: "Sarah Younes's workout plan checkpoint is overdue",
     triggerDate: daysAgo(15),
@@ -809,10 +835,10 @@ const toasts: Toast[] = [
     createdAt: daysAgo(15),
   },
   {
-    id: 'toast-6',
+    id: ids['toast-6'],
     coachId: coach.id,
     type: 'package_expired',
-    clientId: 'client-5',
+    clientId: ids['client-5'],
     message: "Sarah Younes's package expired",
     triggerDate: daysAgo(10),
     dismissed: false,
