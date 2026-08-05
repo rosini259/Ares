@@ -1,4 +1,4 @@
-# SPEC.md — Coach SaaS Platform (Release 1 / MVP)
+# SPEC.md — Ares Coach App Platform (Release 1 / MVP)
 
 > **This file is the single source of truth for this project.**
 > All AI agents (Cursor, Opencode, Claude, or any future session) must rely solely on this document.
@@ -11,7 +11,7 @@
 
 ## 1. Project Overview
 
-- **Project Name:** Coach SaaS (working name)
+- **Project Name:** Ares Coach App (working name)
 - **Goal:** Replace independent fitness/life/business coaches' fragmented workflow (Excel, WhatsApp, Notes) with a single professional platform for managing clients, coaching plans, and check-ins.
 - **Release 1 Scope:** Coach Dashboard only — no client-facing app, no client login. All client/plan/check-in/subscription data is mocked/local. Coach auth is real (Supabase Auth).
 - **Release 2 (future, out of scope now):** Client Companion App — client login, self-submitted check-ins (becomes the _primary_ flow; coach manual entry becomes the fallback), invite-to-claim onboarding, external notifications (push/WhatsApp/email), full real backend (Supabase Auth + Postgres + Storage).
@@ -91,6 +91,11 @@
 
 - **Description:** The primary screen per client — not a generic dashboard. Contains: Plans (with versions), Check-ins, Progress Photos, Body Measurements, Compliance Rate — all scoped to that one client.
 - **Acceptance Criteria:** All of the above sections are reachable from one client detail view without further top-level navigation.
+- **Access & security (Client Page only, coach dashboard):**
+  - The `$clientId` route param is validated as a **UUID** at the route boundary; a non-UUID id renders the not-found state (no query attempt).
+  - The page renders client data only when the client belongs to the authenticated coach (`client.coachId === coach.id`). An unknown client, an invalid UUID, or a client owned by another coach all render the **same** not-found state — the UI never reveals whether a client id exists.
+  - The page title/description shows the client's **name**, never the raw id.
+  - v1 enforces this in the UI + data-access seam (single mocked coach); v2 replaces it with real Supabase Row-Level Security — the route/UI check stays as defense-in-depth, not a replacement for RLS.
 
 ### 3.4 Plan Builder
 
@@ -139,7 +144,7 @@
 ### 3.10 Subscriptions (Mocked, No Real Payments)
 
 - **Description:** Two independent-but-linked concepts:
-  1. **Coach's own subscription to Coach SaaS** — mocked tiers (`starter` / `pro` / `elite`), gates things like the plan-version cap (future).
+  1. **Coach's own subscription to Ares Coach App** — mocked tiers (`starter` / `pro` / `elite`), gates things like the plan-version cap (future).
   2. **Client's paid package/subscription to the coach** — mocked, has an expiry date.
 - **Acceptance Criteria:**
   - When a client's package expires, the client is **automatically archived** (`isActive: false` on both `Client` and `ClientPackage`).
@@ -191,6 +196,8 @@
 > Per the confirmed decision in §1, there is **no simulated REST/HTTP layer**. The "API" here means the **data-access function contract** — plain typed functions that v2 will re-implement against real Supabase calls, same names and shapes.
 
 ### 4.1 Core Type Definitions
+
+> **Id format:** every entity `id` (and every foreign key such as `clientId`/`planId`/`coachId`) is a **UUID**. Runtime-created rows use `crypto.randomUUID()`; fixture seed rows use deterministic UUIDs (see `src/data/fixtures/ids.ts`). Readable/prefixed ids (`client-1`) are never used. Client `id`s are additionally validated as UUIDs at the `/clients/$clientId` route boundary (§3.3).
 
 ```typescript
 interface Coach {
@@ -355,7 +362,7 @@ getCurrentCoach(): Coach
 
 // Clients
 getClients(query?: string, page?: number, pageSize?: number): { clients: Client[]; total: number }
-getClientById(id: string): Client | null
+getClientById(id: string): Client | null // scoped to the current coach — returns null for other coaches' clients
 createClient(data: Omit<Client, 'id' | 'coachId' | 'isActive' | 'createdAt'>): Client
 archiveClient(id: string): void // sets isActive = false
 reactivateClient(id: string): void // sets isActive = true (manual)
@@ -459,13 +466,14 @@ coach-saas/
 │   │
 │   ├── components/
 │   │   ├── ui/                        # shadcn/ui-based primitives: Button, Card, Input, Modal, Table, Skeleton, Badge, Toast
-│   │   └── layout/                    # Sidebar, TopBar, PageContainer
+│   │   └── layout/                    # Sidebar, SidebarDrawer (mobile nav dialog), TopBar, PageContainer
 │   │
 │   ├── stores/                        # Zustand — UI state only, not server data
 │   │   ├── uiStore.ts
 │   │   └── toastStore.ts
 │   │
 │   ├── lib/
+│   │   ├── pages.ts                    # PageKey union + PAGE_TITLES map (typed PageContainer titles, reused by the sidebar nav)
 │   │   ├── queryClient.ts
 │   │   ├── queryKeys.ts                # single source of truth for every query key (see access rules below)
 │   │   ├── validation/                 # Zod schemas
