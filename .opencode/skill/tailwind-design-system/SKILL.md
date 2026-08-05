@@ -1,6 +1,6 @@
 ---
 name: tailwind-design-system
-description: Use whenever writing, editing, or reviewing Tailwind classes, CSS, or visual styling for any Coach SaaS component — colors, typography, spacing, dark mode, glassmorphism, or interaction states. Ensures styling stays consistent with the design tokens in SPEC.md §6 instead of being reinvented per component.
+description: Use whenever writing, editing, or reviewing Tailwind classes, CSS, or visual styling for any Ares Coach App component — colors, typography, spacing, dark mode, glassmorphism, or interaction states. Ensures styling stays consistent with the design tokens in SPEC.md §6 instead of being reinvented per component.
 license: MIT
 compatibility: opencode
 ---

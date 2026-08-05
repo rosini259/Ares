@@ -1,6 +1,6 @@
 ---
 name: data-access-function
-description: Use when creating or modifying any function in the data/ layer (data/clients.ts, data/plans.ts, data/checkIns.ts, etc.) for the Coach SaaS project. Ensures new data-access functions match the existing fixture-based pattern and stay drop-in compatible with the future Supabase implementation.
+description: Use when creating or modifying any function in the data/ layer (data/clients.ts, data/plans.ts, data/checkIns.ts, etc.) for the Ares Coach App project. Ensures new data-access functions match the existing fixture-based pattern and stay drop-in compatible with the future Supabase implementation.
 license: MIT
 compatibility: opencode
 ---

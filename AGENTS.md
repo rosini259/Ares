@@ -1,4 +1,4 @@
-# AGENTS.md — Coach SaaS Code Agent Constitution
+# AGENTS.md — Ares Coach App Code Agent Constitution
 
 > This file governs how you (the coding agent, running OpenCode with DeepSeek V4 Flash) generate, edit, and review code for this project.
 > **Conflict priority:** `SPEC.md` is the single source of truth for product, architecture, and data decisions. This file governs code style, process, and quality gates. **If SPEC.md and this file ever appear to disagree, do not silently pick one — stop and ask the user.** Do not auto-resolve conflicts of any kind between the two documents.
@@ -99,6 +99,7 @@ These rules are non-negotiable — any code that violates them is wrong and must
 - **No arbitrary values** (`h-[432px]`, `bg-[#f3a123]`). Always use theme tokens (`h-64`, `bg-primary-500`) sourced from the CSS root variables defined in `SPEC.md` §6. If an arbitrary value is genuinely unavoidable, state why in your response to the user (not as a code comment).
 - **Logical class ordering** (enforced automatically by `prettier-plugin-tailwindcss`, not manually): Layout/Flex/Grid → Box Model (sizing, margin, padding) → Typography → Background/Borders → Interactivity/Effects (hover, focus) → Responsive modifiers (`sm:`, `md:`, etc.).
 - Match the design system in `SPEC.md` §6 exactly: color roles, spacing scale, typography (Montserrat/Cabin), glassmorphism applied only where specified (modals, toasts, sidebar — never on ordinary cards).
+- **Reusable classes for long class strings:** any `className` string with **more than ~20 utility tokens** must not be left inline — extract it into a named component class defined with `@apply` in `src/styles/globals.css` (inside `@layer components`, e.g. `.nav-link { @apply ... }`) and reference it by name. This complements the smaller-string rule in §3 (12–20 tokens → `clsx` named variant; ≤12 tokens → inline is fine).
 
 ---
 
@@ -108,6 +109,7 @@ These rules are non-negotiable — any code that violates them is wrong and must
 - **No placeholders, ever.** Never write `// TODO: implement later`, `... rest of code`, or any stub standing in for real logic. If something is genuinely out of scope for the current task, say so in your response to the user and leave it out entirely — don't leave a marker in the code.
 - **Auto-fix after every edit:** run the linter and formatter automatically after each change, before presenting it as done. Don't wait for the user to notice a lint failure.
 - **Commits:** follow **Conventional Commits** (`feat:`, `fix:`, `chore:`, `refactor:`, `test:`) per `SPEC.md` §1's Gitflow rule. One logical change per commit.
+- **Commit approval, always:** Never create a commit without first presenting the user the full list of proposed commits — each commit's message and its exact files — and receiving explicit approval to proceed. Show the grouped plan, wait for the go-ahead, then create the commits exactly as approved. If the user requests a single commit, one commit is fine; the approval requirement applies regardless of how many commits are planned.
 - **Review before push, always:** Never `git push`, merge a branch into `develop`/`main`, or create/merge a PR without first stopping and asking the user for explicit permission to push. After finishing a task locally, present the summary and the commands you intend to run (or the diff/branch), then wait for the user's go-ahead before pushing to any remote. Do not push pre-emptively even if a flow "looks complete."
 
 ---

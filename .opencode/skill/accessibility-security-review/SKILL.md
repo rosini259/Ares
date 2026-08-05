@@ -1,6 +1,6 @@
 ---
 name: accessibility-security-review
-description: Use before marking any milestone or feature complete for the Coach SaaS project — runs a WCAG 2.1 AA accessibility pass and an OWASP-aligned security pass over the code just written. Use explicitly at the end of a task, not during initial implementation.
+description: Use before marking any milestone or feature complete for the Ares Coach App project — runs a WCAG 2.1 AA accessibility pass and an OWASP-aligned security pass over the code just written. Use explicitly at the end of a task, not during initial implementation.
 license: MIT
 compatibility: opencode
 ---

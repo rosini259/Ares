@@ -56,7 +56,9 @@ export function getClients(
 }
 
 export function getClientById(id: string): Client | null {
-  return getDatabase().clients.find((client) => client.id === id) ?? null
+  const database = getDatabase()
+  const coachId = database.coaches[0].id
+  return database.clients.find((client) => client.id === id && client.coachId === coachId) ?? null
 }
 
 export function createClient(
@@ -66,7 +68,7 @@ export function createClient(
   const coachId = database.coaches[0].id
   const client: Client = {
     ...data,
-    id: createId('client'),
+    id: createId(),
     coachId,
     isActive: true,
     createdAt: new Date().toISOString(),

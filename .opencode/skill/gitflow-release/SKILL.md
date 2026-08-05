@@ -1,6 +1,6 @@
 ---
 name: gitflow-release
-description: Use when starting a new feature branch, preparing a release, or handling a hotfix for the Coach SaaS project. Encodes the project's Gitflow branching model and Conventional Commits convention from SPEC.md §1 and AGENTS.md §5.
+description: Use when starting a new feature branch, preparing a release, or handling a hotfix for the Ares Coach App project. Encodes the project's Gitflow branching model and Conventional Commits convention from SPEC.md §1 and AGENTS.md §5.
 license: MIT
 compatibility: opencode
 ---

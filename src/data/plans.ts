@@ -23,7 +23,7 @@ export function createPlanTemplate(
 ): Plan {
   const database = getDatabase()
   const template: Plan = {
-    id: createId('plan'),
+    id: createId(),
     coachId,
     clientId: null,
     type,
@@ -35,7 +35,7 @@ export function createPlanTemplate(
   }
   database.plans.push(template)
   const version: PlanVersion = {
-    id: createId('version'),
+    id: createId(),
     planId: template.id,
     versionNumber: 1,
     content: structuredClone(content),
@@ -75,7 +75,7 @@ export function assignPlanToClient(
   }
 
   const assignedPlan: Plan = {
-    id: createId('plan'),
+    id: createId(),
     coachId: template.coachId,
     clientId,
     type: template.type,
@@ -99,7 +99,7 @@ export function assignPlanToClient(
   }
 
   database.planVersions.push({
-    id: createId('version'),
+    id: createId(),
     planId: assignedPlan.id,
     versionNumber: 1,
     content: structuredClone(latestTemplateVersion.content),
@@ -132,7 +132,7 @@ export function saveNewPlanVersion(
   }
 
   const version: PlanVersion = {
-    id: createId('version'),
+    id: createId(),
     planId,
     versionNumber: latestVersionNumber + 1,
     content: structuredClone(content),

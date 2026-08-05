@@ -1,0 +1,38 @@
+import type { ReactElement } from 'react'
+import { Menu, Moon, Sun } from 'lucide-react'
+import { Button } from '@/components/ui/Button'
+import { useUiStore } from '@/stores/uiStore'
+
+export function TopBar(): ReactElement {
+  const theme = useUiStore((s) => s.theme)
+  const toggleTheme = useUiStore((s) => s.toggleTheme)
+  const setSidebarOpen = useUiStore((s) => s.setSidebarOpen)
+
+  return (
+    <header className="bg-background sticky top-0 z-30 flex h-14 shrink-0 items-center justify-between border-b px-4">
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon"
+        className="lg:hidden"
+        onClick={() => setSidebarOpen(true)}
+        aria-label="Open navigation"
+      >
+        <Menu className="h-5 w-5" aria-hidden="true" strokeWidth={1.5} />
+      </Button>
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon"
+        onClick={toggleTheme}
+        aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+      >
+        {theme === 'dark' ? (
+          <Sun className="h-5 w-5" aria-hidden="true" strokeWidth={1.5} />
+        ) : (
+          <Moon className="h-5 w-5" aria-hidden="true" strokeWidth={1.5} />
+        )}
+      </Button>
+    </header>
+  )
+}

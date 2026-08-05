@@ -1,6 +1,6 @@
 ---
 name: component-generator
-description: Use when creating a new React component for the Coach SaaS project — a feature component (e.g. ClientTable, PlanCard, CheckInForm) or a shared UI primitive. Ensures consistent props typing, required interaction states, file placement, and styling conventions before any code is written.
+description: Use when creating a new React component for the Ares Coach App project — a feature component (e.g. ClientTable, PlanCard, CheckInForm) or a shared UI primitive. Ensures consistent props typing, required interaction states, file placement, and styling conventions before any code is written.
 license: MIT
 compatibility: opencode
 ---

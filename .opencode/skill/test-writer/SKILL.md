@@ -1,6 +1,6 @@
 ---
 name: test-writer
-description: Use when writing a test for any part of the Coach SaaS project — a component, a hook, a data-access function, or an end-to-end user flow. Determines which test tool applies (Vitest+RTL vs Playwright) and the expected structure, so every test file follows the same shape.
+description: Use when writing a test for any part of the Ares Coach App project — a component, a hook, a data-access function, or an end-to-end user flow. Determines which test tool applies (Vitest+RTL vs Playwright) and the expected structure, so every test file follows the same shape.
 license: MIT
 compatibility: opencode
 ---

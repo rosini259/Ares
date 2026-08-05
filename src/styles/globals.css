@@ -75,3 +75,13 @@
     font-family: var(--font-sans);
   }
 }
+
+@utility focus-ring {
+  @apply focus-visible:ring-accent focus-visible:ring-offset-background focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none;
+}
+
+@layer components {
+  .nav-link {
+    @apply focus-ring flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors duration-150;
+  }
+}
