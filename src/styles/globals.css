@@ -1,4 +1,7 @@
 @import 'tailwindcss';
+@import 'tw-animate-css';
+
+@custom-variant dark (&:is(.dark *));
 
 @theme inline {
   --color-background: hsl(var(--background));
@@ -14,6 +17,12 @@
   --color-success: hsl(var(--success));
   --color-warning: hsl(var(--warning));
   --color-destructive: hsl(var(--destructive));
+  --color-primary: hsl(var(--primary));
+  --color-primary-foreground: hsl(var(--primary-foreground));
+  --color-secondary: hsl(var(--secondary));
+  --color-secondary-foreground: hsl(var(--secondary-foreground));
+  --color-ring: hsl(var(--ring));
+  --color-input: hsl(var(--input));
 
   --font-sans: 'Cabin', ui-sans-serif, system-ui, sans-serif;
   --font-heading: 'Montserrat', ui-sans-serif, system-ui, sans-serif;
@@ -41,6 +50,13 @@
   --success: 145 35% 40%;
   --warning: 38 55% 45%;
   --destructive: 4 60% 45%;
+
+  --primary: var(--accent);
+  --primary-foreground: var(--accent-foreground);
+  --secondary: var(--muted);
+  --secondary-foreground: var(--foreground);
+  --ring: var(--accent);
+  --input: var(--border);
 }
 
 .dark {
@@ -61,6 +77,13 @@
   --success: 145 35% 55%;
   --warning: 38 55% 55%;
   --destructive: 4 60% 55%;
+
+  --primary: var(--accent);
+  --primary-foreground: var(--accent-foreground);
+  --secondary: var(--muted);
+  --secondary-foreground: var(--foreground);
+  --ring: var(--accent);
+  --input: var(--border);
 }
 
 @layer base {
@@ -83,5 +106,13 @@
 @layer components {
   .nav-link {
     @apply focus-ring flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors duration-150;
+  }
+
+  .interactive-base {
+    @apply focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 outline-none focus-visible:ring-2;
+  }
+
+  .destructive-base {
+    @apply bg-destructive focus-visible:ring-destructive/20 dark:bg-destructive/60 dark:focus-visible:ring-destructive/40 text-white;
   }
 }

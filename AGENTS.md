@@ -59,6 +59,7 @@ If any gate fails, fix it before presenting the work as done. Do not present cod
 - **Casing:**
   - `camelCase` — variables, functions, hooks, non-component files (`useClients.ts`, `formatDate.ts`).
   - `PascalCase` — React components, component files (`ClientTable.tsx`), TypeScript types/interfaces. _(This is a necessary exception to camelCase — React requires it for JSX to treat a name as a component, and it's the TypeScript convention for types.)_
+  - **Exception — shadcn/ui primitives in `src/components/ui/`:** keep their exact registry names (`button.tsx`, `badge.tsx`, `dialog.tsx`, `input.tsx`, …). Never PascalCase them, rename the files, or rewrite imports to another case.
 - **Explicit typing:** every exported function has an explicit return type. Never use `any`. Never bypass the compiler.
 - **Fail fast / guard clauses:** exit early on invalid input or an unmet precondition. Avoid nested `if/else` — flatten with early returns instead.
 - **Pure functions preferred:** avoid side effects and input mutation wherever possible. If a function must have a side effect (e.g., writing to a data-access layer), keep that boundary small and explicit.
@@ -99,7 +100,8 @@ These rules are non-negotiable — any code that violates them is wrong and must
 - **No arbitrary values** (`h-[432px]`, `bg-[#f3a123]`). Always use theme tokens (`h-64`, `bg-primary-500`) sourced from the CSS root variables defined in `SPEC.md` §6. If an arbitrary value is genuinely unavoidable, state why in your response to the user (not as a code comment).
 - **Logical class ordering** (enforced automatically by `prettier-plugin-tailwindcss`, not manually): Layout/Flex/Grid → Box Model (sizing, margin, padding) → Typography → Background/Borders → Interactivity/Effects (hover, focus) → Responsive modifiers (`sm:`, `md:`, etc.).
 - Match the design system in `SPEC.md` §6 exactly: color roles, spacing scale, typography (Montserrat/Cabin), glassmorphism applied only where specified (modals, toasts, sidebar — never on ordinary cards).
-- **Reusable classes for long class strings:** any `className` string with **more than ~20 utility tokens** must not be left inline — extract it into a named component class defined with `@apply` in `src/styles/globals.css` (inside `@layer components`, e.g. `.nav-link { @apply ... }`) and reference it by name. This complements the smaller-string rule in §3 (12–20 tokens → `clsx` named variant; ≤12 tokens → inline is fine).
+- **Reusable styles are `@apply` classes, never JS constants.** Shared style fragments used by more than one component (e.g. the focus/`aria-invalid` base shared by `Button`/`Badge`, or a shared destructive variant) are defined as named classes in `src/styles/globals.css` (`@layer components`, e.g. `.interactive-base { @apply focus-visible:ring-2 ... }`) and referenced by class name. Do **not** extract them into exported JS string variables/constants (a `.ts` module of `cva` base strings) — that duplicates the fragments in the bundle and bypasses the component-layer cascade. This applies to every shared fragment regardless of token count.
+- **Long inline `className`s:** any `className` string with **more than ~20 utility tokens** must not be left inline — extract it into a named `@apply` component class in `src/styles/globals.css` (inside `@layer components`, e.g. `.nav-link { @apply ... }`) and reference it by name. This complements the smaller-string rule in §3 (12–20 tokens → `clsx` named variant; ≤12 tokens → inline is fine).
 
 ---
 

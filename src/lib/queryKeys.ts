@@ -1,5 +1,17 @@
+export type ClientStatus = 'active' | 'archived' | 'all'
+
+export type ClientSortField = 'name' | 'createdAt'
+
+export interface ClientSort {
+  field: ClientSortField
+  direction: 'asc' | 'desc'
+}
+
 export interface ClientListFilters {
   query?: string
+  status?: ClientStatus
+  tags?: string[]
+  sort?: ClientSort | null
   page?: number
   pageSize?: number
 }
@@ -10,6 +22,7 @@ export const clientKeys = {
   list: (filters?: ClientListFilters) => [...clientKeys.lists(), filters ?? {}] as const,
   details: () => [...clientKeys.all, 'detail'] as const,
   detail: (id: string) => [...clientKeys.details(), id] as const,
+  tags: (coachId: string) => [...clientKeys.all, 'tags', coachId] as const,
 }
 
 export const planKeys = {

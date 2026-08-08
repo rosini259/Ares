@@ -16,7 +16,7 @@ export function searchAll(coachId: string, query: string): SearchResults {
 
   const clients = database.clients.filter((client) => {
     if (client.coachId !== coachId) return false
-    return [client.name, client.contactInfo, ...client.tags]
+    return [client.name, client.phone, client.email, ...client.tags]
       .join(' ')
       .toLowerCase()
       .includes(normalized)

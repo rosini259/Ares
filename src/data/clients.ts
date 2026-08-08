@@ -24,7 +24,8 @@ function clientMatchesQuery(client: Client, coachId: string, query: string): boo
   const { plans, activityLogs } = getDatabase()
   const haystack = [
     client.name,
-    client.contactInfo,
+    client.phone,
+    client.email,
     client.intakeNotes ?? '',
     ...client.tags,
     ...plans
