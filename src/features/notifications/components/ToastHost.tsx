@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react'
 import { X } from 'lucide-react'
-import { Button } from '@/components/ui/Button'
+import { Button } from '@/components/ui/button'
 import { useToastStore } from '@/stores/toastStore'
 
 export function ToastHost(): ReactElement {

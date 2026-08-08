@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react'
 import { Menu, Moon, Sun } from 'lucide-react'
-import { Button } from '@/components/ui/Button'
+import { Button } from '@/components/ui/button'
 import { useUiStore } from '@/stores/uiStore'
 
 export function TopBar(): ReactElement {
