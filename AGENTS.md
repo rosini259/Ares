@@ -89,6 +89,16 @@ These rules are non-negotiable — any code that violates them is wrong and must
 5. **Multi-entity invalidation:** if a mutation affects more than one entity (e.g., `renewClientPackage` touches both `Client` and `ClientPackage`; `checkAndArchiveExpiredPackages` touches packages, clients, and toasts), invalidate every affected query key, not just the primary one.
 6. **Ambiguous query keys:** if the correct query keys to invalidate for a mutation are ambiguous, stop and ask the user — never guess.
 
+### Business Logic vs. UI Logic Separation
+
+Business logic and UI logic must never mix. The layering is fixed:
+
+1. **Business/domain logic lives in `src/data/*.ts`** — all rules and mutations (e.g., the 3-version cap, auto-archive on expiry, `renewClientPackage`), returning typed results. Pure non-UI logic that isn't data access (e.g., `features/clients/clientSort.ts`) lives in its own module, never inside a component.
+2. **Validation is boundary-only** — Zod schemas in `src/lib/validation/`, applied before input touches any data-access function.
+3. **Hooks orchestrate, they don't implement business rules** — `features/*/hooks/*.ts` only wire data-access functions into TanStack Query (`useQuery`/`useMutation`) and handle key invalidation.
+4. **Components are presentational** — they receive typed data and callbacks, render state, and surface errors. A component must not contain business rules, call `data/*.ts` functions directly, or reach into the store for server data.
+5. **The only allowed UI-side mapping** is translating a `data/*.ts` typed result (e.g., `{ success: false, reason: 'version_cap_reached' }`) into a toast/UI state — that is UI adaptation of a business outcome, not business logic. Keep that mapping inline and trivial; if it grows, extract a hook or pure function rather than a blob of logic in the JSX.
+
 ### Performance
 
 - Do not reach for `React.memo`, `useMemo`, or `useCallback` by default. Add them only when there's a concrete, identifiable re-render or computation cost — premature memoization adds complexity without proven benefit and works against "self-documenting, simple code."
@@ -111,6 +121,7 @@ These rules are non-negotiable — any code that violates them is wrong and must
 - **No placeholders, ever.** Never write `// TODO: implement later`, `... rest of code`, or any stub standing in for real logic. If something is genuinely out of scope for the current task, say so in your response to the user and leave it out entirely — don't leave a marker in the code.
 - **Auto-fix after every edit:** run the linter and formatter automatically after each change, before presenting it as done. Don't wait for the user to notice a lint failure.
 - **Commits:** follow **Conventional Commits** (`feat:`, `fix:`, `chore:`, `refactor:`, `test:`) per `SPEC.md` §1's Gitflow rule. One logical change per commit.
+- **Feature branches, always:** Never commit work directly to `develop` (or `main`). Before starting any task that produces commits, create a `feature/<milestone-slug>` (or `hotfix/*` for urgent main-branch fixes) branch off `develop`, make all commits there, push the feature branch to `origin`, and only then merge it into `develop` (with `--no-ff`), then push `develop`. This is not optional — committing straight to `develop` and retroactively converting to a feature branch (as happened with milestone 3) is forbidden because it rewrites pushed history.
 - **Commit approval, always:** Never create a commit without first presenting the user the full list of proposed commits — each commit's message and its exact files — and receiving explicit approval to proceed. Show the grouped plan, wait for the go-ahead, then create the commits exactly as approved. If the user requests a single commit, one commit is fine; the approval requirement applies regardless of how many commits are planned.
 - **Review before push, always:** Never `git push`, merge a branch into `develop`/`main`, or create/merge a PR without first stopping and asking the user for explicit permission to push. After finishing a task locally, present the summary and the commands you intend to run (or the diff/branch), then wait for the user's go-ahead before pushing to any remote. Do not push pre-emptively even if a flow "looks complete."
 
