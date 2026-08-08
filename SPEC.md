@@ -80,9 +80,12 @@
 ### 3.2 Client Management
 
 - **Description:** Coach manually creates, views, searches, tags, archives, and reactivates clients.
-- **User Flow:** Coach clicks "Add Client" → enters name, contact info, intake notes, optional tags → client appears in list (active).
+- **User Flow:** Coach clicks "Add Client" → enters name, phone, email, intake notes, optional tags → client appears in list (active).
 - **Acceptance Criteria:**
-  - Client list supports search (name, contact, tags, plan titles, activity log text — see §3.9), pagination.
+  - Client list supports search (name, phone, email, tags, plan titles, activity log text — see §3.9), pagination, and tag filtering via toggle chips.
+  - Tag filtering is **AND semantics**: selecting multiple tags shows only clients carrying all selected tags. Tag chips include preset tags, tags in use by existing clients, and custom tags added during this session (Zustand `tagStore`), so a freshly created custom tag is immediately filterable.
+  - Client list sorts by **name** or **created date**, ascending/descending via column-header toggles (3-state cycle: asc → desc → off). Sorting applies client-side after filtering; the `getClients()` contract (§4.2) is unchanged.
+  - **Future (deferred from v1):** manual drag-and-drop client ordering (coach-controlled order). It requires a `sortOrder: number` field on `Client` (SPEC §4.1) plus a `reorderClients(orderedIds)` data-access function (SPEC §4.2) with an invalidating `useMutation`. v1 ships column sorting only.
   - Archiving (`isActive: false`) hides from active list but retains all data — happens either manually or automatically when a client's package expires.
   - Reactivating (manual or via package renewal) restores `isActive: true`.
   - Tags: small preset list (e.g., Weight Loss, Strength, Nutrition-only, VIP, New Client) + custom tags allowed.
@@ -214,7 +217,8 @@ interface Client {
   id: string
   coachId: string
   name: string
-  contactInfo: string
+  phone: string
+  email: string
   intakeNotes?: string
   isActive: boolean // false = archived (manual OR expiry-triggered — same state, no distinction)
   tags: string[] // preset + custom
@@ -419,7 +423,7 @@ getActivityLog(clientId: string): ActivityLogEntry[]
 
 // Global Search
 searchAll(coachId: string, query: string): { clients: Client[]; plans: Plan[]; notes: ActivityLogEntry[] }
-  // matches: client name, contact info, tags, plan titles, activity log text
+  // matches: client name, phone, email, tags, plan titles, activity log text
 ```
 
 ---
@@ -565,8 +569,8 @@ Mocked subscription tiers/packages, auto-archive/reactivate on expiry/renewal, t
 **Milestone 8 — Settings & Coach Profile**
 Coach profile (photo, bio), settings page (profile edit, toast preferences, mocked tier display).
 
-**Milestone 9 — Polish & Accessibility Pass**
-Full WCAG 2.1 AA audit, empty/loading states verified everywhere, animation polish (Framer Motion `LazyMotion` review), bundle-size check on all dependencies.
+**Milestone 9 — Refactor, Performance & Accessibility Pass**
+Full WCAG 2.1 AA audit, empty/loading states verified everywhere, animation polish (Framer Motion `LazyMotion` review), bundle-size check on all dependencies, and a **code-health/refactor pass**: extract every inline `className` carrying more than ~20 Tailwind utility tokens into a named `@apply` component class in `src/styles/globals.css` (`@layer components`), then re-audit DRY (shared UI primitives like the interactive base shared by `Button`/`Badge`) and the AGENTS.md §3–4 performance rules (memoization only where a concrete re-render cost is proven).
 
 Each milestone is broken into smaller tasks at implementation time, following the task template: **Objective → (lightweight) RADIO reference to relevant decisions above → Implementation Plan → Review checklist → Approval before code generation.**
 
