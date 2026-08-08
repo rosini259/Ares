@@ -4,6 +4,7 @@ import { useEffect } from 'react'
 import { Sidebar } from '@/components/layout/Sidebar'
 import { TopBar } from '@/components/layout/TopBar'
 import { ToastHost } from '@/features/notifications/components/ToastHost'
+import { ActionToastHost } from '@/components/ui/ActionToastHost'
 import { useUiStore } from '@/stores/uiStore'
 
 function RootLayout(): ReactElement {
@@ -23,6 +24,7 @@ function RootLayout(): ReactElement {
         </main>
       </div>
       <ToastHost />
+      <ActionToastHost />
     </div>
   )
 }
