@@ -28,8 +28,14 @@ describe('getClients', () => {
     expect(clients[0]?.name).toBe('Aya Mansour')
   })
 
-  it('matches clients by contact info', () => {
+  it('matches clients by phone', () => {
     const { clients } = getClients('+201000000006')
+    expect(clients).toHaveLength(1)
+    expect(clients[0]?.name).toBe('Tarek Zaki')
+  })
+
+  it('matches clients by email', () => {
+    const { clients } = getClients('tarek@example.test')
     expect(clients).toHaveLength(1)
     expect(clients[0]?.name).toBe('Tarek Zaki')
   })
@@ -81,7 +87,8 @@ describe('createClient', () => {
   it('creates an active client with the current coach', () => {
     const client = createClient({
       name: 'Nadine Adel',
-      contactInfo: '+201000000009',
+      phone: '+201000000009',
+      email: 'nadine@example.test',
       intakeNotes: 'Beginner',
       tags: ['New Client'],
     })

@@ -12,7 +12,8 @@ export interface Client {
   id: string
   coachId: string
   name: string
-  contactInfo: string
+  phone: string
+  email: string
   intakeNotes?: string
   isActive: boolean
   tags: string[]
