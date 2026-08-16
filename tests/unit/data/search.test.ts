@@ -23,8 +23,8 @@ describe('searchAll', () => {
   })
 
   it('matches activity log text', () => {
-    const results = searchAll(ids['coach-1'], 'edited')
-    expect(results.notes.map((n) => n.description)).toContain('Workout plan edited v2 → v3')
+    const results = searchAll(ids['coach-1'], 'Workout')
+    expect(results.notes.map((n) => n.description)).toContain('Workout plan updated')
   })
 
   it('returns empty results for a blank query', () => {

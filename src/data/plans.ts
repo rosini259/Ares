@@ -1,14 +1,9 @@
 import { createId, getDatabase } from './fixtures'
-import type { CheckInFrequency, Plan, PlanContent, PlanType, PlanVersion } from './types'
+import { normalizeOptionalString } from '@/lib/utils'
+import type { ActionResult, CheckInFrequency, Plan, PlanContent, PlanType, Result } from './types'
 
 function getPlanById(planId: string): Plan | null {
   return getDatabase().plans.find((plan) => plan.id === planId) ?? null
-}
-
-function getVersionsForPlan(planId: string): PlanVersion[] {
-  return getDatabase()
-    .planVersions.filter((version) => version.planId === planId)
-    .sort((a, b) => a.versionNumber - b.versionNumber)
 }
 
 export function getPlanTemplates(coachId: string): Plan[] {
@@ -19,6 +14,9 @@ export function createPlanTemplate(
   coachId: string,
   type: PlanType,
   title: string,
+  subType: string | null,
+  subSubType: string | null,
+  tags: string[],
   content: PlanContent,
 ): Plan {
   const database = getDatabase()
@@ -28,34 +26,38 @@ export function createPlanTemplate(
     clientId: null,
     type,
     title,
+    subType: normalizeOptionalString(subType),
+    subSubType: normalizeOptionalString(subSubType),
+    tags,
     checkpointDate: null,
     checkInFrequency: null,
     isActive: false,
+    content: structuredClone(content),
     createdAt: new Date().toISOString(),
   }
   database.plans.push(template)
-  const version: PlanVersion = {
-    id: createId(),
-    planId: template.id,
-    versionNumber: 1,
-    content: structuredClone(content),
-    createdAt: template.createdAt,
-  }
-  database.planVersions.push(version)
   return template
 }
 
-export function editPlanTemplate(planId: string, content: PlanContent): Plan {
-  const template = getPlanById(planId)
-  if (!template || template.clientId !== null) {
-    throw new Error(`Template ${planId} not found`)
+export function updatePlan(
+  planId: string,
+  title: string,
+  subType: string | null,
+  subSubType: string | null,
+  tags: string[],
+  content: PlanContent,
+): Result<Plan, 'plan_not_found'> {
+  const plan = getPlanById(planId)
+  if (!plan) {
+    return { success: false, reason: 'plan_not_found' }
   }
-  const latestVersion = getVersionsForPlan(planId).at(-1)
-  if (!latestVersion) {
-    throw new Error(`Template ${planId} has no versions`)
-  }
-  latestVersion.content = structuredClone(content)
-  return template
+  plan.title = title
+  plan.subType = normalizeOptionalString(subType)
+  plan.subSubType = normalizeOptionalString(subSubType)
+  plan.tags = tags
+  plan.content = structuredClone(content)
+  plan.isActive = true
+  return { success: true, data: plan }
 }
 
 export function assignPlanToClient(
@@ -63,15 +65,11 @@ export function assignPlanToClient(
   clientId: string,
   checkpointDate: string,
   checkInFrequency: CheckInFrequency,
-): Plan {
+): Result<Plan, 'template_not_found'> {
   const database = getDatabase()
   const template = getPlanById(planId)
   if (!template || template.clientId !== null) {
-    throw new Error(`Template ${planId} not found`)
-  }
-  const latestTemplateVersion = getVersionsForPlan(planId).at(-1)
-  if (!latestTemplateVersion) {
-    throw new Error(`Template ${planId} has no content to assign`)
+    return { success: false, reason: 'template_not_found' }
   }
 
   const assignedPlan: Plan = {
@@ -80,9 +78,13 @@ export function assignPlanToClient(
     clientId,
     type: template.type,
     title: template.title,
+    subType: template.subType,
+    subSubType: template.subSubType,
+    tags: template.tags,
     checkpointDate,
     checkInFrequency,
     isActive: true,
+    content: structuredClone(template.content),
     createdAt: new Date().toISOString(),
   }
   database.plans.push(assignedPlan)
@@ -98,63 +100,19 @@ export function assignPlanToClient(
     }
   }
 
-  database.planVersions.push({
-    id: createId(),
-    planId: assignedPlan.id,
-    versionNumber: 1,
-    content: structuredClone(latestTemplateVersion.content),
-    createdAt: assignedPlan.createdAt,
-  })
-
-  return assignedPlan
+  return { success: true, data: assignedPlan }
 }
 
 export function getPlansForClient(clientId: string): Plan[] {
   return getDatabase().plans.filter((plan) => plan.clientId === clientId)
 }
 
-export function getPlanVersions(planId: string): PlanVersion[] {
-  return getVersionsForPlan(planId)
-}
-
-export function saveNewPlanVersion(
-  planId: string,
-  content: PlanContent,
-): { success: true; version: PlanVersion } | { success: false; reason: 'version_cap_reached' } {
+export function deletePlan(planId: string): ActionResult<'plan_not_found'> {
+  const database = getDatabase()
   const plan = getPlanById(planId)
   if (!plan) {
-    throw new Error(`Plan ${planId} not found`)
+    return { success: false, reason: 'plan_not_found' }
   }
-  const versions = getVersionsForPlan(planId)
-  const latestVersionNumber = versions.at(-1)?.versionNumber ?? 0
-  if (latestVersionNumber >= 3) {
-    return { success: false, reason: 'version_cap_reached' }
-  }
-
-  const version: PlanVersion = {
-    id: createId(),
-    planId,
-    versionNumber: latestVersionNumber + 1,
-    content: structuredClone(content),
-    createdAt: new Date().toISOString(),
-  }
-  getDatabase().planVersions.push(version)
-  plan.isActive = true
-  return { success: true, version }
-}
-
-export function deletePlanVersion(
-  versionId: string,
-): { success: true } | { success: false; reason: 'last_version' } {
-  const database = getDatabase()
-  const version = database.planVersions.find((v) => v.id === versionId)
-  if (!version) {
-    throw new Error(`Version ${versionId} not found`)
-  }
-  const planVersionCount = database.planVersions.filter((v) => v.planId === version.planId).length
-  if (planVersionCount <= 1) {
-    return { success: false, reason: 'last_version' }
-  }
-  database.planVersions = database.planVersions.filter((v) => v.id !== versionId)
+  database.plans = database.plans.filter((existing) => existing.id !== planId)
   return { success: true }
 }

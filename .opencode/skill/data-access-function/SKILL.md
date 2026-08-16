@@ -24,15 +24,19 @@ Per the project's confirmed decision (`SPEC.md` §1 note on Mock Data Strategy):
 
 ## Step 3 — Mutations return typed results, not exceptions
 
-Follow the existing pattern (`saveNewPlanVersion` is the reference example): expected failure cases are a discriminated union, not a thrown error.
+Follow the existing pattern (`updatePlan` is the reference example): expected failure cases are a discriminated union, not a thrown error.
 
 ```typescript
-function saveNewPlanVersion(
+function updatePlan(
   planId: string,
+  title: string,
+  subType: string | null,
+  subSubType: string | null,
+  tags: string[],
   content: PlanContent,
-): { success: true; version: PlanVersion } | { success: false; reason: 'version_cap_reached' } {
-  // guard clause: check the cap first, return the failure case immediately
-  // then perform the mutation and return the success case
+): { success: true; data: Plan } | { success: false; reason: 'plan_not_found' } {
+  // guard clause: return the failure case immediately when the plan is missing
+  // then mutate the plan in place and return the success case
 }
 ```
 

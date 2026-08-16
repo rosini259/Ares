@@ -30,7 +30,7 @@ describe('<ComponentOrFunctionName>', () => {
 
 Rules:
 
-- Test names describe **behavior**, not implementation ("shows an error toast when the version cap is reached", not "calls saveNewPlanVersion").
+- Test names describe **behavior**, not implementation ("shows an error toast when a plan no longer exists", not "calls updatePlan").
 - Query elements the way a user would: `getByRole`, `getByLabelText`, `getByText` — avoid `getByTestId` unless there's genuinely no accessible way to select the element (and if that's the case, it may indicate an accessibility gap worth flagging).
 - For data-access functions, test against the same fixture data structure defined in `data/fixtures/` — do not invent parallel test-only fixtures unless a specific edge case requires data the standard fixtures don't cover.
 - Every required component state (loading/empty/error/populated — see `component-generator` skill) gets its own test case, not one combined test.

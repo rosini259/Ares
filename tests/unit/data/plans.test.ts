@@ -1,14 +1,12 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { ids, resetDatabase } from '@/data/fixtures'
+import { getDatabase, ids, resetDatabase } from '@/data/fixtures'
 import {
   assignPlanToClient,
   createPlanTemplate,
-  deletePlanVersion,
-  editPlanTemplate,
+  deletePlan,
   getPlanTemplates,
-  getPlanVersions,
   getPlansForClient,
-  saveNewPlanVersion,
+  updatePlan,
 } from '@/data/plans'
 
 describe('getPlanTemplates', () => {
@@ -28,33 +26,80 @@ describe('createPlanTemplate', () => {
     resetDatabase()
   })
 
-  it('creates a template with a first version', () => {
-    const template = createPlanTemplate(ids['coach-1'], 'workout', 'PPL Split', {
-      exercises: [{ name: 'Squat', targetSets: 4, targetReps: 8 }],
-    })
+  it('creates an unassigned template carrying its content', () => {
+    const template = createPlanTemplate(
+      ids['coach-1'],
+      'workout',
+      'PPL Split',
+      'ppl',
+      'push',
+      ['High-Protein'],
+      {
+        exercises: [{ name: 'Squat', targetSets: 4, targetReps: 8 }],
+      },
+    )
     expect(template.clientId).toBeNull()
     expect(template.isActive).toBe(false)
-    const versions = getPlanVersions(template.id)
-    expect(versions).toHaveLength(1)
-    expect(versions[0]?.versionNumber).toBe(1)
+    expect(template.subType).toBe('ppl')
+    expect(template.subSubType).toBe('push')
+    expect(template.tags).toEqual(['High-Protein'])
+    expect(template.content).toEqual({
+      exercises: [{ name: 'Squat', targetSets: 4, targetReps: 8 }],
+    })
   })
 })
 
-describe('editPlanTemplate', () => {
+describe('updatePlan', () => {
   beforeEach(() => {
     resetDatabase()
   })
 
-  it('updates the template content in place', () => {
+  it('updates the plan content in place', () => {
     const template = getPlanTemplates(ids['coach-1'])[0]
-    editPlanTemplate(template!.id, {
+    const result = updatePlan(template!.id, 'New title', null, null, [], {
       exercises: [{ name: 'Deadlift', targetSets: 5, targetReps: 5 }],
     })
-    const versions = getPlanVersions(template!.id)
-    expect(versions).toHaveLength(1)
-    expect(versions[0]?.content).toEqual({
-      exercises: [{ name: 'Deadlift', targetSets: 5, targetReps: 5 }],
+    expect(result.success).toBe(true)
+    if (result.success) {
+      expect(result.data.title).toBe('New title')
+      expect(result.data.content).toEqual({
+        exercises: [{ name: 'Deadlift', targetSets: 5, targetReps: 5 }],
+      })
+    }
+  })
+
+  it('updates title, subType, subSubType and tags', () => {
+    const template = getPlanTemplates(ids['coach-1'])[0]
+    const result = updatePlan(template!.id, 'Renamed', 'ppl', 'legs', ['VIP'], {
+      exercises: [{ name: 'Squat', targetSets: 4, targetReps: 8 }],
     })
+    expect(result.success).toBe(true)
+    if (result.success) {
+      expect(result.data.title).toBe('Renamed')
+      expect(result.data.subType).toBe('ppl')
+      expect(result.data.subSubType).toBe('legs')
+      expect(result.data.tags).toEqual(['VIP'])
+    }
+  })
+
+  it('marks the plan active on update', () => {
+    const result = updatePlan(ids['plan-1'], 'Full Body Foundation', null, null, [], {
+      exercises: [{ name: 'Squat', targetSets: 5, targetReps: 5 }],
+    })
+    expect(result.success).toBe(true)
+    if (result.success) {
+      expect(result.data.isActive).toBe(true)
+    }
+  })
+
+  it('returns a typed failure when the plan is missing', () => {
+    const result = updatePlan('missing-plan', 'X', null, null, [], {
+      exercises: [{ name: 'Squat', targetSets: 4, targetReps: 8 }],
+    })
+    expect(result.success).toBe(false)
+    if (!result.success) {
+      expect(result.reason).toBe('plan_not_found')
+    }
   })
 })
 
@@ -65,24 +110,43 @@ describe('assignPlanToClient', () => {
 
   it('copies template content into a new assigned plan', () => {
     const template = getPlanTemplates(ids['coach-1']).find((t) => t.type === 'workout')
-    const assigned = assignPlanToClient(
+    const result = assignPlanToClient(
       template!.id,
       ids['client-8'],
       '2026-12-01T00:00:00.000Z',
       'weekly',
     )
+    expect(result.success).toBe(true)
+    if (!result.success) {
+      return
+    }
+    const assigned = result.data
     expect(assigned.clientId).toBe(ids['client-8'])
     expect(assigned.checkpointDate).toBe('2026-12-01T00:00:00.000Z')
     expect(assigned.checkInFrequency).toBe('weekly')
     expect(assigned.isActive).toBe(true)
-    expect(getPlanVersions(assigned.id)).toHaveLength(1)
+    expect(assigned.content).toEqual(template!.content)
+    expect(assigned.subSubType).toBe(template!.subSubType)
   })
 
   it('does not modify the original template', () => {
     const template = getPlanTemplates(ids['coach-1']).find((t) => t.type === 'workout')
-    const originalVersions = getPlanVersions(template!.id)
+    const originalContent = structuredClone(template!.content)
     assignPlanToClient(template!.id, ids['client-8'], '2026-12-01T00:00:00.000Z', 'weekly')
-    expect(getPlanVersions(template!.id)).toEqual(originalVersions)
+    expect(template!.content).toEqual(originalContent)
+  })
+
+  it('returns a typed failure when the template is missing', () => {
+    const result = assignPlanToClient(
+      'missing-template',
+      ids['client-1'],
+      '2026-12-01T00:00:00.000Z',
+      'weekly',
+    )
+    expect(result.success).toBe(false)
+    if (!result.success) {
+      expect(result.reason).toBe('template_not_found')
+    }
   })
 
   it('keeps a single active plan per client and type', () => {
@@ -93,51 +157,38 @@ describe('assignPlanToClient', () => {
   })
 })
 
-describe('saveNewPlanVersion', () => {
+describe('deletePlan', () => {
   beforeEach(() => {
     resetDatabase()
   })
 
-  it('adds a new version with the next number', () => {
-    const result = saveNewPlanVersion(ids['plan-1'], {
-      exercises: [{ name: 'Squat', targetSets: 5, targetReps: 5 }],
-    })
+  it('deletes a template without touching assigned client plans', () => {
+    const template = getPlanTemplates(ids['coach-1']).find((t) => t.type === 'workout')
+    const result = deletePlan(template!.id)
     expect(result.success).toBe(true)
-    if (result.success) {
-      expect(result.version.versionNumber).toBe(2)
-      expect(getPlanVersions(ids['plan-1'])).toHaveLength(2)
-    }
+    expect(getPlanTemplates(ids['coach-1']).some((t) => t.id === template!.id)).toBe(false)
+    expect(getDatabase().plans.some((p) => p.id === template!.id)).toBe(false)
+    expect(getPlansForClient(ids['client-1']).some((p) => p.title === 'Full Body Foundation')).toBe(
+      true,
+    )
   })
 
-  it('fails when the 3-version cap is reached', () => {
-    const result = saveNewPlanVersion(ids['plan-3'], {
-      exercises: [{ name: 'Squat', targetSets: 4, targetReps: 6 }],
-    })
+  it('deletes an assigned plan but keeps its check-ins', () => {
+    const result = deletePlan(ids['plan-1'])
+    expect(result.success).toBe(true)
+    expect(getPlansForClient(ids['client-1']).some((p) => p.id === ids['plan-1'])).toBe(false)
+    expect(getDatabase().plans.some((p) => p.id === ids['plan-1'])).toBe(false)
+    const checkIns = getDatabase().checkIns.filter(
+      (checkIn) => checkIn.clientId === ids['client-1'] && checkIn.planId === ids['plan-1'],
+    )
+    expect(checkIns.length).toBeGreaterThan(0)
+  })
+
+  it('fails with a typed result when the plan is missing', () => {
+    const result = deletePlan('missing-plan')
     expect(result.success).toBe(false)
     if (!result.success) {
-      expect(result.reason).toBe('version_cap_reached')
-    }
-    expect(getPlanVersions(ids['plan-3'])).toHaveLength(3)
-  })
-})
-
-describe('deletePlanVersion', () => {
-  beforeEach(() => {
-    resetDatabase()
-  })
-
-  it('deletes a non-last version', () => {
-    deletePlanVersion(ids['version-plan-3-1'])
-    const remaining = getPlanVersions(ids['plan-3'])
-    expect(remaining).toHaveLength(2)
-    expect(remaining.every((v) => v.id !== ids['version-plan-3-1'])).toBe(true)
-  })
-
-  it('fails with a typed result when deleting the last version', () => {
-    const result = deletePlanVersion(ids['version-plan-1-1'])
-    expect(result.success).toBe(false)
-    if (!result.success) {
-      expect(result.reason).toBe('last_version')
+      expect(result.reason).toBe('plan_not_found')
     }
   })
 })

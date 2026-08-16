@@ -30,6 +30,7 @@
 | Client/UI state | **Zustand** (not Redux — overkill for this scale)                                                                                                                                                 |
 | Forms           | **React Hook Form** + **Zod** validation                                                                                                                                                          |
 | Animation       | **Framer Motion**, using `LazyMotion` + `domAnimation` (default) / `domMax` (only where strictly needed) to minimize bundle size                                                                  |
+| Drag & drop     | **@dnd-kit** (`@dnd-kit/core` + `@dnd-kit/sortable`) — accessible (keyboard) reordering for exercise/meal lists                                                                                   |
 | Icons           | **lucide-react**                                                                                                                                                                                  |
 | Charts          | **Recharts** (for measurement/progress charts)                                                                                                                                                    |
 | Auth (v1)       | **Supabase Auth only** — single coach account, no team/agency roles                                                                                                                               |
@@ -51,7 +52,7 @@
 - WebAssembly and strict TDD by default — **not rejected outright**; see §Experimental Techniques
 
 > **Note on Mock Data Strategy (deliberate deviation from a generic "mock API" pattern):**
-> This project does **not** simulate real HTTP REST endpoints for its mock data (no MSW, no fake network layer, no request/response JSON contracts over HTTP). Instead, v1 uses a **direct data-access layer**: a set of plain TypeScript functions (e.g., `getClients()`, `saveNewPlanVersion()`) that operate on in-memory/local fixture data and return typed objects/Promises directly — no network simulation involved. This was a deliberate, explicit decision (not an oversight) to keep v1 simple. These function signatures are designed to be **drop-in replaceable** with real Supabase calls in v2 — same names, same shapes, different internals. Do not introduce a mock REST/HTTP layer unless this decision is explicitly revisited.
+> This project does **not** simulate real HTTP REST endpoints for its mock data (no MSW, no fake network layer, no request/response JSON contracts over HTTP). Instead, v1 uses a **direct data-access layer**: a set of plain TypeScript functions (e.g., `getClients()`, `updatePlan()`) that operate on in-memory/local fixture data and return typed objects/Promises directly — no network simulation involved. This was a deliberate, explicit decision (not an oversight) to keep v1 simple. These function signatures are designed to be **drop-in replaceable** with real Supabase calls in v2 — same names, same shapes, different internals. Do not introduce a mock REST/HTTP layer unless this decision is explicitly revisited.
 
 > **Note on Experimental Techniques (WebAssembly, strict TDD):**
 > Neither is used by default. However, if during implementation a specific task appears to have real, measurable justification for either (e.g., a genuinely CPU-heavy computation for WASM, or a task where writing tests first would meaningfully reduce risk for TDD), **flag it to the user and ask before proceeding** — don't default to using them, but don't silently rule them out either.
@@ -92,7 +93,7 @@
 
 ### 3.3 Client Page (Anchor Screen)
 
-- **Description:** The primary screen per client — not a generic dashboard. Contains: Plans (with versions), Check-ins, Progress Photos, Body Measurements, Compliance Rate — all scoped to that one client.
+- **Description:** The primary screen per client — not a generic dashboard. Contains: Plans, Check-ins, Progress Photos, Body Measurements, Compliance Rate — all scoped to that one client.
 - **Acceptance Criteria:** All of the above sections are reachable from one client detail view without further top-level navigation.
 - **Access & security (Client Page only, coach dashboard):**
   - The `$clientId` route param is validated as a **UUID** at the route boundary; a non-UUID id renders the not-found state (no query attempt).
@@ -107,15 +108,23 @@
 - **Acceptance Criteria:**
   - Assignment is a **copy**, not a live link: editing the original template afterward does **not** affect any already-assigned client's plan.
   - Each client can have up to 3 plan _types_ concurrently (Workout, Nutrition, Cardio), each independent.
+  - Every plan carries a **plan type (subType), optional sub-type (subSubType, workout-only), and tags**, chosen from per-type preset lists:
+    - Workout plan types: `full body`, `upper & lower`, `ppl`, `ulppl`, `arnold`, `pro split`. Each workout plan type maps to a set of sub-types (e.g. `ppl` → push/pull/legs, `pro split` → chest/back/bior tri/shoulder/legs); `full body` has no sub-types. Every workout plan type also offers a free-text `other` option.
+    - Nutrition plan types (goal): `deficit`, `maintain`, `surplus`; nutrition tags (style): `Intermittent Fasting`, `Vegetarian`, `Vegan`, `High-Protein`, `Low-Carb`, `Low-Fat`, `Keto`.
+    - Cardio plan types: `LISS`, `MISS`, `HIIT`, `Fartlek Training`, `Circuit Training`.
+    - `subType: string | null` (single pick, labeled "Plan type" for workout/cardio and "Goal" for nutrition) + `subSubType: string | null` (workout-only) + `tags: string[]` (multi) live on `Plan` (§4.1) and are copied to the client's plan on assignment.
+  - Workout exercises carry detailed prescription fields: **rest interval (seconds), intensity (all of RPE / RIR / % of 1RM may be set simultaneously, each optional), and rep tempo**, in addition to name/sets/reps/notes (§4.1).
+  - Exercise (and meal) ordering is **coach-controlled via accessible drag-and-drop** (@dnd-kit, keyboard supported); order is preserved as authored.
+  - Nutrition plans are **meal-based**: the coach splits targets into meals, each with its own food items and per-meal macros (protein/carbs/fat/kcal). The form **blocks saving when the sum of all meals' calories/macros does not match the plan targets** (per-macro mismatch messages) — it does not auto-adjust targets.
 
-### 3.5 Plans (Assigned) & Versioning
+### 3.5 Plans (Assigned) & Editing
 
 - **Description:** Each assigned plan has an estimated checkpoint date. At checkpoint, coach reviews and chooses to continue or edit.
 - **Acceptance Criteria:**
-  - Editing saves a new version; the newest version becomes the active/default plan for that type.
-  - Max **3 versions per plan type per client**. A 4th attempted edit does **not** auto-delete anything — instead shows an error toast telling the coach to delete/edit an existing version, or (future) upgrade their subscription tier.
+  - Editing saves the changes **in place**, overwriting the plan's `content`, title, and sub-type/tags. The edited plan remains the same single record — no versioning. An edit (creating a new plan or editing a template) always marks the plan `isActive: true`.
+  - Editing an assigned plan can **rename it and change its plan type / sub-type / tags** — the edit dialog mirrors the Plan Builder editor; saving persists the meta and content on the `Plan` itself.
   - Each plan type is reviewed/edited fully independently of the others (no shared schedule).
-  - **Future roadmap note:** the 3-version cap may increase for coaches on higher (mocked, then real) subscription tiers in v2/v3 — not implemented in v1, just noted for forward compatibility.
+  - **Future roadmap note (deferred, NOT in v1):** a **per-type template-count cap in the Plan Builder** (e.g., max 3 templates per type) is planned as a mocked-then-real subscription-tier gating feature (`starter` / `pro` / `elite`, §3.10) — the free tier limits how many _builder templates_ a coach can keep.
 
 ### 3.6 Check-ins
 
@@ -147,7 +156,7 @@
 ### 3.10 Subscriptions (Mocked, No Real Payments)
 
 - **Description:** Two independent-but-linked concepts:
-  1. **Coach's own subscription to Ares Coach App** — mocked tiers (`starter` / `pro` / `elite`), gates things like the plan-version cap (future).
+  1. **Coach's own subscription to Ares Coach App** — mocked tiers (`starter` / `pro` / `elite`), gates things like the Plan Builder template-count cap (future, see §3.5).
   2. **Client's paid package/subscription to the coach** — mocked, has an expiry date.
 - **Acceptance Criteria:**
   - When a client's package expires, the client is **automatically archived** (`isActive: false` on both `Client` and `ClientPackage`).
@@ -157,7 +166,7 @@
 ### 3.11 In-App Toasts & Notifications Page
 
 - **Description:** Coach-facing alerts only (no external notifications in v1).
-- **Types:** `plan_overdue`, `package_expired`, `version_cap_reached`.
+- **Types:** `plan_overdue`, `package_expired`.
 - **Acceptance Criteria:**
   - One message per issue with a **dynamically computed elapsed time** (e.g., "expired 3 days ago" — computed at render from a stored `triggerDate`, never a static day-count snapshot, never re-fires as a new message each day).
   - **Every toast automatically appears in a dedicated Notifications page immediately** — this is not conditional on dismissal.
@@ -175,7 +184,7 @@
 
 ### 3.14 Activity Log
 
-- **Description:** Per-client audit trail — what changed and when (e.g., "Workout plan edited v2 → v3").
+- **Description:** Per-client audit trail — what changed and when (e.g., "Workout plan updated").
 
 ### 3.15 Empty & Loading States
 
@@ -228,12 +237,16 @@ interface Client {
 interface Plan {
   id: string
   coachId: string
-  clientId: string | null // null = unassigned template (Plan Builder)
+  clientId: string | null // null = unassigned plan (Plan Builder template)
   type: 'workout' | 'nutrition' | 'cardio'
   title: string
+  subType: string | null // single pick from per-type presets (workout split, cardio type, or nutrition goal) — labeled "Plan type" for workout/cardio, "Goal" for nutrition
+  subSubType: string | null // workout-only: second-level pick within subType (e.g. ppl -> push/pull/legs); nullable; supports a free-text 'other'
+  tags: string[] // multi pick from per-type presets (e.g. nutrition style='Vegan')
   checkpointDate: string | null // set only once assigned
   checkInFrequency: 'daily' | 'weekly' | 'monthly' | null // set once assigned
   isActive: boolean // true = current default/live plan for this client+type
+  content: PlanContent // plan content lives ON the Plan — no separate versions. Edits overwrite this in place.
   createdAt: string
 }
 
@@ -243,22 +256,34 @@ type CheckInFrequency = 'daily' | 'weekly' | 'monthly'
 
 type PlanContent = WorkoutPlanContent | NutritionPlanContent | CardioPlanContent
 
-interface PlanVersion {
-  id: string
-  planId: string
-  versionNumber: number // 1-3, capped
-  content: PlanContent
-  createdAt: string
+interface WorkoutPlanContent {
+  exercises: {
+    name: string
+    targetSets: number
+    targetReps: number
+    restSeconds?: number // rest interval between sets
+    intensity?: {
+      rpe?: number // RPE scale
+      rir?: number // RIR scale
+      percentage1rm?: number // % of 1RM
+    } // all three may be present simultaneously; the whole object is optional
+    tempo?: string // rep tempo, e.g. '3-1-1' or '20X0'
+    notes?: string
+  }[]
 }
 
-interface WorkoutPlanContent {
-  exercises: { name: string; targetSets: number; targetReps: number; notes?: string }[]
+interface NutritionMeal {
+  name: string
+  items: string[] // e.g. '2 eggs', '200g chicken'
+  calories: number
+  macros: { protein: number; carbs: number; fat: number }
 }
 
 interface NutritionPlanContent {
   targetCalories: number
   targetMacros: { protein: number; carbs: number; fat: number }
   targetWater: number
+  meals: NutritionMeal[] // sum of all meals must equal targetCalories + targetMacros (validated, blocks save on mismatch)
   notes?: string
 }
 
@@ -348,14 +373,22 @@ interface ActivityLogEntry {
 interface Toast {
   id: string
   coachId: string
-  type: 'plan_overdue' | 'package_expired' | 'version_cap_reached'
+  type: 'plan_overdue' | 'package_expired'
   clientId: string
-  planType?: 'workout' | 'nutrition' | 'cardio' // needed for plan_overdue, version_cap_reached
+  planType?: 'workout' | 'nutrition' | 'cardio' // needed for plan_overdue
   message: string // static text — elapsed time computed at render, not baked in
   triggerDate: string // checkpoint date / expiry date — used to compute elapsed time dynamically
   dismissed: boolean
   createdAt: string
 }
+
+// Typed result wrappers — used by data-access functions whose expected failure cases
+// are business outcomes, never thrown exceptions (AGENTS.md §6). The result-shape
+// discriminates on `success`; on failure `reason` carries the machine-readable cause.
+type Result<T, E extends string = string> =
+  { success: true; data: T } | { success: false; reason: E }
+
+type ActionResult<E extends string = string> = { success: true } | { success: false; reason: E }
 ```
 
 ### 4.2 Data-Access Function Contract
@@ -370,27 +403,30 @@ getClientById(id: string): Client | null // scoped to the current coach — retu
 createClient(data: Omit<Client, 'id' | 'coachId' | 'isActive' | 'createdAt'>): Client
 archiveClient(id: string): void // sets isActive = false
 reactivateClient(id: string): void // sets isActive = true (manual)
-updateClientTags(clientId: string, tags: string[]): Client
+updateClientTags(clientId: string, tags: string[]): Result<Client, 'client_not_found'>
 getPresetTags(): string[]
 getAllTags(coachId: string): string[] // preset + coach's custom tags, for autocomplete
 
 // Plan Builder (templates)
 getPlanTemplates(coachId: string): Plan[]
-createPlanTemplate(coachId: string, type: Plan['type'], title: string, content: PlanContent): Plan
-editPlanTemplate(planId: string, content: PlanContent): Plan
-assignPlanToClient(planId: string, clientId: string, checkpointDate: string, checkInFrequency: Plan['checkInFrequency']): Plan
-  // Creates a NEW Plan (clientId set) + first PlanVersion, copying the template's content.
+createPlanTemplate(coachId: string, type: Plan['type'], title: string, subType: Plan['subType'], subSubType: Plan['subSubType'], tags: Plan['tags'], content: PlanContent): Plan
+updatePlan(planId: string, title: string, subType: Plan['subType'], subSubType: Plan['subSubType'], tags: Plan['tags'], content: PlanContent):
+  Result<Plan, 'plan_not_found'>
+  // Overwrites the plan's meta (title/subType/subSubType/tags) and content in place, and marks it isActive: true.
+  // Works for both unassigned templates and assigned plans — there are no versions.
+assignPlanToClient(planId: string, clientId: string, checkpointDate: string, checkInFrequency: Plan['checkInFrequency']):
+  Result<Plan, 'template_not_found'>
+  // Creates a NEW Plan (clientId set), copying the template's content, subType, subSubType, and tags.
   // Original template is untouched; future template edits do not affect assigned clients.
+getPlanSubTypePresets(type: Plan['type']): string[] // e.g. workout splits, cardio types, nutrition goals
+getPlanTagPresets(type: Plan['type']): string[] // e.g. nutrition diet styles
 
 // Plans (assigned/live)
 getPlansForClient(clientId: string): Plan[]
-getPlanVersions(planId: string): PlanVersion[]
-saveNewPlanVersion(planId: string, content: PlanContent):
-  | { success: true; version: PlanVersion }
-  | { success: false; reason: 'version_cap_reached' }
-deletePlanVersion(versionId: string):
-  | { success: true }
-  | { success: false; reason: 'last_version' } // deleting the only remaining version is rejected as a typed result, not thrown
+deletePlan(planId: string): ActionResult<'plan_not_found'>
+  // Deletes a plan. For a template (clientId null) this deletes only the template —
+  // assigned plans are copies and are unaffected. For an assigned plan, its check-ins are kept.
+  // Plan content lives in place on the Plan — no versions to delete.
 
 // Check-ins
 getCheckIns(clientId: string, planId?: string): CheckIn[]
@@ -405,9 +441,10 @@ getComplianceRate(clientId: string, planType: 'workout' | 'nutrition' | 'cardio'
   { completed: number; expected: number; rate: number }
 
 // Subscriptions (mocked)
-getCoachSubscription(coachId: string): Coach['subscriptionTier']
+getCoachSubscription(coachId: string): Result<Coach['subscriptionTier'], 'coach_not_found'>
 getClientPackage(clientId: string): ClientPackage
-renewClientPackage(clientId: string, newExpiryDate: string): { client: Client; package: ClientPackage }
+renewClientPackage(clientId: string, newExpiryDate: string):
+  Result<{ client: Client; package: ClientPackage }, 'client_not_found' | 'package_not_found'>
   // sets package.isActive = true AND client.isActive = true
 checkAndArchiveExpiredPackages(coachId: string): Client[]
   // finds expired packages -> sets package.isActive = false AND client.isActive = false
@@ -469,8 +506,9 @@ coach-saas/
 │   │   └── types.ts                  # §4.1 interfaces live here
 │   │
 │   ├── components/
-│   │   ├── ui/                        # shadcn/ui-based primitives: Button, Card, Input, Modal, Table, Skeleton, Badge, Toast
-│   │   └── layout/                    # Sidebar, SidebarDrawer (mobile nav dialog), TopBar, PageContainer
+│   │   ├── ui/                        # shadcn/ui-based primitives: Button, Card, Input, Modal, Table, Skeleton, Badge, Toast, Select, DatePicker
+│   │   ├── layout/                    # Sidebar, SidebarDrawer (mobile nav dialog), TopBar, PageContainer
+│   │   └── shared/                    # generic non-plan building blocks reused across features: SortableItem, TimeUnitInput
 │   │
 │   ├── stores/                        # Zustand — UI state only, not server data
 │   │   ├── uiStore.ts
@@ -478,6 +516,7 @@ coach-saas/
 │   │
 │   ├── lib/
 │   │   ├── pages.ts                    # PageKey union + PAGE_TITLES map (typed PageContainer titles, reused by the sidebar nav)
+│   │   ├── planPresets.ts              # per-type plan subType + tag preset lists (workout splits, nutrition goals/styles, cardio types)
 │   │   ├── queryClient.ts
 │   │   ├── queryKeys.ts                # single source of truth for every query key (see access rules below)
 │   │   ├── validation/                 # Zod schemas
@@ -523,7 +562,7 @@ coach-saas/
 ## 6. Design System (Summary — full detail in `docs/design-system/`)
 
 - **Palette:** Minimal black-and-white base (shadcn/Vercel style), defined as **CSS root variables** (`--background`, `--foreground`, `--surface`, `--border`, `--muted`, `--accent`, `--accent-foreground`) so re-theming later requires editing variable values only, never component code. Semantic colors (success/warning/destructive) kept desaturated.
-- **Dark mode:** In scope for v1, via a `.dark` class variable override — same variable names, different values.
+- **Dark mode:** In scope for v1, via a `.dark` class variable override — same variable names, different values. Native popups that cannot be themed (e.g., the OS-drawn date input calendar) are avoided in favor of themed shadcn/Radix components (Select, Popover-based DatePicker); scrollbars are themed via CSS tokens (`scrollbar-color`/`color-scheme`) so modal/select/menu scroll areas are dark-compatible.
 - **Typography:** Montserrat (headings/branding), Cabin (body/UI text) — chosen as a tested geometric/humanist pairing. Scale: 12/14/16/20/24/32px. Weights: Regular/Medium/Semibold only.
 - **Spacing:** 4px-based scale (4/8/12/16/24/32/48/64), matches Tailwind defaults.
 - **Icons:** lucide-react, 1.5px stroke, 20px default.
@@ -555,7 +594,7 @@ Root layout (`__root.tsx`), sidebar, full routing tree, dark/light mode toggle, 
 Clients list (table, search, pagination, tags), client creation form, archive/reactivate actions.
 
 **Milestone 4 — Plan Builder & Plans**
-Plan Builder page (template CRUD), assign-to-client flow (copy semantics), plan display + versioning UI on Client Page, version-cap error handling.
+Plan Builder page (template CRUD), assign-to-client flow (copy semantics), plan display + versioning UI on Client Page, plan rename/delete actions.
 
 **Milestone 5 — Check-ins & Logs**
 Check-in form with conditional workout/nutrition/cardio fields, check-in history view, cadence-aware review logic.
