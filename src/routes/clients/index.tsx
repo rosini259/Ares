@@ -7,13 +7,12 @@ import { ArchiveClientDialog } from '@/features/clients/components/ArchiveClient
 import { ClientPagination } from '@/features/clients/components/ClientPagination'
 import { ClientTable } from '@/features/clients/components/ClientTable'
 import { NewClientDialog } from '@/features/clients/components/NewClientDialog'
+import { ReactivateClientDialog } from '@/features/clients/components/ReactivateClientDialog'
 import { useAllTags } from '@/features/clients/hooks/useAllTags'
 import { useClients } from '@/features/clients/hooks/useClients'
-import { useReactivateClient } from '@/features/clients/hooks/useReactivateClient'
 import { useCoach } from '@/features/settings/hooks/useCoach'
 import type { Client } from '@/data/types'
 import type { ClientSort, ClientStatus } from '@/lib/queryKeys'
-import { useActionToastStore } from '@/stores/actionToastStore'
 import { useTagStore } from '@/stores/tagStore'
 import { cn } from '@/lib/utils'
 
@@ -33,6 +32,7 @@ function ClientsPage() {
   const [selectedTags, setSelectedTags] = useState<string[]>([])
   const [sort, setSort] = useState<ClientSort | null>(null)
   const [archiveTarget, setArchiveTarget] = useState<Client | null>(null)
+  const [reactivateTarget, setReactivateTarget] = useState<Client | null>(null)
 
   const { data: coach } = useCoach()
   const { data: allTags } = useAllTags(coach?.id ?? '')
@@ -47,9 +47,6 @@ function ClientsPage() {
     page,
     pageSize: PAGE_SIZE,
   })
-
-  const reactivateClient = useReactivateClient()
-  const push = useActionToastStore((s) => s.push)
 
   useEffect(() => {
     const timer = setTimeout(() => setDebouncedQuery(query), 250)
@@ -74,11 +71,6 @@ function ClientsPage() {
   function handleSortChange(next: ClientSort | null) {
     setSort(next)
     setPage(1)
-  }
-
-  function handleReactivate(client: Client) {
-    reactivateClient.mutate(client.id)
-    push(`${client.name} reactivated`)
   }
 
   const clients = data?.clients ?? []
@@ -142,10 +134,10 @@ function ClientsPage() {
         onSortChange={handleSortChange}
         onRetry={() => refetch()}
         onArchive={(client) => setArchiveTarget(client)}
-        onReactivate={handleReactivate}
+        onReactivate={setReactivateTarget}
       />
 
-      {availableTags.length > 0 ? (
+      {availableTags.length > 0 && (
         <div className="mb-4 flex flex-wrap items-center gap-2">
           <span className="text-muted-foreground text-sm font-medium">Tags</span>
           {availableTags.map((tag) => {
@@ -168,11 +160,12 @@ function ClientsPage() {
             )
           })}
         </div>
-      ) : null}
+      )}
 
       <ClientPagination page={page} totalPages={totalPages} onPageChange={setPage} />
 
       <ArchiveClientDialog client={archiveTarget} onClose={() => setArchiveTarget(null)} />
+      <ReactivateClientDialog client={reactivateTarget} onClose={() => setReactivateTarget(null)} />
     </PageContainer>
   )
 }
