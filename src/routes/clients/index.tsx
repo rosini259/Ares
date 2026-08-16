@@ -1,8 +1,9 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { useEffect, useState } from 'react'
-import { Search } from 'lucide-react'
+import { Search, X } from 'lucide-react'
 import { PageContainer } from '@/components/layout/PageContainer'
 import { Input } from '@/components/ui/input'
+import { Button } from '@/components/ui/button'
 import { ArchiveClientDialog } from '@/features/clients/components/ArchiveClientDialog'
 import { ClientPagination } from '@/features/clients/components/ClientPagination'
 import { ClientTable } from '@/features/clients/components/ClientTable'
@@ -98,8 +99,20 @@ function ClientsPage() {
             onChange={(event) => handleQueryChange(event.target.value)}
             placeholder="Search clients"
             aria-label="Search clients"
-            className="pl-9"
+            className="pr-8 pl-9"
           />
+          {query && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              className="text-muted-foreground hover:text-foreground absolute top-1/2 right-1 h-7 w-7 -translate-y-1/2"
+              onClick={() => handleQueryChange('')}
+              aria-label="Clear search"
+            >
+              <X className="h-4 w-4" aria-hidden="true" strokeWidth={1.5} />
+            </Button>
+          )}
         </div>
         <div
           role="group"

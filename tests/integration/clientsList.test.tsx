@@ -53,6 +53,19 @@ describe('Clients page', () => {
     })
   })
 
+  it('clears the search query via the clear button', async () => {
+    const user = userEvent.setup()
+    renderAt('/clients')
+    const search = await screen.findByRole('searchbox', { name: 'Search clients' })
+    await user.type(search, 'Omar')
+    expect(await screen.findByText('Omar Haddad', {}, { timeout: 2000 })).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Clear search' }))
+    await waitFor(() =>
+      expect(screen.queryByRole('button', { name: 'Clear search' })).not.toBeInTheDocument(),
+    )
+    expect(screen.getByText('Aya Mansour')).toBeInTheDocument()
+  })
+
   it('shows an empty message when nothing matches the search', async () => {
     const user = userEvent.setup()
     renderAt('/clients')

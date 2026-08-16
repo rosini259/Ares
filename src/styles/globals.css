@@ -131,6 +131,24 @@
     background-color: hsl(var(--muted-foreground));
   }
 
+  input[type='number'] {
+    appearance: none;
+    -moz-appearance: textfield;
+  }
+
+  input[type='number']::-webkit-outer-spin-button,
+  input[type='number']::-webkit-inner-spin-button {
+    margin: 0;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+
+  input[type='search']::-webkit-search-cancel-button,
+  input[type='search']::-webkit-search-decoration {
+    -webkit-appearance: none;
+    appearance: none;
+  }
+
   body {
     background-color: hsl(var(--background));
     color: hsl(var(--foreground));
