@@ -43,11 +43,11 @@ export function NewClientForm({
           aria-describedby={errors.name ? 'client-name-error' : undefined}
           {...register('name')}
         />
-        {errors.name ? (
+        {errors.name && (
           <p id="client-name-error" role="alert" className="text-destructive text-xs">
             {errors.name.message}
           </p>
-        ) : null}
+        )}
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -62,11 +62,11 @@ export function NewClientForm({
             aria-describedby={errors.phone ? 'client-phone-error' : undefined}
             {...register('phone')}
           />
-          {errors.phone ? (
+          {errors.phone && (
             <p id="client-phone-error" role="alert" className="text-destructive text-xs">
               {errors.phone.message}
             </p>
-          ) : null}
+          )}
         </div>
 
         <div className="grid gap-1.5">
@@ -79,11 +79,11 @@ export function NewClientForm({
             aria-describedby={errors.email ? 'client-email-error' : undefined}
             {...register('email')}
           />
-          {errors.email ? (
+          {errors.email && (
             <p id="client-email-error" role="alert" className="text-destructive text-xs">
               {errors.email.message}
             </p>
-          ) : null}
+          )}
         </div>
       </div>
 
@@ -107,16 +107,16 @@ export function NewClientForm({
         />
       </div>
 
-      {error ? (
+      {error && (
         <p role="alert" className="text-destructive text-sm">
           {error}
         </p>
-      ) : null}
+      )}
 
       <Button type="submit" disabled={isSubmitting}>
-        {isSubmitting ? (
+        {isSubmitting && (
           <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" strokeWidth={1.5} />
-        ) : null}
+        )}
         Create client
       </Button>
     </form>

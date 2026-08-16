@@ -124,9 +124,20 @@ describe('updateClientTags', () => {
   })
 
   it('replaces the tags of a client', () => {
-    const client = updateClientTags(ids['client-1'], ['VIP', 'Weight Loss'])
-    expect(client.tags).toEqual(['VIP', 'Weight Loss'])
+    const result = updateClientTags(ids['client-1'], ['VIP', 'Weight Loss'])
+    expect(result.success).toBe(true)
+    if (result.success) {
+      expect(result.data.tags).toEqual(['VIP', 'Weight Loss'])
+    }
     expect(getClientById(ids['client-1'])?.tags).toEqual(['VIP', 'Weight Loss'])
+  })
+
+  it('fails with a typed result when the client is missing', () => {
+    const result = updateClientTags('missing-client', ['VIP'])
+    expect(result.success).toBe(false)
+    if (!result.success) {
+      expect(result.reason).toBe('client_not_found')
+    }
   })
 })
 

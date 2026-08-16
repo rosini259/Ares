@@ -30,30 +30,44 @@ export interface Plan {
   clientId: string | null
   type: PlanType
   title: string
+  subType: string | null
+  subSubType: string | null
+  tags: string[]
   checkpointDate: string | null
   checkInFrequency: CheckInFrequency | null
   isActive: boolean
-  createdAt: string
-}
-
-export interface PlanVersion {
-  id: string
-  planId: string
-  versionNumber: number
   content: WorkoutPlanContent | NutritionPlanContent | CardioPlanContent
   createdAt: string
 }
 
 export type PlanContent = WorkoutPlanContent | NutritionPlanContent | CardioPlanContent
 
+export interface WorkoutExercise {
+  name: string
+  targetSets: number
+  targetReps: number
+  restSeconds?: number
+  intensity?: { rpe?: number; rir?: number; percentage1rm?: number }
+  tempo?: string
+  notes?: string
+}
+
 export interface WorkoutPlanContent {
-  exercises: { name: string; targetSets: number; targetReps: number; notes?: string }[]
+  exercises: WorkoutExercise[]
+}
+
+export interface NutritionMeal {
+  name: string
+  items: string[]
+  calories: number
+  macros: { protein: number; carbs: number; fat: number }
 }
 
 export interface NutritionPlanContent {
   targetCalories: number
   targetMacros: { protein: number; carbs: number; fat: number }
   targetWater: number
+  meals: NutritionMeal[]
   notes?: string
 }
 
@@ -139,7 +153,7 @@ export interface ActivityLogEntry {
   timestamp: string
 }
 
-export type ToastType = 'plan_overdue' | 'package_expired' | 'version_cap_reached'
+export type ToastType = 'plan_overdue' | 'package_expired'
 
 export interface Toast {
   id: string
@@ -152,3 +166,9 @@ export interface Toast {
   dismissed: boolean
   createdAt: string
 }
+
+export type Result<T, E extends string = string> =
+  { success: true; data: T } | { success: false; reason: E }
+
+export type ActionResult<E extends string = string> =
+  { success: true } | { success: false; reason: E }

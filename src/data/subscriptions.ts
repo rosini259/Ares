@@ -1,12 +1,14 @@
 import { getDatabase } from './fixtures'
-import type { Client, ClientPackage, Coach } from './types'
+import type { Client, ClientPackage, Coach, Result } from './types'
 
-export function getCoachSubscription(coachId: string): Coach['subscriptionTier'] {
+export function getCoachSubscription(
+  coachId: string,
+): Result<Coach['subscriptionTier'], 'coach_not_found'> {
   const coach = getDatabase().coaches.find((c) => c.id === coachId)
   if (!coach) {
-    throw new Error(`Coach ${coachId} not found`)
+    return { success: false, reason: 'coach_not_found' }
   }
-  return coach.subscriptionTier
+  return { success: true, data: coach.subscriptionTier }
 }
 
 export function getClientPackage(clientId: string): ClientPackage | null {
@@ -16,22 +18,22 @@ export function getClientPackage(clientId: string): ClientPackage | null {
 export function renewClientPackage(
   clientId: string,
   newExpiryDate: string,
-): { client: Client; package: ClientPackage } {
+): Result<{ client: Client; package: ClientPackage }, 'client_not_found' | 'package_not_found'> {
   const database = getDatabase()
   const client = database.clients.find((c) => c.id === clientId)
   const pkg = database.clientPackages.find((p) => p.clientId === clientId)
   if (!client) {
-    throw new Error(`Client ${clientId} not found`)
+    return { success: false, reason: 'client_not_found' }
   }
   if (!pkg) {
-    throw new Error(`Package for client ${clientId} not found`)
+    return { success: false, reason: 'package_not_found' }
   }
 
   pkg.expiryDate = newExpiryDate
   pkg.isActive = true
   client.isActive = true
 
-  return { client, package: pkg }
+  return { success: true, data: { client, package: pkg } }
 }
 
 export function checkAndArchiveExpiredPackages(coachId: string): Client[] {

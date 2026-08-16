@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { ids, resetDatabase } from '@/data/fixtures'
+import { getDatabase, ids, resetDatabase } from '@/data/fixtures'
 import {
   checkAndArchiveExpiredPackages,
   getClientPackage,
@@ -13,7 +13,19 @@ describe('getCoachSubscription', () => {
   })
 
   it('returns the seeded coach tier', () => {
-    expect(getCoachSubscription(ids['coach-1'])).toBe('pro')
+    const result = getCoachSubscription(ids['coach-1'])
+    expect(result.success).toBe(true)
+    if (result.success) {
+      expect(result.data).toBe('pro')
+    }
+  })
+
+  it('fails with a typed result when the coach is missing', () => {
+    const result = getCoachSubscription('missing-coach')
+    expect(result.success).toBe(false)
+    if (!result.success) {
+      expect(result.reason).toBe('coach_not_found')
+    }
   })
 })
 
@@ -41,15 +53,40 @@ describe('renewClientPackage', () => {
   it('renews the package and reactivates the client', () => {
     checkAndArchiveExpiredPackages(ids['coach-1'])
     const result = renewClientPackage(ids['client-4'], '2026-12-31T00:00:00.000Z')
-    expect(result.package.isActive).toBe(true)
-    expect(result.package.expiryDate).toBe('2026-12-31T00:00:00.000Z')
-    expect(result.client.isActive).toBe(true)
+    expect(result.success).toBe(true)
+    if (result.success) {
+      expect(result.data.package.isActive).toBe(true)
+      expect(result.data.package.expiryDate).toBe('2026-12-31T00:00:00.000Z')
+      expect(result.data.client.isActive).toBe(true)
+    }
   })
 
   it('keeps client and package active states in sync', () => {
     checkAndArchiveExpiredPackages(ids['coach-1'])
-    const { client, package: pkg } = renewClientPackage(ids['client-4'], '2026-12-31T00:00:00.000Z')
-    expect(client.isActive).toBe(pkg.isActive)
+    const result = renewClientPackage(ids['client-4'], '2026-12-31T00:00:00.000Z')
+    expect(result.success).toBe(true)
+    if (result.success) {
+      expect(result.data.client.isActive).toBe(result.data.package.isActive)
+    }
+  })
+
+  it('fails with a typed result when the client is missing', () => {
+    const result = renewClientPackage('missing-client', '2026-12-31T00:00:00.000Z')
+    expect(result.success).toBe(false)
+    if (!result.success) {
+      expect(result.reason).toBe('client_not_found')
+    }
+  })
+
+  it('fails with a typed result when the client has no package', () => {
+    getDatabase().clientPackages = getDatabase().clientPackages.filter(
+      (pkg) => pkg.clientId !== ids['client-1'],
+    )
+    const result = renewClientPackage(ids['client-1'], '2026-12-31T00:00:00.000Z')
+    expect(result.success).toBe(false)
+    if (!result.success) {
+      expect(result.reason).toBe('package_not_found')
+    }
   })
 })
 

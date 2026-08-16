@@ -72,9 +72,7 @@ export function TagPicker({ coachId, value, onChange }: TagPickerProps): ReactEl
           )
         })}
       </div>
-      {availableTags.length === 0 ? (
-        <p className="text-muted-foreground text-xs">No tags yet.</p>
-      ) : null}
+      {availableTags.length === 0 && <p className="text-muted-foreground text-xs">No tags yet.</p>}
       <div className="flex items-center gap-2">
         <Input
           value={customTag}

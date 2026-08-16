@@ -30,7 +30,6 @@ export const planKeys = {
   templates: (coachId?: string) => [...planKeys.all, 'template', coachId ?? ''] as const,
   forClient: (clientId: string) => [...planKeys.all, 'client', clientId] as const,
   detail: (planId: string) => [...planKeys.all, 'plan', planId] as const,
-  versions: (planId: string) => [...planKeys.detail(planId), 'versions'] as const,
 }
 
 export const checkInKeys = {

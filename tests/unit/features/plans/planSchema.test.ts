@@ -1,0 +1,202 @@
+import { describe, expect, it } from 'vitest'
+import {
+  assignPlanSchema,
+  cardioContentSchema,
+  nutritionContentSchema,
+  planTitleSchema,
+  workoutContentSchema,
+} from '@/lib/validation/plan'
+
+describe('planTitleSchema', () => {
+  it('accepts a non-blank title', () => {
+    expect(planTitleSchema.safeParse({ title: 'Full Body Foundation' }).success).toBe(true)
+  })
+
+  it('rejects a blank title', () => {
+    const result = planTitleSchema.safeParse({ title: '   ' })
+    expect(result.success).toBe(false)
+  })
+})
+
+describe('workoutContentSchema', () => {
+  it('accepts exercises with coerced numbers', () => {
+    const result = workoutContentSchema.safeParse({
+      exercises: [{ name: 'Squat', targetSets: '4', targetReps: '8' }],
+    })
+    expect(result.success).toBe(true)
+    if (result.success) {
+      expect(result.data.exercises[0].targetSets).toBe(4)
+      expect(result.data.exercises[0].targetReps).toBe(8)
+    }
+  })
+
+  it('rejects an empty exercise list', () => {
+    const result = workoutContentSchema.safeParse({ exercises: [] })
+    expect(result.success).toBe(false)
+  })
+
+  it('rejects a blank exercise name', () => {
+    const result = workoutContentSchema.safeParse({
+      exercises: [{ name: '', targetSets: 3, targetReps: 10 }],
+    })
+    expect(result.success).toBe(false)
+    if (!result.success) {
+      expect(result.error.issues.some((issue) => issue.path[0] === 'exercises')).toBe(true)
+    }
+  })
+
+  it('rejects zero sets', () => {
+    const result = workoutContentSchema.safeParse({
+      exercises: [{ name: 'Squat', targetSets: 0, targetReps: 10 }],
+    })
+    expect(result.success).toBe(false)
+  })
+})
+
+describe('nutritionContentSchema', () => {
+  it('accepts valid nutrition targets with matching meals', () => {
+    const result = nutritionContentSchema.safeParse({
+      targetCalories: 2000,
+      targetMacros: { protein: 150, carbs: 200, fat: 70 },
+      targetWater: 3,
+      meals: [
+        {
+          name: 'Breakfast',
+          items: ['2 eggs', '100g oats'],
+          calories: 1000,
+          macros: { protein: 75, carbs: 100, fat: 35 },
+        },
+        {
+          name: 'Dinner',
+          items: ['200g chicken', '150g rice'],
+          calories: 1000,
+          macros: { protein: 75, carbs: 100, fat: 35 },
+        },
+      ],
+    })
+    expect(result.success).toBe(true)
+  })
+
+  it('rejects meals that do not sum to the targets', () => {
+    const result = nutritionContentSchema.safeParse({
+      targetCalories: 2000,
+      targetMacros: { protein: 150, carbs: 200, fat: 70 },
+      targetWater: 3,
+      meals: [
+        {
+          name: 'Breakfast',
+          items: ['2 eggs'],
+          calories: 500,
+          macros: { protein: 30, carbs: 40, fat: 20 },
+        },
+      ],
+    })
+    expect(result.success).toBe(false)
+    if (!result.success) {
+      expect(result.error.issues.some((issue) => issue.path.includes('targetCalories'))).toBe(true)
+    }
+  })
+
+  it('rejects blank calories', () => {
+    const result = nutritionContentSchema.safeParse({
+      targetCalories: '',
+      targetMacros: { protein: 150, carbs: 200, fat: 70 },
+      targetWater: 3,
+      meals: [],
+    })
+    expect(result.success).toBe(false)
+  })
+})
+
+describe('cardioContentSchema', () => {
+  it('accepts rep-based and duration-based exercises', () => {
+    const result = cardioContentSchema.safeParse({
+      exercises: [
+        { name: 'Sprints', reps: 12, sets: 3 },
+        { name: 'Treadmill', durationSeconds: 1800, sets: 1, targetCalories: 250 },
+      ],
+    })
+    expect(result.success).toBe(true)
+  })
+
+  it('accepts an empty optional reps field as undefined', () => {
+    const result = cardioContentSchema.safeParse({
+      exercises: [{ name: 'Bike', reps: '', durationSeconds: 1800, sets: 1 }],
+    })
+    expect(result.success).toBe(true)
+    if (result.success) {
+      expect(result.data.exercises[0].reps).toBeUndefined()
+      expect(result.data.exercises[0].durationSeconds).toBe(1800)
+    }
+  })
+
+  it('rejects an exercise with neither reps nor a duration', () => {
+    const result = cardioContentSchema.safeParse({
+      exercises: [{ name: 'Bike', reps: '', durationSeconds: '', sets: 1 }],
+    })
+    expect(result.success).toBe(false)
+    if (!result.success) {
+      expect(result.error.issues.some((issue) => issue.path.includes('reps'))).toBe(true)
+    }
+  })
+
+  it('rejects an empty exercise list', () => {
+    expect(cardioContentSchema.safeParse({ exercises: [] }).success).toBe(false)
+  })
+})
+
+describe('assignPlanSchema', () => {
+  it('accepts a complete assignment', () => {
+    const result = assignPlanSchema.safeParse({
+      clientId: '283d2513-4bd7-559c-a204-1e607d6b1bd9',
+      checkpointDate: '2026-12-01',
+      checkInFrequency: 'weekly',
+    })
+    expect(result.success).toBe(true)
+  })
+
+  it('rejects a missing client', () => {
+    const result = assignPlanSchema.safeParse({
+      clientId: '',
+      checkpointDate: '2026-12-01',
+      checkInFrequency: 'weekly',
+    })
+    expect(result.success).toBe(false)
+  })
+
+  it('rejects a missing checkpoint date', () => {
+    const result = assignPlanSchema.safeParse({
+      clientId: '283d2513-4bd7-559c-a204-1e607d6b1bd9',
+      checkpointDate: '',
+      checkInFrequency: 'weekly',
+    })
+    expect(result.success).toBe(false)
+  })
+
+  it('rejects a past checkpoint date', () => {
+    const result = assignPlanSchema.safeParse({
+      clientId: '283d2513-4bd7-559c-a204-1e607d6b1bd9',
+      checkpointDate: '2020-01-01',
+      checkInFrequency: 'weekly',
+    })
+    expect(result.success).toBe(false)
+  })
+
+  it('rejects a malformed checkpoint date', () => {
+    const result = assignPlanSchema.safeParse({
+      clientId: '283d2513-4bd7-559c-a204-1e607d6b1bd9',
+      checkpointDate: '01/12/2026',
+      checkInFrequency: 'weekly',
+    })
+    expect(result.success).toBe(false)
+  })
+
+  it('rejects an invalid frequency', () => {
+    const result = assignPlanSchema.safeParse({
+      clientId: '283d2513-4bd7-559c-a204-1e607d6b1bd9',
+      checkpointDate: '2026-12-01',
+      checkInFrequency: 'sometimes',
+    })
+    expect(result.success).toBe(false)
+  })
+})

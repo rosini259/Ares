@@ -1,5 +1,5 @@
 import { createId, getDatabase } from './fixtures'
-import type { Client } from './types'
+import type { Client, Result } from './types'
 
 const PRESET_TAGS = ['Weight Loss', 'Strength', 'Nutrition-only', 'VIP', 'New Client']
 
@@ -92,11 +92,14 @@ export function reactivateClient(id: string): void {
   }
 }
 
-export function updateClientTags(clientId: string, tags: string[]): Client {
+export function updateClientTags(
+  clientId: string,
+  tags: string[],
+): Result<Client, 'client_not_found'> {
   const client = getClientById(clientId)
   if (!client) {
-    throw new Error(`Client ${clientId} not found`)
+    return { success: false, reason: 'client_not_found' }
   }
   client.tags = [...tags]
-  return client
+  return { success: true, data: client }
 }

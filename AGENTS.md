@@ -55,7 +55,7 @@ If any gate fails, fix it before presenting the work as done. Do not present cod
 ### Naming & Readability
 
 - **Intention-revealing names.** A function/variable name should make its purpose obvious without needing a comment.
-- **Self-documenting code, comments only for non-obvious logic.** Prefer intention-revealing names and small functions so code reads clearly without comments; if logic is complex, restructure with clearer names/smaller functions first. Per SPEC §2, a comment is warranted only for non-obvious, decision-bearing logic (e.g., why the version cap defaults to 3, why compliance is per-plan-type not blended) — never for what the code plainly does. Never write `// TODO`, `/* ... */` stubs, or JSDoc.
+- **Self-documenting code, comments only for non-obvious logic.** Prefer intention-revealing names and small functions so code reads clearly without comments; if logic is complex, restructure with clearer names/smaller functions first. Per SPEC §2, a comment is warranted only for non-obvious, decision-bearing logic (e.g., why compliance is per-plan-type not blended) — never for what the code plainly does. Never write `// TODO`, `/* ... */` stubs, or JSDoc.
 - **Casing:**
   - `camelCase` — variables, functions, hooks, non-component files (`useClients.ts`, `formatDate.ts`).
   - `PascalCase` — React components, component files (`ClientTable.tsx`), TypeScript types/interfaces. _(This is a necessary exception to camelCase — React requires it for JSX to treat a name as a component, and it's the TypeScript convention for types.)_
@@ -85,7 +85,7 @@ These rules are non-negotiable — any code that violates them is wrong and must
 1. **Store singleton:** `getDatabase()` is a module-level singleton in `src/data/fixtures/index.ts`, seeded once from `seed.ts` at load time, returned by reference (no cloning per call). This is correct as-is — do not change it.
 2. **Access boundary:** only functions inside `src/data/*.ts` may read or write `getDatabase()`'s contents. No component, hook, or file outside `data/` may import or call `getDatabase()` (or `seedDatabase()`) directly — ever.
 3. **Reads go through Query hooks:** every read from the data layer must be consumed via a TanStack Query hook in the relevant `features/*/hooks/` file (e.g., `useClients()` wrapping `getClients()`). Never call a `data/*.ts` function directly from a component.
-4. **Mutations invalidate on success:** every mutation function in `data/*.ts` (e.g., `archiveClient`, `saveNewPlanVersion`, `renewClientPackage`) must be wrapped in a corresponding `useMutation` hook that calls `queryClient.invalidateQueries({ queryKey: [...] })` on success — targeting **every** query key whose data the mutation affects.
+4. **Mutations invalidate on success:** every mutation function in `data/*.ts` (e.g., `archiveClient`, `updatePlan`, `renewClientPackage`) must be wrapped in a corresponding `useMutation` hook that calls `queryClient.invalidateQueries({ queryKey: [...] })` on success — targeting **every** query key whose data the mutation affects.
 5. **Multi-entity invalidation:** if a mutation affects more than one entity (e.g., `renewClientPackage` touches both `Client` and `ClientPackage`; `checkAndArchiveExpiredPackages` touches packages, clients, and toasts), invalidate every affected query key, not just the primary one.
 6. **Ambiguous query keys:** if the correct query keys to invalidate for a mutation are ambiguous, stop and ask the user — never guess.
 
@@ -93,11 +93,11 @@ These rules are non-negotiable — any code that violates them is wrong and must
 
 Business logic and UI logic must never mix. The layering is fixed:
 
-1. **Business/domain logic lives in `src/data/*.ts`** — all rules and mutations (e.g., the 3-version cap, auto-archive on expiry, `renewClientPackage`), returning typed results. Pure non-UI logic that isn't data access (e.g., `features/clients/clientSort.ts`) lives in its own module, never inside a component.
+1. **Business/domain logic lives in `src/data/*.ts`** — all rules and mutations (e.g., auto-archive on expiry, `renewClientPackage`, plan copy-on-assignment), returning typed results. Pure non-UI logic that isn't data access (e.g., `features/clients/clientSort.ts`) lives in its own module, never inside a component.
 2. **Validation is boundary-only** — Zod schemas in `src/lib/validation/`, applied before input touches any data-access function.
 3. **Hooks orchestrate, they don't implement business rules** — `features/*/hooks/*.ts` only wire data-access functions into TanStack Query (`useQuery`/`useMutation`) and handle key invalidation.
 4. **Components are presentational** — they receive typed data and callbacks, render state, and surface errors. A component must not contain business rules, call `data/*.ts` functions directly, or reach into the store for server data.
-5. **The only allowed UI-side mapping** is translating a `data/*.ts` typed result (e.g., `{ success: false, reason: 'version_cap_reached' }`) into a toast/UI state — that is UI adaptation of a business outcome, not business logic. Keep that mapping inline and trivial; if it grows, extract a hook or pure function rather than a blob of logic in the JSX.
+5. **The only allowed UI-side mapping** is translating a `data/*.ts` typed result (e.g., `{ success: false, reason: 'plan_not_found' }`) into a toast/UI state — that is UI adaptation of a business outcome, not business logic. Keep that mapping inline and trivial; if it grows, extract a hook or pure function rather than a blob of logic in the JSX.
 
 ### Performance
 
@@ -129,7 +129,7 @@ Business logic and UI logic must never mix. The layering is fixed:
 
 ## 6. Error Handling
 
-- **Business outcomes are typed results, never exceptions.** Expected failure cases — version cap reached, expired package, validation failure, deleting the last plan version — return discriminated-union results from `data/*.ts` (e.g., `saveNewPlanVersion`'s `{ success: false, reason: 'version_cap_reached' }`), which the calling component maps to toasts/UI states. Do not `throw` for these.
+- **Business outcomes are typed results, never exceptions.** Expected failure cases — expired package, validation failure, deleting a missing plan — return discriminated-union results from `data/*.ts` (e.g., `updatePlan`'s `{ success: false, reason: 'plan_not_found' }`), which the calling component maps to toasts/UI states. Do not `throw` for these.
 - **`throw`/`catch` is reserved for genuine invariants only** — states that indicate a bug (e.g., a required entity missing from the store) that callers cannot handle meaningfully. When a `throw` is used, it must be justified as an invariant violation, not a control-flow mechanism.
 - Handle errors at the boundary where they occur (form validation, data-access call, async fetch) — don't let them propagate silently.
 - Use a top-level React Error Boundary for unexpected render-time errors, separate from expected error states (which are handled via the typed-result pattern above, never thrown).

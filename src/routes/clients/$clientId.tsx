@@ -2,9 +2,10 @@ import { createFileRoute } from '@tanstack/react-router'
 import { z } from 'zod'
 import { PageContainer } from '@/components/layout/PageContainer'
 import { useClient } from '@/features/clients/hooks/useClient'
+import { ClientPlansSection } from '@/features/plans/components/ClientPlansSection'
 import { useCoach } from '@/features/settings/hooks/useCoach'
 
-const clientIdSchema = z.string().uuid()
+const clientIdSchema = z.uuid()
 
 function ClientNotFound() {
   return (
@@ -42,7 +43,9 @@ function ClientPage() {
     <PageContainer
       title="client-detail"
       description={`Plans, check-ins, progress, and compliance for ${client.name}.`}
-    />
+    >
+      <ClientPlansSection clientId={client.id} />
+    </PageContainer>
   )
 }
 

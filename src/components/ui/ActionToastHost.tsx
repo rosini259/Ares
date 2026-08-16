@@ -39,7 +39,7 @@ export function ActionToastHost(): ReactElement {
     <div
       aria-live="polite"
       aria-atomic="false"
-      className="pointer-events-none fixed bottom-4 left-1/2 z-50 flex w-full max-w-sm -translate-x-1/2 flex-col items-center gap-2 px-4"
+      className="z-toast pointer-events-none fixed bottom-4 left-1/2 flex w-full max-w-sm -translate-x-1/2 flex-col items-center gap-2 px-4"
     >
       {toasts.map((toast) => (
         <ActionToast key={toast.id} toast={toast} onDismiss={dismiss} />

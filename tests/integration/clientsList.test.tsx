@@ -125,11 +125,14 @@ describe('Clients page', () => {
     await waitFor(() => expect(screen.queryByText('Aya Mansour')).not.toBeInTheDocument())
   })
 
-  it('reactivates an archived client', async () => {
+  it('reactivates an archived client after confirmation', async () => {
     const user = userEvent.setup()
     renderAt('/clients')
     await user.click(await screen.findByRole('button', { name: 'Archived' }))
     await user.click(await screen.findByRole('button', { name: 'Reactivate Sarah Younes' }))
+    const dialog = await screen.findByRole('dialog')
+    expect(within(dialog).getByText('Reactivate Sarah Younes?')).toBeInTheDocument()
+    await user.click(within(dialog).getByRole('button', { name: 'Reactivate' }))
     expect(await screen.findByText('Sarah Younes reactivated')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Active' }))
     expect(await screen.findByText('Sarah Younes')).toBeInTheDocument()
