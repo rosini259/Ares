@@ -1,0 +1,97 @@
+import type { ReactElement } from 'react'
+import { useState } from 'react'
+import { ClipboardCheck } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import { Skeleton } from '@/components/ui/skeleton'
+import type { Client } from '@/data/types'
+import { useCheckIns } from '@/features/check-ins/hooks/useCheckIns'
+import { usePlansForClient } from '@/features/plans/hooks/usePlansForClient'
+import { CheckInCard } from './CheckInCard'
+import { ClientCheckInModal } from './ClientCheckInModal'
+
+interface CheckInsSectionProps {
+  client: Client
+}
+
+export function CheckInsSection({ client }: CheckInsSectionProps): ReactElement {
+  const [reviewOpen, setReviewOpen] = useState(false)
+  const { data: checkIns, isPending: checkInsPending } = useCheckIns(client.id)
+  const { data: plans, isPending: plansPending } = usePlansForClient(client.id)
+
+  if (checkInsPending || plansPending) {
+    return (
+      <section aria-labelledby="client-checkins-heading">
+        <h2 id="client-checkins-heading" className="font-heading mb-3 text-xl font-semibold">
+          Check-ins
+        </h2>
+        <div className="grid gap-4">
+          <Skeleton className="h-24" />
+          <Skeleton className="h-24" />
+        </div>
+      </section>
+    )
+  }
+
+  const checkInsByPlan = new Map<string, typeof checkIns>()
+  for (const checkIn of checkIns ?? []) {
+    const grouped = checkInsByPlan.get(checkIn.planId) ?? []
+    grouped.push(checkIn)
+    checkInsByPlan.set(checkIn.planId, grouped)
+  }
+
+  const hasCheckIns = (plans ?? []).some((plan) => (checkInsByPlan.get(plan.id)?.length ?? 0) > 0)
+  const plansById = new Map((plans ?? []).map((plan) => [plan.id, plan]))
+
+  return (
+    <section aria-labelledby="client-checkins-heading">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <h2 id="client-checkins-heading" className="font-heading text-xl font-semibold">
+          Check-ins
+        </h2>
+        {hasCheckIns && (
+          <Button type="button" variant="outline" size="sm" onClick={() => setReviewOpen(true)}>
+            <ClipboardCheck className="h-4 w-4" aria-hidden="true" strokeWidth={1.5} />
+            Review check-ins
+          </Button>
+        )}
+      </div>
+      {hasCheckIns ? (
+        <div className="grid gap-4">
+          {(plans ?? []).map((plan) => {
+            const planCheckIns = checkInsByPlan.get(plan.id) ?? []
+            if (planCheckIns.length === 0) {
+              return null
+            }
+            return (
+              <div key={plan.id} className="grid gap-3">
+                <h3 className="text-muted-foreground text-sm font-medium">{plan.title}</h3>
+                <div className="grid gap-3">
+                  {planCheckIns.map((checkIn) => (
+                    <CheckInCard
+                      key={checkIn.id}
+                      plan={plan}
+                      checkIn={checkIn}
+                      clientName={client.name}
+                      showReviewActions={false}
+                      onOpenReview={() => setReviewOpen(true)}
+                    />
+                  ))}
+                </div>
+              </div>
+            )
+          })}
+        </div>
+      ) : (
+        <p className="text-muted-foreground text-sm">No check-ins logged for this client yet.</p>
+      )}
+
+      <ClientCheckInModal
+        client={client}
+        checkIns={checkIns ?? []}
+        plansById={plansById}
+        open={reviewOpen}
+        onClose={() => setReviewOpen(false)}
+      />
+    </section>
+  )
+}
