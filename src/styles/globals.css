@@ -29,8 +29,6 @@
   --font-sans: 'Cabin', ui-sans-serif, system-ui, sans-serif;
   --font-heading: 'Montserrat', ui-sans-serif, system-ui, sans-serif;
 
-  --z-toast: 100;
-
   --radius-lg: 8px;
   --radius-md: 6px;
   --radius-sm: 4px;
@@ -205,5 +203,17 @@
 
   .dark .destructive-base:focus-visible {
     box-shadow: 0 0 0 2px hsl(var(--destructive) / 0.4);
+  }
+
+  .segmented-option {
+    @apply focus-ring flex-1 rounded-md px-2 py-1.5 text-sm font-medium transition-all duration-200;
+  }
+
+  .segmented-option-default {
+    @apply bg-background text-muted-foreground hover:bg-muted;
+  }
+
+  .segmented-option-active {
+    @apply bg-accent text-accent-foreground flex-2;
   }
 }
