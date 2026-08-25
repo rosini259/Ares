@@ -19,11 +19,11 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { DatePicker } from '@/components/ui/date-picker'
+import { SegmentedControl } from '@/components/ui/segmented'
 import type { Plan } from '@/data/types'
 import { useClients } from '@/features/clients/hooks/useClients'
 import { assignPlanSchema, type AssignPlanValues } from '@/lib/validation/plan'
 import { useActionToastStore } from '@/stores/actionToastStore'
-import { cn } from '@/lib/utils'
 import { useAssignPlanToClient } from '../hooks/useAssignPlanToClient'
 
 interface AssignPlanDialogProps {
@@ -166,28 +166,12 @@ export function AssignPlanDialog({ template, onClose }: AssignPlanDialogProps): 
 
             <div className="grid gap-1.5">
               <Label>Check-in frequency</Label>
-              <div
-                role="group"
-                aria-label="Check-in frequency"
-                className="flex w-full justify-around rounded-md border p-1"
-              >
-                {FREQUENCY_OPTIONS.map((option) => (
-                  <button
-                    key={option.value}
-                    type="button"
-                    aria-pressed={frequency === option.value}
-                    onClick={() => setValue('checkInFrequency', option.value)}
-                    className={cn(
-                      'focus-ring rounded-md px-2 py-1.5 text-sm font-medium transition-all duration-200',
-                      frequency === option.value
-                        ? 'bg-accent text-accent-foreground flex-2'
-                        : 'bg-background text-muted-foreground hover:bg-muted flex-1',
-                    )}
-                  >
-                    {option.label}
-                  </button>
-                ))}
-              </div>
+              <SegmentedControl
+                value={frequency}
+                onChange={(next) => setValue('checkInFrequency', next)}
+                options={FREQUENCY_OPTIONS}
+                label="Check-in frequency"
+              />
               {errors.checkInFrequency && (
                 <p role="alert" className="text-destructive text-xs">
                   {errors.checkInFrequency.message}

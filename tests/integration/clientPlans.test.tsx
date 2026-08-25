@@ -24,7 +24,14 @@ function renderAt(path: string) {
   )
 }
 
-function renderAtStrict(path: string) {
+async function renderPlansTab(path: string) {
+  const user = userEvent.setup()
+  renderAt(path)
+  await user.click(await screen.findByRole('button', { name: 'Plans' }))
+  return user
+}
+
+function renderPlansTabStrict(path: string) {
   const router = createRouter({
     routeTree,
     history: createMemoryHistory({ initialEntries: [path] }),
@@ -32,7 +39,7 @@ function renderAtStrict(path: string) {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   })
-  return render(
+  render(
     <StrictMode>
       <QueryClientProvider client={queryClient}>
         <RouterProvider router={router} />
@@ -50,20 +57,19 @@ describe('Client page plans section', () => {
   })
 
   it('shows the client plans', async () => {
-    renderAt(`/clients/${ids['client-1']}`)
-    expect(await screen.findByText('Full Body Foundation')).toBeInTheDocument()
-    expect(screen.getByText('Cutting Nutrition')).toBeInTheDocument()
+    await renderPlansTab(`/clients/${ids['client-1']}`)
+    expect(await screen.findAllByText('Full Body Foundation')).not.toHaveLength(0)
+    expect(screen.getAllByText('Cutting Nutrition')).not.toHaveLength(0)
   })
 
   it('shows the plan type and sub-type badges', async () => {
-    renderAt(`/clients/${ids['client-2']}`)
-    expect(await screen.findByText('Hypertrophy Split')).toBeInTheDocument()
+    await renderPlansTab(`/clients/${ids['client-2']}`)
+    expect(await screen.findAllByText('Hypertrophy Split')).not.toHaveLength(0)
     expect(screen.getByText('push — ppl')).toBeInTheDocument()
   })
 
   it('saves changes to the current plan in place', async () => {
-    const user = userEvent.setup()
-    renderAt(`/clients/${ids['client-1']}`)
+    const user = await renderPlansTab(`/clients/${ids['client-1']}`)
     await user.click(await screen.findByRole('button', { name: 'Edit Full Body Foundation' }))
     const editDialog = await screen.findByRole('dialog')
     const firstName = (await within(editDialog).findAllByLabelText('Exercise name'))[0]
@@ -74,16 +80,30 @@ describe('Client page plans section', () => {
     const plan1 = getDatabase().plans.find((plan) => plan.id === ids['plan-1'])
     expect(plan1?.content).toEqual({
       exercises: [
-        { name: 'Front Squat', targetSets: 4, targetReps: 8 },
-        { name: 'Bench Press', targetSets: 4, targetReps: 10 },
-        { name: 'Bent Over Row', targetSets: 3, targetReps: 10 },
+        {
+          id: '9f3a1000-0000-4000-8000-000000000001',
+          name: 'Front Squat',
+          targetSets: 4,
+          targetReps: 8,
+        },
+        {
+          id: '9f3a1000-0000-4000-8000-000000000002',
+          name: 'Bench Press',
+          targetSets: 4,
+          targetReps: 10,
+        },
+        {
+          id: '9f3a1000-0000-4000-8000-000000000003',
+          name: 'Bent Over Row',
+          targetSets: 3,
+          targetReps: 10,
+        },
       ],
     })
   })
 
   it('renames a plan when editing it', async () => {
-    const user = userEvent.setup()
-    renderAt(`/clients/${ids['client-2']}`)
+    const user = await renderPlansTab(`/clients/${ids['client-2']}`)
     await user.click(await screen.findByRole('button', { name: 'Edit Hypertrophy Split' }))
     const editDialog = await screen.findByRole('dialog')
     const titleInput = within(editDialog).getByLabelText('Title')
@@ -98,8 +118,7 @@ describe('Client page plans section', () => {
   })
 
   it('disables saving when nothing changed', async () => {
-    const user = userEvent.setup()
-    renderAt(`/clients/${ids['client-2']}`)
+    const user = await renderPlansTab(`/clients/${ids['client-2']}`)
     await user.click(await screen.findByRole('button', { name: 'Edit Hypertrophy Split' }))
     const editDialog = await screen.findByRole('dialog')
     await waitFor(() => {
@@ -108,8 +127,9 @@ describe('Client page plans section', () => {
   })
 
   it('keeps Save changes disabled on a dirty-prone plan under StrictMode', async () => {
+    renderPlansTabStrict(`/clients/${ids['client-2']}`)
     const user = userEvent.setup()
-    renderAtStrict(`/clients/${ids['client-2']}`)
+    await user.click(await screen.findByRole('button', { name: 'Plans' }))
     await user.click(await screen.findByRole('button', { name: 'Edit Hypertrophy Split' }))
     const editDialog = await screen.findByRole('dialog')
     const saveButton = within(editDialog).getByRole('button', { name: 'Save changes' })
@@ -121,8 +141,7 @@ describe('Client page plans section', () => {
   })
 
   it('enables saving after editing only an intensity field', async () => {
-    const user = userEvent.setup()
-    renderAt(`/clients/${ids['client-2']}`)
+    const user = await renderPlansTab(`/clients/${ids['client-2']}`)
     await user.click(await screen.findByRole('button', { name: 'Edit Hypertrophy Split' }))
     const editDialog = await screen.findByRole('dialog')
     const saveButton = within(editDialog).getByRole('button', { name: 'Save changes' })
@@ -147,8 +166,7 @@ describe('Client page plans section', () => {
   })
 
   it('deletes an assigned plan after confirmation', async () => {
-    const user = userEvent.setup()
-    renderAt(`/clients/${ids['client-1']}`)
+    const user = await renderPlansTab(`/clients/${ids['client-1']}`)
     await user.click(await screen.findByRole('button', { name: 'Delete Full Body Foundation' }))
     const confirmDialog = await screen.findByRole('alertdialog')
     expect(within(confirmDialog).getByText('Delete Full Body Foundation?')).toBeInTheDocument()

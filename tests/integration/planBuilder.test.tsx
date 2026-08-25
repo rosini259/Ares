@@ -175,9 +175,24 @@ describe('Plan Builder page', () => {
     const template = getDatabase().plans.find((plan) => plan.id === ids['template-workout'])
     expect(template?.content).toEqual({
       exercises: [
-        { name: 'Deadlift', targetSets: 4, targetReps: 8 },
-        { name: 'Bench Press', targetSets: 4, targetReps: 10 },
-        { name: 'Bent Over Row', targetSets: 3, targetReps: 10 },
+        {
+          id: '9f3a1000-0000-4000-8000-000000000001',
+          name: 'Deadlift',
+          targetSets: 4,
+          targetReps: 8,
+        },
+        {
+          id: '9f3a1000-0000-4000-8000-000000000002',
+          name: 'Bench Press',
+          targetSets: 4,
+          targetReps: 10,
+        },
+        {
+          id: '9f3a1000-0000-4000-8000-000000000003',
+          name: 'Bent Over Row',
+          targetSets: 3,
+          targetReps: 10,
+        },
       ],
     })
     expect(template?.title).toBe('Full Body Foundation')
