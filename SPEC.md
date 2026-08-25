@@ -93,8 +93,16 @@
 
 ### 3.3 Client Page (Anchor Screen)
 
-- **Description:** The primary screen per client — not a generic dashboard. Contains: Plans, Check-ins, Progress Photos, Body Measurements, Compliance Rate — all scoped to that one client.
-- **Acceptance Criteria:** All of the above sections are reachable from one client detail view without further top-level navigation.
+- **Description:** The primary screen per client — not a generic dashboard. The page opens with a **Back to clients** link, then a **client info card** (name, tags, Start date, Check-in streak, Message button) followed by **tabbed sections** — Overview, Progress, Check-ins, Plans, Notes — all scoped to that one client.
+- **Acceptance Criteria:**
+  - A **Back to clients** link returns the coach to the Clients list (`/clients`) from anywhere on the page.
+  - The info card shows the client's **name**, their **tags**, a **Message** button (chat placeholder — messaging is a v2 feature), **Start date** (creation date), and **Check-in streak** (consecutive days with a submitted check-in, counted back from the most recent one).
+  - **Overview tab:** Weight change (first vs. latest recorded body weight; shows the single latest weight if only one is recorded) plus the client's assigned plans — each with title, type, tags, and assignment timestamp.
+  - **Progress tab:** Body weight over time and body measurements (waist/chest/hips/arms/thighs) rendered as Recharts line charts, plus a **Change per check-in** bar chart showing the weight delta at each reading vs. the previous one (first reading shows no bar), plus the progress photos gallery as a photo grid. The **Body weight** section shows a signed change summary (first → latest weight) beside the charts. **`alt` text is mandatory on every progress photo image** (WCAG).
+  - **Check-ins tab:** check-in history grouped per plan, showing changed items as deltas plus coach notes. Each item acts as a button that opens the **same review modal** as the Check-in page (with per-change coach-note editing and weight-vs-last comparisons, §3.6).
+  - **Plans tab:** the plan cards (§3.5) plus a **per-plan-type compliance card** (§3.8) with week / month / 90-day windows.
+  - **Notes tab:** intake notes (read-only), an editable **Coach notes** textarea for the coach's private note about the client (`Client.coachNotes`), and the notes the coach wrote during check-in reviews — coach-private only ("visible only to the user") — never client-facing in v1.
+  - **Section tabs** (Overview / Progress / Check-ins / Plans / Notes) use the shared **segmented control** (§ Design System) — the same component, styling, and transition as the client status filter on the Clients list, the check-in status filter on the Check-ins page, the plan-type picker, the check-in frequency picker, and the time-unit (sec/min) picker.
 - **Access & security (Client Page only, coach dashboard):**
   - The `$clientId` route param is validated as a **UUID** at the route boundary; a non-UUID id renders the not-found state (no query attempt).
   - The page renders client data only when the client belongs to the authenticated coach (`client.coachId === coach.id`). An unknown client, an invalid UUID, or a client owned by another coach all render the **same** not-found state — the UI never reveals whether a client id exists.
@@ -128,25 +136,28 @@
 
 ### 3.6 Check-ins
 
-- **Description:** Coach manually enters check-in data on the client's behalf (transcribed from external sources like WhatsApp), using a full structured form (not a quick single-field entry).
+- **Description:** In v1 the client submits check-ins (seeded fixture data) and the coach **reviews** them on the Check-in page. Manual coach-side entry is **deferred to a future release** (no "Log check-in" form/button in v1) — `logCheckIn` stays in the §4.2 contract for v2.
 - **Acceptance Criteria:**
   - Frequency configurable per client/plan: daily, weekly, or monthly.
   - **Cadence meaning (must be reflected in UI copy/logic):**
     - **Daily** = coach verifies the client logged/completed workout & nutrition correctly, fixes plan issues if needed.
     - **Weekly** = coach confirms the client did everything right over the past 7 days, ready for next week.
     - **Monthly** = coach confirms the client hit the estimated progress goal set for that period.
-  - Structured log fields (see §4 for exact types): Workout (exercise, weight/load, reps, sets, notes), Nutrition (calories, macros, water, body weight per configured frequency, notes), Cardio (per-exercise: name, reps or duration, sets, calories burned, notes).
+  - **Check-in page (review inbox):** status filter buttons (**All / Submitted / Reviewed**); one card per client showing name, status (submitted vs. reviewed), submission timestamp, and how many items changed. Clicking a client card opens a review modal with the changes info and two actions: **Mark as reviewed** (marks all of that client's unreviewed check-ins as reviewed at once) and **Message client** (chat placeholder — messaging is a v2 feature).
+  - Changes in the review modal (and in check-in history) are **grouped by plan type** (Workout / Nutrition / Cardio), shown **collapsed** and expanded on click; notes on an item are treated as a change. Items are shown as **deltas only** (e.g. `+150 kcal · -5 P · +15 C`), never as target vs. actual pairs, and items done as planned carry no line.
+  - Each change in the review modal has a **coach-note textarea**: the coach can write (or edit) a private note on any changed item (`coachNote` on the log entry, §4.1). These notes persist via `updateCheckInItemCoachNote` and are shown on the client's check-in cards; **in v2 they are excerpted into the client's notification summary.**
+  - In the review modal, workout weights are also **compared against the client's last recorded values for that item** (e.g. `+2.5 kg · -1 rep vs last`), separate from the change vs. plan target.
   - **Concurrency rule:** last-write-wins, no conflict warning needed.
 
 ### 3.7 Progress Tracking
 
 - **Description:** Progress photos and body measurements (waist, chest, hips, arms, thighs), tracked over time, displayed inside the Client Page.
-- **Acceptance Criteria:** Chronological photo gallery; measurement history rendered via Recharts line chart.
+- **Acceptance Criteria:** Chronological photo gallery; body-weight and measurement history rendered via Recharts line charts, with the **Body weight** section showing a signed first → latest change summary and a **Change per check-in** delta bar chart (each reading vs. its predecessor).
 
 ### 3.8 Compliance / Adherence Rate
 
 - **Description:** Computed (not stored) view comparing actual check-ins logged vs. expected cadence.
-- **Acceptance Criteria:** Shown **per plan type** (Workout / Nutrition / Cardio separately) — never as one blended client-level number. Supports week / month / 90-day windows.
+- **Acceptance Criteria:** Shown **per plan type** (Workout / Nutrition / Cardio separately) — never as one blended client-level number. Supports week / month / 90-day windows. v1 renders one compliance card per plan type inside the client page's **Plans tab** (each card has its own period selector).
 
 ### 3.9 Global Search
 
@@ -229,6 +240,7 @@ interface Client {
   phone: string
   email: string
   intakeNotes?: string
+  coachNotes?: string // coach's free-form private note about the client — never client-facing
   isActive: boolean // false = archived (manual OR expiry-triggered — same state, no distinction)
   tags: string[] // preset + custom
   createdAt: string
@@ -298,39 +310,80 @@ interface CardioPlanContent {
   }[]
 }
 
+type CheckInSource = 'client_submitted' | 'coach_manual'
+
+type CheckInItemStatus = 'as_planned' | 'changed'
+
 interface CheckIn {
   id: string
   clientId: string
   planId: string // check-ins are reviewed per plan-type independently
   date: string
-  workoutLog?: WorkoutLogEntry[]
+  source: CheckInSource
+  reviewed: boolean
+  reviewedAt?: string
+  workoutLog?: WorkoutLogEntry
   nutritionLog?: NutritionLogEntry
-  cardioLog?: CardioLogEntry[]
+  cardioLog?: CardioLogEntry
   coachNotes?: string
 }
 
-interface WorkoutLogEntry {
-  exerciseName: string
-  weight?: number
-  reps: number
-  sets: number
+// Each log entry tracks a single plan item (by its stable planExerciseId /
+// planMealId) and reports whether the client did it exactly as assigned
+// (as_planned) or deviated (changed, carrying the actual values). Entries not
+// tied to a plan item are free-form additions (id unset, name supplied).
+// `notes` on any entry is treated as a change for review purposes.
+// `coachNote` is the coach's private per-item note written during review —
+// in Release 2 these notes are what the client's notification summary excerpts.
+
+interface ExerciseLogEntry {
+  planExerciseId?: string
+  name?: string // free-form items not tied to a plan exercise
+  status: CheckInItemStatus
+  actualSets?: number
+  actualReps?: number
+  actualWeight?: number
+  timestamp: string
   notes?: string
+  coachNote?: string // coach's private review note on this item
 }
 
-interface NutritionLogEntry {
-  calories: number
-  macros: { protein: number; carbs: number; fat: number }
-  water: number
-  bodyWeight?: number // present only per client's configured frequency
+interface WorkoutLogEntry {
+  exercises: ExerciseLogEntry[]
+}
+
+interface CardioExerciseLogEntry {
+  planExerciseId?: string
+  name?: string // free-form items not tied to a plan exercise
+  status: CheckInItemStatus
+  actualReps?: number
+  actualDurationSeconds?: number
+  actualSets?: number
+  actualCaloriesBurned?: number
+  timestamp: string
   notes?: string
+  coachNote?: string // coach's private review note on this item
 }
 
 interface CardioLogEntry {
-  exerciseName: string
-  reps?: number
-  durationSeconds?: number
-  sets: number
-  caloriesBurned?: number
+  exercises: CardioExerciseLogEntry[]
+}
+
+interface MealLogEntry {
+  planMealId?: string
+  name?: string // free-form meals not tied to a plan meal
+  status: CheckInItemStatus
+  actualCalories?: number
+  actualMacros?: { protein: number; carbs: number; fat: number }
+  timestamp: string
+  notes?: string
+  coachNote?: string // coach's private review note on this item
+}
+
+interface NutritionLogEntry {
+  meals: MealLogEntry[]
+  water: number
+  bodyWeight?: number // present only per client's configured frequency
   notes?: string
 }
 
@@ -404,6 +457,9 @@ createClient(data: Omit<Client, 'id' | 'coachId' | 'isActive' | 'createdAt'>): C
 archiveClient(id: string): void // sets isActive = false
 reactivateClient(id: string): void // sets isActive = true (manual)
 updateClientTags(clientId: string, tags: string[]): Result<Client, 'client_not_found'>
+updateClientNotes(clientId: string, notes: string): Result<Client, 'client_not_found'>
+  // sets (or clears, on an empty string) the coach's private note about the client
+  // (`Client.coachNotes`) — never client-facing in v1
 getPresetTags(): string[]
 getAllTags(coachId: string): string[] // preset + coach's custom tags, for autocomplete
 
@@ -430,7 +486,19 @@ deletePlan(planId: string): ActionResult<'plan_not_found'>
 
 // Check-ins
 getCheckIns(clientId: string, planId?: string): CheckIn[]
+getAllCheckIns(coachId: string): CheckIn[] // coach's whole review inbox, newest first
+markCheckInReviewed(checkInId: string): Result<CheckIn, 'checkin_not_found'>
+markClientCheckInsReviewed(clientId: string): number
+  // marks ALL of the client's unreviewed check-ins reviewed at once; returns how many were marked.
+  // Feeds the Check-in page's single "Mark as reviewed" action.
+updateCheckInItemCoachNote(checkInId: string, logType: 'workout' | 'nutrition' | 'cardio', entryIndex: number, coachNote: string):
+  Result<CheckIn, 'checkin_not_found'>
+  // stores the coach's private per-change note (coachNote) on the log entry at
+  // entryIndex within that check-in's workout/nutrition/cardio log; an empty
+  // string clears it. In v2 these notes are excerpted into the client's
+  // notification summary.
 logCheckIn(clientId: string, planId: string, data: Omit<CheckIn, 'id' | 'clientId' | 'planId'>): CheckIn
+  // v1-deferred (manual coach entry ships in a later release) — stays in the contract for v2.
 
 // Progress
 getProgressPhotos(clientId: string): ProgressPhoto[]
