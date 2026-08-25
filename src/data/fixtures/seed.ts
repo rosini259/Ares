@@ -145,9 +145,24 @@ const clients: Client[] = [
 
 const templateWorkoutContent: PlanContent = {
   exercises: [
-    { name: 'Barbell Squat', targetSets: 4, targetReps: 8 },
-    { name: 'Bench Press', targetSets: 4, targetReps: 10 },
-    { name: 'Bent Over Row', targetSets: 3, targetReps: 10 },
+    {
+      id: '9f3a1000-0000-4000-8000-000000000001',
+      name: 'Barbell Squat',
+      targetSets: 4,
+      targetReps: 8,
+    },
+    {
+      id: '9f3a1000-0000-4000-8000-000000000002',
+      name: 'Bench Press',
+      targetSets: 4,
+      targetReps: 10,
+    },
+    {
+      id: '9f3a1000-0000-4000-8000-000000000003',
+      name: 'Bent Over Row',
+      targetSets: 3,
+      targetReps: 10,
+    },
   ],
 }
 
@@ -157,22 +172,28 @@ const templateNutritionContent: PlanContent = {
   targetWater: 3,
   meals: [
     {
+      id: '9f3a2000-0000-4000-8000-000000000001',
       name: 'Breakfast',
       items: ['3 eggs', 'Oats 80g', 'Banana'],
-      calories: 700,
-      macros: { protein: 40, carbs: 80, fat: 22 },
+      targetCalories: 700,
+      targetMacros: { protein: 40, carbs: 80, fat: 22 },
+      time: '08:00',
     },
     {
+      id: '9f3a2000-0000-4000-8000-000000000002',
       name: 'Lunch',
       items: ['Chicken breast 200g', 'Rice 200g', 'Broccoli'],
-      calories: 1000,
-      macros: { protein: 70, carbs: 110, fat: 24 },
+      targetCalories: 1000,
+      targetMacros: { protein: 70, carbs: 110, fat: 24 },
+      time: '13:00',
     },
     {
+      id: '9f3a2000-0000-4000-8000-000000000003',
       name: 'Dinner',
       items: ['Salmon 180g', 'Sweet potato 200g', 'Salad'],
-      calories: 700,
-      macros: { protein: 50, carbs: 70, fat: 24 },
+      targetCalories: 700,
+      targetMacros: { protein: 50, carbs: 70, fat: 24 },
+      time: '19:00',
     },
   ],
   notes: 'Maintenance calories, high protein.',
@@ -180,8 +201,19 @@ const templateNutritionContent: PlanContent = {
 
 const templateCardioContent: PlanContent = {
   exercises: [
-    { name: 'Zone 2 Treadmill', durationSeconds: 1800, sets: 1, targetCalories: 250 },
-    { name: 'Interval Sprints', durationSeconds: 900, sets: 3 },
+    {
+      id: '9f3a3000-0000-4000-8000-000000000001',
+      name: 'Zone 2 Treadmill',
+      durationSeconds: 1800,
+      sets: 1,
+      targetCalories: 250,
+    },
+    {
+      id: '9f3a3000-0000-4000-8000-000000000002',
+      name: 'Interval Sprints',
+      durationSeconds: 900,
+      sets: 3,
+    },
   ],
 }
 
@@ -264,22 +296,28 @@ const plans: Plan[] = [
       targetWater: 3.5,
       meals: [
         {
+          id: '9f3a2002-0000-4000-8000-000000000001',
           name: 'Breakfast',
           items: ['3 eggs', 'Oats 60g'],
-          calories: 500,
-          macros: { protein: 40, carbs: 50, fat: 15 },
+          targetCalories: 500,
+          targetMacros: { protein: 40, carbs: 50, fat: 15 },
+          time: '08:00',
         },
         {
+          id: '9f3a2002-0000-4000-8000-000000000002',
           name: 'Lunch',
           items: ['Chicken breast 250g', 'Rice 150g', 'Mixed greens'],
-          calories: 800,
-          macros: { protein: 80, carbs: 90, fat: 20 },
+          targetCalories: 800,
+          targetMacros: { protein: 80, carbs: 90, fat: 20 },
+          time: '13:00',
         },
         {
+          id: '9f3a2002-0000-4000-8000-000000000003',
           name: 'Dinner',
           items: ['Beef 200g', 'Roasted vegetables'],
-          calories: 700,
-          macros: { protein: 50, carbs: 50, fat: 25 },
+          targetCalories: 700,
+          targetMacros: { protein: 50, carbs: 50, fat: 25 },
+          time: '19:00',
         },
       ],
       notes: 'Cutting phase.',
@@ -300,10 +338,30 @@ const plans: Plan[] = [
     isActive: true,
     content: {
       exercises: [
-        { name: 'Squat', targetSets: 4, targetReps: 6 },
-        { name: 'OHP', targetSets: 4, targetReps: 8 },
-        { name: 'Deadlift', targetSets: 3, targetReps: 5 },
-        { name: 'Pull Ups', targetSets: 3, targetReps: 8 },
+        {
+          id: '9f3a1003-0000-4000-8000-000000000001',
+          name: 'Squat',
+          targetSets: 4,
+          targetReps: 6,
+        },
+        {
+          id: '9f3a1003-0000-4000-8000-000000000002',
+          name: 'OHP',
+          targetSets: 4,
+          targetReps: 8,
+        },
+        {
+          id: '9f3a1003-0000-4000-8000-000000000003',
+          name: 'Deadlift',
+          targetSets: 3,
+          targetReps: 5,
+        },
+        {
+          id: '9f3a1003-0000-4000-8000-000000000004',
+          name: 'Pull Ups',
+          targetSets: 3,
+          targetReps: 8,
+        },
       ],
     },
     createdAt: daysAgo(280),
@@ -326,22 +384,28 @@ const plans: Plan[] = [
       targetWater: 3,
       meals: [
         {
+          id: '9f3a2004-0000-4000-8000-000000000001',
           name: 'Breakfast',
           items: ['Egg white omelette', 'Toast 2 slices', 'Avocado'],
-          calories: 800,
-          macros: { protein: 40, carbs: 100, fat: 20 },
+          targetCalories: 800,
+          targetMacros: { protein: 40, carbs: 100, fat: 20 },
+          time: '08:00',
         },
         {
+          id: '9f3a2004-0000-4000-8000-000000000002',
           name: 'Lunch',
           items: ['Tofu stir-fry 250g', 'Rice 200g'],
-          calories: 1000,
-          macros: { protein: 60, carbs: 120, fat: 30 },
+          targetCalories: 1000,
+          targetMacros: { protein: 60, carbs: 120, fat: 30 },
+          time: '13:00',
         },
         {
+          id: '9f3a2004-0000-4000-8000-000000000003',
           name: 'Dinner',
           items: ['Chickpea salad', 'Pita 2 pieces', 'Olive oil'],
-          calories: 800,
-          macros: { protein: 50, carbs: 80, fat: 30 },
+          targetCalories: 800,
+          targetMacros: { protein: 50, carbs: 80, fat: 30 },
+          time: '19:00',
         },
       ],
     },
@@ -360,7 +424,15 @@ const plans: Plan[] = [
     checkInFrequency: 'daily',
     isActive: true,
     content: {
-      exercises: [{ name: 'Zone 2 Bike', durationSeconds: 2400, sets: 1, targetCalories: 300 }],
+      exercises: [
+        {
+          id: '9f3a3005-0000-4000-8000-000000000001',
+          name: 'Zone 2 Bike',
+          durationSeconds: 2400,
+          sets: 1,
+          targetCalories: 300,
+        },
+      ],
     },
     createdAt: daysAgo(250),
   },
@@ -378,9 +450,24 @@ const plans: Plan[] = [
     isActive: true,
     content: {
       exercises: [
-        { name: 'Barbell Squat', targetSets: 5, targetReps: 5 },
-        { name: 'Bench Press', targetSets: 5, targetReps: 5 },
-        { name: 'Deadlift', targetSets: 3, targetReps: 3 },
+        {
+          id: '9f3a1006-0000-4000-8000-000000000001',
+          name: 'Barbell Squat',
+          targetSets: 5,
+          targetReps: 5,
+        },
+        {
+          id: '9f3a1006-0000-4000-8000-000000000002',
+          name: 'Bench Press',
+          targetSets: 5,
+          targetReps: 5,
+        },
+        {
+          id: '9f3a1006-0000-4000-8000-000000000003',
+          name: 'Deadlift',
+          targetSets: 3,
+          targetReps: 3,
+        },
       ],
     },
     createdAt: daysAgo(220),
@@ -403,22 +490,28 @@ const plans: Plan[] = [
       targetWater: 3,
       meals: [
         {
+          id: '9f3a2007-0000-4000-8000-000000000001',
           name: 'Breakfast',
           items: ['4 eggs', 'Oats 50g'],
-          calories: 600,
-          macros: { protein: 50, carbs: 50, fat: 20 },
+          targetCalories: 600,
+          targetMacros: { protein: 50, carbs: 50, fat: 20 },
+          time: '08:00',
         },
         {
+          id: '9f3a2007-0000-4000-8000-000000000002',
           name: 'Lunch',
           items: ['Chicken thigh 200g', 'Quinoa 150g', 'Salad'],
-          calories: 850,
-          macros: { protein: 60, carbs: 90, fat: 25 },
+          targetCalories: 850,
+          targetMacros: { protein: 60, carbs: 90, fat: 25 },
+          time: '13:00',
         },
         {
+          id: '9f3a2007-0000-4000-8000-000000000003',
           name: 'Dinner',
           items: ['Fish fillet 200g', 'Sweet potato 200g', 'Green beans'],
-          calories: 650,
-          macros: { protein: 50, carbs: 60, fat: 20 },
+          targetCalories: 650,
+          targetMacros: { protein: 50, carbs: 60, fat: 20 },
+          time: '19:00',
         },
       ],
     },
@@ -437,7 +530,14 @@ const plans: Plan[] = [
     checkInFrequency: 'weekly',
     isActive: true,
     content: {
-      exercises: [{ name: 'Recovery Walk', durationSeconds: 1800, sets: 1 }],
+      exercises: [
+        {
+          id: '9f3a3008-0000-4000-8000-000000000001',
+          name: 'Recovery Walk',
+          durationSeconds: 1800,
+          sets: 1,
+        },
+      ],
     },
     createdAt: daysAgo(60),
   },
@@ -455,9 +555,24 @@ const plans: Plan[] = [
     isActive: true,
     content: {
       exercises: [
-        { name: 'Push Ups', targetSets: 4, targetReps: 15 },
-        { name: 'Bodyweight Squat', targetSets: 4, targetReps: 20 },
-        { name: 'Plank', targetSets: 3, targetReps: 60 },
+        {
+          id: '9f3a1009-0000-4000-8000-000000000001',
+          name: 'Push Ups',
+          targetSets: 4,
+          targetReps: 15,
+        },
+        {
+          id: '9f3a1009-0000-4000-8000-000000000002',
+          name: 'Bodyweight Squat',
+          targetSets: 4,
+          targetReps: 20,
+        },
+        {
+          id: '9f3a1009-0000-4000-8000-000000000003',
+          name: 'Plank',
+          targetSets: 3,
+          targetReps: 60,
+        },
       ],
     },
     createdAt: daysAgo(80),
@@ -485,10 +600,27 @@ const checkIns: CheckIn[] = [
     clientId: ids['client-1'],
     planId: ids['plan-1'],
     date: daysAgo(21),
-    workoutLog: [
-      { exerciseName: 'Barbell Squat', weight: 60, reps: 8, sets: 4 },
-      { exerciseName: 'Bench Press', weight: 40, reps: 10, sets: 4 },
-    ],
+    source: 'client_submitted',
+    reviewed: true,
+    reviewedAt: daysAgo(20),
+    workoutLog: {
+      exercises: [
+        {
+          planExerciseId: '9f3a1000-0000-4000-8000-000000000001',
+          status: 'as_planned',
+          timestamp: daysAgo(21),
+        },
+        {
+          planExerciseId: '9f3a1000-0000-4000-8000-000000000002',
+          status: 'changed',
+          actualSets: 4,
+          actualReps: 12,
+          actualWeight: 42.5,
+          timestamp: daysAgo(21),
+        },
+      ],
+    },
+    nutritionLog: { meals: [], water: 0, bodyWeight: 70 },
     coachNotes: 'Strong session, form good on squats.',
   },
   {
@@ -496,29 +628,87 @@ const checkIns: CheckIn[] = [
     clientId: ids['client-1'],
     planId: ids['plan-1'],
     date: daysAgo(14),
-    workoutLog: [
-      { exerciseName: 'Barbell Squat', weight: 62.5, reps: 8, sets: 4 },
-      { exerciseName: 'Bench Press', weight: 42.5, reps: 10, sets: 4 },
-    ],
+    source: 'client_submitted',
+    reviewed: true,
+    reviewedAt: daysAgo(13),
+    workoutLog: {
+      exercises: [
+        {
+          planExerciseId: '9f3a1000-0000-4000-8000-000000000001',
+          status: 'changed',
+          actualSets: 4,
+          actualReps: 10,
+          actualWeight: 62.5,
+          timestamp: daysAgo(14),
+        },
+        {
+          planExerciseId: '9f3a1000-0000-4000-8000-000000000002',
+          status: 'as_planned',
+          timestamp: daysAgo(14),
+        },
+      ],
+    },
+    nutritionLog: { meals: [], water: 0, bodyWeight: 69.4 },
   },
   {
     id: ids['checkin-3'],
     clientId: ids['client-1'],
     planId: ids['plan-1'],
     date: daysAgo(7),
-    workoutLog: [
-      { exerciseName: 'Barbell Squat', weight: 65, reps: 8, sets: 4 },
-      { exerciseName: 'Bent Over Row', weight: 40, reps: 10, sets: 3 },
-    ],
+    source: 'client_submitted',
+    reviewed: false,
+    workoutLog: {
+      exercises: [
+        {
+          planExerciseId: '9f3a1000-0000-4000-8000-000000000001',
+          status: 'changed',
+          actualSets: 4,
+          actualReps: 8,
+          actualWeight: 65,
+          timestamp: daysAgo(7),
+        },
+        {
+          planExerciseId: '9f3a1000-0000-4000-8000-000000000003',
+          status: 'changed',
+          actualSets: 4,
+          actualReps: 12,
+          actualWeight: 45,
+          notes: 'Felt good, went heavier',
+          timestamp: daysAgo(7),
+        },
+      ],
+    },
+    nutritionLog: { meals: [], water: 0, bodyWeight: 68.9 },
+    coachNotes: 'Check volume on the row.',
   },
   {
     id: ids['checkin-4'],
     clientId: ids['client-1'],
     planId: ids['plan-2'],
     date: daysAgo(3),
+    source: 'client_submitted',
+    reviewed: false,
     nutritionLog: {
-      calories: 2050,
-      macros: { protein: 168, carbs: 195, fat: 62 },
+      meals: [
+        {
+          planMealId: '9f3a2002-0000-4000-8000-000000000001',
+          status: 'as_planned',
+          timestamp: daysAgo(3),
+        },
+        {
+          planMealId: '9f3a2002-0000-4000-8000-000000000002',
+          status: 'changed',
+          actualCalories: 950,
+          actualMacros: { protein: 75, carbs: 105, fat: 22 },
+          notes: 'Extra rice',
+          timestamp: daysAgo(3),
+        },
+        {
+          planMealId: '9f3a2002-0000-4000-8000-000000000003',
+          status: 'as_planned',
+          timestamp: daysAgo(3),
+        },
+      ],
       water: 3.2,
       bodyWeight: 68.5,
     },
@@ -528,30 +718,86 @@ const checkIns: CheckIn[] = [
     clientId: ids['client-2'],
     planId: ids['plan-3'],
     date: daysAgo(14),
-    workoutLog: [
-      { exerciseName: 'Squat', weight: 100, reps: 8, sets: 4 },
-      { exerciseName: 'OHP', weight: 50, reps: 8, sets: 4 },
-    ],
+    source: 'client_submitted',
+    reviewed: true,
+    reviewedAt: daysAgo(13),
+    workoutLog: {
+      exercises: [
+        {
+          planExerciseId: '9f3a1003-0000-4000-8000-000000000001',
+          status: 'as_planned',
+          timestamp: daysAgo(14),
+        },
+        {
+          planExerciseId: '9f3a1003-0000-4000-8000-000000000002',
+          status: 'changed',
+          actualSets: 4,
+          actualReps: 10,
+          actualWeight: 50,
+          timestamp: daysAgo(14),
+        },
+      ],
+    },
   },
   {
     id: ids['checkin-6'],
     clientId: ids['client-2'],
     planId: ids['plan-3'],
     date: daysAgo(7),
-    workoutLog: [
-      { exerciseName: 'Squat', weight: 105, reps: 8, sets: 4 },
-      { exerciseName: 'OHP', weight: 52.5, reps: 8, sets: 4 },
-      { exerciseName: 'Deadlift', weight: 140, reps: 5, sets: 3 },
-    ],
+    source: 'client_submitted',
+    reviewed: false,
+    workoutLog: {
+      exercises: [
+        {
+          planExerciseId: '9f3a1003-0000-4000-8000-000000000001',
+          status: 'changed',
+          actualSets: 5,
+          actualReps: 5,
+          actualWeight: 105,
+          notes: 'Went heavy',
+          timestamp: daysAgo(7),
+        },
+        {
+          planExerciseId: '9f3a1003-0000-4000-8000-000000000002',
+          status: 'changed',
+          actualSets: 4,
+          actualReps: 8,
+          actualWeight: 52.5,
+          timestamp: daysAgo(7),
+        },
+        {
+          planExerciseId: '9f3a1003-0000-4000-8000-000000000003',
+          status: 'as_planned',
+          timestamp: daysAgo(7),
+        },
+      ],
+    },
   },
   {
     id: ids['checkin-7'],
     clientId: ids['client-2'],
     planId: ids['plan-4'],
     date: daysAgo(5),
+    source: 'client_submitted',
+    reviewed: false,
     nutritionLog: {
-      calories: 2650,
-      macros: { protein: 152, carbs: 305, fat: 78 },
+      meals: [
+        {
+          planMealId: '9f3a2004-0000-4000-8000-000000000001',
+          status: 'as_planned',
+          timestamp: daysAgo(5),
+        },
+        {
+          planMealId: '9f3a2004-0000-4000-8000-000000000002',
+          status: 'as_planned',
+          timestamp: daysAgo(5),
+        },
+        {
+          planMealId: '9f3a2004-0000-4000-8000-000000000003',
+          status: 'as_planned',
+          timestamp: daysAgo(5),
+        },
+      ],
       water: 3.1,
     },
   },
@@ -560,33 +806,82 @@ const checkIns: CheckIn[] = [
     clientId: ids['client-3'],
     planId: ids['plan-5'],
     date: daysAgo(3),
-    cardioLog: [
-      { exerciseName: 'Zone 2 Bike', durationSeconds: 2400, sets: 1, caloriesBurned: 310 },
-    ],
+    source: 'client_submitted',
+    reviewed: false,
+    cardioLog: {
+      exercises: [
+        {
+          planExerciseId: '9f3a3005-0000-4000-8000-000000000001',
+          status: 'changed',
+          actualDurationSeconds: 2700,
+          actualSets: 1,
+          actualCaloriesBurned: 340,
+          timestamp: daysAgo(3),
+        },
+      ],
+    },
+    coachNotes: 'Extended ride.',
   },
   {
     id: ids['checkin-9'],
     clientId: ids['client-4'],
     planId: ids['plan-6'],
     date: daysAgo(10),
-    workoutLog: [{ exerciseName: 'Barbell Squat', weight: 80, reps: 5, sets: 5 }],
+    source: 'client_submitted',
+    reviewed: true,
+    reviewedAt: daysAgo(9),
+    workoutLog: {
+      exercises: [
+        {
+          planExerciseId: '9f3a1006-0000-4000-8000-000000000001',
+          status: 'as_planned',
+          timestamp: daysAgo(10),
+        },
+      ],
+    },
   },
   {
     id: ids['checkin-10'],
     clientId: ids['client-4'],
     planId: ids['plan-6'],
     date: daysAgo(3),
-    workoutLog: [
-      { exerciseName: 'Barbell Squat', weight: 85, reps: 5, sets: 5 },
-      { exerciseName: 'Bench Press', weight: 70, reps: 5, sets: 5 },
-    ],
+    source: 'client_submitted',
+    reviewed: false,
+    workoutLog: {
+      exercises: [
+        {
+          planExerciseId: '9f3a1006-0000-4000-8000-000000000001',
+          status: 'changed',
+          actualSets: 5,
+          actualReps: 5,
+          actualWeight: 85,
+          notes: 'Squat felt light',
+          timestamp: daysAgo(3),
+        },
+        {
+          planExerciseId: '9f3a1006-0000-4000-8000-000000000002',
+          status: 'as_planned',
+          timestamp: daysAgo(3),
+        },
+      ],
+    },
   },
   {
     id: ids['checkin-11'],
     clientId: ids['client-8'],
     planId: ids['plan-9'],
     date: daysAgo(4),
-    workoutLog: [{ exerciseName: 'Push Ups', reps: 15, sets: 4 }],
+    source: 'client_submitted',
+    reviewed: false,
+    workoutLog: {
+      exercises: [
+        {
+          planExerciseId: '9f3a1009-0000-4000-8000-000000000001',
+          status: 'as_planned',
+          timestamp: daysAgo(4),
+        },
+      ],
+    },
   },
 ]
 

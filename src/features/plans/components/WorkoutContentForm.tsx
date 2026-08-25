@@ -24,9 +24,11 @@ type Intensity = WorkoutFormValues['exercises'][number]['intensity']
 type WorkoutFormInput = z.input<typeof workoutContentSchema>
 type WorkoutFormValues = z.infer<typeof workoutContentSchema>
 
-const defaultExercises: WorkoutFormInput['exercises'] = [
-  { name: '', targetSets: 3, targetReps: 10 },
-]
+function createExercise(): WorkoutFormInput['exercises'][number] {
+  return { id: crypto.randomUUID(), name: '', targetSets: 3, targetReps: 10 }
+}
+
+const defaultExercises: WorkoutFormInput['exercises'] = [createExercise()]
 
 interface WorkoutContentFormProps {
   initialContent?: PlanContent
@@ -96,7 +98,7 @@ export function WorkoutContentForm({
           removeAriaLabel={(index) => `Remove exercise ${index + 1}`}
           onReorder={move}
           onRemove={remove}
-          onAdd={() => append({ name: '', targetSets: 3, targetReps: 10 })}
+          onAdd={() => append(createExercise())}
           addLabel="Add exercise"
           canRemove={() => fields.length > 1}
         >

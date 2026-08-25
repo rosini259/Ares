@@ -27,6 +27,7 @@ export const workoutContentSchema = z.object({
   exercises: z
     .array(
       z.object({
+        id: z.string().min(1, 'Exercise id is missing'),
         name: exerciseNameSchema,
         targetSets: z.coerce.number().int().min(1, 'Sets must be at least 1'),
         targetReps: z.coerce.number().int().min(1, 'Reps must be at least 1'),
@@ -44,16 +45,22 @@ export const workoutContentSchema = z.object({
 })
 
 export const mealSchema = z.object({
+  id: z.string().min(1, 'Meal id is missing'),
   name: z.string().trim().min(1, 'Meal name is required'),
   items: z
     .array(z.string().trim().min(1, 'Item cannot be blank'))
     .min(1, 'Add at least one food item'),
-  calories: z.coerce.number().min(0, 'Calories must be 0 or more'),
-  macros: z.object({
+  targetCalories: z.coerce.number().min(0, 'Calories must be 0 or more'),
+  targetMacros: z.object({
     protein: z.coerce.number().min(0, 'Protein must be 0 or more'),
     carbs: z.coerce.number().min(0, 'Carbs must be 0 or more'),
     fat: z.coerce.number().min(0, 'Fat must be 0 or more'),
   }),
+  time: z
+    .string()
+    .trim()
+    .transform((value) => (value === '' ? undefined : value))
+    .optional(),
 })
 
 export const nutritionContentSchema = z
@@ -71,10 +78,10 @@ export const nutritionContentSchema = z
   .superRefine((data, ctx) => {
     const mealSums = data.meals.reduce(
       (totals, meal) => ({
-        calories: totals.calories + meal.calories,
-        protein: totals.protein + meal.macros.protein,
-        carbs: totals.carbs + meal.macros.carbs,
-        fat: totals.fat + meal.macros.fat,
+        calories: totals.calories + meal.targetCalories,
+        protein: totals.protein + meal.targetMacros.protein,
+        carbs: totals.carbs + meal.targetMacros.carbs,
+        fat: totals.fat + meal.targetMacros.fat,
       }),
       { calories: 0, protein: 0, carbs: 0, fat: 0 },
     )
@@ -119,6 +126,7 @@ export const nutritionContentSchema = z
 
 const cardioExerciseSchema = z
   .object({
+    id: z.string().min(1, 'Exercise id is missing'),
     name: exerciseNameSchema,
     reps: optionalPositiveInt,
     durationSeconds: optionalPositiveInt,

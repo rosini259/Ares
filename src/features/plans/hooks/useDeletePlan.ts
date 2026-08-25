@@ -18,6 +18,7 @@ export function useDeletePlan() {
       }
       queryClient.invalidateQueries({ queryKey: planKeys.templates(coachId) })
       queryClient.invalidateQueries({ queryKey: planKeys.forClient(clientId ?? '') })
+      queryClient.invalidateQueries({ queryKey: planKeys.forCoach(coachId) })
       queryClient.invalidateQueries({ queryKey: planKeys.detail(planId) })
     },
   })
