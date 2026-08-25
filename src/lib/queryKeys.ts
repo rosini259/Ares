@@ -29,6 +29,7 @@ export const planKeys = {
   all: ['plans'] as const,
   templates: (coachId?: string) => [...planKeys.all, 'template', coachId ?? ''] as const,
   forClient: (clientId: string) => [...planKeys.all, 'client', clientId] as const,
+  forCoach: (coachId: string) => [...planKeys.all, 'coach', coachId] as const,
   detail: (planId: string) => [...planKeys.all, 'plan', planId] as const,
 }
 
@@ -36,6 +37,7 @@ export const checkInKeys = {
   all: ['checkIns'] as const,
   forClient: (clientId: string, planId?: string) =>
     [...checkInKeys.all, 'client', clientId, planId ?? ''] as const,
+  inbox: (coachId: string) => [...checkInKeys.all, 'inbox', coachId] as const,
 }
 
 export const progressKeys = {

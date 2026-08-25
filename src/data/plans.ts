@@ -107,6 +107,10 @@ export function getPlansForClient(clientId: string): Plan[] {
   return getDatabase().plans.filter((plan) => plan.clientId === clientId)
 }
 
+export function getPlansForCoach(coachId: string): Plan[] {
+  return getDatabase().plans.filter((plan) => plan.coachId === coachId)
+}
+
 export function deletePlan(planId: string): ActionResult<'plan_not_found'> {
   const database = getDatabase()
   const plan = getPlanById(planId)

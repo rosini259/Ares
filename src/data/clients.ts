@@ -103,3 +103,16 @@ export function updateClientTags(
   client.tags = [...tags]
   return { success: true, data: client }
 }
+
+export function updateClientNotes(
+  clientId: string,
+  notes: string,
+): Result<Client, 'client_not_found'> {
+  const client = getClientById(clientId)
+  if (!client) {
+    return { success: false, reason: 'client_not_found' }
+  }
+  const trimmed = notes.trim()
+  client.coachNotes = trimmed === '' ? undefined : trimmed
+  return { success: true, data: client }
+}

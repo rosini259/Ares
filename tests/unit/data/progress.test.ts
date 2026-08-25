@@ -73,12 +73,11 @@ describe('getComplianceRate', () => {
     resetDatabase()
   })
 
-  it('computes a rate from completed over expected check-ins', () => {
-    const rate = getComplianceRate(ids['client-1'], 'workout', 'week')
-    expect(rate.completed).toBeGreaterThanOrEqual(0)
-    expect(rate.expected).toBeGreaterThan(0)
-    expect(rate.rate).toBeGreaterThanOrEqual(0)
-    expect(rate.rate).toBeLessThanOrEqual(1)
+  it('computes a rate from completed over expected items', () => {
+    const rate = getComplianceRate(ids['client-1'], 'workout', 'month')
+    expect(rate.completed).toBe(2)
+    expect(rate.expected).toBe(6)
+    expect(rate.rate).toBeCloseTo(2 / 6)
   })
 
   it('returns zero when the client has no active plan of that type', () => {
