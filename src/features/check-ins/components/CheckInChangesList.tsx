@@ -4,7 +4,7 @@ import { Loader2, Save } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
-import type { CheckInChange } from '../checkInDiff'
+import type { CheckInChange } from '../checkInDiff/types'
 
 interface CoachNoteEditorProps {
   checkInId: string
@@ -21,12 +21,19 @@ function CoachNoteEditor({
 }: CoachNoteEditorProps): ReactElement {
   const current = change.coachNote ?? ''
   const [value, setValue] = useState(current)
+  const [optimisticBaseline, setOptimisticBaseline] = useState(current)
 
   useEffect(() => {
     setValue(current)
+    setOptimisticBaseline(current)
   }, [current])
 
-  const dirty = value.trim() !== current
+  const dirty = value.trim() !== optimisticBaseline
+
+  const handleSave = () => {
+    setOptimisticBaseline(value.trim())
+    onSave(value)
+  }
 
   return (
     <div className="grid gap-1.5 pt-2">
@@ -34,7 +41,7 @@ function CoachNoteEditor({
         htmlFor={`coach-note-${checkInId}-${change.key}`}
         className="text-muted-foreground text-xs"
       >
-        {current ? 'Coach note (saved)' : 'Coach note'}
+        {optimisticBaseline ? 'Coach note (saved)' : 'Coach note'}
       </Label>
       <div className="flex items-start gap-2">
         <Textarea
@@ -50,7 +57,7 @@ function CoachNoteEditor({
           variant="outline"
           size="sm"
           disabled={!dirty || isSaving}
-          onClick={() => onSave(value)}
+          onClick={handleSave}
         >
           {isSaving ? (
             <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" strokeWidth={1.5} />
