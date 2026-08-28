@@ -21,7 +21,7 @@ describe('planTitleSchema', () => {
 describe('workoutContentSchema', () => {
   it('accepts exercises with coerced numbers', () => {
     const result = workoutContentSchema.safeParse({
-      exercises: [{ name: 'Squat', targetSets: '4', targetReps: '8' }],
+      exercises: [{ id: 'ex-1', name: 'Squat', targetSets: '4', targetReps: '8' }],
     })
     expect(result.success).toBe(true)
     if (result.success) {
@@ -37,7 +37,7 @@ describe('workoutContentSchema', () => {
 
   it('rejects a blank exercise name', () => {
     const result = workoutContentSchema.safeParse({
-      exercises: [{ name: '', targetSets: 3, targetReps: 10 }],
+      exercises: [{ id: 'ex-2', name: '', targetSets: 3, targetReps: 10 }],
     })
     expect(result.success).toBe(false)
     if (!result.success) {
@@ -45,9 +45,16 @@ describe('workoutContentSchema', () => {
     }
   })
 
+  it('rejects an exercise without an id', () => {
+    const result = workoutContentSchema.safeParse({
+      exercises: [{ name: 'Squat', targetSets: 3, targetReps: 10 }],
+    })
+    expect(result.success).toBe(false)
+  })
+
   it('rejects zero sets', () => {
     const result = workoutContentSchema.safeParse({
-      exercises: [{ name: 'Squat', targetSets: 0, targetReps: 10 }],
+      exercises: [{ id: 'ex-3', name: 'Squat', targetSets: 0, targetReps: 10 }],
     })
     expect(result.success).toBe(false)
   })
@@ -61,16 +68,18 @@ describe('nutritionContentSchema', () => {
       targetWater: 3,
       meals: [
         {
+          id: 'meal-1',
           name: 'Breakfast',
           items: ['2 eggs', '100g oats'],
-          calories: 1000,
-          macros: { protein: 75, carbs: 100, fat: 35 },
+          targetCalories: 1000,
+          targetMacros: { protein: 75, carbs: 100, fat: 35 },
         },
         {
+          id: 'meal-2',
           name: 'Dinner',
           items: ['200g chicken', '150g rice'],
-          calories: 1000,
-          macros: { protein: 75, carbs: 100, fat: 35 },
+          targetCalories: 1000,
+          targetMacros: { protein: 75, carbs: 100, fat: 35 },
         },
       ],
     })
@@ -84,10 +93,11 @@ describe('nutritionContentSchema', () => {
       targetWater: 3,
       meals: [
         {
+          id: 'meal-3',
           name: 'Breakfast',
           items: ['2 eggs'],
-          calories: 500,
-          macros: { protein: 30, carbs: 40, fat: 20 },
+          targetCalories: 500,
+          targetMacros: { protein: 30, carbs: 40, fat: 20 },
         },
       ],
     })
@@ -112,8 +122,8 @@ describe('cardioContentSchema', () => {
   it('accepts rep-based and duration-based exercises', () => {
     const result = cardioContentSchema.safeParse({
       exercises: [
-        { name: 'Sprints', reps: 12, sets: 3 },
-        { name: 'Treadmill', durationSeconds: 1800, sets: 1, targetCalories: 250 },
+        { id: 'cardio-1', name: 'Sprints', reps: 12, sets: 3 },
+        { id: 'cardio-2', name: 'Treadmill', durationSeconds: 1800, sets: 1, targetCalories: 250 },
       ],
     })
     expect(result.success).toBe(true)
@@ -121,7 +131,7 @@ describe('cardioContentSchema', () => {
 
   it('accepts an empty optional reps field as undefined', () => {
     const result = cardioContentSchema.safeParse({
-      exercises: [{ name: 'Bike', reps: '', durationSeconds: 1800, sets: 1 }],
+      exercises: [{ id: 'cardio-3', name: 'Bike', reps: '', durationSeconds: 1800, sets: 1 }],
     })
     expect(result.success).toBe(true)
     if (result.success) {
@@ -132,7 +142,7 @@ describe('cardioContentSchema', () => {
 
   it('rejects an exercise with neither reps nor a duration', () => {
     const result = cardioContentSchema.safeParse({
-      exercises: [{ name: 'Bike', reps: '', durationSeconds: '', sets: 1 }],
+      exercises: [{ id: 'cardio-4', name: 'Bike', reps: '', durationSeconds: '', sets: 1 }],
     })
     expect(result.success).toBe(false)
     if (!result.success) {

@@ -4,6 +4,7 @@ import { Search, X } from 'lucide-react'
 import { PageContainer } from '@/components/layout/PageContainer'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
+import { SegmentedControl } from '@/components/ui/segmented'
 import { ArchiveClientDialog } from '@/features/clients/components/ArchiveClientDialog'
 import { ClientPagination } from '@/features/clients/components/ClientPagination'
 import { ClientTable } from '@/features/clients/components/ClientTable'
@@ -114,28 +115,13 @@ function ClientsPage() {
             </Button>
           )}
         </div>
-        <div
-          role="group"
-          aria-label="Filter clients by status"
-          className="inline-flex rounded-md border"
-        >
-          {STATUS_OPTIONS.map((option) => (
-            <button
-              key={option.value}
-              type="button"
-              aria-pressed={status === option.value}
-              onClick={() => handleStatusChange(option.value)}
-              className={cn(
-                'focus-ring px-3 py-1.5 text-sm font-medium transition-colors duration-150',
-                status === option.value
-                  ? 'bg-accent text-accent-foreground'
-                  : 'bg-background text-muted-foreground hover:bg-muted',
-              )}
-            >
-              {option.label}
-            </button>
-          ))}
-        </div>
+        <SegmentedControl
+          value={status}
+          onChange={handleStatusChange}
+          options={STATUS_OPTIONS}
+          label="Filter clients by status"
+          className="w-1/2"
+        />
       </div>
 
       <ClientTable

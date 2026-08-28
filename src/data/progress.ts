@@ -1,5 +1,5 @@
 import { createId, getDatabase } from './fixtures'
-import type { BodyMeasurement, ProgressPhoto } from './types'
+import type { BodyMeasurement, CheckIn, PlanType, ProgressPhoto } from './types'
 
 export function getProgressPhotos(clientId: string): ProgressPhoto[] {
   return getDatabase()
@@ -45,16 +45,18 @@ export function addBodyMeasurement(
 
 const PERIOD_DAYS = { week: 7, month: 30, '90day': 90 } as const
 
-function frequencyDaysPerCheckIn(frequency: 'daily' | 'weekly' | 'monthly'): number {
-  if (frequency === 'daily') return 1
-  if (frequency === 'weekly') return 7
-  return 30
+export type CompliancePeriod = keyof typeof PERIOD_DAYS
+
+function collectLogItems(checkIn: CheckIn, planType: PlanType) {
+  if (planType === 'workout') return checkIn.workoutLog?.exercises ?? []
+  if (planType === 'nutrition') return checkIn.nutritionLog?.meals ?? []
+  return checkIn.cardioLog?.exercises ?? []
 }
 
 export function getComplianceRate(
   clientId: string,
-  planType: 'workout' | 'nutrition' | 'cardio',
-  period: keyof typeof PERIOD_DAYS,
+  planType: PlanType,
+  period: CompliancePeriod,
 ): { completed: number; expected: number; rate: number } {
   const database = getDatabase()
   const plan = database.plans.find(
@@ -66,15 +68,21 @@ export function getComplianceRate(
 
   const windowMs = PERIOD_DAYS[period] * 86_400_000
   const windowStart = new Date(Date.now() - windowMs).getTime()
-  const completed = database.checkIns.filter((checkIn) => {
-    const matchesPlan = checkIn.planId === plan.id
-    const inWindow = new Date(checkIn.date).getTime() >= windowStart
-    return matchesPlan && inWindow
-  }).length
 
-  const cadenceDays = frequencyDaysPerCheckIn(plan.checkInFrequency ?? 'weekly')
-  const expected = Math.max(1, Math.round(PERIOD_DAYS[period] / cadenceDays))
-  const rate = Math.min(1, completed / expected)
+  let totalItems = 0
+  let asPlannedItems = 0
+  for (const checkIn of database.checkIns) {
+    if (checkIn.planId !== plan.id) {
+      continue
+    }
+    if (new Date(checkIn.date).getTime() < windowStart) {
+      continue
+    }
+    const items = collectLogItems(checkIn, planType)
+    totalItems += items.length
+    asPlannedItems += items.filter((item) => item.status === 'as_planned').length
+  }
 
-  return { completed, expected, rate }
+  const rate = totalItems > 0 ? asPlannedItems / totalItems : 0
+  return { completed: asPlannedItems, expected: totalItems, rate }
 }

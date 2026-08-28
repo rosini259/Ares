@@ -8,6 +8,7 @@ import {
   getClients,
   getPresetTags,
   reactivateClient,
+  updateClientNotes,
   updateClientTags,
 } from '@/data/clients'
 
@@ -134,6 +135,39 @@ describe('updateClientTags', () => {
 
   it('fails with a typed result when the client is missing', () => {
     const result = updateClientTags('missing-client', ['VIP'])
+    expect(result.success).toBe(false)
+    if (!result.success) {
+      expect(result.reason).toBe('client_not_found')
+    }
+  })
+})
+
+describe('updateClientNotes', () => {
+  beforeEach(() => {
+    resetDatabase()
+  })
+
+  it('sets the coach-private note on a client', () => {
+    const result = updateClientNotes(ids['client-1'], 'Prefers morning sessions.')
+    expect(result.success).toBe(true)
+    if (result.success) {
+      expect(result.data.coachNotes).toBe('Prefers morning sessions.')
+    }
+    expect(getClientById(ids['client-1'])?.coachNotes).toBe('Prefers morning sessions.')
+  })
+
+  it('clears the note when saving an empty string', () => {
+    updateClientNotes(ids['client-1'], 'Existing note')
+    const result = updateClientNotes(ids['client-1'], '   ')
+    expect(result.success).toBe(true)
+    if (result.success) {
+      expect(result.data.coachNotes).toBeUndefined()
+    }
+    expect(getClientById(ids['client-1'])?.coachNotes).toBeUndefined()
+  })
+
+  it('fails with a typed result when the client is missing', () => {
+    const result = updateClientNotes('missing-client', 'Note')
     expect(result.success).toBe(false)
     if (!result.success) {
       expect(result.reason).toBe('client_not_found')

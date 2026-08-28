@@ -35,7 +35,7 @@ describe('createPlanTemplate', () => {
       'push',
       ['High-Protein'],
       {
-        exercises: [{ name: 'Squat', targetSets: 4, targetReps: 8 }],
+        exercises: [{ id: 'test-ex-1', name: 'Squat', targetSets: 4, targetReps: 8 }],
       },
     )
     expect(template.clientId).toBeNull()
@@ -44,7 +44,7 @@ describe('createPlanTemplate', () => {
     expect(template.subSubType).toBe('push')
     expect(template.tags).toEqual(['High-Protein'])
     expect(template.content).toEqual({
-      exercises: [{ name: 'Squat', targetSets: 4, targetReps: 8 }],
+      exercises: [{ id: 'test-ex-1', name: 'Squat', targetSets: 4, targetReps: 8 }],
     })
   })
 })
@@ -57,13 +57,13 @@ describe('updatePlan', () => {
   it('updates the plan content in place', () => {
     const template = getPlanTemplates(ids['coach-1'])[0]
     const result = updatePlan(template!.id, 'New title', null, null, [], {
-      exercises: [{ name: 'Deadlift', targetSets: 5, targetReps: 5 }],
+      exercises: [{ id: 'test-ex-2', name: 'Deadlift', targetSets: 5, targetReps: 5 }],
     })
     expect(result.success).toBe(true)
     if (result.success) {
       expect(result.data.title).toBe('New title')
       expect(result.data.content).toEqual({
-        exercises: [{ name: 'Deadlift', targetSets: 5, targetReps: 5 }],
+        exercises: [{ id: 'test-ex-2', name: 'Deadlift', targetSets: 5, targetReps: 5 }],
       })
     }
   })
@@ -71,7 +71,7 @@ describe('updatePlan', () => {
   it('updates title, subType, subSubType and tags', () => {
     const template = getPlanTemplates(ids['coach-1'])[0]
     const result = updatePlan(template!.id, 'Renamed', 'ppl', 'legs', ['VIP'], {
-      exercises: [{ name: 'Squat', targetSets: 4, targetReps: 8 }],
+      exercises: [{ id: 'test-ex-3', name: 'Squat', targetSets: 4, targetReps: 8 }],
     })
     expect(result.success).toBe(true)
     if (result.success) {
@@ -84,7 +84,7 @@ describe('updatePlan', () => {
 
   it('marks the plan active on update', () => {
     const result = updatePlan(ids['plan-1'], 'Full Body Foundation', null, null, [], {
-      exercises: [{ name: 'Squat', targetSets: 5, targetReps: 5 }],
+      exercises: [{ id: 'test-ex-4', name: 'Squat', targetSets: 5, targetReps: 5 }],
     })
     expect(result.success).toBe(true)
     if (result.success) {
@@ -94,7 +94,7 @@ describe('updatePlan', () => {
 
   it('returns a typed failure when the plan is missing', () => {
     const result = updatePlan('missing-plan', 'X', null, null, [], {
-      exercises: [{ name: 'Squat', targetSets: 4, targetReps: 8 }],
+      exercises: [{ id: 'test-ex-5', name: 'Squat', targetSets: 4, targetReps: 8 }],
     })
     expect(result.success).toBe(false)
     if (!result.success) {

@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { useFormContext } from 'react-hook-form'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { cn } from '@/lib/utils'
+import { SegmentedControl } from '@/components/ui/segmented'
 
 type TimeUnit = 'seconds' | 'minutes'
 
@@ -49,24 +49,13 @@ export function TimeUnitInput({ name, id, label, error }: TimeUnitInputProps): R
           aria-describedby={error ? `${id}-error` : undefined}
           className="min-w-0 flex-1"
         />
-        <div role="group" aria-label={`${label} unit`} className="flex rounded-md border p-1">
-          {UNIT_OPTIONS.map((option) => (
-            <button
-              key={option.value}
-              type="button"
-              aria-pressed={unit === option.value}
-              onClick={() => setUnit(option.value)}
-              className={cn(
-                'focus-ring rounded px-2 text-sm font-medium transition-colors duration-150',
-                unit === option.value
-                  ? 'bg-accent text-accent-foreground'
-                  : 'text-muted-foreground hover:bg-muted hover:text-foreground',
-              )}
-            >
-              {option.label}
-            </button>
-          ))}
-        </div>
+        <SegmentedControl
+          value={unit}
+          onChange={setUnit}
+          options={UNIT_OPTIONS}
+          label={`${label} unit`}
+          className="w-auto"
+        />
       </div>
       {error && (
         <p id={`${id}-error`} role="alert" className="text-destructive text-xs">

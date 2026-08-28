@@ -21,6 +21,7 @@ export function useAssignPlanToClient() {
         return
       }
       queryClient.invalidateQueries({ queryKey: planKeys.forClient(result.data.clientId ?? '') })
+      queryClient.invalidateQueries({ queryKey: planKeys.forCoach(result.data.coachId) })
       queryClient.invalidateQueries({ queryKey: clientKeys.all })
     },
   })

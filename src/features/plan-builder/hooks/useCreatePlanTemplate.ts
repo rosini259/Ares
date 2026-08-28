@@ -28,6 +28,7 @@ export function useCreatePlanTemplate() {
       Promise.resolve(createPlanTemplate(coachId, type, title, subType, subSubType, tags, content)),
     onSuccess: (template) => {
       queryClient.invalidateQueries({ queryKey: planKeys.templates(template.coachId) })
+      queryClient.invalidateQueries({ queryKey: planKeys.forCoach(template.coachId) })
     },
   })
 }

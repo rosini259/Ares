@@ -1,11 +1,31 @@
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute, useNavigate } from '@tanstack/react-router'
+import { useState } from 'react'
+import { ArrowLeft } from 'lucide-react'
 import { z } from 'zod'
 import { PageContainer } from '@/components/layout/PageContainer'
+import { Button } from '@/components/ui/button'
+import { SegmentedControl } from '@/components/ui/segmented'
+import { Tabs, TabsContent } from '@/components/ui/tabs'
+import { CheckInsSection } from '@/features/check-ins/components/CheckInsSection'
 import { useClient } from '@/features/clients/hooks/useClient'
+import { ClientInfoCard } from '@/features/clients/components/ClientInfoCard'
+import { ClientNotesSection } from '@/features/clients/components/ClientNotesSection'
+import { ClientOverviewSection } from '@/features/clients/components/ClientOverviewSection'
 import { ClientPlansSection } from '@/features/plans/components/ClientPlansSection'
+import { ClientProgressSection } from '@/features/progress/components/ClientProgressSection'
 import { useCoach } from '@/features/settings/hooks/useCoach'
 
 const clientIdSchema = z.uuid()
+
+const SECTION_OPTIONS = [
+  { value: 'overview' as const, label: 'Overview' },
+  { value: 'progress' as const, label: 'Progress' },
+  { value: 'checkins' as const, label: 'Check-ins' },
+  { value: 'plans' as const, label: 'Plans' },
+  { value: 'notes' as const, label: 'Notes' },
+]
+
+type SectionValue = (typeof SECTION_OPTIONS)[number]['value']
 
 function ClientNotFound() {
   return (
@@ -20,8 +40,10 @@ function ClientNotFound() {
 
 function ClientPage() {
   const { clientId } = Route.useParams()
+  const navigate = useNavigate()
   const { data: coach, isPending: coachPending } = useCoach()
   const { data: client, isPending: clientPending } = useClient(clientId)
+  const [section, setSection] = useState<SectionValue>('overview')
 
   if (!clientIdSchema.safeParse(clientId).success) {
     return <ClientNotFound />
@@ -42,9 +64,46 @@ function ClientPage() {
   return (
     <PageContainer
       title="client-detail"
-      description={`Plans, check-ins, progress, and compliance for ${client.name}.`}
+      description={`Plans, check-ins, progress, and notes for ${client.name}.`}
     >
-      <ClientPlansSection clientId={client.id} />
+      <Button
+        type="button"
+        variant="ghost"
+        size="sm"
+        className="mb-4"
+        onClick={() => navigate({ to: '/clients' })}
+      >
+        <ArrowLeft className="h-4 w-4" aria-hidden="true" strokeWidth={1.5} />
+        Back to clients
+      </Button>
+      <ClientInfoCard client={client} />
+      <Tabs
+        value={section}
+        onValueChange={(next) => setSection(next as SectionValue)}
+        className="mt-6"
+      >
+        <SegmentedControl
+          value={section}
+          onChange={setSection}
+          options={SECTION_OPTIONS}
+          label={`${client.name} sections`}
+        />
+        <TabsContent value="overview">
+          <ClientOverviewSection clientId={client.id} />
+        </TabsContent>
+        <TabsContent value="progress">
+          <ClientProgressSection clientId={client.id} />
+        </TabsContent>
+        <TabsContent value="checkins">
+          <CheckInsSection client={client} />
+        </TabsContent>
+        <TabsContent value="plans">
+          <ClientPlansSection clientId={client.id} />
+        </TabsContent>
+        <TabsContent value="notes">
+          <ClientNotesSection client={client} />
+        </TabsContent>
+      </Tabs>
     </PageContainer>
   )
 }

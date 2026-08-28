@@ -15,6 +15,7 @@ export interface Client {
   phone: string
   email: string
   intakeNotes?: string
+  coachNotes?: string
   isActive: boolean
   tags: string[]
   createdAt: string
@@ -43,6 +44,7 @@ export interface Plan {
 export type PlanContent = WorkoutPlanContent | NutritionPlanContent | CardioPlanContent
 
 export interface WorkoutExercise {
+  id: string
   name: string
   targetSets: number
   targetReps: number
@@ -57,10 +59,12 @@ export interface WorkoutPlanContent {
 }
 
 export interface NutritionMeal {
+  id: string
   name: string
   items: string[]
-  calories: number
-  macros: { protein: number; carbs: number; fat: number }
+  targetCalories: number
+  targetMacros: { protein: number; carbs: number; fat: number }
+  time?: string
 }
 
 export interface NutritionPlanContent {
@@ -71,15 +75,73 @@ export interface NutritionPlanContent {
   notes?: string
 }
 
+export interface CardioExercise {
+  id: string
+  name: string
+  reps?: number
+  durationSeconds?: number
+  sets: number
+  targetCalories?: number
+  notes?: string
+}
+
 export interface CardioPlanContent {
-  exercises: {
-    name: string
-    reps?: number
-    durationSeconds?: number
-    sets: number
-    targetCalories?: number
-    notes?: string
-  }[]
+  exercises: CardioExercise[]
+}
+
+export type CheckInSource = 'client_submitted' | 'coach_manual'
+
+export type CheckInItemStatus = 'as_planned' | 'changed'
+
+export interface ExerciseLogEntry {
+  planExerciseId?: string
+  name?: string
+  status: CheckInItemStatus
+  actualSets?: number
+  actualReps?: number
+  actualWeight?: number
+  timestamp: string
+  notes?: string
+  coachNote?: string
+}
+
+export interface WorkoutLogEntry {
+  exercises: ExerciseLogEntry[]
+}
+
+export interface CardioExerciseLogEntry {
+  planExerciseId?: string
+  name?: string
+  status: CheckInItemStatus
+  actualReps?: number
+  actualDurationSeconds?: number
+  actualSets?: number
+  actualCaloriesBurned?: number
+  timestamp: string
+  notes?: string
+  coachNote?: string
+}
+
+export interface CardioLogEntry {
+  exercises: CardioExerciseLogEntry[]
+}
+
+export interface MealLogEntry {
+  planMealId?: string
+  name?: string
+  status: CheckInItemStatus
+  actualCalories?: number
+  actualMacros?: { protein: number; carbs: number; fat: number }
+  timestamp: string
+  notes?: string
+  coachNote?: string
+}
+
+export interface NutritionLogEntry {
+  meals: MealLogEntry[]
+  water: number
+  bodyWeight?: number
+  notes?: string
 }
 
 export interface CheckIn {
@@ -87,35 +149,13 @@ export interface CheckIn {
   clientId: string
   planId: string
   date: string
-  workoutLog?: WorkoutLogEntry[]
+  source: CheckInSource
+  reviewed: boolean
+  reviewedAt?: string
+  workoutLog?: WorkoutLogEntry
   nutritionLog?: NutritionLogEntry
-  cardioLog?: CardioLogEntry[]
+  cardioLog?: CardioLogEntry
   coachNotes?: string
-}
-
-export interface WorkoutLogEntry {
-  exerciseName: string
-  weight?: number
-  reps: number
-  sets: number
-  notes?: string
-}
-
-export interface NutritionLogEntry {
-  calories: number
-  macros: { protein: number; carbs: number; fat: number }
-  water: number
-  bodyWeight?: number
-  notes?: string
-}
-
-export interface CardioLogEntry {
-  exerciseName: string
-  reps?: number
-  durationSeconds?: number
-  sets: number
-  caloriesBurned?: number
-  notes?: string
 }
 
 export interface ProgressPhoto {

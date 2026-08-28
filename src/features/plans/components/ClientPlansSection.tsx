@@ -12,12 +12,21 @@ import {
 } from '@/components/ui/alert-dialog'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
-import type { Plan } from '@/data/types'
+import type { Plan, PlanType } from '@/data/types'
+import { ComplianceCard } from '@/features/progress/components/ComplianceCard'
 import { useDeletePlan } from '@/features/plans/hooks/useDeletePlan'
 import { usePlansForClient } from '@/features/plans/hooks/usePlansForClient'
 import { useActionToastStore } from '@/stores/actionToastStore'
 import { EditPlanDialog } from './EditPlanDialog'
 import { PlanCard } from './PlanCard'
+
+const TYPE_ORDER: PlanType[] = ['workout', 'nutrition', 'cardio']
+
+const TYPE_LABELS: Record<PlanType, string> = {
+  workout: 'Workout',
+  nutrition: 'Nutrition',
+  cardio: 'Cardio',
+}
 
 interface ClientPlansSectionProps {
   clientId: string
@@ -55,6 +64,18 @@ export function ClientPlansSection({ clientId }: ClientPlansSectionProps): React
       <h2 id="client-plans-heading" className="font-heading mb-3 text-xl font-semibold">
         Plans
       </h2>
+      {!isPending && plans && plans.length > 0 && (
+        <div className="mb-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {TYPE_ORDER.filter((type) => plans.some((plan) => plan.type === type)).map((type) => (
+            <ComplianceCard
+              key={type}
+              clientId={clientId}
+              planType={type}
+              label={TYPE_LABELS[type]}
+            />
+          ))}
+        </div>
+      )}
       {isPending ? (
         <div className="grid gap-4 sm:grid-cols-2">
           <Skeleton className="h-36" />

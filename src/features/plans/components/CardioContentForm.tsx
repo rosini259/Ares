@@ -15,9 +15,11 @@ import { PlanContentSubmit } from './PlanContentSubmit'
 type CardioFormInput = z.input<typeof cardioContentSchema>
 type CardioFormValues = z.infer<typeof cardioContentSchema>
 
-const defaultExercises: CardioFormInput['exercises'] = [
-  { name: '', durationSeconds: 1800, sets: 1 },
-]
+function createCardioExercise(): CardioFormInput['exercises'][number] {
+  return { id: crypto.randomUUID(), name: '', durationSeconds: 1800, sets: 1 }
+}
+
+const defaultExercises: CardioFormInput['exercises'] = [createCardioExercise()]
 
 interface CardioContentFormProps {
   initialContent?: PlanContent
@@ -66,7 +68,7 @@ export function CardioContentForm({
           removeAriaLabel={(index) => `Remove exercise ${index + 1}`}
           onReorder={move}
           onRemove={remove}
-          onAdd={() => append({ name: '', sets: 1 })}
+          onAdd={() => append(createCardioExercise())}
           addLabel="Add exercise"
           canRemove={() => fields.length > 1}
         >

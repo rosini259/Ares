@@ -16,11 +16,21 @@ import { PlanContentSubmit } from './PlanContentSubmit'
 export type NutritionFormInput = z.input<typeof nutritionContentSchema>
 export type NutritionFormValues = z.infer<typeof nutritionContentSchema>
 
+function createMeal(): NutritionFormInput['meals'][number] {
+  return {
+    id: crypto.randomUUID(),
+    name: '',
+    items: [''],
+    targetCalories: 0,
+    targetMacros: { protein: 0, carbs: 0, fat: 0 },
+  }
+}
+
 const defaultValues: NutritionFormInput = {
   targetCalories: 2000,
   targetMacros: { protein: 150, carbs: 200, fat: 70 },
   targetWater: 3,
-  meals: [{ name: '', items: [''], calories: 0, macros: { protein: 0, carbs: 0, fat: 0 } }],
+  meals: [createMeal()],
   notes: '',
 }
 
@@ -29,8 +39,6 @@ const MACRO_LABELS = [
   { key: 'carbs', label: 'Carbs (g)', short: 'Carbs' },
   { key: 'fat', label: 'Fat (g)', short: 'Fat' },
 ] as const
-
-type MacroKey = (typeof MACRO_LABELS)[number]['key']
 
 interface NutritionContentFormProps {
   initialContent?: PlanContent
@@ -67,10 +75,6 @@ export function NutritionContentForm({
   useEffect(() => {
     onDirtyChange?.(!isContentEqual(watchedContent, initialContentRef.current))
   }, [watchedContent, onDirtyChange])
-
-  function macroError(index: number, macro: MacroKey) {
-    return errors.meals?.[index]?.macros?.[macro]?.message
-  }
 
   return (
     <FormProvider {...form}>
@@ -124,14 +128,7 @@ export function NutritionContentForm({
             removeAriaLabel={(index) => `Remove meal ${index + 1}`}
             onReorder={move}
             onRemove={remove}
-            onAdd={() =>
-              append({
-                name: '',
-                items: [''],
-                calories: 0,
-                macros: { protein: 0, carbs: 0, fat: 0 },
-              })
-            }
+            onAdd={() => append(createMeal())}
             addLabel="Add meal"
             canRemove={() => fields.length > 1}
           >
@@ -150,6 +147,19 @@ export function NutritionContentForm({
                     />
                   )}
                 </FormField>
+                <FormField
+                  id={`nutrition-meal-${index}-time`}
+                  label="Time (optional)"
+                  error={errors.meals?.[index]?.time?.message}
+                >
+                  {(aria) => (
+                    <Input
+                      {...aria}
+                      placeholder="e.g. 08:00"
+                      {...register(`meals.${index}.time`)}
+                    />
+                  )}
+                </FormField>
 
                 <MealItemsField mealIndex={index} />
 
@@ -157,14 +167,14 @@ export function NutritionContentForm({
                   <FormField
                     id={`nutrition-meal-${index}-calories`}
                     label="Kcal"
-                    error={errors.meals?.[index]?.calories?.message}
+                    error={errors.meals?.[index]?.targetCalories?.message}
                   >
                     {(aria) => (
                       <Input
                         {...aria}
                         type="number"
                         inputMode="numeric"
-                        {...register(`meals.${index}.calories`)}
+                        {...register(`meals.${index}.targetCalories`)}
                       />
                     )}
                   </FormField>
@@ -173,14 +183,14 @@ export function NutritionContentForm({
                       key={key}
                       id={`nutrition-meal-${index}-${key}`}
                       label={short}
-                      error={macroError(index, key)}
+                      error={errors.meals?.[index]?.targetMacros?.[key]?.message}
                     >
                       {(aria) => (
                         <Input
                           {...aria}
                           type="number"
                           inputMode="numeric"
-                          {...register(`meals.${index}.macros.${key}`)}
+                          {...register(`meals.${index}.targetMacros.${key}`)}
                         />
                       )}
                     </FormField>
