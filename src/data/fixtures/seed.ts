@@ -608,14 +608,25 @@ const checkIns: CheckIn[] = [
         {
           planExerciseId: '9f3a1000-0000-4000-8000-000000000001',
           status: 'as_planned',
+          actualSets: 4,
+          actualReps: 8,
+          actualWeight: 62.5,
           timestamp: daysAgo(21),
         },
         {
           planExerciseId: '9f3a1000-0000-4000-8000-000000000002',
-          status: 'changed',
+          status: 'as_planned',
           actualSets: 4,
-          actualReps: 12,
-          actualWeight: 42.5,
+          actualReps: 10,
+          actualWeight: 40,
+          timestamp: daysAgo(21),
+        },
+        {
+          planExerciseId: '9f3a1000-0000-4000-8000-000000000003',
+          status: 'as_planned',
+          actualSets: 3,
+          actualReps: 10,
+          actualWeight: 35,
           timestamp: daysAgo(21),
         },
       ],
@@ -643,7 +654,18 @@ const checkIns: CheckIn[] = [
         },
         {
           planExerciseId: '9f3a1000-0000-4000-8000-000000000002',
+          status: 'changed',
+          actualSets: 4,
+          actualReps: 12,
+          actualWeight: 42.5,
+          timestamp: daysAgo(14),
+        },
+        {
+          planExerciseId: '9f3a1000-0000-4000-8000-000000000003',
           status: 'as_planned',
+          actualSets: 3,
+          actualReps: 10,
+          actualWeight: 37.5,
           timestamp: daysAgo(14),
         },
       ],
@@ -661,10 +683,18 @@ const checkIns: CheckIn[] = [
       exercises: [
         {
           planExerciseId: '9f3a1000-0000-4000-8000-000000000001',
-          status: 'changed',
+          status: 'as_planned',
           actualSets: 4,
           actualReps: 8,
           actualWeight: 65,
+          timestamp: daysAgo(7),
+        },
+        {
+          planExerciseId: '9f3a1000-0000-4000-8000-000000000002',
+          status: 'as_planned',
+          actualSets: 4,
+          actualReps: 10,
+          actualWeight: 46,
           timestamp: daysAgo(7),
         },
         {
@@ -692,7 +722,10 @@ const checkIns: CheckIn[] = [
       meals: [
         {
           planMealId: '9f3a2002-0000-4000-8000-000000000001',
-          status: 'as_planned',
+          status: 'changed',
+          actualCalories: 450,
+          actualMacros: { protein: 38, carbs: 42, fat: 14 },
+          notes: 'Skipped oats',
           timestamp: daysAgo(3),
         },
         {
@@ -705,7 +738,10 @@ const checkIns: CheckIn[] = [
         },
         {
           planMealId: '9f3a2002-0000-4000-8000-000000000003',
-          status: 'as_planned',
+          status: 'changed',
+          actualCalories: 780,
+          actualMacros: { protein: 55, carbs: 58, fat: 28 },
+          notes: 'Added extra vegetables',
           timestamp: daysAgo(3),
         },
       ],
@@ -726,6 +762,9 @@ const checkIns: CheckIn[] = [
         {
           planExerciseId: '9f3a1003-0000-4000-8000-000000000001',
           status: 'as_planned',
+          actualSets: 4,
+          actualReps: 6,
+          actualWeight: 100,
           timestamp: daysAgo(14),
         },
         {
@@ -734,6 +773,21 @@ const checkIns: CheckIn[] = [
           actualSets: 4,
           actualReps: 10,
           actualWeight: 50,
+          timestamp: daysAgo(14),
+        },
+        {
+          planExerciseId: '9f3a1003-0000-4000-8000-000000000003',
+          status: 'as_planned',
+          actualSets: 3,
+          actualReps: 5,
+          actualWeight: 140,
+          timestamp: daysAgo(14),
+        },
+        {
+          planExerciseId: '9f3a1003-0000-4000-8000-000000000004',
+          status: 'as_planned',
+          actualSets: 3,
+          actualReps: 8,
           timestamp: daysAgo(14),
         },
       ],
@@ -759,7 +813,7 @@ const checkIns: CheckIn[] = [
         },
         {
           planExerciseId: '9f3a1003-0000-4000-8000-000000000002',
-          status: 'changed',
+          status: 'as_planned',
           actualSets: 4,
           actualReps: 8,
           actualWeight: 52.5,
@@ -767,8 +821,19 @@ const checkIns: CheckIn[] = [
         },
         {
           planExerciseId: '9f3a1003-0000-4000-8000-000000000003',
-          status: 'as_planned',
+          status: 'changed',
+          actualSets: 3,
+          actualReps: 3,
+          actualWeight: 145,
           timestamp: daysAgo(7),
+        },
+        {
+          planExerciseId: '9f3a1003-0000-4000-8000-000000000004',
+          status: 'changed',
+          actualSets: 3,
+          actualReps: 10,
+          timestamp: daysAgo(7),
+          notes: 'Added 2 reps',
         },
       ],
     },
@@ -784,8 +849,11 @@ const checkIns: CheckIn[] = [
       meals: [
         {
           planMealId: '9f3a2004-0000-4000-8000-000000000001',
-          status: 'as_planned',
+          status: 'changed',
+          actualCalories: 700,
+          actualMacros: { protein: 45, carbs: 80, fat: 22 },
           timestamp: daysAgo(5),
+          notes: 'Skipped avocado',
         },
         {
           planMealId: '9f3a2004-0000-4000-8000-000000000002',
@@ -794,11 +862,14 @@ const checkIns: CheckIn[] = [
         },
         {
           planMealId: '9f3a2004-0000-4000-8000-000000000003',
-          status: 'as_planned',
+          status: 'changed',
+          actualCalories: 950,
+          actualMacros: { protein: 55, carbs: 95, fat: 35 },
           timestamp: daysAgo(5),
+          notes: 'Ate extra pita',
         },
       ],
-      water: 3.1,
+      water: 2.5,
     },
   },
   {
