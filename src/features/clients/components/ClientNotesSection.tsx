@@ -7,7 +7,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { Textarea } from '@/components/ui/textarea'
 import type { CheckIn, Client, Plan } from '@/data/types'
 import { useCheckIns } from '@/features/check-ins/hooks/useCheckIns'
-import { buildCheckInChanges } from '@/features/check-ins/checkInDiff'
+import { buildCheckInChanges } from '@/features/check-ins/checkInDiff/builders'
 import { usePlansForClient } from '@/features/plans/hooks/usePlansForClient'
 import { useActionToastStore } from '@/stores/actionToastStore'
 import { formatDate } from '@/lib/utils'
@@ -26,12 +26,14 @@ function collectReviewNotes(checkIns: CheckIn[], plans: Plan[] | undefined): Rev
   const ordered = [...checkIns].sort(
     (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime(),
   )
-  for (const checkIn of ordered) {
+  for (let i = 0; i < ordered.length; i++) {
+    const checkIn = ordered[i]
     const plan = plansById.get(checkIn.planId)
     if (!plan) {
       continue
     }
-    for (const change of buildCheckInChanges(plan, checkIn)) {
+    const previousCheckIn = ordered[i + 1]
+    for (const change of buildCheckInChanges(plan, checkIn, previousCheckIn)) {
       if (change.coachNote) {
         notes.push({
           id: `${checkIn.id}-${change.key}`,
@@ -62,13 +64,13 @@ export function ClientNotesSection({ client }: ClientNotesSectionProps): ReactEl
   const { data: plans } = usePlansForClient(client.id)
   const updateNotes = useUpdateClientNotes()
   const push = useActionToastStore((s) => s.push)
-  const [draft, setDraft] = useState(client.coachNotes ?? '')
+  const [draft, setDraft] = useState(client.coachNotes ?? client.intakeNotes ?? '')
 
   useEffect(() => {
-    setDraft(client.coachNotes ?? '')
-  }, [client.coachNotes])
+    setDraft(client.coachNotes ?? client.intakeNotes ?? '')
+  }, [client.coachNotes, client.intakeNotes])
 
-  const dirty = draft.trim() !== (client.coachNotes ?? '')
+  const dirty = draft.trim() !== (client.coachNotes ?? client.intakeNotes ?? '')
 
   function handleSave() {
     updateNotes.mutate(
@@ -93,17 +95,6 @@ export function ClientNotesSection({ client }: ClientNotesSectionProps): ReactEl
         <LockKeyhole className="h-4 w-4" aria-hidden="true" strokeWidth={1.5} />
         These notes are private and only visible to you.
       </p>
-
-      <section aria-labelledby="notes-intake-heading" className="bg-card rounded-md border p-4">
-        <h2 id="notes-intake-heading" className="font-heading mb-2 font-semibold">
-          Intake notes
-        </h2>
-        {client.intakeNotes ? (
-          <p className="text-sm">{client.intakeNotes}</p>
-        ) : (
-          <p className="text-muted-foreground text-sm">No intake notes yet.</p>
-        )}
-      </section>
 
       <section aria-labelledby="notes-coach-heading">
         <h2 id="notes-coach-heading" className="font-heading mb-3 text-lg font-semibold">

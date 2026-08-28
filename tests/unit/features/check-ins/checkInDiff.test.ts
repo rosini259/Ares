@@ -1,13 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import type { CheckIn, Plan } from '@/data/types'
-import {
-  buildCardioChanges,
-  buildCheckInChanges,
-  buildLastSessionChanges,
-  buildNutritionChanges,
-  buildWorkoutChanges,
-  getChangedCount,
-} from '@/features/check-ins/checkInDiff'
+import { buildCheckInChanges, getChangedCount } from '@/features/check-ins/checkInDiff/builders'
+import { buildWorkoutChanges } from '@/features/check-ins/checkInDiff/workout'
+import { buildCardioChanges } from '@/features/check-ins/checkInDiff/cardio'
+import { buildNutritionChanges } from '@/features/check-ins/checkInDiff/nutrition'
+import { buildLastSessionChanges } from '@/features/check-ins/checkInDiff/lastSession'
 
 const workoutPlan: Plan = {
   id: 'plan-x',

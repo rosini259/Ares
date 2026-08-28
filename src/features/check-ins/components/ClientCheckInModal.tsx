@@ -1,5 +1,5 @@
 import type { ReactElement } from 'react'
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { CheckCircle2, ChevronDown, Loader2, MessageCircle } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -11,11 +11,13 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
+import { SegmentedControl } from '@/components/ui/segmented'
 import type { CheckIn, Client, Plan, PlanType } from '@/data/types'
 import { formatDate } from '@/lib/utils'
 import { cn } from '@/lib/utils'
 import { useActionToastStore } from '@/stores/actionToastStore'
-import { buildCheckInChanges, buildLastSessionChanges, type CheckInChange } from '../checkInDiff'
+import { buildCheckInChanges } from '../checkInDiff/builders'
+import type { CheckInChange, ComparisonMode } from '../checkInDiff/types'
 import { useMarkClientCheckInsReviewed } from '../hooks/useMarkClientCheckInsReviewed'
 import { useUpdateCheckInItemCoachNote } from '../hooks/useUpdateCheckInItemCoachNote'
 import { CheckInChangesList } from './CheckInChangesList'
@@ -28,6 +30,11 @@ const TYPE_LABELS: Record<PlanType, string> = {
   cardio: 'Cardio',
 }
 
+const COMPARISON_OPTIONS: { value: ComparisonMode; label: string }[] = [
+  { value: 'plan', label: 'Vs plan' },
+  { value: 'previous', label: 'Vs previous' },
+]
+
 interface GroupEntry {
   checkIn: CheckIn
   plan: Plan
@@ -39,18 +46,28 @@ interface CheckInTypeGroup {
   entries: GroupEntry[]
 }
 
-function buildGroups(checkIns: CheckIn[], plansById: Map<string, Plan>): CheckInTypeGroup[] {
+function buildGroups(
+  checkIns: CheckIn[],
+  plansById: Map<string, Plan>,
+  comparisonMode: ComparisonMode,
+): CheckInTypeGroup[] {
   const groupsByType = new Map<PlanType, GroupEntry[]>()
   const ordered = [...checkIns].sort(
     (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime(),
   )
-  for (const checkIn of ordered) {
+  for (let i = 0; i < ordered.length; i++) {
+    const checkIn = ordered[i]
     const plan = plansById.get(checkIn.planId)
     if (!plan) {
       continue
     }
+    const previousCheckIn = ordered[i + 1]
     const entries = groupsByType.get(plan.type) ?? []
-    entries.push({ checkIn, plan, changes: buildCheckInChanges(plan, checkIn) })
+    entries.push({
+      checkIn,
+      plan,
+      changes: buildCheckInChanges(plan, checkIn, previousCheckIn, comparisonMode),
+    })
     groupsByType.set(plan.type, entries)
   }
   return TYPE_ORDER.filter((type) => groupsByType.has(type)).map((type) => ({
@@ -75,6 +92,7 @@ export function ClientCheckInModal({
   onClose,
 }: ClientCheckInModalProps): ReactElement {
   const [expanded, setExpanded] = useState<Record<string, boolean>>({})
+  const [comparisonMode, setComparisonMode] = useState<ComparisonMode>('plan')
   const markReviewed = useMarkClientCheckInsReviewed()
   const updateNote = useUpdateCheckInItemCoachNote()
   const push = useActionToastStore((s) => s.push)
@@ -82,11 +100,14 @@ export function ClientCheckInModal({
   useEffect(() => {
     if (!open) {
       setExpanded({})
+      setComparisonMode('plan')
     }
   }, [open])
 
-  const groups = buildGroups(checkIns, plansById)
-  const vsLast = Object.fromEntries(buildLastSessionChanges(checkIns))
+  const groups = useMemo(
+    () => buildGroups(checkIns, plansById, comparisonMode),
+    [checkIns, plansById, comparisonMode],
+  )
   const hasUnreviewed = checkIns.some((checkIn) => !checkIn.reviewed)
   const totalChanges = groups.reduce(
     (sum, group) =>
@@ -104,6 +125,14 @@ export function ClientCheckInModal({
             {totalChanges === 1 ? 'change' : 'changes'}. Expand a category to review the details.
           </DialogDescription>
         </DialogHeader>
+
+        <SegmentedControl
+          value={comparisonMode}
+          onChange={setComparisonMode}
+          options={COMPARISON_OPTIONS}
+          label="Compare changes against"
+          className="w-2/3"
+        />
 
         <div className="flex flex-col gap-3">
           {groups.map((group) => {
@@ -155,7 +184,6 @@ export function ClientCheckInModal({
                         <CheckInChangesList
                           changes={entry.changes}
                           checkInId={entry.checkIn.id}
-                          vsLast={vsLast}
                           isNoteSaving={updateNote.isPending}
                           onCoachNoteChange={({ checkInId, logType, entryIndex, coachNote }) =>
                             updateNote.mutate({ checkInId, logType, entryIndex, coachNote })

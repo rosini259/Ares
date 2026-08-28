@@ -8,7 +8,7 @@ import { formatDate } from '@/lib/utils'
 import { useAllCheckIns } from '@/features/check-ins/hooks/useAllCheckIns'
 import { useClients } from '@/features/clients/hooks/useClients'
 import { usePlansForCoach } from '@/features/plans/hooks/usePlansForCoach'
-import { getChangedCount } from '../checkInDiff'
+import { getChangedCount } from '../checkInDiff/builders'
 import { ClientCheckInModal } from './ClientCheckInModal'
 
 const ALL_CLIENTS_PAGE_SIZE = Number.MAX_SAFE_INTEGER
@@ -114,7 +114,7 @@ export function CheckInInbox({ coachId }: CheckInInboxProps): ReactElement {
         onChange={setFilter}
         options={FILTER_OPTIONS}
         label="Filter check-ins by status"
-        className="w-auto"
+        className="w-1/2"
       />
 
       {summaries.length === 0 ? (

@@ -4,7 +4,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import type { CheckIn, Plan } from '@/data/types'
 import { formatDate } from '@/lib/utils'
-import { buildCheckInChanges, getChangedCount } from '../checkInDiff'
+import { buildCheckInChanges, getChangedCount } from '../checkInDiff/builders'
 import { useMarkCheckInReviewed } from '../hooks/useMarkCheckInReviewed'
 import { CheckInChangesList } from './CheckInChangesList'
 
@@ -99,17 +99,15 @@ export function CheckInCard({
     </>
   )
 
-  if (onOpenReview) {
-    return (
-      <button
-        type="button"
-        onClick={onOpenReview}
-        className="bg-card hover:bg-muted/50 focus-ring flex w-full flex-col gap-3 rounded-md border p-4 text-left transition-all duration-150 hover:shadow-sm active:scale-[0.98]"
-      >
-        {content}
-      </button>
-    )
-  }
-
-  return <article className="bg-card flex flex-col gap-3 rounded-md border p-4">{content}</article>
+  return onOpenReview ? (
+    <button
+      type="button"
+      onClick={onOpenReview}
+      className="bg-card hover:bg-muted/50 focus-ring flex w-full flex-col gap-3 rounded-md border p-4 text-left transition-all duration-150 hover:shadow-sm active:scale-[0.98]"
+    >
+      {content}
+    </button>
+  ) : (
+    <article className="bg-card flex flex-col gap-3 rounded-md border p-4">{content}</article>
+  )
 }
