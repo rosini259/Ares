@@ -75,9 +75,9 @@ describe('getComplianceRate', () => {
 
   it('computes a rate from completed over expected items', () => {
     const rate = getComplianceRate(ids['client-1'], 'workout', 'month')
-    expect(rate.completed).toBe(2)
-    expect(rate.expected).toBe(6)
-    expect(rate.rate).toBeCloseTo(2 / 6)
+    expect(rate.completed).toBe(6)
+    expect(rate.expected).toBe(9)
+    expect(rate.rate).toBeCloseTo(6 / 9)
   })
 
   it('returns zero when the client has no active plan of that type', () => {

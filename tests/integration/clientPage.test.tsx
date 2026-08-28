@@ -73,6 +73,7 @@ describe('Client page', () => {
     renderAt(`/clients/${ids['client-1']}`)
     await user.click(await screen.findByRole('button', { name: 'Notes' }))
     const textarea = await screen.findByRole('textbox', { name: /Private note about Aya Mansour/ })
+    await user.clear(textarea)
     await user.type(textarea, 'Prefers late afternoon check-ins.')
     await user.click(screen.getByRole('button', { name: 'Save note' }))
     expect(await screen.findByText('Note saved')).toBeInTheDocument()

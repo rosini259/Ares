@@ -5,11 +5,6 @@ const optionalPositiveInt = z.preprocess(
   z.coerce.number().int().min(1, 'Must be at least 1').optional(),
 )
 
-const optionalPositiveNumber = z.preprocess(
-  (value) => (value === '' || value == null ? undefined : value),
-  z.coerce.number().min(1, 'Must be at least 1').optional(),
-)
-
 const exerciseNameSchema = z.string().trim().min(1, 'Exercise name is required')
 
 const optionalNotes = z
@@ -18,9 +13,9 @@ const optionalNotes = z
   .transform((value) => (value === '' ? undefined : value))
 
 const workoutIntensitySchema = z.object({
-  rpe: optionalPositiveNumber,
-  rir: optionalPositiveNumber,
-  percentage1rm: optionalPositiveNumber,
+  rpe: optionalPositiveInt,
+  rir: optionalPositiveInt,
+  percentage1rm: optionalPositiveInt,
 })
 
 export const workoutContentSchema = z.object({
@@ -131,7 +126,7 @@ const cardioExerciseSchema = z
     reps: optionalPositiveInt,
     durationSeconds: optionalPositiveInt,
     sets: z.coerce.number().int().min(1, 'Sets must be at least 1'),
-    targetCalories: optionalPositiveNumber,
+    targetCalories: optionalPositiveInt,
     notes: optionalNotes.optional(),
   })
   .superRefine((data, ctx) => {

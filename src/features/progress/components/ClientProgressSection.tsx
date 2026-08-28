@@ -3,7 +3,6 @@ import {
   Bar,
   BarChart,
   CartesianGrid,
-  Cell,
   Legend,
   Line,
   LineChart,
@@ -137,20 +136,7 @@ export function ClientProgressSection({ clientId }: ClientProgressSectionProps):
                       }}
                     />
                     <ReferenceLine y={0} stroke="hsl(var(--muted-foreground))" />
-                    <Bar dataKey="delta" name="Change (kg)" radius={[2, 2, 0, 0]}>
-                      {deltaData.map((point) => (
-                        <Cell
-                          key={point.label}
-                          fill={
-                            point.delta === null
-                              ? 'transparent'
-                              : point.delta >= 0
-                                ? 'hsl(var(--accent))'
-                                : 'hsl(var(--destructive))'
-                          }
-                        />
-                      ))}
-                    </Bar>
+                    <Bar dataKey="delta" name="Change (kg)" radius={[2, 2, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               ) : (

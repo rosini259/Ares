@@ -120,7 +120,7 @@ function ClientsPage() {
           onChange={handleStatusChange}
           options={STATUS_OPTIONS}
           label="Filter clients by status"
-          className="w-auto"
+          className="w-1/2"
         />
       </div>
 

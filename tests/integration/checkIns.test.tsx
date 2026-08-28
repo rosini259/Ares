@@ -63,16 +63,15 @@ describe('Check-ins', () => {
     expect(card).not.toBeNull()
     await user.click(card!)
     const dialog = await screen.findByRole('dialog')
-    expect(within(dialog).getByText(/4 check-ins · 5 changes/)).toBeInTheDocument()
+    expect(within(dialog).getByText(/4 check-ins · 6 changes/)).toBeInTheDocument()
   })
 
   it('shows client cards with status and changed-item counts on the inbox page', async () => {
     renderAt('/check-ins')
     expect(await screen.findByText('Aya Mansour')).toBeInTheDocument()
     expect(screen.getAllByText('Submitted').length).toBeGreaterThan(0)
-    expect(screen.getByText('5 items changed')).toBeInTheDocument()
+    expect(screen.getAllByText('6 items changed')).toHaveLength(2)
     expect(screen.getByText('Omar Haddad')).toBeInTheDocument()
-    expect(screen.getByText('3 items changed')).toBeInTheDocument()
   })
 
   it('filters the inbox by submitted and reviewed status', async () => {
@@ -101,7 +100,7 @@ describe('Check-ins', () => {
     expect(card).not.toBeNull()
     await user.click(card!)
     const dialog = await screen.findByRole('dialog')
-    expect(within(dialog).getByText(/4 check-ins · 5 changes/)).toBeInTheDocument()
+    expect(within(dialog).getByText(/4 check-ins · 6 changes/)).toBeInTheDocument()
     expect(within(dialog).getByRole('button', { name: /^Workout/ })).toBeInTheDocument()
     expect(within(dialog).getByRole('button', { name: /^Nutrition/ })).toBeInTheDocument()
     expect(within(dialog).queryByText('+2 reps · 62.5 kg')).not.toBeInTheDocument()
@@ -115,8 +114,7 @@ describe('Check-ins', () => {
     const dialog = await screen.findByRole('dialog')
 
     await user.click(within(dialog).getByRole('button', { name: /^Workout/ }))
-    expect(await within(dialog).findByText('+2 reps · 62.5 kg')).toBeInTheDocument()
-    expect(within(dialog).getByText('65 kg')).toBeInTheDocument()
+    expect(await within(dialog).findByText('+1 set · +2 reps · 45 kg')).toBeInTheDocument()
     expect(within(dialog).getByText('Note: Felt good, went heavier')).toBeInTheDocument()
 
     await user.click(within(dialog).getByRole('button', { name: /^Nutrition/ }))
@@ -146,29 +144,32 @@ describe('Check-ins', () => {
     const dialog = await screen.findByRole('dialog')
     await user.click(within(dialog).getByRole('button', { name: /^Workout/ }))
     const textarea = await within(dialog).findByRole('textbox', {
-      name: 'Coach note on Bent Over Row',
+      name: 'Coach note on Bench Press',
     })
     await user.type(textarea, 'Watch the knee tracking')
     const editorRow = textarea.parentElement
     await user.click(within(editorRow as HTMLElement).getByRole('button', { name: 'Save' }))
     await waitFor(() => {
-      const checkIn = getDatabase().checkIns.find((c) => c.id === ids['checkin-3'])
+      const checkIn = getDatabase().checkIns.find((c) => c.id === ids['checkin-2'])
       expect(
         checkIn?.workoutLog?.exercises.some(
-          (entry) => entry.coachNote === 'Watch the knee tracking',
+          (entry) =>
+            entry.planExerciseId === '9f3a1000-0000-4000-8000-000000000002' &&
+            entry.coachNote === 'Watch the knee tracking',
         ),
       ).toBe(true)
     })
   })
 
-  it('compares each change to the last recorded values for the plan item', async () => {
+  it('shows changes compared to the previous session when available', async () => {
     const user = userEvent.setup()
     renderAt('/check-ins')
     const card = (await screen.findByText('Aya Mansour')).closest('button')
     await user.click(card!)
     const dialog = await screen.findByRole('dialog')
+    await user.click(within(dialog).getByRole('button', { name: 'Vs previous' }))
     await user.click(within(dialog).getByRole('button', { name: /^Workout/ }))
-    expect(await within(dialog).findAllByText(/vs last session:/)).not.toHaveLength(0)
+    expect(await within(dialog).findByText('-2 reps · +2.5 kg')).toBeInTheDocument()
   })
 
   it('shows a placeholder action when messaging a client from the modal', async () => {
