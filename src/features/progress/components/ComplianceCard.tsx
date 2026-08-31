@@ -1,15 +1,15 @@
 import type { ReactElement } from 'react'
 import { useState } from 'react'
+import { SegmentedControl } from '@/components/ui/segmented'
 import { Skeleton } from '@/components/ui/skeleton'
 import type { PlanType } from '@/data/types'
 import type { CompliancePeriod } from '@/data/progress'
-import { cn } from '@/lib/utils'
 import { useComplianceRate } from '@/features/progress/hooks/useComplianceRate'
 
 const PERIODS: { value: CompliancePeriod; label: string }[] = [
   { value: 'week', label: 'Week' },
   { value: 'month', label: 'Month' },
-  { value: '90day', label: '90days' },
+  { value: '90day', label: '90 days' },
 ]
 
 interface ComplianceCardProps {
@@ -29,28 +29,13 @@ export function ComplianceCard({ clientId, planType, label }: ComplianceCardProp
         {isPending ? (
           <Skeleton className="h-8 w-32" />
         ) : (
-          <div
-            role="group"
-            aria-label={`${label} compliance period`}
-            className="flex items-center gap-1 rounded-md border p-0.5"
-          >
-            {PERIODS.map((option) => (
-              <button
-                key={option.value}
-                type="button"
-                aria-pressed={period === option.value}
-                onClick={() => setPeriod(option.value)}
-                className={cn(
-                  'interactive-base focus-ring rounded-sm px-2 py-1 text-xs font-medium transition-colors duration-150',
-                  period === option.value
-                    ? 'bg-primary text-primary-foreground'
-                    : 'text-muted-foreground hover:bg-muted',
-                )}
-              >
-                {option.label}
-              </button>
-            ))}
-          </div>
+          <SegmentedControl
+            value={period}
+            onChange={setPeriod}
+            options={PERIODS}
+            label={`${label} compliance period`}
+            className="w-auto text-nowrap"
+          />
         )}
       </div>
       {!isPending && data && (
