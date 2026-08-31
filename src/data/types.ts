@@ -164,6 +164,7 @@ export interface ProgressPhoto {
   imageUrl: string
   date: string
   notes?: string
+  noteVisibleToClient?: boolean
 }
 
 export interface BodyMeasurement {
@@ -176,6 +177,7 @@ export interface BodyMeasurement {
   arms?: number
   thighs?: number
   notes?: string
+  noteVisibleToClient?: boolean
 }
 
 export interface ClientPackage {
