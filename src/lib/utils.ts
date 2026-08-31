@@ -16,6 +16,10 @@ export function formatDate(iso: string): string {
   return `${year}-${month}-${day}`
 }
 
+export function toDateInputValue(iso: string): string {
+  return iso.slice(0, 10)
+}
+
 export function normalizeOptionalString(value: string | null | undefined): string | null {
   return value == null || value === '' ? null : value
 }

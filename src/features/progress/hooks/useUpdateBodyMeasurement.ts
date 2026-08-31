@@ -12,14 +12,10 @@ export interface UpdateBodyMeasurementInput {
 export function useUpdateBodyMeasurement() {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: async ({ id, data }: UpdateBodyMeasurementInput) => {
-      const result = updateBodyMeasurement(id, data)
-      if (!result.success) {
-        throw new Error(result.reason)
-      }
-      return result.data
-    },
-    onSuccess: (_data, { clientId }) => {
+    mutationFn: ({ id, data }: UpdateBodyMeasurementInput) =>
+      Promise.resolve(updateBodyMeasurement(id, data)),
+    onSuccess: (result, { clientId }) => {
+      if (!result.success) return
       queryClient.invalidateQueries({ queryKey: progressKeys.measurements(clientId) })
     },
   })

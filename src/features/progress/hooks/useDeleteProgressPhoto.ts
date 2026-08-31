@@ -5,14 +5,10 @@ import { progressKeys } from '@/lib/queryKeys'
 export function useDeleteProgressPhoto() {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: async ({ id }: { id: string; clientId: string }) => {
-      const result = deleteProgressPhoto(id)
-      if (!result.success) {
-        throw new Error(result.reason)
-      }
-      return result
-    },
-    onSuccess: (_data, { clientId }) => {
+    mutationFn: ({ id }: { id: string; clientId: string }) =>
+      Promise.resolve(deleteProgressPhoto(id)),
+    onSuccess: (result, { clientId }) => {
+      if (!result.success) return
       queryClient.invalidateQueries({ queryKey: progressKeys.photos(clientId) })
     },
   })

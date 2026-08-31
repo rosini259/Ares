@@ -14,20 +14,10 @@ export interface UpdateProgressPhotoInput {
 export function useUpdateProgressPhoto() {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: async ({
-      id,
-      imageUrl,
-      date,
-      notes,
-      noteVisibleToClient,
-    }: UpdateProgressPhotoInput) => {
-      const result = updateProgressPhoto(id, { imageUrl, date, notes, noteVisibleToClient })
-      if (!result.success) {
-        throw new Error(result.reason)
-      }
-      return result.data
-    },
-    onSuccess: (_data, { clientId }) => {
+    mutationFn: ({ id, imageUrl, date, notes, noteVisibleToClient }: UpdateProgressPhotoInput) =>
+      Promise.resolve(updateProgressPhoto(id, { imageUrl, date, notes, noteVisibleToClient })),
+    onSuccess: (result, { clientId }) => {
+      if (!result.success) return
       queryClient.invalidateQueries({ queryKey: progressKeys.photos(clientId) })
     },
   })

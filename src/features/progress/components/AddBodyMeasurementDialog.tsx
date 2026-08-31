@@ -22,7 +22,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
-import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import type { BodyMeasurement } from '@/data/types'
@@ -31,18 +30,12 @@ import {
   type BodyMeasurementFormInput,
   type BodyMeasurementFormValues,
 } from '@/lib/validation/progress'
+import { toDateInputValue } from '@/lib/utils'
 import { useActionToastStore } from '@/stores/actionToastStore'
 import { useAddBodyMeasurement } from '@/features/progress/hooks/useAddBodyMeasurement'
 import { useDeleteBodyMeasurement } from '@/features/progress/hooks/useDeleteBodyMeasurement'
 import { useUpdateBodyMeasurement } from '@/features/progress/hooks/useUpdateBodyMeasurement'
-
-const MEASUREMENT_FIELDS = [
-  { key: 'waist' as const, label: 'Waist (cm)', id: 'measurement-waist' },
-  { key: 'chest' as const, label: 'Chest (cm)', id: 'measurement-chest' },
-  { key: 'hips' as const, label: 'Hips (cm)', id: 'measurement-hips' },
-  { key: 'arms' as const, label: 'Arms (cm)', id: 'measurement-arms' },
-  { key: 'thighs' as const, label: 'Thighs (cm)', id: 'measurement-thighs' },
-]
+import { MeasurementFields } from './MeasurementFields'
 
 interface AddBodyMeasurementDialogProps {
   clientId: string
@@ -51,9 +44,16 @@ interface AddBodyMeasurementDialogProps {
   measurement?: BodyMeasurement | null
 }
 
-function toDateInputValue(iso: string): string {
-  return iso.slice(0, 10)
-}
+const EMPTY_VALUES = {
+  date: '',
+  waist: '',
+  chest: '',
+  hips: '',
+  arms: '',
+  thighs: '',
+  notes: '',
+  noteVisibleToClient: false,
+} as unknown as BodyMeasurementFormInput
 
 export function AddBodyMeasurementDialog({
   clientId,
@@ -76,20 +76,15 @@ export function AddBodyMeasurementDialog({
     formState: { errors },
   } = useForm<BodyMeasurementFormInput, unknown, BodyMeasurementFormValues>({
     resolver: zodResolver(bodyMeasurementFormSchema),
-    defaultValues: {
-      date: '',
-      waist: undefined,
-      chest: undefined,
-      hips: undefined,
-      arms: undefined,
-      thighs: undefined,
-      notes: '',
-      noteVisibleToClient: false,
-    },
+    defaultValues: EMPTY_VALUES,
   })
 
   useEffect(() => {
-    if (open && measurement) {
+    if (!open) {
+      reset(EMPTY_VALUES)
+      return
+    }
+    if (measurement) {
       reset({
         date: toDateInputValue(measurement.date),
         waist: measurement.waist,
@@ -99,36 +94,15 @@ export function AddBodyMeasurementDialog({
         thighs: measurement.thighs,
         notes: measurement.notes ?? '',
         noteVisibleToClient: measurement.noteVisibleToClient ?? false,
-      })
-    } else if (open && !measurement) {
-      reset({
-        date: '',
-        waist: undefined,
-        chest: undefined,
-        hips: undefined,
-        arms: undefined,
-        thighs: undefined,
-        notes: '',
-        noteVisibleToClient: false,
-      })
-    } else if (!open) {
-      reset({
-        date: '',
-        waist: undefined,
-        chest: undefined,
-        hips: undefined,
-        arms: undefined,
-        thighs: undefined,
-        notes: '',
-        noteVisibleToClient: false,
-      })
+      } as unknown as BodyMeasurementFormInput)
+      return
     }
+    reset(EMPTY_VALUES)
   }, [open, measurement, reset])
 
   function onSubmit(values: BodyMeasurementFormValues): void {
-    const isoDate = `${values.date}T00:00:00.000Z`
-    const payload = {
-      date: isoDate,
+    const payload: Omit<BodyMeasurement, 'id' | 'clientId'> = {
+      date: `${values.date}T00:00:00.000Z`,
       waist: values.waist,
       chest: values.chest,
       hips: values.hips,
@@ -137,12 +111,12 @@ export function AddBodyMeasurementDialog({
       notes: values.notes,
       noteVisibleToClient: values.noteVisibleToClient,
     }
-
     if (isEditing && measurement) {
       updateMeasurement.mutate(
         { id: measurement.id, clientId, data: payload },
         {
-          onSuccess: () => {
+          onSuccess: (result) => {
+            if (!result.success) return
             push('Measurement updated')
             onClose()
           },
@@ -150,7 +124,6 @@ export function AddBodyMeasurementDialog({
       )
       return
     }
-
     addMeasurement.mutate(
       { clientId, data: payload },
       {
@@ -167,7 +140,8 @@ export function AddBodyMeasurementDialog({
     deleteMeasurement.mutate(
       { id: measurement.id, clientId },
       {
-        onSuccess: () => {
+        onSuccess: (result) => {
+          if (!result.success) return
           push('Measurement deleted')
           setConfirmDeleteOpen(false)
           onClose()
@@ -182,14 +156,7 @@ export function AddBodyMeasurementDialog({
 
   return (
     <>
-      <Dialog
-        open={open}
-        onOpenChange={(next) => {
-          if (!next) {
-            onClose()
-          }
-        }}
-      >
+      <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
         <DialogContent className="max-h-[85vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>{isEditing ? 'Edit measurement' : 'Add measurement'}</DialogTitle>
@@ -221,30 +188,7 @@ export function AddBodyMeasurementDialog({
                 </p>
               )}
             </div>
-            <div className="grid grid-cols-2 gap-4">
-              {MEASUREMENT_FIELDS.map((field) => {
-                const error = errors[field.key]
-                return (
-                  <div key={field.key} className="grid gap-1.5">
-                    <Label htmlFor={field.id}>{field.label}</Label>
-                    <Input
-                      id={field.id}
-                      type="number"
-                      inputMode="decimal"
-                      step="0.1"
-                      aria-invalid={error ? true : undefined}
-                      aria-describedby={error ? `${field.id}-error` : undefined}
-                      {...register(field.key)}
-                    />
-                    {error && (
-                      <p id={`${field.id}-error`} role="alert" className="text-destructive text-xs">
-                        {error.message as string}
-                      </p>
-                    )}
-                  </div>
-                )
-              })}
-            </div>
+            <MeasurementFields register={register} errors={errors} />
             <div className="grid gap-1.5">
               <Label htmlFor="measurement-notes">Notes (optional)</Label>
               <Textarea
@@ -253,8 +197,7 @@ export function AddBodyMeasurementDialog({
                 {...register('notes')}
               />
               <p className="text-muted-foreground text-xs">
-                Coach note — visible here in the client's timeline. Use the toggle below to share it
-                with the client later.
+                Coach note — visible here in the client's timeline.
               </p>
               <label className="flex cursor-pointer items-center gap-2 text-sm">
                 <input
