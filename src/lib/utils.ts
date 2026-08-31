@@ -6,11 +6,18 @@ export function cn(...inputs: ClassValue[]): string {
 }
 
 export function formatDate(iso: string): string {
-  return new Date(iso).toLocaleDateString(undefined, {
-    year: 'numeric',
-    month: 'short',
-    day: 'numeric',
-  })
+  const date = new Date(iso)
+  if (Number.isNaN(date.getTime())) {
+    return iso.slice(0, 10)
+  }
+  const year = date.getFullYear()
+  const month = String(date.getMonth() + 1).padStart(2, '0')
+  const day = String(date.getDate()).padStart(2, '0')
+  return `${year}-${month}-${day}`
+}
+
+export function toDateInputValue(iso: string): string {
+  return iso.slice(0, 10)
 }
 
 export function normalizeOptionalString(value: string | null | undefined): string | null {
