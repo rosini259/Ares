@@ -130,7 +130,8 @@
 
 - **Description:** Each assigned plan has an estimated checkpoint date. At checkpoint, coach reviews and chooses to continue or edit.
 - **Acceptance Criteria:**
-  - Editing saves the changes **in place**, overwriting the plan's `content`, title, and sub-type/tags. The edited plan remains the same single record — no versioning. An edit (creating a new plan or editing a template) always marks the plan `isActive: true`.
+  - Editing saves the changes **in place**, overwriting the plan's `content`, title, and sub-type/tags. The edited plan remains the same single record — no versioning.
+  - **`isActive` rule (T4, Option 2):** editing a plan — template or assigned — **never changes `isActive`**. Only `assignPlanToClient` makes a plan live, and it deactivates the other plans of the same client and type. Templates are never live: their `isActive` stays `false`. Deleting the active plan leaves no active plan for that type (no automatic promotion).
   - Editing an assigned plan can **rename it and change its plan type / sub-type / tags** — the edit dialog mirrors the Plan Builder editor; saving persists the meta and content on the `Plan` itself.
   - Each plan type is reviewed/edited fully independently of the others (no shared schedule).
   - **Future roadmap note (deferred, NOT in v1):** a **per-type template-count cap in the Plan Builder** (e.g., max 3 templates per type) is planned as a mocked-then-real subscription-tier gating feature (`starter` / `pro` / `elite`, §3.10) — the free tier limits how many _builder templates_ a coach can keep.
@@ -301,8 +302,9 @@ interface Plan {
 }
 
 // PlanVersion (the version-history entity) is not in v1 — plans edit in place.
-// Plan versioning is cancelled for v1; the owner has not decided about later.
-// See §3.5 "Not in v1 — plan versioning".
+// Plan versioning is deferred, not cancelled: version history is a planned future
+// feature, the version cap is deferred, and nothing is built in v1.
+// See §3.5 "Plan versioning — deferred, not cancelled".
 
 type PlanType = 'workout' | 'nutrition' | 'cardio'
 
@@ -535,7 +537,8 @@ getPlanTemplates(coachId: string): Plan[]
 createPlanTemplate(coachId: string, type: Plan['type'], title: string, subType: Plan['subType'], subSubType: Plan['subSubType'], tags: Plan['tags'], content: PlanContent): Plan
 updatePlan(planId: string, title: string, subType: Plan['subType'], subSubType: Plan['subSubType'], tags: Plan['tags'], content: PlanContent):
   Result<Plan, 'plan_not_found'>
-  // Overwrites the plan's meta (title/subType/subSubType/tags) and content in place, and marks it isActive: true.
+  // Overwrites the plan's meta (title/subType/subSubType/tags) and content in place.
+  // Never changes isActive: only assignPlanToClient makes a plan live, and templates stay inactive.
   // Works for both unassigned templates and assigned plans — there are no versions.
 assignPlanToClient(planId: string, clientId: string, checkpointDate: string, checkInFrequency: Plan['checkInFrequency']):
   Result<Plan, 'template_not_found'>

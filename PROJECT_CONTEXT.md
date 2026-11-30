@@ -9,23 +9,23 @@
 
 ## 0. What changed in this sync
 
-| Topic                                                       | Before                                                    | Now                                                                             |
-| ----------------------------------------------------------- | --------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| Plan versioning, 3-version cap, `version_cap_reached` toast | In the first version of this file                         | **Cancelled for v1, undecided later.** `SPEC.md` §3.5 says plans edit in place. |
-| Supabase Auth, login, protected routes                      | In v1                                                     | **Deferred to Release 2** (owner confirmed). v1 uses a mocked current coach.    |
-| Custom client tags                                          | Zustand `tagStore`                                        | **Move to the data layer** in the rule-compliance cleanup task.                 |
-| `ClientPackage`                                             | no offer link                                             | `subscriptionOfferId?`, `subscriptionOfferTitle?` (keep, added to SPEC)         |
-| `ProgressPhoto`, `BodyMeasurement`                          | no flag                                                   | `noteVisibleToClient?` (keep, dormant, added to SPEC)                           |
-| Global search UI                                            | unspecified                                               | Home page. Milestone 9.                                                         |
-| Activity log UI                                             | unspecified                                               | Client Page **Overview** tab. Milestone 9.                                      |
-| Plan presets functions                                      | `getPlanSubTypePresets`, `getPlanTagPresets` in SPEC §4.2 | Removed. Static config in `lib/planPresets.ts`, used by `PlanMetaFields.tsx`.   |
-| Manual "Log check-in"                                       | `SPEC.md` §3.6 said deferred; this file said v1 fallback  | **Wanted, not built.** Own feature branch after Milestone 7.                    |
-| Gap-closure tasks                                           | Milestone 7 (my first guess)                              | **Own tasks now** — rule breaks are fixed in the cleanup task, not Milestone 9. |
-| Playwright                                                  | configured                                                | Must be run before each task is called done. CI moves to Milestone 9.           |
-| TanStack Query hooks                                        | explicit return types required                            | **Inferred return types allowed** for `useQuery`/`useMutation` wrappers.        |
-| `docs/design-system/`                                       | planned six markdown files                                | **Dropped.** Tokens live in `src/styles/globals.css`; SPEC §6 is the reference. |
-| `PROJECT_CONTEXT.md`                                        | never in the repo                                         | **Now lives in the repo root** as a living file.                                |
-| `SPEC.md` and `AGENTS.md`                                   | not reviewed in my first reply                            | Reviewed and edited. See section 6.                                             |
+| Topic                                                       | Before                                                    | Now                                                                                                                            |
+| ----------------------------------------------------------- | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| Plan versioning, 3-version cap, `version_cap_reached` toast | In the first version of this file                         | **Deferred, not cancelled:** version history is a planned future feature, the version cap is deferred, nothing is built in v1. |
+| Supabase Auth, login, protected routes                      | In v1                                                     | **Deferred to Release 2** (owner confirmed). v1 uses a mocked current coach.                                                   |
+| Custom client tags                                          | Zustand `tagStore`                                        | **Move to the data layer** in the rule-compliance cleanup task.                                                                |
+| `ClientPackage`                                             | no offer link                                             | `subscriptionOfferId?`, `subscriptionOfferTitle?` (keep, added to SPEC)                                                        |
+| `ProgressPhoto`, `BodyMeasurement`                          | no flag                                                   | `noteVisibleToClient?` (keep, dormant, added to SPEC)                                                                          |
+| Global search UI                                            | unspecified                                               | Home page. Milestone 9.                                                                                                        |
+| Activity log UI                                             | unspecified                                               | Client Page **Overview** tab. Milestone 9.                                                                                     |
+| Plan presets functions                                      | `getPlanSubTypePresets`, `getPlanTagPresets` in SPEC §4.2 | Removed. Static config in `lib/planPresets.ts`, used by `PlanMetaFields.tsx`.                                                  |
+| Manual "Log check-in"                                       | `SPEC.md` §3.6 said deferred; this file said v1 fallback  | **Wanted, not built.** Own feature branch after Milestone 7.                                                                   |
+| Gap-closure tasks                                           | Milestone 7 (my first guess)                              | **Own tasks now** — rule breaks are fixed in the cleanup task, not Milestone 9.                                                |
+| Playwright                                                  | configured                                                | Must be run before each task is called done. CI moves to Milestone 9.                                                          |
+| TanStack Query hooks                                        | explicit return types required                            | **Inferred return types allowed** for `useQuery`/`useMutation` wrappers.                                                       |
+| `docs/design-system/`                                       | planned six markdown files                                | **Dropped.** Tokens live in `src/styles/globals.css`; SPEC §6 is the reference.                                                |
+| `PROJECT_CONTEXT.md`                                        | never in the repo                                         | **Now lives in the repo root** as a living file.                                                                               |
+| `SPEC.md` and `AGENTS.md`                                   | not reviewed in my first reply                            | Reviewed and edited. See section 6.                                                                                            |
 
 ## 1. Who and why
 
@@ -69,6 +69,7 @@
 
 - Three independent types per client: Workout, Nutrition, Cardio. Each has its own checkpoint date and check-in frequency (daily, weekly, monthly).
 - **v1: editing a plan overwrites it in place** (`SPEC.md` §3.5, no versions). Plan delete exists.
+- **`isActive` rule (T4, Option 2):** editing a plan, template or assigned, **never changes `isActive`**. Only `assignPlanToClient` makes a plan live, and it already deactivates the other plans of the same client and type. Templates are never live (`isActive` stays `false`). Deleting the active plan leaves no active plan for that type — no automatic promotion.
 - **Plan versioning is deferred, not cancelled.** Version history on edit, `PlanVersion` and the version-history UI are planned future features; the 3-version cap and the `version_cap_reached` toast are deferred too. **Nothing is built in v1.** The per-type template-count cap in the Plan Builder is a separate deferred item.
 - **Plan Builder:** template plans with `clientId: null`, with sub-type, sub-sub-type, tags and drag-drop ordering. Assigning a template **copies** it into a client plan. Editing the template later does not affect assigned plans.
 - Sub-type and tag presets are static config in `src/lib/planPresets.ts`. Components may import them directly. This is the only allowed exception to "components never read data directly", because it is static config, not data.
@@ -247,7 +248,7 @@ Test gaps from the audit: Auth (deferred), Home page (partial), Client Page Over
 
 - `SPEC.md`, `AGENTS.md` and `PROJECT_CONTEXT.md` (this file) live in the **repo root**. They are the three living documents; update them in the same change as the code.
 - `REPO_STATE.md`: overwritten by every task and audit report, following the handover template in section 8.
-- `REPO_STATE_FOLLOWUP.md`: the second audit, kept as evidence.
+- `REPO_STATE_FOLLOWUP.md`: the second audit, kept as evidence **until T2 is finished, then deleted**.
 - `OPENCODE_FOLLOWUP.md`: **obsolete**, do not use.
 - Six skills under `.opencode/skill/` (singular).
 - `docs/design-system/`: **dropped**. Design tokens live in `src/styles/globals.css`; `SPEC.md` §6 is the design reference.
@@ -256,13 +257,13 @@ Test gaps from the audit: Auth (deferred), Home page (partial), Client Page Over
 
 ## 7. Remaining questions
 
-1. **`updatePlan` sibling rule:** no decision yet. The facts (how assignment, compliance, the `plan_overdue` toast, the Overview tab and the Plans tab pick a plan) are in `REPO_STATE.md` Appendix D. Proposed rule for T4: one active plan per client and type; assigning or editing a plan makes it active and deactivates its siblings. Owner decides before T4.
+None open. The `updatePlan` / `isActive` rule was decided on 2026-11-30 (Option 2: editing never changes `isActive`; only assignment makes a plan live).
 
-Closed since the last sync: plan version history (deferred, not cancelled), manual check-in form (Option A, `reviewed: true`), fonts (self-hosted fontsource variable packages, Latin subset), activity-log events (listed in section 3.8), toast stack (`max-h-96 overflow-y-auto`, 5 visible).
+Closed since the last sync: plan version history (deferred, not cancelled), manual check-in form (Option A, `reviewed: true`), fonts (self-hosted fontsource variable packages, Latin subset), activity-log events (listed in section 3.8), toast stack (`max-h-96 overflow-y-auto`, 5 visible), `isActive` sibling rule (Option 2).
 
 ## 8. Handover protocol
 
-1. **Baseline.** The newest annotated tag `claude-sync-YYYY-MM-DD` marks the last state Claude has read. Never move or delete old tags.
+1. **Baseline.** The newest annotated tag `claude-sync-YYYY-MM-DD` marks the last state Claude has read. Never move or delete old tags. If a tag with that date already exists, add `-2`, `-3` and so on.
 2. **Handover file.** `REPO_STATE.md` is the handover. Overwrite it for every audit or task. It must contain these sections, in this order:
    1. **Header:** generated date, HEAD hash and subject, branch, baseline tag with its hash and date.
    2. **Working tree:** `git status --short`, grouped, with a one-line reason per group.

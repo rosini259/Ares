@@ -170,3 +170,20 @@ If you are ever unsure whether something conflicts with `SPEC.md`, this file, or
 ## 9. Task Workflow
 
 Every milestone task follows this order: **Objective → RADIO analysis** (a lightweight reference to the relevant decisions in `SPEC.md` / `PROJECT_CONTEXT.md`) **→ Implementation plan → Review checklist**, then **stop and wait for the user's "Approved"** before writing any code. Cleanup and refactor tasks follow the same workflow.
+
+---
+
+## 10. Established patterns
+
+Conventions the code already follows that are not repeated in §3–§5:
+
+1. **Hook shape.** Every mutation hook exports an `XInput` interface and returns `useMutation(...)` directly; query hooks are `useQuery({ queryKey, queryFn })` with no `select`. TanStack Query hook return types stay inferred (§3).
+2. **Promise wrapper.** Data functions are synchronous; hooks wrap them with `Promise.resolve(dataFn(...))` so TanStack Query sees a Promise.
+3. **Typed outcomes.** Expected failures return `Result`/`ActionResult`; the UI maps `reason` to an action toast and never throws for business outcomes.
+4. **Nullable text.** `normalizeOptionalString` turns `''` into `null` for `subType`/`subSubType`.
+5. **Forms.** React Hook Form + `zodResolver` with schemas in `src/lib/validation/`, shared `FormField` and `FormSubmitButton` (auto-disable while submitting).
+6. **Components.** `({ … }: Props): ReactElement`, no default exports; conditional classes via `cn()`.
+7. **Routes.** `createFileRoute('/path/')({ component })` with the page component in the same file; titles and descriptions come from a `PageKey` in `src/lib/pages.ts`.
+8. **Feature-local logic.** Pure modules live beside the feature (`clientFilters`, `clientSort`, `checkInStats`, `checkInCadence`, `checkInDiff/*`), never inside components.
+9. **Copy semantics.** Assignment deep-copies or snapshots (`structuredClone`); templates and offers are never live links.
+10. **Tests.** `resetDatabase()` in `beforeEach` for data tests; unit under `tests/unit/<area>/`, integration under `tests/integration/`, E2E under `tests/e2e/`.
