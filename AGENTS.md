@@ -136,14 +136,19 @@ Business logic and UI logic must never mix. The layering is fixed:
 
 ## 6. Reporting
 
-At the end of every task and every audit, report:
+At the end of every task and every audit, **overwrite `REPO_STATE.md`** so it always follows the handover template in `PROJECT_CONTEXT.md` §8:
 
-- **(a) Files created, modified and deleted** — each with a one-line reason.
-- **(b) Doc changes** — every change to `SPEC.md`, `AGENTS.md` and `PROJECT_CONTEXT.md`, listed by section as old → new in one sentence each.
-- **(c) The quality gate table** — all five results with counts.
-- **(d) Open questions** — anything that needs the owner's decision.
+1. **Header:** generated date, HEAD hash and subject, branch, baseline `claude-sync-*` tag with its hash and date.
+2. **Working tree:** `git status --short`, grouped, with a one-line reason per group.
+3. **Commits since baseline:** `git log --oneline <tag>..HEAD`, or "none".
+4. **Files changed since baseline:** `git diff --stat <tag>..HEAD`, plus the uncommitted stat.
+5. **Doc changes since baseline:** `SPEC.md`, `AGENTS.md` and `PROJECT_CONTEXT.md`, by section, old → new, one sentence each.
+6. **Decisions recorded since baseline** (the owner's answers).
+7. **Quality gate table:** all five gates with counts, even when everything passes.
+8. **Project copies to refresh:** the docs that changed since baseline, or "none".
+9. **Open questions.**
 
-Write this into `REPO_STATE.md` (overwrite it each time) so the owner does not need to upload the docs again.
+Also report the same content in chat. Do not paste a full file when only a diff is needed, and never skip the quality gate table.
 
 ---
 

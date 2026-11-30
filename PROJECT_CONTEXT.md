@@ -69,7 +69,7 @@
 
 - Three independent types per client: Workout, Nutrition, Cardio. Each has its own checkpoint date and check-in frequency (daily, weekly, monthly).
 - **v1: editing a plan overwrites it in place** (`SPEC.md` §3.5, no versions). Plan delete exists.
-- **Plan versioning is cancelled for v1 and undecided for later.** That covers version history, the 3-version cap, `PlanVersion` and the `version_cap_reached` toast. The per-type template-count cap in the Plan Builder stays as the only planned cap.
+- **Plan versioning is deferred, not cancelled.** Version history on edit, `PlanVersion` and the version-history UI are planned future features; the 3-version cap and the `version_cap_reached` toast are deferred too. **Nothing is built in v1.** The per-type template-count cap in the Plan Builder is a separate deferred item.
 - **Plan Builder:** template plans with `clientId: null`, with sub-type, sub-sub-type, tags and drag-drop ordering. Assigning a template **copies** it into a client plan. Editing the template later does not affect assigned plans.
 - Sub-type and tag presets are static config in `src/lib/planPresets.ts`. Components may import them directly. This is the only allowed exception to "components never read data directly", because it is static config, not data.
 
@@ -99,13 +99,14 @@ Computed, never stored. Per plan type (never blended) for week, month, 90 days. 
 - **`/check-ins` page:** review inbox of **client cards**, with status filter (All / Submitted / Reviewed), changed-item count, review modal, bulk "mark client check-ins reviewed". Manual "Log check-in" lives here as the fallback.
 - **Review modal:** diff view grouped by plan type, collapsed/expanded, with a "vs plan / vs previous" toggle and a coach note per item. The diff is computed, not stored.
 - **Client Page Check-ins tab:** that client's history grouped per plan, plus "Log check-in" with a plan picker. Both entry points share **one form component**.
-- **Owner decision:** manual entry is **wanted**. It needs its **own feature branch** because Milestone 9 is not the right place. Until it ships, `logCheckIn` stays in the contract and has no UI.
+- **Owner decision:** manual entry is **wanted**. Design is **Option A**: one plan-driven shared form in a modal, one shared component for both entry points. A `coach_manual` check-in starts **`reviewed: true` with `reviewedAt: now`** because the coach authored it; it still counts in history and compliance. It is task T3 on its own branch off `develop` after T2. Until it ships, `logCheckIn` stays in the contract and has no UI.
 
 ### 3.8 Global search and activity log
 
 - `searchAll` and its hook exist in code but have **no screen yet**. The search box on the Clients list is separate and filters clients only.
 - Global search goes on the **Home page**: in-memory string match over clients (name, phone, email), tags, plan titles and activity log `description`. Results are grouped and link to the Client Page.
-- Per-client activity log (`getActivityLog`) is shown on the Client Page, in the Overview tab.
+- Per-client activity log (`getActivityLog`) is shown on the Client Page, in the Overview tab (Milestone 9).
+- **Owner decision — logged events** (written inside `data/*.ts` mutations, never in hooks): client created, archived, reactivated, tags changed, coach notes changed; plan assigned, edited, deleted (title and type); check-in reviewed (single and bulk); progress photo and measurement added, edited, deleted; package renewed or an offer assigned. **Not logged:** toast dismissals, filters, searches, reads. Each entry is a readable sentence with the plan or offer title, because global search matches the text.
 
 ### 3.9 Data model (current shapes)
 
@@ -191,6 +192,8 @@ pnpm, Vite, React, TypeScript (strict), Tailwind v4 (CSS-first, tokens in `globa
 
 | Item                                                                 | Planned for                                            |
 | -------------------------------------------------------------------- | ------------------------------------------------------ |
+| Plan version history (`PlanVersion`, version UI)                     | After v1 (deferred, not cancelled)                     |
+| Version cap (3 per type per client) + `version_cap_reached` toast    | After v1 (deferred)                                    |
 | Per-type template-count cap in Plan Builder (tier gating)            | After v1, with real tiers                              |
 | Manual drag-and-drop client ordering (`sortOrder`, `reorderClients`) | After v1                                               |
 | Supabase Auth, login/signup, protected routes                        | Release 2, with the Supabase backend (owner confirmed) |
@@ -198,7 +201,7 @@ pnpm, Vite, React, TypeScript (strict), Tailwind v4 (CSS-first, tokens in `globa
 | CI pipeline (lint, types, unit, E2E on every push)                   | Last milestone, with performance work                  |
 | Automated accessibility tests                                        | Milestone 9                                            |
 
-**Plan version history:** cancelled for v1, undecided. It is not deferred work; nothing is planned until the owner decides.
+**Nothing version-related is built in v1:** v1 edits plans in place, and the toast type stays limited to `plan_overdue` and `package_expired`.
 
 Because v1 has no login, `getCurrentCoach()` returns the mocked coach. Tradeoff: the portfolio demo shows no auth flow, and the E2E practice on auth moves to v2.
 
@@ -221,13 +224,14 @@ Black-and-white minimal (shadcn/Vercel style) through CSS variables (`--backgrou
 | 8   | Settings and coach profile             | Not started                                   |
 | 9   | Polish, accessibility, performance, CI | Not started                                   |
 
-**Current order (2026-11-28):**
+**Current order (2026-11-30):**
 
-1. **Finish Milestone 7** — E2E fixes, compliance invalidation, missing tests. Nothing else.
-2. **Rule-compliance cleanup** — own branch; includes moving custom client tags from `tagStore` into the data layer.
-3. **Manual check-in entry** — own feature branch off `develop` (section 3.7).
-4. **Milestone 8** — Settings and coach profile.
-5. **Milestone 9** — activity log UI in the Overview tab, global search on Home, CI, performance, accessibility, remaining refactor.
+1. **T1 — Finish Milestone 7** — E2E fixes (toast cap, sidebar-scoped locators), compliance invalidation, missing tests, logical commits.
+2. **T2 — Rule-compliance cleanup** — own branch; tag migration, self-hosted fonts, arbitrary values, casts, file splits, dead files.
+3. **T3 — Manual check-in entry** — own branch off `develop` (section 3.7), Option A.
+4. **T4 — One active plan per client and type** — own branch.
+5. **Milestone 8** — Settings and coach profile.
+6. **Milestone 9** — activity log UI in the Overview tab, global search on Home, CI, performance, accessibility, remaining refactor.
 
 Milestone 9 also holds: CI (lint, types, unit, E2E on every push), performance optimization, automated a11y checks, consistent empty states (text only), WebAssembly or strict-TDD experiments if a task has a real case.
 
@@ -242,7 +246,7 @@ Test gaps from the audit: Auth (deferred), Home page (partial), Client Page Over
 ## 6. Working files
 
 - `SPEC.md`, `AGENTS.md` and `PROJECT_CONTEXT.md` (this file) live in the **repo root**. They are the three living documents; update them in the same change as the code.
-- `REPO_STATE.md`: overwritten by every task and audit report (section 5).
+- `REPO_STATE.md`: overwritten by every task and audit report, following the handover template in section 8.
 - `REPO_STATE_FOLLOWUP.md`: the second audit, kept as evidence.
 - `OPENCODE_FOLLOWUP.md`: **obsolete**, do not use.
 - Six skills under `.opencode/skill/` (singular).
@@ -252,18 +256,22 @@ Test gaps from the audit: Auth (deferred), Home page (partial), Client Page Over
 
 ## 7. Remaining questions
 
-1. **Plan version history:** cancelled for v1. Does it return at all later, or does the template-count cap replace it permanently?
-2. **Manual check-in form:** which design from Phase 2 (L4) do you want, and should a `coach_manual` check-in start `reviewed: true` because the coach entered it?
-3. **Fonts:** Montserrat and Cabin are declared in `globals.css` but never loaded (no `@import`, `@font-face` or `<link>`). Load them, or drop them and use the system stack?
-4. **`updatePlan`:** it sets `isActive: true` without deactivating sibling plans of the same type. Fix the rule, or accept it?
-5. **Activity log:** no mutation writes entries today. Which actions should be logged when the Overview section is built?
-6. **Toast stack:** in a 720px viewport the seeded stack covers top-right actions and breaks E2E clicks. Constrain the height in T1, or move the stack?
+1. **`updatePlan` sibling rule:** no decision yet. The facts (how assignment, compliance, the `plan_overdue` toast, the Overview tab and the Plans tab pick a plan) are in `REPO_STATE.md` Appendix D. Proposed rule for T4: one active plan per client and type; assigning or editing a plan makes it active and deactivates its siblings. Owner decides before T4.
 
-## 8. Sync protocol (repeat after each milestone)
+Closed since the last sync: plan version history (deferred, not cancelled), manual check-in form (Option A, `reviewed: true`), fonts (self-hosted fontsource variable packages, Latin subset), activity-log events (listed in section 3.8), toast stack (`max-h-96 overflow-y-auto`, 5 visible).
 
-1. OpenCode audits and writes `REPO_STATE.md`.
-2. Owner reads it; no upload needed because the docs now live in the repo.
-3. Claude (or the owner) lists real divergences and asks, per item: update the docs, or change the code.
-4. The updated `PROJECT_CONTEXT.md` and any `SPEC.md` / `AGENTS.md` edits are committed with the code.
-5. Every audit report includes **Doc changes since last sync** (the `git diff` of the three docs, summarized by section) and **Files changed since last sync** (`git diff --stat`).
-6. After v1 ships, this file seeds v2 planning.
+## 8. Handover protocol
+
+1. **Baseline.** The newest annotated tag `claude-sync-YYYY-MM-DD` marks the last state Claude has read. Never move or delete old tags.
+2. **Handover file.** `REPO_STATE.md` is the handover. Overwrite it for every audit or task. It must contain these sections, in this order:
+   1. **Header:** generated date, HEAD hash and subject, branch, baseline tag with its hash and date.
+   2. **Working tree:** `git status --short`, grouped, with a one-line reason per group.
+   3. **Commits since baseline:** `git log --oneline <tag>..HEAD`, or "none".
+   4. **Files changed since baseline:** `git diff --stat <tag>..HEAD`, plus the uncommitted stat.
+   5. **Doc changes since baseline:** `SPEC.md`, `AGENTS.md`, `PROJECT_CONTEXT.md`, by section, old → new, one sentence each.
+   6. **Decisions recorded since baseline** (the owner's answers).
+   7. **Quality gate table:** `oxlint`, `prettier --check .`, `tsc -b --noEmit`, `vitest run`, `playwright test`, each with counts, even when all pass.
+   8. **Project copies to refresh:** the docs that changed since baseline, or "none". The Claude Project holds static copies of the docs, so the owner replaces those files there.
+   9. **Open questions.**
+3. **Owner flow.** The owner sends Claude only `REPO_STATE.md`. Claude patches its picture from sections 3 to 8 and asks about section 9.
+4. **Marker flow.** Every prompt Claude writes starts with a `SYNC MARKER` line (commit hash and date of the handover Claude read). OpenCode's first action is to create the annotated tag `claude-sync-<date>` on that commit. The tag does not contain uncommitted files, so section 2 of the handover must list them.

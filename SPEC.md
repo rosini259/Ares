@@ -135,13 +135,13 @@
   - Each plan type is reviewed/edited fully independently of the others (no shared schedule).
   - **Future roadmap note (deferred, NOT in v1):** a **per-type template-count cap in the Plan Builder** (e.g., max 3 templates per type) is planned as a mocked-then-real subscription-tier gating feature (`starter` / `pro` / `elite`, §3.10) — the free tier limits how many _builder templates_ a coach can keep.
 
-#### Not in v1 — plan versioning
+#### Plan versioning — deferred, not cancelled
 
-- **Version history on edit**, the **cap of 3 versions per plan type per client**, the **`PlanVersion` entity**, and the **`version_cap_reached` toast** are **NOT in v1**. Plan versioning is **cancelled for v1**, and the owner has **not decided** whether it returns later. v1 edits plans in place (see above). The **per-type template-count cap** in the Plan Builder (§3.5) is the only planned cap.
+- **Version history on edit**, the **`PlanVersion` entity** and the version-history UI are **planned future features (deferred, not cancelled)**. The **cap of 3 versions per plan type per client** and the **`version_cap_reached` toast** are **deferred** as well. **Nothing is built in v1** — v1 edits plans in place (see above). The **per-type template-count cap** in the Plan Builder (§3.5) is a separate deferred item.
 
 ### 3.6 Check-ins
 
-- **Description:** v1 mocks fixture data **as if a client app exists** — the coach reviews what the client did against what was assigned. Coach manual entry is the **fallback path** and lives on the same screens, not a separate flow. It is **planned, not built** — its own feature task after Milestone 7; until it ships, `logCheckIn` stays in the §4.2 contract and is unused by the UI.
+- **Description:** v1 mocks fixture data **as if a client app exists** — the coach reviews what the client did against what was assigned. Coach manual entry is the **fallback path** and lives on the same screens, not a separate flow. It is **planned, not built** — task T3, its own feature branch off `develop` after the rule-compliance cleanup; until it ships, `logCheckIn` stays in the §4.2 contract and is unused by the UI.
 - **Acceptance Criteria:**
   - Frequency configurable per client/plan: daily, weekly, or monthly.
   - **Cadence meaning (must be reflected in UI copy/logic):**
@@ -153,6 +153,7 @@
   - **Review modal:** diff view **grouped by plan type** (Workout / Nutrition / Cardio), shown **collapsed** and expanded on click; a **"vs plan / vs previous"** toggle; and a **coach-note textarea per changed item**. The diff is **computed, not stored**. Items are shown as **deltas only** (e.g. `+150 kcal · -5 P · +15 C`), never as target vs. actual pairs, and items done as planned carry no line. Notes on an item are treated as a change.
   - **Coach notes:** each change has a private note (`coachNote` on the log entry, §4.1) persisted via `updateCheckInItemCoachNote` and shown on the client's check-in cards; **in v2 they are excerpted into the client's notification summary.**
   - **Client Page Check-ins tab:** that client's history grouped per plan, plus **"Log check-in"** with a plan picker. Both entry points (`/check-ins` and the Client Page tab) share **one form component**.
+  - **Manual entry design (T3, Option A):** one **plan-driven shared form** in a modal, rendering one row per plan item with an `as_planned` default and per-item change fields. A `coach_manual` check-in is created with **`reviewed: true` and `reviewedAt: now`** — the coach is its author, so it never inflates the review inbox, while still counting in history and compliance.
   - **Concurrency rule:** last-write-wins, no conflict warning needed.
 
 ### 3.7 Progress Tracking
@@ -218,7 +219,10 @@
 ### 3.14 Activity Log
 
 - **Description:** Per-client audit trail — what changed and when (e.g., "Workout plan updated").
-- **Location:** shown on the **Client Page**, in the **Overview tab** (planned, not built yet).
+- **Location:** shown on the **Client Page**, in the **Overview tab** (planned for Milestone 9).
+- **Written where:** inside the `data/*.ts` mutation functions, never in hooks or components. Each entry is a readable sentence that includes the plan title or offer title, because global search matches activity-log text.
+- **Logged events:** client created, archived, reactivated, tags changed, coach notes changed; plan assigned, edited, deleted (title and type); check-in reviewed (single and bulk); progress photo and body measurement added, edited, deleted; package renewed or an offer assigned.
+- **Not logged:** toast dismissals, filters, searches, and reads.
 
 ### 3.15 Empty & Loading States
 
@@ -699,7 +703,7 @@ F:\coding\Ares\
 
 - **Palette:** Minimal black-and-white base (shadcn/Vercel style), defined as **CSS root variables** (`--background`, `--foreground`, `--surface`, `--border`, `--muted`, `--accent`, `--accent-foreground`) so re-theming later requires editing variable values only, never component code. Semantic colors (success/warning/destructive) kept desaturated.
 - **Dark mode:** In scope for v1, via a `.dark` class variable override — same variable names, different values. Native popups that cannot be themed (e.g., the OS-drawn date input calendar) are avoided in favor of themed shadcn/Radix components (Select, Popover-based DatePicker); scrollbars are themed via CSS tokens (`scrollbar-color`/`color-scheme`) so modal/select/menu scroll areas are dark-compatible.
-- **Typography:** Montserrat (headings/branding), Cabin (body/UI text) — chosen as a tested geometric/humanist pairing. Scale: 12/14/16/20/24/32px. Weights: Regular/Medium/Semibold only.
+- **Typography:** Montserrat (headings/branding), Cabin (body/UI text) — chosen as a tested geometric/humanist pairing. **Self-hosted** via `@fontsource-variable/montserrat` and `@fontsource-variable/cabin` (CSS and font files only, no JS, no external requests, no Google Fonts link). The Latin subset is the only one loaded at runtime; Arabic fonts wait for RTL support (v2/v3). A system sans stack stays as the fallback in `--font-sans` and `--font-heading`. Scale: 12/14/16/20/24/32px. Weights: Regular/Medium/Semibold only.
 - **Spacing:** 4px-based scale (4/8/12/16/24/32/48/64), matches Tailwind defaults.
 - **Icons:** lucide-react, 1.5px stroke, 20px default.
 - **Glassmorphism:** Applied _only_ to modals, ToastHost, and sidebar-over-content — never on standard cards/tables (visual noise + performance cost otherwise).
@@ -717,13 +721,14 @@ F:\coding\Ares\
 
 Gitflow branch per milestone or task: `feature/<slug>`, merged to `develop` on completion. Cleanup and refactor tasks follow the same workflow.
 
-**Current order (2026-11-28):**
+**Current order (2026-11-30):**
 
-1. **Finish Milestone 7** — E2E fixes, compliance invalidation, missing tests.
-2. **Rule-compliance cleanup** — includes the custom-tag migration (`tagStore` → data layer).
-3. **Manual check-in entry** — its own feature branch off `develop`.
-4. **Milestone 8 — Settings & Coach Profile.**
-5. **Milestone 9 — Global search on Home, activity log UI in the Overview tab, CI, performance, accessibility, remaining refactor.**
+1. **T1 — Finish Milestone 7** — E2E fixes (toast stack cap, sidebar-scoped locators), compliance invalidation, missing tests.
+2. **T2 — Rule-compliance cleanup** — custom-tag migration (`tagStore` → data layer), self-hosted fonts, arbitrary values, casts, file splits, dead files.
+3. **T3 — Manual check-in entry** — plan-driven shared form (Option A), own feature branch off `develop`.
+4. **T4 — One active plan per client and type** — rule and implementation, own branch.
+5. **Milestone 8 — Settings & Coach Profile.**
+6. **Milestone 9 — Global search on Home, activity log UI in the Overview tab, CI, performance, accessibility, remaining refactor.**
 
 **Milestone 0 — Project Setup**
 Scaffold Vite+React+TS+pnpm project; Tailwind config with design tokens; install all core dependencies (§1 stack); set up `main`/`develop` branches; empty feature folders per §5; Vitest + Playwright skeleton configured (no real tests yet).
