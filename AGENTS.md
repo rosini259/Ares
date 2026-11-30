@@ -1,7 +1,7 @@
 # AGENTS.md — Ares Coach App Code Agent Constitution
 
 > This file governs how you (the coding agent, running OpenCode with DeepSeek V4 Flash) generate, edit, and review code for this project.
-> **Conflict priority:** `SPEC.md` is the single source of truth for product, architecture, and data decisions. This file governs code style, process, and quality gates. **If SPEC.md and this file ever appear to disagree, do not silently pick one — stop and ask the user.** Do not auto-resolve conflicts of any kind between the two documents.
+> **Conflict priority:** `SPEC.md` is the source of truth for features, data and architecture. `PROJECT_CONTEXT.md` holds roadmap status, the decisions log and the Deferred list. This file governs code style, process and quality gates. **If they ever disagree, do not silently pick one — stop and ask the owner.** Do not auto-resolve conflicts of any kind.
 
 ---
 
@@ -11,6 +11,7 @@
 - If the user's prompt asks for something that **conflicts with `SPEC.md`** (a different data shape, a skipped validation rule, a different library, a different plan-cap number, etc.), **stop and ask the user to confirm which is correct before generating any code.** Do not guess or silently prefer one source.
 - If the user's prompt is ambiguous, underspecified, or could reasonably be implemented two different ways, **ask a specific clarifying question before writing code.** Do not fill the gap with an assumption unless the ambiguity is truly trivial (e.g., variable name choice).
 - Before generating a new feature, confirm out loud (in your response, not just internally) which section of `SPEC.md` you are implementing against.
+- **Deferred features:** do not build or delete anything listed in the Deferred list in `PROJECT_CONTEXT.md` unless the task says so.
 
 ---
 
@@ -32,8 +33,12 @@ Run these automatically after every edit, not just at the end of a task:
    - Never hardcode secrets, API keys, or Supabase credentials in source — only via environment variables, validated at startup.
    - Never use `eval`, `Function()` constructors, or dynamic code execution on user-controlled input.
 7. **Spec conformance:** the generated code's data shapes, function names, and behavior must match `SPEC.md` §4 (Data Architecture & API Interfaces) exactly. If you need a field or function that isn't in `SPEC.md`, ask the user whether to add it there first — don't invent it silently in code.
+8. **Quality gate — run and report after every task.** Run `oxlint`, `prettier --check .`, `tsc -b --noEmit`, `vitest run` and `playwright test`. **Always report all five in a table with counts** (for example, "E2E: 3 passed, 1 failed"), even when everything passes. If any E2E test fails: **stop**, report the test name and the cause, say whether the current changes caused it, propose a fix, do not commit, and do not start new work until the owner decides. Never call a task done with a failing E2E test. If you change UI that existing specs touch (links, buttons, fixed overlays, toasts, dialogs), run those specs before finishing and update them in the same task. **E2E locators must be unambiguous** — scope them to a landmark such as the sidebar nav.
+9. **E2E coverage.** Every user-facing feature that spans more than one component gets an integration test. Every milestone must keep the E2E specs passing. Add or update an E2E spec when a milestone adds a new route or a main user flow.
 
 If any gate fails, fix it before presenting the work as done. Do not present code as complete with a known failing gate "to fix later."
+
+**CI:** lint, types, unit and E2E on every push is **planned for the last milestone**, with performance optimization. Do not add CI before then unless asked.
 
 ---
 
@@ -60,7 +65,7 @@ If any gate fails, fix it before presenting the work as done. Do not present cod
   - `camelCase` — variables, functions, hooks, non-component files (`useClients.ts`, `formatDate.ts`).
   - `PascalCase` — React components, component files (`ClientTable.tsx`), TypeScript types/interfaces. _(This is a necessary exception to camelCase — React requires it for JSX to treat a name as a component, and it's the TypeScript convention for types.)_
   - **Exception — shadcn/ui primitives in `src/components/ui/`:** keep their exact registry names (`button.tsx`, `badge.tsx`, `dialog.tsx`, `input.tsx`, …). Never PascalCase them, rename the files, or rewrite imports to another case.
-- **Explicit typing:** every exported function has an explicit return type. Never use `any`. Never bypass the compiler.
+- **Explicit typing:** every exported function has an explicit return type, **except TanStack Query hooks** (`useQuery`/`useMutation` wrappers), whose return types are inferred. Never use `any`. Never bypass the compiler.
 - **Fail fast / guard clauses:** exit early on invalid input or an unmet precondition. Avoid nested `if/else` — flatten with early returns instead.
 - **Pure functions preferred:** avoid side effects and input mutation wherever possible. If a function must have a side effect (e.g., writing to a data-access layer), keep that boundary small and explicit.
 
@@ -76,6 +81,7 @@ If any gate fails, fix it before presenting the work as done. Do not present cod
 - **Type-safe stores:** define an explicit TypeScript interface for state + actions combined before creating any store. No untyped or partially-typed stores.
 - **State colocation:** keep state as close as possible to where it's used. Only lift state into Zustand when it's genuinely shared across unrelated components — not by default.
 - **Server state vs. client state:** anything that comes from the data-access layer (`SPEC.md` §4.2) belongs in TanStack Query, not Zustand. Zustand is for UI-only state (sidebar, filters, toast queue).
+- **Zustand holds UI-only state.** Domain data (clients, plans, tags, offers) goes through `src/data/` and TanStack Query hooks — never into a store.
 - **Query keys — centralized factory only:** every `useQuery`/`useMutation` must use the key factories in `src/lib/queryKeys.ts` (e.g., `clientKeys.list(filters)`, `planKeys.forClient(clientId)`), never ad-hoc inline arrays. The factories are the single source of truth for every key; a typo in a raw string (`'client'` vs `'clients'`) becomes a type error, not a silent invalidation bug. `planKeys` uses separate top-level namespaces — `planKeys.templates(coachId)` for unassigned Plan Builder templates (`clientId: null`) and `planKeys.forClient(clientId)` for assigned plans — because a template list must be invalidatable independently of any client.
 
 ### Data Layer Access Architecture
@@ -88,6 +94,7 @@ These rules are non-negotiable — any code that violates them is wrong and must
 4. **Mutations invalidate on success:** every mutation function in `data/*.ts` (e.g., `archiveClient`, `updatePlan`, `renewClientPackage`) must be wrapped in a corresponding `useMutation` hook that calls `queryClient.invalidateQueries({ queryKey: [...] })` on success — targeting **every** query key whose data the mutation affects.
 5. **Multi-entity invalidation:** if a mutation affects more than one entity (e.g., `renewClientPackage` touches both `Client` and `ClientPackage`; `checkAndArchiveExpiredPackages` touches packages, clients, and toasts), invalidate every affected query key, not just the primary one.
 6. **Ambiguous query keys:** if the correct query keys to invalidate for a mutation are ambiguous, stop and ask the user — never guess.
+7. **Static config exception:** static constants in `src/lib/` (for example `planPresets.ts`) may be imported by components. Anything that could come from a database in v2 must go through a data function and a hook.
 
 ### Business Logic vs. UI Logic Separation
 
@@ -107,7 +114,7 @@ Business logic and UI logic must never mix. The layering is fixed:
 
 ## 4. Tailwind & Styling Rules
 
-- **No arbitrary values** (`h-[432px]`, `bg-[#f3a123]`). Always use theme tokens (`h-64`, `bg-primary-500`) sourced from the CSS root variables defined in `SPEC.md` §6. If an arbitrary value is genuinely unavoidable, state why in your response to the user (not as a code comment).
+- **No arbitrary values** (`h-[432px]`, `bg-[#f3a123]`). Always use theme tokens (`h-64`, `bg-primary-500`) sourced from the CSS root variables defined in `SPEC.md` §6. If an arbitrary value is genuinely unavoidable, state why in your response to the user (not as a code comment). **Exception:** `src/components/ui/` (shadcn primitives) keeps its upstream class strings and is exempt.
 - **Logical class ordering** (enforced automatically by `prettier-plugin-tailwindcss`, not manually): Layout/Flex/Grid → Box Model (sizing, margin, padding) → Typography → Background/Borders → Interactivity/Effects (hover, focus) → Responsive modifiers (`sm:`, `md:`, etc.).
 - Match the design system in `SPEC.md` §6 exactly: color roles, spacing scale, typography (Montserrat/Cabin), glassmorphism applied only where specified (modals, toasts, sidebar — never on ordinary cards).
 - **Reusable styles are `@apply` classes, never JS constants.** Shared style fragments used by more than one component (e.g. the focus/`aria-invalid` base shared by `Button`/`Badge`, or a shared destructive variant) are defined as named classes in `src/styles/globals.css` (`@layer components`, e.g. `.interactive-base { @apply focus-visible:ring-2 ... }`) and referenced by class name. Do **not** extract them into exported JS string variables/constants (a `.ts` module of `cva` base strings) — that duplicates the fragments in the bundle and bypasses the component-layer cascade. This applies to every shared fragment regardless of token count.
@@ -120,14 +127,27 @@ Business logic and UI logic must never mix. The layering is fixed:
 - **No code dumping on edits.** When modifying an existing file, output only the changed lines/diff — never rewrite and repaste an entire file for a small change. _(This does not apply to creating a brand-new file, which naturally requires full content.)_
 - **No placeholders, ever.** Never write `// TODO: implement later`, `... rest of code`, or any stub standing in for real logic. If something is genuinely out of scope for the current task, say so in your response to the user and leave it out entirely — don't leave a marker in the code.
 - **Auto-fix after every edit:** run the linter and formatter automatically after each change, before presenting it as done. Don't wait for the user to notice a lint failure.
-- **Commits:** follow **Conventional Commits** (`feat:`, `fix:`, `chore:`, `refactor:`, `test:`) per `SPEC.md` §1's Gitflow rule. One logical change per commit. Commit messages must be **single-line only** (subject line, e.g., `feat(scope): short description`) — never add a multi-line body or blank-line + paragraph.
+- **Commits:** follow **Conventional Commits** (`feat:`, `fix:`, `chore:`, `refactor:`, `test:`) per `SPEC.md` §1's Gitflow rule. One logical change per commit. Commit messages must be **single-line only** (subject line, e.g., `feat(scope): short description`) — never add a multi-line body or blank-line + paragraph. At the end of every task, propose a commit plan (message + exact files) so a milestone never stays uncommitted; the approval rules below still apply.
 - **Feature branches, always:** Never commit work directly to `develop` (or `main`). Before starting any task that produces commits, create a `feature/<milestone-slug>` (or `hotfix/*` for urgent main-branch fixes) branch off `develop`, make all commits there, push the feature branch to `origin`, and only then merge it into `develop` (with `--no-ff`), then push `develop`. This is not optional — committing straight to `develop` and retroactively converting to a feature branch (as happened with milestone 3) is forbidden because it rewrites pushed history.
 - **Commit approval, always:** Never create a commit without first presenting the user the full list of proposed commits — each commit's message and its exact files — and receiving explicit approval to proceed. Show the grouped plan, wait for the go-ahead, then create the commits exactly as approved. If the user requests a single commit, one commit is fine; the approval requirement applies regardless of how many commits are planned.
 - **Review before push, always:** Never `git push`, merge a branch into `develop`/`main`, or create/merge a PR without first stopping and asking the user for explicit permission to push. After finishing a task locally, present the summary and the commands you intend to run (or the diff/branch), then wait for the user's go-ahead before pushing to any remote. Do not push pre-emptively even if a flow "looks complete."
 
 ---
 
-## 6. Error Handling
+## 6. Reporting
+
+At the end of every task and every audit, report:
+
+- **(a) Files created, modified and deleted** — each with a one-line reason.
+- **(b) Doc changes** — every change to `SPEC.md`, `AGENTS.md` and `PROJECT_CONTEXT.md`, listed by section as old → new in one sentence each.
+- **(c) The quality gate table** — all five results with counts.
+- **(d) Open questions** — anything that needs the owner's decision.
+
+Write this into `REPO_STATE.md` (overwrite it each time) so the owner does not need to upload the docs again.
+
+---
+
+## 7. Error Handling
 
 - **Business outcomes are typed results, never exceptions.** Expected failure cases — expired package, validation failure, deleting a missing plan — return discriminated-union results from `data/*.ts` (e.g., `updatePlan`'s `{ success: false, reason: 'plan_not_found' }`), which the calling component maps to toasts/UI states. Do not `throw` for these.
 - **`throw`/`catch` is reserved for genuine invariants only** — states that indicate a bug (e.g., a required entity missing from the store) that callers cannot handle meaningfully. When a `throw` is used, it must be justified as an invariant violation, not a control-flow mechanism.
@@ -136,6 +156,12 @@ Business logic and UI logic must never mix. The layering is fixed:
 
 ---
 
-## 7. When in Doubt
+## 8. When in Doubt
 
 If you are ever unsure whether something conflicts with `SPEC.md`, this file, or general best practice, **stop and ask the user** rather than making a silent judgment call. Being asked a clarifying question is always preferable to generating code that has to be redone.
+
+---
+
+## 9. Task Workflow
+
+Every milestone task follows this order: **Objective → RADIO analysis** (a lightweight reference to the relevant decisions in `SPEC.md` / `PROJECT_CONTEXT.md`) **→ Implementation plan → Review checklist**, then **stop and wait for the user's "Approved"** before writing any code. Cleanup and refactor tasks follow the same workflow.
