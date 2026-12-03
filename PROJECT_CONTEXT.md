@@ -9,23 +9,24 @@
 
 ## 0. What changed in this sync
 
-| Topic                                                       | Before                                                    | Now                                                                                                                            |
-| ----------------------------------------------------------- | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| Plan versioning, 3-version cap, `version_cap_reached` toast | In the first version of this file                         | **Deferred, not cancelled:** version history is a planned future feature, the version cap is deferred, nothing is built in v1. |
-| Supabase Auth, login, protected routes                      | In v1                                                     | **Deferred to Release 2** (owner confirmed). v1 uses a mocked current coach.                                                   |
-| Custom client tags                                          | Zustand `tagStore`                                        | **Move to the data layer** in the rule-compliance cleanup task.                                                                |
-| `ClientPackage`                                             | no offer link                                             | `subscriptionOfferId?`, `subscriptionOfferTitle?` (keep, added to SPEC)                                                        |
-| `ProgressPhoto`, `BodyMeasurement`                          | no flag                                                   | `noteVisibleToClient?` (keep, dormant, added to SPEC)                                                                          |
-| Global search UI                                            | unspecified                                               | Home page. Milestone 9.                                                                                                        |
-| Activity log UI                                             | unspecified                                               | Client Page **Overview** tab. Milestone 9.                                                                                     |
-| Plan presets functions                                      | `getPlanSubTypePresets`, `getPlanTagPresets` in SPEC §4.2 | Removed. Static config in `lib/planPresets.ts`, used by `PlanMetaFields.tsx`.                                                  |
-| Manual "Log check-in"                                       | `SPEC.md` §3.6 said deferred; this file said v1 fallback  | **Wanted, not built.** Own feature branch after Milestone 7.                                                                   |
-| Gap-closure tasks                                           | Milestone 7 (my first guess)                              | **Own tasks now** — rule breaks are fixed in the cleanup task, not Milestone 9.                                                |
-| Playwright                                                  | configured                                                | Must be run before each task is called done. CI moves to Milestone 9.                                                          |
-| TanStack Query hooks                                        | explicit return types required                            | **Inferred return types allowed** for `useQuery`/`useMutation` wrappers.                                                       |
-| `docs/design-system/`                                       | planned six markdown files                                | **Dropped.** Tokens live in `src/styles/globals.css`; SPEC §6 is the reference.                                                |
-| `PROJECT_CONTEXT.md`                                        | never in the repo                                         | **Now lives in the repo root** as a living file.                                                                               |
-| `SPEC.md` and `AGENTS.md`                                   | not reviewed in my first reply                            | Reviewed and edited. See section 6.                                                                                            |
+| Topic                                                       | Before                                                    | Now                                                                                                                                   |
+| ----------------------------------------------------------- | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| Plan versioning, 3-version cap, `version_cap_reached` toast | In the first version of this file                         | **Deferred, not cancelled:** version history is a planned future feature, the version cap is deferred, nothing is built in v1.        |
+| Supabase Auth, login, protected routes                      | In v1                                                     | **Deferred to Release 2** (owner confirmed). v1 uses a mocked current coach.                                                          |
+| Custom client tags                                          | Zustand `tagStore`                                        | **Move to the data layer** in the rule-compliance cleanup task.                                                                       |
+| `ClientPackage`                                             | no offer link                                             | `subscriptionOfferId?`, `subscriptionOfferTitle?` (keep, added to SPEC)                                                               |
+| `ProgressPhoto`, `BodyMeasurement`                          | no flag                                                   | `noteVisibleToClient?` (keep, dormant, added to SPEC)                                                                                 |
+| Global search UI                                            | unspecified                                               | Home page. Milestone 9.                                                                                                               |
+| Activity log UI                                             | unspecified                                               | Client Page **Overview** tab. Milestone 9.                                                                                            |
+| Plan presets functions                                      | `getPlanSubTypePresets`, `getPlanTagPresets` in SPEC §4.2 | Removed. Static config in `lib/planPresets.ts`, used by `PlanMetaFields.tsx`.                                                         |
+| Manual "Log check-in"                                       | `SPEC.md` §3.6 said deferred; this file said v1 fallback  | **Wanted, not built.** Own feature branch after Milestone 7.                                                                          |
+| Gap-closure tasks                                           | Milestone 7 (my first guess)                              | **Own tasks now** — rule breaks are fixed in the cleanup task, not Milestone 9.                                                       |
+| Playwright                                                  | configured                                                | Must be run before each task is called done. CI moves to Milestone 9.                                                                 |
+| TanStack Query hooks                                        | explicit return types required                            | **Inferred return types allowed** for `useQuery`/`useMutation` wrappers.                                                              |
+| `docs/design-system/`                                       | planned six markdown files                                | **Dropped.** Tokens live in `src/styles/globals.css`; SPEC §6 is the reference.                                                       |
+| `README.md` / `ENGINEERING_NOTES.md`                        | not in the repo                                           | **Added** (2026-12-02) as living documents; both carry a "Document status" block and are synced by the `AGENTS.md` §6.1 impact check. |
+| `PROJECT_CONTEXT.md`                                        | never in the repo                                         | **Now lives in the repo root** as a living file.                                                                                      |
+| `SPEC.md` and `AGENTS.md`                                   | not reviewed in my first reply                            | Reviewed and edited. See section 6.                                                                                                   |
 
 ## 1. Who and why
 
@@ -42,7 +43,7 @@
 - **Release 1 (current):** coach-only dashboard. Single mocked coach (no login in v1, see 3.12). No client login, no client app. All client, plan, check-in and subscription data is mocked in memory.
 - **Release 2:** Client Companion App (client auth, clients submit workouts, meals and check-ins, invite-link to claim a profile, push/WhatsApp/email notifications) on a full Supabase backend (Auth, Postgres, Storage). **Coach Supabase Auth also lands here.**
 - **Later:** Arabic and English with RTL, real tiers and billing, spreadsheet auto-import, agency/team support, calendar/Zoom/payment integrations, plan versioning with tier-based caps.
-- **Users:** independent coaches (trainers, life and business coaches) with 5 to 50 clients.
+- **Users:** independent fitness and gym coaches with 5 to 50 clients.
 
 ## 3. Final decisions (latest statement wins)
 
@@ -242,11 +243,14 @@ Run `oxlint`, `prettier --check .`, `tsc -b --noEmit`, `vitest run` and `playwri
 
 Baseline on 2026-11-28 (docs-sync task): oxlint 0 warnings; Prettier clean; `tsc -b --noEmit` 0 errors; Vitest **258 passed in 32 files**; Playwright **1 passed, 3 failed** (`appShell` navigation, `clientsPage`, `planBuilder`). The failures are pre-existing and not caused by docs changes. The E2E specs are `appShell`, `clientsPage`, `planBuilder`.
 
+**Documentation sync (added 2026-12-02).** Every task also runs the impact check in `AGENTS.md` §6.1 and updates `README.md` / `ENGINEERING_NOTES.md` when the change is listed there, including the "Document status" block in both files. If nothing documented changed, the report says "no docs impact". A task is not complete while either document contains a claim that is no longer true. This exists because the first documentation audit went stale: Phase 5 findings were never written to the working file, and the status table kept saying "in progress" after the phase closed.
+
 Test gaps from the audit: Auth (deferred), Home page (partial), Client Page Overview and Notes (partial), Check-ins history (partial), no automated accessibility suite.
 
 ## 6. Working files
 
 - `SPEC.md`, `AGENTS.md` and `PROJECT_CONTEXT.md` (this file) live in the **repo root**. They are the three living documents; update them in the same change as the code.
+- `README.md` and `ENGINEERING_NOTES.md` live in the **repo root** too. They describe the current repository state and are kept in sync by `AGENTS.md` §6.1; both open with a "Document status" block.
 - `REPO_STATE.md`: overwritten by every task and audit report, following the handover template in section 8.
 - `REPO_STATE_FOLLOWUP.md`: the second audit, kept as evidence **until T2 is finished, then deleted**.
 - `OPENCODE_FOLLOWUP.md`: **obsolete**, do not use.

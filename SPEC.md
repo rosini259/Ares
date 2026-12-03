@@ -13,7 +13,7 @@
 ## 1. Project Overview
 
 - **Project Name:** Ares Coach App (working name)
-- **Goal:** Replace independent fitness/life/business coaches' fragmented workflow (Excel, WhatsApp, Notes) with a single professional platform for managing clients, coaching plans, and check-ins.
+- **Goal:** Replace independent fitness and gym coaches' fragmented workflow (Excel, WhatsApp, Notes) with a single professional platform for managing clients, coaching plans, and check-ins.
 - **Release 1 Scope:** Coach Dashboard only — no client-facing app, no client login. All client/plan/check-in/subscription data is mocked/local. Coach auth is **deferred to Release 2**; v1 runs with a mocked current coach (`getCurrentCoach()`), so there is no login/signup or protected-route gate in v1.
 - **Release 2 (future, out of scope now):** Client Companion App — client login, self-submitted check-ins (becomes the _primary_ flow; coach manual entry becomes the fallback), invite-to-claim onboarding, external notifications (push/WhatsApp/email), full real backend (Supabase Auth + Postgres + Storage).
 
@@ -521,16 +521,28 @@ getClients(query?: string, page?: number, pageSize?: number): { clients: Client[
 getClientById(id: string): Client | null // scoped to the current coach — returns null for other coaches' clients
 // getClients and getClientById use the single mocked coach (`coaches[0]`); v2 replaces this with Supabase RLS.
 createClient(data: Omit<Client, 'id' | 'coachId' | 'isActive' | 'createdAt'>): Client
+  // also registers any tag in `data.tags` that is not a preset and not already
+  // a coach custom tag (see registerCustomTags below)
 archiveClient(id: string): void // sets isActive = false
 reactivateClient(id: string): void // sets isActive = true (manual)
 updateClientTags(clientId: string, tags: string[]): Result<Client, 'client_not_found'>
+  // stores the tag list on the client and registers any unknown tag as a coach
+  // custom tag, so a save needs one mutation and one invalidation
 updateClientNotes(clientId: string, notes: string): Result<Client, 'client_not_found'>
   // sets (or clears, on an empty string) the coach's private note about the client
   // (`Client.coachNotes`) — never client-facing in v1
 getPresetTags(): string[]
-getAllTags(coachId: string): string[] // preset + coach's custom tags, for autocomplete
-// Custom tag function signatures are fixed in the cleanup task plan — coach-level
-// custom tags live in the data layer, with their own query key.
+getCustomTags(coachId: string): string[] // coach-level custom tags, registration order
+getAllTags(coachId: string): string[]
+  // merge order: presets (fixed order), then custom tags (registration order),
+  // then tags in use by the coach's clients that are not already listed.
+  // Case-insensitive dedupe; the first spelling encountered wins.
+// registerCustomTags(coachId: string, tags: string[]): string[] — internal to
+// src/data/clients.ts, not exported. Trims each tag, drops empty/whitespace-only
+// tags, and skips (case-insensitively) presets and existing custom tags.
+// Returns the tags it actually registered. Coach custom tags live in the fixture
+// database (reset on reload in v1; Supabase in v2) and are read through
+// `clientKeys.tags(coachId)` — no separate query key.
 
 // Plan Builder (templates)
 getPlanTemplates(coachId: string): Plan[]

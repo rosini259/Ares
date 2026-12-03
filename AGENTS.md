@@ -35,6 +35,7 @@ Run these automatically after every edit, not just at the end of a task:
 7. **Spec conformance:** the generated code's data shapes, function names, and behavior must match `SPEC.md` §4 (Data Architecture & API Interfaces) exactly. If you need a field or function that isn't in `SPEC.md`, ask the user whether to add it there first — don't invent it silently in code.
 8. **Quality gate — run and report after every task.** Run `oxlint`, `prettier --check .`, `tsc -b --noEmit`, `vitest run` and `playwright test`. **Always report all five in a table with counts** (for example, "E2E: 3 passed, 1 failed"), even when everything passes. If any E2E test fails: **stop**, report the test name and the cause, say whether the current changes caused it, propose a fix, do not commit, and do not start new work until the owner decides. Never call a task done with a failing E2E test. If you change UI that existing specs touch (links, buttons, fixed overlays, toasts, dialogs), run those specs before finishing and update them in the same task. **E2E locators must be unambiguous** — scope them to a landmark such as the sidebar nav.
 9. **E2E coverage.** Every user-facing feature that spans more than one component gets an integration test. Every milestone must keep the E2E specs passing. Add or update an E2E spec when a milestone adds a new route or a main user flow.
+10. **Docs sync.** Before calling a task done, run the documentation impact check in §6.1. If the change appears in that matrix, update the matching section of `README.md` or `ENGINEERING_NOTES.md` **in the same change** and refresh the "Document status" block in both files. If nothing documented changed, state "no docs impact" in the task report. A task is not complete while either document contains a claim that is no longer true.
 
 If any gate fails, fix it before presenting the work as done. Do not present code as complete with a known failing gate "to fix later."
 
@@ -149,6 +150,41 @@ At the end of every task and every audit, **overwrite `REPO_STATE.md`** so it al
 9. **Open questions.**
 
 Also report the same content in chat. Do not paste a full file when only a diff is needed, and never skip the quality gate table.
+
+### 6.1 Documentation sync (README + ENGINEERING_NOTES)
+
+`README.md` is the public presentation of the project; `ENGINEERING_NOTES.md` is the candid engineering assessment. Both describe the repository **as it is**, so both decay unless they are updated with the code. The check below is mandatory and runs before the task is reported as done.
+
+**Impact matrix — what changed → what to update:**
+
+| Change                                                   | Update                                                                                       |
+| -------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| New or changed route, screen, or user flow               | `README.md` → Features, Module map, Architecture diagram                                     |
+| New or changed data-access function, entity, or relation | `README.md` → Data model + ERD; `ENGINEERING_NOTES.md` → Data layer                          |
+| New or changed store, query key, or cache behaviour      | `ENGINEERING_NOTES.md` → State management                                                    |
+| Dependency added, removed, or replaced                   | `README.md` → Tech stack; `ENGINEERING_NOTES.md` → Performance                               |
+| Tests, coverage tool, or CI added                        | `README.md` → Testing; `ENGINEERING_NOTES.md` → Testing quality                              |
+| Debt item fixed, or a documented behaviour corrected     | `ENGINEERING_NOTES.md` → Debt register and Weaknesses; remove the item from the update queue |
+| Scope deferred, added, or removed                        | `README.md` → Limitations and Roadmap; `PROJECT_CONTEXT.md`                                  |
+| Any gate result changes                                  | The "Document status" block in both files                                                    |
+| Nothing user-visible or architectural                    | Report "no docs impact" — do not edit                                                        |
+
+**Document status block.** Both files open with it. Update it whenever the repository state changes; it is a three-line edit, and it is what makes staleness visible instead of silent.
+
+```
+> **Document status** — verified against `<HEAD short hash>` on `<YYYY-MM-DD>`.
+> Gates: lint `<n>` · types `<n>` · unit `<n>` · build `<ok|fail>` · E2E `<n passed>/<n total>`.
+> Update this block whenever the repository state changes.
+```
+
+**Rules:**
+
+- A claim in either document must stay true or be removed. Never leave a known-false statement "for later".
+- Planned work is never described as implemented; use the status vocabulary from `PROJECT_CONTEXT.md`.
+- Do not invent metrics, coverage percentages, or performance numbers. If it was not measured, it is not stated.
+- `README.md` shows the current state only — no planned architecture, no dashed future boundaries.
+- The item-by-item "add when" queue lives in `PROJECT_CONTEXT.md` and `readme-setup.md`; check it when a milestone closes.
+- A full re-audit is **not** required every task. Update the affected sections and the status block; reserve re-audits for milestone boundaries.
 
 ---
 
