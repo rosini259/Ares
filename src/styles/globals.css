@@ -216,4 +216,20 @@
   .segmented-option-active {
     @apply bg-accent text-accent-foreground flex-2;
   }
+
+  .filter-chip {
+    @apply focus-ring rounded-sm px-2 py-1 text-xs font-medium transition-colors duration-150;
+  }
+
+  .filter-chip-selected {
+    @apply bg-accent text-accent-foreground;
+  }
+
+  .filter-chip-default {
+    @apply bg-background text-muted-foreground hover:bg-muted border;
+  }
+
+  .card-interactive {
+    @apply bg-card hover:bg-muted/75 focus-ring rounded-md border p-4 transition-all duration-150 hover:shadow-sm active:scale-[0.98];
+  }
 }
