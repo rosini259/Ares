@@ -26,7 +26,7 @@ export function NewClientForm({
     register,
     handleSubmit,
     control,
-    formState: { errors },
+    formState: { errors, isDirty },
   } = useForm<ClientFormValues>({
     resolver: zodResolver(clientFormSchema),
     defaultValues: { name: '', phone: '', email: '', intakeNotes: '', tags: [] },
@@ -113,7 +113,7 @@ export function NewClientForm({
         </p>
       )}
 
-      <Button type="submit" disabled={isSubmitting}>
+      <Button type="submit" disabled={!isDirty || isSubmitting}>
         {isSubmitting && (
           <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" strokeWidth={1.5} />
         )}

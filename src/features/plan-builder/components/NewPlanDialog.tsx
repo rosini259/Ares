@@ -34,15 +34,26 @@ export function NewPlanDialog(): ReactElement {
   const createTemplate = useCreatePlanTemplate()
   const push = useActionToastStore((s) => s.push)
 
+  const [contentDirty, setContentDirty] = useState(false)
+
   const {
     register,
-    handleSubmit,
+    trigger,
+    getValues,
     reset,
-    formState: { errors },
+    formState: { errors, isDirty },
   } = useForm<PlanTitleValues>({
     resolver: zodResolver(planTitleSchema),
     defaultValues: { title: '' },
   })
+
+  const hasChanges =
+    isDirty ||
+    contentDirty ||
+    subType !== null ||
+    subSubType !== null ||
+    tags.length > 0 ||
+    type !== 'workout'
 
   function resetState() {
     reset()
@@ -50,24 +61,32 @@ export function NewPlanDialog(): ReactElement {
     setSubType(null)
     setSubSubType(null)
     setTags([])
+    setContentDirty(false)
   }
 
-  function handleCreate(content: PlanContent) {
-    void handleSubmit((values) => {
-      if (!coach) {
-        return
-      }
-      createTemplate.mutate(
-        { coachId: coach.id, type, title: values.title, subType, subSubType, tags, content },
-        {
-          onSuccess: () => {
-            push('Plan created')
-            setOpen(false)
-            resetState()
-          },
+  async function handleCreate(content: PlanContent): Promise<void> {
+    const titleIsValid = await trigger('title')
+    if (!titleIsValid || !coach) {
+      return
+    }
+    createTemplate.mutate(
+      {
+        coachId: coach.id,
+        type,
+        title: getValues('title').trim(),
+        subType,
+        subSubType,
+        tags,
+        content,
+      },
+      {
+        onSuccess: () => {
+          push('Plan created')
+          setOpen(false)
+          resetState()
         },
-      )
-    })()
+      },
+    )
   }
 
   return (
@@ -141,6 +160,8 @@ export function NewPlanDialog(): ReactElement {
                   : null
               }
               onSubmit={handleCreate}
+              submitDisabled={!hasChanges}
+              onDirtyChange={setContentDirty}
             />
           </div>
         ) : (
