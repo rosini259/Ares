@@ -8,6 +8,7 @@ import { SegmentedControl } from '@/components/ui/segmented'
 import { ArchiveClientDialog } from '@/features/clients/components/ArchiveClientDialog'
 import { ClientPagination } from '@/features/clients/components/ClientPagination'
 import { ClientTable } from '@/features/clients/components/ClientTable'
+import { EditClientTagsDialog } from '@/features/clients/components/EditClientTagsDialog'
 import { NewClientDialog } from '@/features/clients/components/NewClientDialog'
 import { ReactivateClientDialog } from '@/features/clients/components/ReactivateClientDialog'
 import { useAllTags } from '@/features/clients/hooks/useAllTags'
@@ -15,8 +16,8 @@ import { useClients } from '@/features/clients/hooks/useClients'
 import { useCoach } from '@/features/settings/hooks/useCoach'
 import type { Client } from '@/data/types'
 import type { ClientSort, ClientStatus } from '@/lib/queryKeys'
+import { FilterChipGroup } from '@/components/shared/FilterChipGroup'
 import { useTagStore } from '@/stores/tagStore'
-import { cn } from '@/lib/utils'
 
 const PAGE_SIZE = 10
 
@@ -35,6 +36,7 @@ function ClientsPage() {
   const [sort, setSort] = useState<ClientSort | null>(null)
   const [archiveTarget, setArchiveTarget] = useState<Client | null>(null)
   const [reactivateTarget, setReactivateTarget] = useState<Client | null>(null)
+  const [tagTarget, setTagTarget] = useState<Client | null>(null)
 
   const { data: coach } = useCoach()
   const { data: allTags } = useAllTags(coach?.id ?? '')
@@ -134,37 +136,27 @@ function ClientsPage() {
         onRetry={() => refetch()}
         onArchive={(client) => setArchiveTarget(client)}
         onReactivate={setReactivateTarget}
+        onEditTags={setTagTarget}
       />
 
       {availableTags.length > 0 && (
-        <div className="mb-4 flex flex-wrap items-center gap-2">
-          <span className="text-muted-foreground text-sm font-medium">Tags</span>
-          {availableTags.map((tag) => {
-            const selected = selectedTags.includes(tag)
-            return (
-              <button
-                key={tag}
-                type="button"
-                aria-pressed={selected}
-                onClick={() => handleTagToggle(tag)}
-                className={cn(
-                  'focus-ring rounded-sm px-2 py-1 text-xs font-medium transition-colors duration-150',
-                  selected
-                    ? 'bg-accent text-accent-foreground'
-                    : 'bg-background text-muted-foreground hover:bg-muted border',
-                )}
-              >
-                {tag}
-              </button>
-            )
-          })}
-        </div>
+        <FilterChipGroup
+          label="Tags"
+          options={availableTags.map((tag) => ({ value: tag, label: tag }))}
+          selected={selectedTags}
+          onToggle={handleTagToggle}
+        />
       )}
 
       <ClientPagination page={page} totalPages={totalPages} onPageChange={setPage} />
 
       <ArchiveClientDialog client={archiveTarget} onClose={() => setArchiveTarget(null)} />
       <ReactivateClientDialog client={reactivateTarget} onClose={() => setReactivateTarget(null)} />
+      <EditClientTagsDialog
+        client={tagTarget}
+        open={tagTarget !== null}
+        onClose={() => setTagTarget(null)}
+      />
     </PageContainer>
   )
 }

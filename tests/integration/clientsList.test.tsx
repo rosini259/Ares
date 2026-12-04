@@ -63,7 +63,7 @@ describe('Clients page', () => {
     await waitFor(() =>
       expect(screen.queryByRole('button', { name: 'Clear search' })).not.toBeInTheDocument(),
     )
-    expect(screen.getByText('Aya Mansour')).toBeInTheDocument()
+    expect(await screen.findByText('Aya Mansour')).toBeInTheDocument()
   })
 
   it('shows an empty message when nothing matches the search', async () => {
@@ -121,7 +121,12 @@ describe('Clients page', () => {
     renderAt('/clients')
     await user.click(await screen.findByRole('button', { name: 'Add client' }))
     const dialog = await screen.findByRole('dialog')
-    await user.click(await within(dialog).findByRole('button', { name: 'Create client' }))
+    const createButton = within(dialog).getByRole('button', { name: 'Create client' })
+    expect(createButton).toBeDisabled()
+    await user.type(within(dialog).getByLabelText('Custom tag'), 'temp-tag')
+    await user.click(within(dialog).getByRole('button', { name: 'Add custom tag' }))
+    expect(createButton).toBeEnabled()
+    await user.click(createButton)
     expect(await screen.findByText('Name is required')).toBeInTheDocument()
     expect(screen.getByText('Phone is required')).toBeInTheDocument()
     expect(screen.getByText('Email is required')).toBeInTheDocument()

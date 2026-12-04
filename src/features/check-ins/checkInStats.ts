@@ -2,6 +2,9 @@ import type { CheckIn } from '@/data/types'
 
 const DAY_MS = 86_400_000
 
+// Streak aggregates across all plan types for the client — any submitted
+// check-in (workout/nutrition/cardio) counts for that day. This is
+// intentionally different from compliance which is per-plan-type.
 export function getCheckInStreak(checkIns: CheckIn[]): number {
   const dayStarts = new Set(checkIns.map((checkIn) => dayStart(checkIn.date)))
   const days = [...dayStarts].sort((a, b) => b - a)

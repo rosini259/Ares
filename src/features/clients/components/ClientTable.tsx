@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react'
 import { Link } from '@tanstack/react-router'
-import { Archive, ChevronDown, ChevronUp, ChevronsUpDown, RotateCcw } from 'lucide-react'
+import { Archive, ChevronDown, ChevronUp, ChevronsUpDown, RotateCcw, Tag } from 'lucide-react'
 import type { Client } from '@/data/types'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -27,6 +27,7 @@ export interface ClientTableProps {
   onRetry: () => void
   onArchive: (client: Client) => void
   onReactivate: (client: Client) => void
+  onEditTags?: (client: Client) => void
 }
 
 function SortableHeader({
@@ -124,6 +125,7 @@ export function ClientTable({
   onRetry,
   onArchive,
   onReactivate,
+  onEditTags,
 }: ClientTableProps): ReactElement {
   if (isPending) {
     return (
@@ -199,6 +201,18 @@ export function ClientTable({
             <TableCell className="text-muted-foreground">{formatDate(client.createdAt)}</TableCell>
             <TableCell>
               <div className="flex items-center justify-end gap-1">
+                {onEditTags ? (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    onClick={() => onEditTags(client)}
+                    aria-label={`Edit tags for ${client.name}`}
+                    title={`Edit tags for ${client.name}`}
+                  >
+                    <Tag className="h-4 w-4" aria-hidden="true" strokeWidth={1.5} />
+                  </Button>
+                ) : null}
                 {client.isActive ? (
                   <Button
                     type="button"
