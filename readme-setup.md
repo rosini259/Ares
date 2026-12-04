@@ -34,16 +34,16 @@
 
 ## 2. Repository snapshot
 
-| Item                   | Value                                                                                             |
-| ---------------------- | ------------------------------------------------------------------------------------------------- |
-| Branch                 | `feature/milestone-7-subscriptions-notifications`                                                 |
-| HEAD                   | `cd6c1eb docs: record T4 rule and established patterns`                                           |
-| Working tree           | Milestone 7 code uncommitted (modified + untracked); `SPEC.md` modified with the new tag contract |
-| Structure              | Single-package Vite SPA — **not** a monorepo                                                      |
-| CI                     | None (`.github/` absent)                                                                          |
-| Env / secrets          | None (`.env*` absent, no Supabase client initialised)                                             |
-| `README.md`            | **Delivered 2026-12-02** — replaced the Vite template; 375 lines                                  |
-| `ENGINEERING_NOTES.md` | **Delivered 2026-12-02** — new file; both carry a Document status block                           |
+| Item                   | Value                                                                             |
+| ---------------------- | --------------------------------------------------------------------------------- |
+| Branch                 | `feature/milestone-7-subscriptions-notifications`                                 |
+| HEAD                   | `21806ec docs: refresh test counts and gate table after the new coverage`         |
+| Working tree           | clean after the ten Milestone 7 commits; `SPEC.md` tag contract already committed |
+| Structure              | Single-package Vite SPA — **not** a monorepo                                      |
+| CI                     | None (`.github/` absent)                                                          |
+| Env / secrets          | None (`.env*` absent, no Supabase client initialised)                             |
+| `README.md`            | **Delivered 2026-12-02** — replaced the Vite template; 375 lines                  |
+| `ENGINEERING_NOTES.md` | **Delivered 2026-12-02** — new file; both carry a Document status block           |
 
 ### Verified quality gates
 
@@ -53,7 +53,7 @@
 | Format             | `pnpm exec prettier --check .` | clean                                                        | 2026-12-02 |
 | Types              | `pnpm typecheck`               | 0 errors                                                     | 2026-12-02 |
 | Unit + integration | `pnpm test`                    | **32 files / 255 passed, 3 failed** (hardcoded `2026-12-01`) | 2026-12-02 |
-| Build              | `pnpm build`                   | succeeds; **1,199.89 kB / 352.59 kB gzip**                   | 2026-12-04 |
+| Build              | `pnpm build`                   | succeeds; **1,200.12 kB / 352.60 kB gzip**                   | 2026-12-04 |
 | E2E                | `pnpm test:e2e`                | **1 passed / 3 failed** (Chromium, 32.0 s)                   | 2026-12-02 |
 
 ---
@@ -360,7 +360,7 @@ Fixes for **T1**: scope nav locators to the sidebar landmark (`AGENTS.md` §2.8)
 | Format             | clean                                           |
 | Types              | 0 errors                                        |
 | Unit + integration | 255 of 258 (3 failures: hardcoded `2026-12-01`) |
-| Build              | ok — 1,199.89 kB / 352.59 kB gzip               |
+| Build              | ok — 1,200.12 kB / 352.60 kB gzip               |
 | E2E                | 1 of 4 passing                                  |
 
 **Verification of the documents**
@@ -375,15 +375,15 @@ Fixes for **T1**: scope nav locators to the sidebar landmark (`AGENTS.md` §2.8)
 
 ---
 
-## 12. Refresh 2026-12-04 (before the documentation commit)
+## 12. Refresh 2026-12-04
 
-Re-verified on 2026-12-04, just before the documentation commit. Nothing in sections 1–11 was rewritten; this section records the current numbers and closes the actions below.
+Re-verified on 2026-12-04 as the Milestone 7 work was committed. Nothing in sections 1–11 was rewritten; this section records the current numbers and closes the actions below.
 
 | Item                   | Value                                                                                            |
 | ---------------------- | ------------------------------------------------------------------------------------------------ |
 | Branch                 | `feature/milestone-7-subscriptions-notifications`                                                |
-| HEAD                   | `cd6c1eb docs: record T4 rule and established patterns`                                          |
-| Baseline tag           | `claude-sync-2026-11-30-3` → `cd6c1eb`. No new tag created for this task.                        |
+| HEAD                   | `21806ec docs: refresh test counts and gate table after the new coverage`                        |
+| Baseline tag           | `claude-sync-2026-12-04` on the handover commit; previous `claude-sync-2026-11-30-3` → `cd6c1eb` |
 | `README.md`            | 433 lines (section 2 records the 375-line delivery figure of 2026-12-02)                         |
 | `ENGINEERING_NOTES.md` | 569 lines, 21 numbered sections, debt register 25 items                                          |
 | Document status blocks | refreshed in both documents: lint 0 · format clean · types 0 · unit 280/283 · build ok · E2E 1/4 |
@@ -397,7 +397,7 @@ Re-verified on 2026-12-04, just before the documentation commit. Nothing in sect
 | Format             | `pnpm exec prettier --check .` | clean                                                         |
 | Types              | `pnpm typecheck`               | 0 errors                                                      |
 | Unit + integration | `pnpm test`                    | 34 files, **280 passed / 3 failed** (283)                     |
-| Build              | `pnpm build`                   | ok — 1,199.89 kB / 352.59 kB gzip                             |
+| Build              | `pnpm build`                   | ok — 1,200.12 kB / 352.60 kB gzip                             |
 | E2E                | `pnpm test:e2e`                | **1 passed / 3 failed** (4), same three pre-existing failures |
 
 The unit failures remain date rot: `planSchema.test.ts` and `planBuilder.test.tsx` hardcode `2026-12-01`. The failing set varies between runs (3 versus 4), so the suite is calendar-sensitive, not deterministic. This is debt #8 in `ENGINEERING_NOTES.md` and is scheduled for T1.
@@ -406,11 +406,11 @@ The unit failures remain date rot: `planSchema.test.ts` and `planBuilder.test.ts
 
 - The 2026-12-02 formatting question: `readme-setup.md` is Prettier-clean and is committed with the docs.
 - `REPO_STATE.md` **was** overwritten (section 11 of this file recorded the opposite for the 2026-12-02 task).
-- Commit scope: the eight documentation files are committed together in one docs commit, with no `claude-sync-*` tag (`SPEC.md`, `AGENTS.md`, `PROJECT_CONTEXT.md`, `README.md`, `ENGINEERING_NOTES.md`, `REPO_STATE.md`, `REPO_STATE_FOLLOWUP.md`, `readme-setup.md`).
+- Commit scope: the eight documentation files are committed together in one docs commit (`SPEC.md`, `AGENTS.md`, `PROJECT_CONTEXT.md`, `README.md`, `ENGINEERING_NOTES.md`, `REPO_STATE.md`, `REPO_STATE_FOLLOWUP.md`, `readme-setup.md`). That earlier commit carried no tag; the tag for the 2026-12-04 work is `claude-sync-2026-12-04` on the handover commit.
 
 ### Follow-up review fixes 2026-12-04
 
-Applied to the uncommitted Milestone 7 tree after the documentation commit; no new commit yet.
+Applied to the Milestone 7 tree before it was committed: the fixes landed as part of the ten commits ending at `21806ec`.
 
 | Change                                                                             | Where                                                                                                                 |
 | ---------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |

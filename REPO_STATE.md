@@ -3,68 +3,49 @@
 ## 1. Header
 
 - **Generated:** 2026-12-04
-- **HEAD:** `cd6c1eb` — `docs: record T4 rule and established patterns`
+- **HEAD:** `21806ec` — `docs: refresh test counts and gate table after the new coverage`, with this handover commit on top (tagged `claude-sync-2026-12-04`).
 - **Branch:** `feature/milestone-7-subscriptions-notifications`
-- **Baseline tag:** `claude-sync-2026-11-30-3` → commit `cd6c1eb`, created 2026-11-30. No new tag was created in this task (owner instruction), so this remains the newest baseline.
-- **Previous baselines:** `claude-sync-2026-11-30-2` → `1331bf5`; `claude-sync-2026-11-30` → `d5e2597`
+- **Baseline tag:** `claude-sync-2026-12-04` → the tip commit carrying this handover, created 2026-12-04.
+- **Previous baselines:** `claude-sync-2026-11-30-3` → `cd6c1eb`; `claude-sync-2026-11-30-2` → `1331bf5`; `claude-sync-2026-11-30` → `d5e2597`
 - **Audited predecessor:** `f92b27d`
-- **Scope:** documentation refresh and a single docs commit. No source code changed.
+- **Scope:** the Milestone 7 code and tests, committed as ten focused commits after the documentation commit, followed by this handover commit and the `claude-sync-2026-12-04` tag.
 
 ## 2. Working tree
 
-`git status --short`, grouped:
+`git status --short` — clean after the handover commit; every Milestone 7 change and the documentation refresh are committed.
 
-- **Documentation to commit (8 files):** `M SPEC.md`, `M AGENTS.md`, `M PROJECT_CONTEXT.md`, `M README.md`, `?? ENGINEERING_NOTES.md`, `?? REPO_STATE.md`, `?? REPO_STATE_FOLLOWUP.md`, `?? readme-setup.md` — refreshed on 2026-12-04 and committed together; no `claude-sync-*` tag.
-- **Milestone 7 — notifications:** `M ToastHost.tsx`, `?? NotificationItem.tsx`, `?? useActiveToasts.ts`, `?? useDismissToast.ts`, `?? useNotifications.ts`, `M routes/notifications/index.tsx`, `M pages.ts`, `M ToastHost.test.tsx`, `D notifications/hooks/.gitkeep`.
-- **Milestone 7 — subscriptions:** `M data/subscriptions.ts`, `M data/types.ts`, `M seed.ts`, `?? features/subscriptions/`, `?? routes/subscriptions/`, `M queryKeys.ts`, `M utils.ts`, `M routeTree.gen.ts`, `M Sidebar.tsx`, `M routes/clients/$clientId.tsx`.
-- **Milestone 7 - clients:** `M ClientInfoCard.tsx`, `M ClientTable.tsx`, `M NewClientForm.tsx`, `M routes/clients/index.tsx`, `?? EditClientTagsDialog.tsx`, `?? useUpdateClientTags.ts`, `M clientsList.test.tsx`.
-- **Milestone 7 - Home / plans / misc:** `M routes/index.tsx`, `M CheckInInbox.tsx`, `M checkInStats.ts`, `M AssignPlanDialog.tsx`, `M NewPlanDialog.tsx`, `M EditPlanDialog.tsx`, `M globals.css`.
-- **Follow-up review fixes (2026-12-04):** `?? src/components/shared/FilterChipGroup.tsx` (replaces the single-chip `FilterChip.tsx` at both call sites), `?? src/components/ui/switch.tsx`, `?? src/lib/validation/subscription.ts`, `M AssignOfferDialog.tsx`, `M CreateOfferDialog.tsx`, `M EditOfferDialog.tsx`, `M OfferFormFields.tsx`, `M AddProgressPhotoDialog.tsx`, `M AddBodyMeasurementDialog.tsx`, `M ClientProgressSection.test.tsx`. The unused `FormSubmitButton.tsx` and `useHasChanges.ts` were deleted, and `src/hooks/` was removed with them.
-- **Tests added on 2026-12-04:** `M tests/unit/data/subscriptions.test.ts`, `?? tests/integration/subscriptionsPage.test.tsx`, `?? tests/integration/notificationsPage.test.tsx`, `?? tests/unit/lib/formatElapsed.test.ts`.
+- **UI:** new shared `FilterChipGroup`, `.filter-chip*` and `.card-interactive` styles, `CheckInInbox` switched to the card class.
+- **Notifications:** `ToastHost` driven by data hooks, `NotificationItem`, the three notification hooks, the Notifications page, `formatElapsed` and its tests.
+- **Subscriptions:** offer and package types, data functions, seed offers, `subscriptionKeys.offers`, the `subscriptions` page key, its generated route, the sidebar entry and badge, seven components and nine hooks, the route, the client package card, the `Switch` primitive and the shared offer schema.
+- **Clients:** tag editing from the table and the info card, plus the streak/compliance comment in `checkInStats`.
+- **Forms and Home:** submit disabled until a form changes (`NewClientForm`, `AssignPlanDialog`, `NewPlanDialog`, `EditPlanDialog`), and the Home metrics.
+- **Follow-up review fixes:** `FilterChip` replaced by the options-driven `FilterChipGroup`, `handleSubmit(...)()` replaced by `trigger`/`getValues` in both plan dialogs, `useMemo` removed from `AssignOfferDialog`, the offer schema moved to `src/lib/validation/subscription.ts`, and every remaining native checkbox replaced by the `Switch` primitive. The unused `FormSubmitButton.tsx` and `useHasChanges.ts` were deleted, along with `src/hooks/`.
+- **Tests added:** `tests/unit/data/subscriptions.test.ts` (extended), `tests/integration/subscriptionsPage.test.tsx`, `tests/integration/notificationsPage.test.tsx`, `tests/unit/lib/formatElapsed.test.ts`.
 
 ## 3. Commits since baseline
 
-None. `git log --oneline claude-sync-2026-11-30-3..HEAD` is empty.
+`git log --oneline claude-sync-2026-11-30-3..HEAD` — twelve commits, eleven of them in this task:
+
+```
+docs: refresh the handover and status blocks after the milestone commits   (this commit, tagged claude-sync-2026-12-04)
+21806ec docs: refresh test counts and gate table after the new coverage
+c342303 test(notifications): cover the notifications page
+e430fc5 test(subscriptions): cover offers, assignment and package renewal
+e73ca01 feat(home): show revenue, active clients and pending check-ins
+d3d7302 feat(progress): replace the share-note checkboxes with switches
+0a6b91d feat(forms): disable submit until a form changes
+c0b959d feat(clients): edit tags from the client list and info card
+9b83f63 feat(subscriptions): add coach offers, client packages and assignment
+f4afea5 feat(notifications): drive toasts from the data layer and build the notifications page
+0de6822 feat(ui): add shared filter chip group and card interaction styles
+f4e3711 docs: add README, engineering notes and handover files, sync SPEC, AGENTS and PROJECT_CONTEXT
+```
 
 ## 4. Files changed since baseline
 
-`git diff --stat claude-sync-2026-11-30-3..HEAD` — none (baseline is HEAD).
+`git diff --stat claude-sync-2026-11-30-3..21806ec` — 66 files, 5,347 insertions, 227 deletions. The handover commit on top only rewrites the four documentation files.
 
-Uncommitted tracked stat (`git diff --stat`), 28 files, 1,229 insertions, 164 deletions:
-
-```
- AGENTS.md                                          |  36 ++
- PROJECT_CONTEXT.md                                 |  40 +-
- README.md                                          | 445 ++++++++++++++++++++-
- SPEC.md                                            |  20 +-
- src/components/layout/Sidebar.tsx                  |  21 +-
- src/data/fixtures/seed.ts                          |  67 ++++
- src/data/subscriptions.ts                          |  79 +++-
- src/data/types.ts                                  |  12 +
- src/features/check-ins/checkInStats.ts             |   3 +
- src/features/check-ins/components/CheckInInbox.tsx |   2 +-
- src/features/clients/components/ClientInfoCard.tsx | 108 +++--
- src/features/clients/components/ClientTable.tsx    |  16 +-
- src/features/clients/components/NewClientForm.tsx  |   4 +-
- .../notifications/components/ToastHost.tsx         |  93 ++++-
- src/features/notifications/hooks/.gitkeep          |   1 -
- .../plan-builder/components/AssignPlanDialog.tsx   |   4 +-
- src/features/plan-builder/components/NewPlanDialog.tsx |  15 ++-
- src/lib/pages.ts                                   |  10 +-
- src/lib/queryKeys.ts                               |   1 +
- src/lib/utils.ts                                   |  25 ++
- src/routeTree.gen.ts                               |  21 +
- src/routes/clients/$clientId.tsx                   |   4 +
- src/routes/clients/index.tsx                       |  37 +-
- src/routes/index.tsx                               | 107 +++++-
- src/routes/notifications/index.tsx                 |  85 +++-
- src/styles/globals.css                             |  16 +
- tests/integration/clientsList.test.tsx             |   7 +-
- .../unit/features/notifications/ToastHost.test.tsx | 114 +++++-
- 28 files changed, 1229 insertions(+), 164 deletions(-)
-```
-
-Untracked: `ENGINEERING_NOTES.md`, `REPO_STATE.md`, `REPO_STATE_FOLLOWUP.md`, `readme-setup.md`, `tests/unit/lib/`, `tests/integration/subscriptionsPage.test.tsx`, `tests/integration/notificationsPage.test.tsx`, and the Milestone 7 files listed in section 2.
+Uncommitted: none after the handover commit.
 
 ## 5. Doc changes since baseline
 
@@ -100,10 +81,21 @@ Untracked: `ENGINEERING_NOTES.md`, `REPO_STATE.md`, `REPO_STATE_FOLLOWUP.md`, `r
 
 - `REPO_STATE.md` refreshed to this handover for 2026-12-04. `REPO_STATE_FOLLOWUP.md` kept as historical evidence (the 2026-11-27 audit) with a status note; it is deleted when T2 finishes.
 
+### This task's documentation edits (after `f4e3711`)
+
+- **`README.md` and `ENGINEERING_NOTES.md`:** Document status blocks now read `21806ec` instead of "`cd6c1eb` plus the uncommitted working tree"; test counts 280/283, bundle 1,200.12 kB / 352.60 kB gzip, "nine shadcn primitives".
+- **`ENGINEERING_NOTES.md` §21:** "255 of 258 tests pass" → "280 of 283".
+- **`readme-setup.md`:** §1 HEAD/working-tree rows and §12 HEAD moved to `21806ec`, plus the follow-up table recording the five review fixes and the switch replacement.
+- **`REPO_STATE.md`:** overwritten with this handover.
+
 ## 6. Decisions recorded since baseline
 
-- **2026-12-04 — docs commit scope:** commit the eight documentation files together in one docs commit; no `claude-sync-*` tag is created or moved by this task.
+- **2026-12-04 — docs commit scope:** commit the eight documentation files together in one docs commit; that earlier docs commit carried no tag.
+- **2026-12-04 — tag:** the owner asked for a `claude-sync-*` tag after the milestone commits, so `claude-sync-2026-12-04` is an annotated tag on the handover commit. Older tags are untouched.
 - **2026-12-04 — handover files are tracked:** `REPO_STATE.md`, `REPO_STATE_FOLLOWUP.md` and `readme-setup.md` stay in the repository instead of being gitignored; an earlier `.gitignore` change for them was reverted before it was applied or committed.
+- **2026-12-04 — the chip is a group, not a chip:** the duplicated unit was the options map, so `FilterChip` became the generic `FilterChipGroup` (options, `selected`, `onToggle`, optional `trailing`) and both the Clients tag row and the Notifications type row use it.
+- **2026-12-04 — every checkbox is a switch:** the offer dialog and the two progress dialogs now use the new Radix `Switch` primitive instead of native checkboxes.
+- **2026-12-04 — shared offer schema:** `subscriptionOfferSchema`, its inferred values type and its defaults live in `src/lib/validation/subscription.ts`, used by both offer dialogs and the shared fields component.
 - No new product decisions. The T4 rule and the established-patterns section are inside the baseline commit; the three T3 questions are still open (section 9).
 
 ## 7. Quality gate table
@@ -114,12 +106,12 @@ Untracked: `ENGINEERING_NOTES.md`, `REPO_STATE.md`, `REPO_STATE_FOLLOWUP.md`, `r
 | Format             | `pnpm exec prettier --check .`       | **clean**                                                      |
 | Types              | `pnpm typecheck` (`tsc -b --noEmit`) | **0 errors**                                                   |
 | Unit / integration | `pnpm test` (vitest run)             | **34 files, 280 passed, 3 failed** (283 total; run 2026-12-04) |
-| Build              | `pnpm build`                         | **ok — 1,199.89 kB / 352.59 kB gzip**                          |
+| Build              | `pnpm build`                         | **ok — 1,200.12 kB / 352.60 kB gzip**                          |
 | E2E                | `pnpm test:e2e` (playwright)         | **1 passed, 3 failed** (4 total)                               |
 
 The unit failures are date rot, not regressions: `planSchema.test.ts` and `planBuilder.test.tsx` hardcode a checkpoint date of `2026-12-01`, which the schema now treats as past. Two consecutive runs on 2026-12-04 reported 3 failures (2 files) and 4 failures (3 files), so the failing set varies between runs. T1 replaces the hardcoded dates.
 
-The 3 E2E failures are the same pre-existing ones, unchanged by this docs-only task: `appShell` (strict-mode "Clients" link), `clientsPage` and `planBuilder` (toast stack covering the page action). T1 fixes both causes.
+The 3 E2E failures are the same pre-existing ones, unchanged by these commits: `appShell` (strict-mode "Clients" link), `clientsPage` and `planBuilder` (toast stack covering the page action). T1 fixes both causes.
 
 ## 8. Project copies to refresh
 

@@ -2,7 +2,7 @@
 
 A candid assessment of the Release 1 codebase: what is strong, what is weak, what was traded away, and what to fix next.
 
-> **Document status** — verified against `cd6c1eb` plus the uncommitted documentation and Milestone 7 working tree on 2026-12-04.
+> **Document status** - verified against `21806ec` on 2026-12-04.
 > Gates: lint 0 · format clean · types 0 · unit 280/283 · build ok · E2E 1/4.
 > Update this block whenever the repository state changes.
 
@@ -563,7 +563,7 @@ For an honest reading of this repository:
 
 - **Architecture and product decisions are owner-led.** Scope, data shapes and rules were decided and recorded before generation, and remain the source of truth.
 - **Implementation was largely AI-generated and then reviewed.** The layering patterns, consistency and documentation quality reflect the written rules; the gaps in this document (missing boundary, cyclic features, dead store, red E2E) are places where the rules were not enforced or not yet applied.
-- **The code has been type-checked, linted, built and unit-tested.** 255 of 258 tests pass; the three failures come from hardcoded past dates. The browser layer is also failing, and this document says so rather than presenting the suite as green.
+- **The code has been type-checked, linted, built and unit-tested.** 280 of 283 tests pass; the three failures come from hardcoded past dates. The browser layer is also failing, and this document says so rather than presenting the suite as green.
 - **This assessment was produced by reading the code and running the gates**, not by trusting the project's own descriptions. Where the spec and the implementation disagree, both are reported.
 
 The value of the exercise is not that AI can generate a large React app. It is that a written spec, enforced quality gates and an honest audit make the result reviewable.
