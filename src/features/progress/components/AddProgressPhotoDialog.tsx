@@ -23,6 +23,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { Label } from '@/components/ui/label'
+import { Switch } from '@/components/ui/switch'
 import { Textarea } from '@/components/ui/textarea'
 import type { ProgressPhoto } from '@/data/types'
 import { progressPhotoFormSchema, type ProgressPhotoFormInput } from '@/lib/validation/progress'
@@ -200,14 +201,22 @@ export function AddProgressPhotoDialog({
                 placeholder="Front, side, etc."
                 {...register('notes')}
               />
-              <label className="flex cursor-pointer items-center gap-2 text-sm">
-                <input
-                  type="checkbox"
-                  className="h-4 w-4 rounded border"
-                  {...register('noteVisibleToClient')}
-                />
-                Share note with client
-              </label>
+              <Controller
+                control={control}
+                name="noteVisibleToClient"
+                render={({ field }) => (
+                  <div className="flex items-center gap-2">
+                    <Switch
+                      id="progress-photo-note-visible"
+                      checked={field.value ?? false}
+                      onCheckedChange={field.onChange}
+                    />
+                    <Label htmlFor="progress-photo-note-visible" className="text-sm font-normal">
+                      Share note with client
+                    </Label>
+                  </div>
+                )}
+              />
             </div>
             {isError && (
               <p role="alert" className="text-destructive text-sm">
