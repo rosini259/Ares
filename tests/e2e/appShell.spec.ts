@@ -4,13 +4,15 @@ test('coach opens the app and navigates through the shell', async ({ page }) => 
   await page.goto('/')
   await expect(page.getByRole('heading', { name: 'Home' })).toBeVisible()
 
-  await page.getByRole('link', { name: 'Clients' }).click()
+  const sidebar = page.getByRole('navigation', { name: 'Main navigation' })
+
+  await sidebar.getByRole('link', { name: 'Clients' }).click()
   await expect(page.getByRole('heading', { name: 'Clients' })).toBeVisible()
 
-  await page.getByRole('link', { name: 'Notifications' }).click()
+  await sidebar.getByRole('link', { name: 'Notifications' }).click()
   await expect(page.getByRole('heading', { name: 'Notifications' })).toBeVisible()
 
-  await page.getByRole('link', { name: 'Plan Builder' }).click()
+  await sidebar.getByRole('link', { name: 'Plan Builder' }).click()
   await expect(page.getByRole('heading', { name: 'Plan Builder' })).toBeVisible()
 })
 
