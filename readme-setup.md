@@ -53,7 +53,7 @@
 | Format             | `pnpm exec prettier --check .` | clean                                                        | 2026-12-02 |
 | Types              | `pnpm typecheck`               | 0 errors                                                     | 2026-12-02 |
 | Unit + integration | `pnpm test`                    | **32 files / 255 passed, 3 failed** (hardcoded `2026-12-01`) | 2026-12-02 |
-| Build              | `pnpm build`                   | succeeds; **1,196.23 kB / 351.46 kB gzip**                   | 2026-12-02 |
+| Build              | `pnpm build`                   | succeeds; **1,199.89 kB / 352.59 kB gzip**                   | 2026-12-04 |
 | E2E                | `pnpm test:e2e`                | **1 passed / 3 failed** (Chromium, 32.0 s)                   | 2026-12-02 |
 
 ---
@@ -91,9 +91,9 @@ Every claim in the two documents uses one of these, plus an evidence tag: **Veri
 | Exported data functions  | 46                                                          |
 | Query-key factories      | 9                                                           |
 | Zustand stores           | 4 (`uiStore`, `actionToastStore`, `tagStore`, `toastStore`) |
-| shadcn primitives        | 17                                                          |
-| Shared/layout components | 9                                                           |
-| Tests                    | 32 files / 258 tests                                        |
+| shadcn primitives        | 18                                                          |
+| Shared/layout components | 8                                                           |
+| Tests                    | 34 files / 283 tests                                        |
 | E2E specs                | 3 flows                                                     |
 
 ### Architecture (verified)
@@ -157,7 +157,7 @@ Fixes for **T1**: scope nav locators to the sidebar landmark (`AGENTS.md` §2.8)
 
 | #   | Finding                                      | Detail                                                                                                 |
 | --- | -------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| P1  | Single bundle                                | 1.196 MB / 351 KB gzip; no `lazy()`/`Suspense`; all 8 routes eager                                     |
+| P1  | Single bundle                                | 1.20 MB / 353 KB gzip; no `lazy()`/`Suspense`; all 8 routes eager                                      |
 | P2  | Home invalidates 3 namespaces on every mount | `useCheckAndArchiveExpiredPackages` invalidates clients/subscriptions/toasts even when nothing expired |
 | P3  | Client list fetches every row                | `pageSize = Number.MAX_SAFE_INTEGER` then filters/sorts/slices in memory                               |
 | P4  | No premature memoisation                     | Only 8 `memo`/`useMemo`/`useCallback` — keep it that way                                               |
@@ -360,7 +360,7 @@ Fixes for **T1**: scope nav locators to the sidebar landmark (`AGENTS.md` §2.8)
 | Format             | clean                                           |
 | Types              | 0 errors                                        |
 | Unit + integration | 255 of 258 (3 failures: hardcoded `2026-12-01`) |
-| Build              | ok — 1,196.23 kB / 351.46 kB gzip               |
+| Build              | ok — 1,199.89 kB / 352.59 kB gzip               |
 | E2E                | 1 of 4 passing                                  |
 
 **Verification of the documents**
@@ -386,19 +386,19 @@ Re-verified on 2026-12-04, just before the documentation commit. Nothing in sect
 | Baseline tag           | `claude-sync-2026-11-30-3` → `cd6c1eb`. No new tag created for this task.                        |
 | `README.md`            | 433 lines (section 2 records the 375-line delivery figure of 2026-12-02)                         |
 | `ENGINEERING_NOTES.md` | 569 lines, 21 numbered sections, debt register 25 items                                          |
-| Document status blocks | refreshed in both documents: lint 0 · format clean · types 0 · unit 255/258 · build ok · E2E 1/4 |
+| Document status blocks | refreshed in both documents: lint 0 · format clean · types 0 · unit 280/283 · build ok · E2E 1/4 |
 | Tracked documentation  | `REPO_STATE.md`, `REPO_STATE_FOLLOWUP.md` and `readme-setup.md` are committed, not gitignored    |
 
 ### Gates re-run 2026-12-04
 
-| Gate               | Command                        | Result                                                               |
-| ------------------ | ------------------------------ | -------------------------------------------------------------------- |
-| Lint               | `pnpm lint`                    | 0 errors / 0 warnings                                                |
-| Format             | `pnpm exec prettier --check .` | clean                                                                |
-| Types              | `pnpm typecheck`               | 0 errors                                                             |
-| Unit + integration | `pnpm test`                    | 32 files, **255 passed / 3 failed** (258); repeat run 254 / 4 failed |
-| Build              | `pnpm build`                   | ok — 1,196.23 kB / 351.46 kB gzip                                    |
-| E2E                | `pnpm test:e2e`                | **1 passed / 3 failed** (4), same three pre-existing failures        |
+| Gate               | Command                        | Result                                                        |
+| ------------------ | ------------------------------ | ------------------------------------------------------------- |
+| Lint               | `pnpm lint`                    | 0 errors / 0 warnings                                         |
+| Format             | `pnpm exec prettier --check .` | clean                                                         |
+| Types              | `pnpm typecheck`               | 0 errors                                                      |
+| Unit + integration | `pnpm test`                    | 34 files, **280 passed / 3 failed** (283)                     |
+| Build              | `pnpm build`                   | ok — 1,199.89 kB / 352.59 kB gzip                             |
+| E2E                | `pnpm test:e2e`                | **1 passed / 3 failed** (4), same three pre-existing failures |
 
 The unit failures remain date rot: `planSchema.test.ts` and `planBuilder.test.tsx` hardcode `2026-12-01`. The failing set varies between runs (3 versus 4), so the suite is calendar-sensitive, not deterministic. This is debt #8 in `ENGINEERING_NOTES.md` and is scheduled for T1.
 
@@ -407,6 +407,18 @@ The unit failures remain date rot: `planSchema.test.ts` and `planBuilder.test.ts
 - The 2026-12-02 formatting question: `readme-setup.md` is Prettier-clean and is committed with the docs.
 - `REPO_STATE.md` **was** overwritten (section 11 of this file recorded the opposite for the 2026-12-02 task).
 - Commit scope: the eight documentation files are committed together in one docs commit, with no `claude-sync-*` tag (`SPEC.md`, `AGENTS.md`, `PROJECT_CONTEXT.md`, `README.md`, `ENGINEERING_NOTES.md`, `REPO_STATE.md`, `REPO_STATE_FOLLOWUP.md`, `readme-setup.md`).
+
+### Follow-up review fixes 2026-12-04
+
+Applied to the uncommitted Milestone 7 tree after the documentation commit; no new commit yet.
+
+| Change                                                                             | Where                                                                                                                 |
+| ---------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `FilterChip` replaced by one options-driven `FilterChipGroup`                      | `src/components/shared/FilterChipGroup.tsx`, `routes/clients/index.tsx`, `routes/notifications/index.tsx`             |
+| `handleSubmit(...)()` IIFE replaced with `trigger('title')` + `getValues('title')` | `NewPlanDialog.tsx`, `EditPlanDialog.tsx`                                                                             |
+| `useMemo` removed from the client filter                                           | `AssignOfferDialog.tsx`                                                                                               |
+| Native checkbox replaced with the new Radix `Switch` primitive                     | `src/components/ui/switch.tsx`, `AssignOfferDialog.tsx`, `AddProgressPhotoDialog.tsx`, `AddBodyMeasurementDialog.tsx` |
+| Duplicate `offerSchema` extracted to the validation layer                          | `src/lib/validation/subscription.ts`, `CreateOfferDialog.tsx`, `EditOfferDialog.tsx`, `OfferFormFields.tsx`           |
 
 ### Still open
 

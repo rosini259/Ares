@@ -17,8 +17,10 @@
 - **Documentation to commit (8 files):** `M SPEC.md`, `M AGENTS.md`, `M PROJECT_CONTEXT.md`, `M README.md`, `?? ENGINEERING_NOTES.md`, `?? REPO_STATE.md`, `?? REPO_STATE_FOLLOWUP.md`, `?? readme-setup.md` — refreshed on 2026-12-04 and committed together; no `claude-sync-*` tag.
 - **Milestone 7 — notifications:** `M ToastHost.tsx`, `?? NotificationItem.tsx`, `?? useActiveToasts.ts`, `?? useDismissToast.ts`, `?? useNotifications.ts`, `M routes/notifications/index.tsx`, `M pages.ts`, `M ToastHost.test.tsx`, `D notifications/hooks/.gitkeep`.
 - **Milestone 7 — subscriptions:** `M data/subscriptions.ts`, `M data/types.ts`, `M seed.ts`, `?? features/subscriptions/`, `?? routes/subscriptions/`, `M queryKeys.ts`, `M utils.ts`, `M routeTree.gen.ts`, `M Sidebar.tsx`, `M routes/clients/$clientId.tsx`.
-- **Milestone 7 — clients:** `M ClientInfoCard.tsx`, `M ClientTable.tsx`, `M NewClientForm.tsx`, `M routes/clients/index.tsx`, `?? EditClientTagsDialog.tsx`, `?? useUpdateClientTags.ts`, `?? FilterChip.tsx`, `?? FormSubmitButton.tsx`, `M clientsList.test.tsx`.
-- **Milestone 7 — Home / plans / misc:** `M routes/index.tsx`, `M CheckInInbox.tsx`, `M checkInStats.ts`, `M AssignPlanDialog.tsx`, `M NewPlanDialog.tsx`, `M globals.css`, `?? src/hooks/`.
+- **Milestone 7 - clients:** `M ClientInfoCard.tsx`, `M ClientTable.tsx`, `M NewClientForm.tsx`, `M routes/clients/index.tsx`, `?? EditClientTagsDialog.tsx`, `?? useUpdateClientTags.ts`, `M clientsList.test.tsx`.
+- **Milestone 7 - Home / plans / misc:** `M routes/index.tsx`, `M CheckInInbox.tsx`, `M checkInStats.ts`, `M AssignPlanDialog.tsx`, `M NewPlanDialog.tsx`, `M EditPlanDialog.tsx`, `M globals.css`.
+- **Follow-up review fixes (2026-12-04):** `?? src/components/shared/FilterChipGroup.tsx` (replaces the single-chip `FilterChip.tsx` at both call sites), `?? src/components/ui/switch.tsx`, `?? src/lib/validation/subscription.ts`, `M AssignOfferDialog.tsx`, `M CreateOfferDialog.tsx`, `M EditOfferDialog.tsx`, `M OfferFormFields.tsx`, `M AddProgressPhotoDialog.tsx`, `M AddBodyMeasurementDialog.tsx`, `M ClientProgressSection.test.tsx`. The unused `FormSubmitButton.tsx` and `useHasChanges.ts` were deleted, and `src/hooks/` was removed with them.
+- **Tests added on 2026-12-04:** `M tests/unit/data/subscriptions.test.ts`, `?? tests/integration/subscriptionsPage.test.tsx`, `?? tests/integration/notificationsPage.test.tsx`, `?? tests/unit/lib/formatElapsed.test.ts`.
 
 ## 3. Commits since baseline
 
@@ -62,7 +64,7 @@ Uncommitted tracked stat (`git diff --stat`), 28 files, 1,229 insertions, 164 de
  28 files changed, 1229 insertions(+), 164 deletions(-)
 ```
 
-Untracked: `ENGINEERING_NOTES.md`, `REPO_STATE.md`, `REPO_STATE_FOLLOWUP.md`, `readme-setup.md`, `tests/unit/lib/`, and the Milestone 7 files listed in section 2.
+Untracked: `ENGINEERING_NOTES.md`, `REPO_STATE.md`, `REPO_STATE_FOLLOWUP.md`, `readme-setup.md`, `tests/unit/lib/`, `tests/integration/subscriptionsPage.test.tsx`, `tests/integration/notificationsPage.test.tsx`, and the Milestone 7 files listed in section 2.
 
 ## 5. Doc changes since baseline
 
@@ -111,8 +113,8 @@ Untracked: `ENGINEERING_NOTES.md`, `REPO_STATE.md`, `REPO_STATE_FOLLOWUP.md`, `r
 | Lint               | `pnpm lint` (oxlint)                 | **0 warnings, 0 errors**                                       |
 | Format             | `pnpm exec prettier --check .`       | **clean**                                                      |
 | Types              | `pnpm typecheck` (`tsc -b --noEmit`) | **0 errors**                                                   |
-| Unit / integration | `pnpm test` (vitest run)             | **32 files, 255 passed, 3 failed** (258 total; run 2026-12-04) |
-| Build              | `pnpm build`                         | **ok — 1,196.23 kB / 351.46 kB gzip**                          |
+| Unit / integration | `pnpm test` (vitest run)             | **34 files, 280 passed, 3 failed** (283 total; run 2026-12-04) |
+| Build              | `pnpm build`                         | **ok — 1,199.89 kB / 352.59 kB gzip**                          |
 | E2E                | `pnpm test:e2e` (playwright)         | **1 passed, 3 failed** (4 total)                               |
 
 The unit failures are date rot, not regressions: `planSchema.test.ts` and `planBuilder.test.tsx` hardcode a checkpoint date of `2026-12-01`, which the schema now treats as past. Two consecutive runs on 2026-12-04 reported 3 failures (2 files) and 4 failures (3 files), so the failing set varies between runs. T1 replaces the hardcoded dates.

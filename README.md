@@ -5,7 +5,7 @@ A coach-only workspace for independent fitness and gym coaches. Client records, 
 **Release 1 (MVP) · Milestone 7 of 9 complete · coach dashboard only**
 
 > **Document status** — verified against `cd6c1eb` plus the uncommitted documentation and Milestone 7 working tree on 2026-12-04.
-> Gates: lint 0 · format clean · types 0 · unit 255/258 · build ok · E2E 1/4.
+> Gates: lint 0 · format clean · types 0 · unit 280/283 · build ok · E2E 1/4.
 > Update this block whenever the repository state changes.
 
 ---
@@ -269,7 +269,7 @@ What is **not** covered yet: there is no top-level Error Boundary and no route e
 
 | Level                | Tool                           | Current state                            |
 | -------------------- | ------------------------------ | ---------------------------------------- |
-| Unit and integration | Vitest + React Testing Library | **255 of 258 tests passing** in 32 files |
+| Unit and integration | Vitest + React Testing Library | **280 of 283 tests passing** in 34 files |
 | End-to-end           | Playwright (Chromium)          | **1 of 4 tests passing**                 |
 
 The unit suite covers the data layer, the diff engine, stats, filters, sorting, validation schemas, and the stores. Integration tests render the real router with `createMemoryHistory`, a fresh `QueryClient`, and a reseeded database, so they exercise the same wiring as the app.
@@ -411,7 +411,7 @@ Semantic HTML first, ARIA only where semantics cannot express the pattern, full 
 - **Placeholder settings.** The Settings route is a placeholder; the coach profile and preferences are not built.
 - **Partial font setup.** The design specifies self-hosted Montserrat and Cabin; the build falls back to system fonts until T2.
 - **Data functions without UI.** Manual check-in entry, global search, and the activity log are implemented in the data layer but not surfaced yet.
-- **Single bundle.** All routes load eagerly; the production build is one 1.196 MB chunk (351 KB gzip).
+- **Single bundle.** All routes load eagerly; the production build is one 1.20 MB chunk (353 KB gzip).
 
 ### Roadmap
 
