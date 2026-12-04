@@ -9,6 +9,7 @@ import type {
   PlanContent,
   PlanType,
   ProgressPhoto,
+  SubscriptionOffer,
   Toast,
 } from '../types'
 import { ids } from './ids'
@@ -34,6 +35,7 @@ export interface Database {
   progressPhotos: ProgressPhoto[]
   bodyMeasurements: BodyMeasurement[]
   clientPackages: ClientPackage[]
+  subscriptionOffers: SubscriptionOffer[]
   activityLogs: ActivityLogEntry[]
   toasts: Toast[]
 }
@@ -1054,6 +1056,8 @@ const clientPackages: ClientPackage[] = [
     startDate: daysAgo(300),
     expiryDate: daysFromNow(65),
     isActive: true,
+    subscriptionOfferId: 'c9a10000-0000-4000-8000-000000000004',
+    subscriptionOfferTitle: '3-Month Transformation',
   },
   {
     id: ids['package-2'],
@@ -1061,6 +1065,8 @@ const clientPackages: ClientPackage[] = [
     startDate: daysAgo(280),
     expiryDate: daysFromNow(85),
     isActive: true,
+    subscriptionOfferId: 'c9a10000-0000-4000-8000-000000000004',
+    subscriptionOfferTitle: '3-Month Transformation',
   },
   {
     id: ids['package-3'],
@@ -1068,6 +1074,8 @@ const clientPackages: ClientPackage[] = [
     startDate: daysAgo(250),
     expiryDate: daysFromNow(115),
     isActive: true,
+    subscriptionOfferId: 'c9a10000-0000-4000-8000-000000000002',
+    subscriptionOfferTitle: 'Monthly Standard',
   },
   {
     id: ids['package-4'],
@@ -1075,6 +1083,8 @@ const clientPackages: ClientPackage[] = [
     startDate: daysAgo(220),
     expiryDate: daysAgo(2),
     isActive: true,
+    subscriptionOfferId: 'c9a10000-0000-4000-8000-000000000002',
+    subscriptionOfferTitle: 'Monthly Standard',
   },
   {
     id: ids['package-5'],
@@ -1082,6 +1092,8 @@ const clientPackages: ClientPackage[] = [
     startDate: daysAgo(200),
     expiryDate: daysAgo(10),
     isActive: false,
+    subscriptionOfferId: 'c9a10000-0000-4000-8000-000000000002',
+    subscriptionOfferTitle: 'Monthly Standard',
   },
   {
     id: ids['package-6'],
@@ -1089,6 +1101,8 @@ const clientPackages: ClientPackage[] = [
     startDate: daysAgo(90),
     expiryDate: daysFromNow(95),
     isActive: true,
+    subscriptionOfferId: 'c9a10000-0000-4000-8000-000000000003',
+    subscriptionOfferTitle: '6-Week Shred',
   },
   {
     id: ids['package-7'],
@@ -1096,6 +1110,8 @@ const clientPackages: ClientPackage[] = [
     startDate: daysAgo(180),
     expiryDate: daysAgo(30),
     isActive: false,
+    subscriptionOfferId: 'c9a10000-0000-4000-8000-000000000001',
+    subscriptionOfferTitle: 'Weekly Kickstart',
   },
   {
     id: ids['package-8'],
@@ -1103,6 +1119,8 @@ const clientPackages: ClientPackage[] = [
     startDate: daysAgo(90),
     expiryDate: daysFromNow(95),
     isActive: true,
+    subscriptionOfferId: 'c9a10000-0000-4000-8000-000000000002',
+    subscriptionOfferTitle: 'Monthly Standard',
   },
 ]
 
@@ -1154,6 +1172,54 @@ const activityLogs: ActivityLogEntry[] = [
     clientId: ids['client-6'],
     description: 'Client created',
     timestamp: daysAgo(90),
+  },
+]
+
+const subscriptionOffers: SubscriptionOffer[] = [
+  {
+    id: 'c9a10000-0000-4000-8000-000000000001',
+    coachId: coach.id,
+    title: 'Weekly Kickstart',
+    durationDays: 7,
+    price: 49,
+    description: 'Trial week for new clients — assess baseline and set goals.',
+    createdAt: daysAgo(60),
+  },
+  {
+    id: 'c9a10000-0000-4000-8000-000000000002',
+    coachId: coach.id,
+    title: 'Monthly Standard',
+    durationDays: 30,
+    price: 149,
+    description: 'Standard monthly coaching including workout and nutrition plans.',
+    createdAt: daysAgo(55),
+  },
+  {
+    id: 'c9a10000-0000-4000-8000-000000000003',
+    coachId: coach.id,
+    title: '6-Week Shred',
+    durationDays: 42,
+    price: 199,
+    description: 'Focused fat-loss block with twice-weekly check-ins.',
+    createdAt: daysAgo(50),
+  },
+  {
+    id: 'c9a10000-0000-4000-8000-000000000004',
+    coachId: coach.id,
+    title: '3-Month Transformation',
+    durationDays: 90,
+    price: 399,
+    description: 'Quarterly package with weekly check-ins and progress tracking.',
+    createdAt: daysAgo(45),
+  },
+  {
+    id: 'c9a10000-0000-4000-8000-000000000005',
+    coachId: coach.id,
+    title: 'Elite Annual',
+    durationDays: 365,
+    price: 1299,
+    description: 'Annual elite coaching with daily support.',
+    createdAt: daysAgo(30),
   },
 ]
 
@@ -1233,6 +1299,7 @@ export function seedDatabase(): Database {
     progressPhotos: [...progressPhotos],
     bodyMeasurements: [...bodyMeasurements],
     clientPackages: [...clientPackages],
+    subscriptionOffers: [...subscriptionOffers],
     activityLogs: [...activityLogs],
     toasts: [...toasts],
   })

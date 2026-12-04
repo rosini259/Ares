@@ -11,6 +11,7 @@ import { useClient } from '@/features/clients/hooks/useClient'
 import { ClientInfoCard } from '@/features/clients/components/ClientInfoCard'
 import { ClientNotesSection } from '@/features/clients/components/ClientNotesSection'
 import { ClientOverviewSection } from '@/features/clients/components/ClientOverviewSection'
+import { ClientPackageCard } from '@/features/subscriptions/components/ClientPackageCard'
 import { ClientPlansSection } from '@/features/plans/components/ClientPlansSection'
 import { ClientProgressSection } from '@/features/progress/components/ClientProgressSection'
 import { useCoach } from '@/features/settings/hooks/useCoach'
@@ -77,6 +78,9 @@ function ClientPage() {
         Back to clients
       </Button>
       <ClientInfoCard client={client} />
+      <div className="mt-4">
+        <ClientPackageCard client={client} />
+      </div>
       <Tabs
         value={section}
         onValueChange={(next) => setSection(next as SectionValue)}

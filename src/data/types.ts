@@ -186,6 +186,18 @@ export interface ClientPackage {
   startDate: string
   expiryDate: string
   isActive: boolean
+  subscriptionOfferId?: string | null
+  subscriptionOfferTitle?: string | null
+}
+
+export interface SubscriptionOffer {
+  id: string
+  coachId: string
+  title: string
+  durationDays: number
+  price: number
+  description?: string
+  createdAt: string
 }
 
 export interface ActivityLogEntry {

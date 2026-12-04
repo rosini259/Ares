@@ -55,6 +55,7 @@ export const subscriptionKeys = {
   all: ['subscriptions'] as const,
   coach: (coachId: string) => [...subscriptionKeys.all, 'coach', coachId] as const,
   package: (clientId: string) => [...subscriptionKeys.all, 'package', clientId] as const,
+  offers: (coachId: string) => [...subscriptionKeys.all, 'offers', coachId] as const,
 }
 
 export const toastKeys = {
