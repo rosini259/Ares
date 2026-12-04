@@ -7,6 +7,7 @@ import { routeTree } from '@/routeTree.gen'
 import { getDatabase, ids, resetDatabase } from '@/data/fixtures'
 import { useActionToastStore } from '@/stores/actionToastStore'
 import { useUiStore } from '@/stores/uiStore'
+import { firstOfNextMonth, futureDate, toDateInputValue } from '../helpers/checkpointDates'
 
 function renderAt(path: string) {
   const router = createRouter({
@@ -103,12 +104,14 @@ describe('Plan Builder page', () => {
     await user.click(await within(dialog).findByRole('combobox', { name: 'Client' }))
     await user.click(await screen.findByRole('option', { name: 'Hany Farouk' }))
     const dateInput = await within(dialog).findByLabelText('Checkpoint date')
-    await user.type(dateInput, '2026')
-    expect(dateInput).toHaveValue('2026-')
-    await user.type(dateInput, '12')
-    expect(dateInput).toHaveValue('2026-12-')
-    await user.type(dateInput, '01')
-    expect(dateInput).toHaveValue('2026-12-01')
+    const checkpointDate = futureDate(30)
+    const [year, month, day] = checkpointDate.split('-')
+    await user.type(dateInput, year)
+    expect(dateInput).toHaveValue(`${year}-`)
+    await user.type(dateInput, month)
+    expect(dateInput).toHaveValue(`${year}-${month}-`)
+    await user.type(dateInput, day)
+    expect(dateInput).toHaveValue(checkpointDate)
     await user.click(await within(dialog).findByRole('button', { name: 'Assign to client' }))
     expect(
       await screen.findByText('Full Body Foundation assigned to Hany Farouk'),
@@ -144,13 +147,20 @@ describe('Plan Builder page', () => {
     await user.click(await screen.findByRole('option', { name: 'Hany Farouk' }))
     await user.click(await within(dialog).findByRole('button', { name: 'Open calendar' }))
     const nextMonth = await screen.findByRole('button', { name: 'Next month' })
+    const targetDate = firstOfNextMonth()
+    const monthLabel = targetDate.toLocaleString('en-US', { month: 'long', year: 'numeric' })
+    const dayLabel = targetDate.toLocaleString('en-US', {
+      month: 'long',
+      day: 'numeric',
+      year: 'numeric',
+    })
     for (let i = 0; i < 12; i += 1) {
-      if (screen.queryByText('December 2026')) {
+      if (screen.queryByText(monthLabel)) {
         break
       }
       await user.click(nextMonth)
     }
-    await user.click(await screen.findByRole('button', { name: /December 1, 2026/ }))
+    await user.click(await screen.findByRole('button', { name: new RegExp(dayLabel) }))
     await user.click(await within(dialog).findByRole('button', { name: 'Assign to client' }))
     expect(
       await screen.findByText('Full Body Foundation assigned to Hany Farouk'),
@@ -159,7 +169,7 @@ describe('Plan Builder page', () => {
       (plan) => plan.clientId === ids['client-8'] && plan.title === 'Full Body Foundation',
     )
     expect(assigned).toBeDefined()
-    expect(assigned?.checkpointDate).toBe('2026-12-01')
+    expect(assigned?.checkpointDate).toBe(toDateInputValue(targetDate))
   })
 
   it('edits a template in place', async () => {

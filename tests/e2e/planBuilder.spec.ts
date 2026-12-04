@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { firstOfNextMonth } from '../helpers/checkpointDates'
 
 test('coach creates a plan, assigns it to a client, and edits it', async ({ page }) => {
   await page.goto('/plan-builder')
@@ -20,13 +21,20 @@ test('coach creates a plan, assigns it to a client, and edits it', async ({ page
   await page.getByRole('option', { name: 'Aya Mansour' }).click()
   await assignDialog.getByRole('button', { name: 'Open calendar' }).click()
   const nextMonth = page.getByRole('button', { name: 'Next month' })
+  const targetDate = firstOfNextMonth()
+  const monthLabel = targetDate.toLocaleString('en-US', { month: 'long', year: 'numeric' })
+  const dayLabel = targetDate.toLocaleString('en-US', {
+    month: 'long',
+    day: 'numeric',
+    year: 'numeric',
+  })
   for (let i = 0; i < 12; i += 1) {
-    if (await page.getByText('September 2026').isVisible()) {
+    if (await page.getByText(monthLabel, { exact: true }).isVisible()) {
       break
     }
     await nextMonth.click()
   }
-  await page.getByRole('button', { name: 'September 1, 2026' }).click()
+  await page.getByRole('button', { name: new RegExp(dayLabel) }).click()
   await assignDialog
     .getByRole('group', { name: 'Check-in frequency' })
     .getByRole('button', { name: 'Weekly' })
@@ -40,7 +48,11 @@ test('coach creates a plan, assigns it to a client, and edits it', async ({ page
     .click()
   await expect(page.getByRole('heading', { name: 'Clients' })).toBeVisible()
   await page.getByRole('link', { name: 'Aya Mansour' }).click()
-  await expect(page.getByRole('heading', { name: 'Plans' })).toBeVisible()
+  await page
+    .getByRole('group', { name: 'Aya Mansour sections' })
+    .getByRole('button', { name: 'Plans' })
+    .click()
+  await expect(page.getByRole('heading', { name: 'Plans', exact: true })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'E2E Strength Program' })).toBeVisible()
 
   await page.getByRole('button', { name: 'Edit E2E Strength Program' }).click()
@@ -48,5 +60,8 @@ test('coach creates a plan, assigns it to a client, and edits it', async ({ page
   await editDialog.getByLabel('Exercise name').first().fill('E2E Squat Heavy')
   await editDialog.getByRole('button', { name: 'Save changes' }).click()
   await expect(page.getByText('Plan updated')).toBeVisible()
-  await expect(page.getByText('E2E Squat Heavy')).toBeVisible()
+
+  await page.getByRole('button', { name: 'Edit E2E Strength Program' }).click()
+  const reopenedDialog = page.getByRole('dialog', { name: 'Edit E2E Strength Program' })
+  await expect(reopenedDialog.getByLabel('Exercise name').first()).toHaveValue('E2E Squat Heavy')
 })

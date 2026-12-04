@@ -37,7 +37,7 @@ export function ToastHost(): ReactElement {
     <div
       aria-live="polite"
       aria-atomic="false"
-      className="pointer-events-none fixed right-4 bottom-4 z-50 flex w-full max-w-sm flex-col gap-2 px-4"
+      className="pointer-events-none fixed right-4 bottom-4 z-50 flex max-h-96 w-full max-w-sm flex-col gap-2 overflow-y-auto px-4"
     >
       {visible.map((toast) => {
         const elapsed = formatElapsed(toast.triggerDate)

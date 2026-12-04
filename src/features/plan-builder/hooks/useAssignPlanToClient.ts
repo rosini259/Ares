@@ -1,8 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { assignPlanToClient } from '@/data/plans'
 import type { CheckInFrequency } from '@/data/types'
-import { clientKeys } from '@/lib/queryKeys'
-import { planKeys } from '@/lib/queryKeys'
+import { clientKeys, planKeys, progressKeys } from '@/lib/queryKeys'
 
 export interface AssignPlanToClientInput {
   planId: string
@@ -23,6 +22,7 @@ export function useAssignPlanToClient() {
       queryClient.invalidateQueries({ queryKey: planKeys.forClient(result.data.clientId ?? '') })
       queryClient.invalidateQueries({ queryKey: planKeys.forCoach(result.data.coachId) })
       queryClient.invalidateQueries({ queryKey: clientKeys.all })
+      queryClient.invalidateQueries({ queryKey: progressKeys.all })
     },
   })
 }
