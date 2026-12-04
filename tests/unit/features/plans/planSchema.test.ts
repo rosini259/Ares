@@ -6,6 +6,7 @@ import {
   planTitleSchema,
   workoutContentSchema,
 } from '@/lib/validation/plan'
+import { futureDate } from '../../../helpers/checkpointDates'
 
 describe('planTitleSchema', () => {
   it('accepts a non-blank title', () => {
@@ -156,10 +157,12 @@ describe('cardioContentSchema', () => {
 })
 
 describe('assignPlanSchema', () => {
+  const checkpointDate = futureDate(7)
+
   it('accepts a complete assignment', () => {
     const result = assignPlanSchema.safeParse({
       clientId: '283d2513-4bd7-559c-a204-1e607d6b1bd9',
-      checkpointDate: '2026-12-01',
+      checkpointDate,
       checkInFrequency: 'weekly',
     })
     expect(result.success).toBe(true)
@@ -168,7 +171,7 @@ describe('assignPlanSchema', () => {
   it('rejects a missing client', () => {
     const result = assignPlanSchema.safeParse({
       clientId: '',
-      checkpointDate: '2026-12-01',
+      checkpointDate,
       checkInFrequency: 'weekly',
     })
     expect(result.success).toBe(false)
@@ -204,7 +207,7 @@ describe('assignPlanSchema', () => {
   it('rejects an invalid frequency', () => {
     const result = assignPlanSchema.safeParse({
       clientId: '283d2513-4bd7-559c-a204-1e607d6b1bd9',
-      checkpointDate: '2026-12-01',
+      checkpointDate,
       checkInFrequency: 'sometimes',
     })
     expect(result.success).toBe(false)
