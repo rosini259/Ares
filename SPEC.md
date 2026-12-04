@@ -4,6 +4,7 @@
 > All AI agents (Cursor, Opencode, Claude, or any future session) must rely solely on this document.
 > If chat history and this file ever conflict, **this file wins but ask me first**.
 > Any feature change, logic update, or code modification made during implementation **must be reflected here immediately**.
+> **Companion file:** `PROJECT_CONTEXT.md` holds roadmap status, the sync log and the Deferred list. If it and `SPEC.md` disagree, stop and ask the owner.
 
 ---
 
@@ -12,8 +13,8 @@
 ## 1. Project Overview
 
 - **Project Name:** Ares Coach App (working name)
-- **Goal:** Replace independent fitness/life/business coaches' fragmented workflow (Excel, WhatsApp, Notes) with a single professional platform for managing clients, coaching plans, and check-ins.
-- **Release 1 Scope:** Coach Dashboard only — no client-facing app, no client login. All client/plan/check-in/subscription data is mocked/local. Coach auth is real (Supabase Auth).
+- **Goal:** Replace independent fitness and gym coaches' fragmented workflow (Excel, WhatsApp, Notes) with a single professional platform for managing clients, coaching plans, and check-ins.
+- **Release 1 Scope:** Coach Dashboard only — no client-facing app, no client login. All client/plan/check-in/subscription data is mocked/local. Coach auth is **deferred to Release 2**; v1 runs with a mocked current coach (`getCurrentCoach()`), so there is no login/signup or protected-route gate in v1.
 - **Release 2 (future, out of scope now):** Client Companion App — client login, self-submitted check-ins (becomes the _primary_ flow; coach manual entry becomes the fallback), invite-to-claim onboarding, external notifications (push/WhatsApp/email), full real backend (Supabase Auth + Postgres + Storage).
 
 ### Tech Stack & Constraints (The Golden Rules)
@@ -33,7 +34,7 @@
 | Drag & drop     | **@dnd-kit** (`@dnd-kit/core` + `@dnd-kit/sortable`) — accessible (keyboard) reordering for exercise/meal lists                                                                                   |
 | Icons           | **lucide-react**                                                                                                                                                                                  |
 | Charts          | **Recharts** (for measurement/progress charts)                                                                                                                                                    |
-| Auth (v1)       | **Supabase Auth only** — single coach account, no team/agency roles                                                                                                                               |
+| Auth (v1)       | **Deferred to Release 2** — v1 uses a mocked current coach, no login/signup. Supabase Auth (single coach account, no team/agency roles) lands with the v2 backend.                                |
 | Data (v1)       | **Direct in-memory/local data-access functions returning fixture data** — see note below                                                                                                          |
 | Backend (v2)    | Full Supabase (Auth + Postgres + Storage)                                                                                                                                                         |
 | Testing         | **Vitest** + **React Testing Library** (unit/integration), **Playwright** (e2e)                                                                                                                   |
@@ -74,9 +75,9 @@
 
 ### 3.1 Authentication
 
-- **Description:** Coach signs up/logs in via Supabase Auth. Single account per coach; no roles, teams, or permission tiers.
-- **User Flow:** Coach visits app → signs up or logs in → lands on Home.
-- **Acceptance Criteria:** Unauthenticated users cannot access any route except login/signup. Session persists across reloads.
+- **Deferred to Release 2.** v1 has no login, signup, or protected-route gate. The app runs with a single mocked coach returned by `getCurrentCoach()` (§4.2), so every route is accessible directly.
+- **Release 2 (planned):** Coach signs up/logs in via Supabase Auth. Single account per coach; no roles, teams, or permission tiers. Unauthenticated users cannot access any route except login/signup; session persists across reloads.
+- **Tradeoff:** the v1 portfolio demo shows no auth flow; auth E2E practice moves to v2.
 
 ### 3.2 Client Management
 
@@ -84,7 +85,7 @@
 - **User Flow:** Coach clicks "Add Client" → enters name, phone, email, intake notes, optional tags → client appears in list (active).
 - **Acceptance Criteria:**
   - Client list supports search (name, phone, email, tags, plan titles, activity log text — see §3.9), pagination, and tag filtering via toggle chips.
-  - Tag filtering is **AND semantics**: selecting multiple tags shows only clients carrying all selected tags. Tag chips include preset tags, tags in use by existing clients, and custom tags added during this session (Zustand `tagStore`), so a freshly created custom tag is immediately filterable.
+  - Tag filtering is **AND semantics**: selecting multiple tags shows only clients carrying all selected tags. Tag chips include preset tags, tags in use by existing clients, and the coach's custom tags. Custom tags are a **coach-level list in the data layer**, merged into `getAllTags(coachId)`; the Zustand `tagStore` is removed. Like all mock data, custom tags reset on reload in v1; in v2 they are stored in Supabase.
   - Client list sorts by **name** or **created date**, ascending/descending via column-header toggles (3-state cycle: asc → desc → off). Sorting applies client-side after filtering; the `getClients()` contract (§4.2) is unchanged.
   - **Future (deferred from v1):** manual drag-and-drop client ordering (coach-controlled order). It requires a `sortOrder: number` field on `Client` (SPEC §4.1) plus a `reorderClients(orderedIds)` data-access function (SPEC §4.2) with an invalidating `useMutation`. v1 ships column sorting only.
   - Archiving (`isActive: false`) hides from active list but retains all data — happens either manually or automatically when a client's package expires.
@@ -129,24 +130,31 @@
 
 - **Description:** Each assigned plan has an estimated checkpoint date. At checkpoint, coach reviews and chooses to continue or edit.
 - **Acceptance Criteria:**
-  - Editing saves the changes **in place**, overwriting the plan's `content`, title, and sub-type/tags. The edited plan remains the same single record — no versioning. An edit (creating a new plan or editing a template) always marks the plan `isActive: true`.
+  - Editing saves the changes **in place**, overwriting the plan's `content`, title, and sub-type/tags. The edited plan remains the same single record — no versioning.
+  - **`isActive` rule (T4, Option 2):** editing a plan — template or assigned — **never changes `isActive`**. Only `assignPlanToClient` makes a plan live, and it deactivates the other plans of the same client and type. Templates are never live: their `isActive` stays `false`. Deleting the active plan leaves no active plan for that type (no automatic promotion).
   - Editing an assigned plan can **rename it and change its plan type / sub-type / tags** — the edit dialog mirrors the Plan Builder editor; saving persists the meta and content on the `Plan` itself.
   - Each plan type is reviewed/edited fully independently of the others (no shared schedule).
   - **Future roadmap note (deferred, NOT in v1):** a **per-type template-count cap in the Plan Builder** (e.g., max 3 templates per type) is planned as a mocked-then-real subscription-tier gating feature (`starter` / `pro` / `elite`, §3.10) — the free tier limits how many _builder templates_ a coach can keep.
 
+#### Plan versioning — deferred, not cancelled
+
+- **Version history on edit**, the **`PlanVersion` entity** and the version-history UI are **planned future features (deferred, not cancelled)**. The **cap of 3 versions per plan type per client** and the **`version_cap_reached` toast** are **deferred** as well. **Nothing is built in v1** — v1 edits plans in place (see above). The **per-type template-count cap** in the Plan Builder (§3.5) is a separate deferred item.
+
 ### 3.6 Check-ins
 
-- **Description:** In v1 the client submits check-ins (seeded fixture data) and the coach **reviews** them on the Check-in page. Manual coach-side entry is **deferred to a future release** (no "Log check-in" form/button in v1) — `logCheckIn` stays in the §4.2 contract for v2.
+- **Description:** v1 mocks fixture data **as if a client app exists** — the coach reviews what the client did against what was assigned. Coach manual entry is the **fallback path** and lives on the same screens, not a separate flow. It is **planned, not built** — task T3, its own feature branch off `develop` after the rule-compliance cleanup; until it ships, `logCheckIn` stays in the §4.2 contract and is unused by the UI.
 - **Acceptance Criteria:**
   - Frequency configurable per client/plan: daily, weekly, or monthly.
   - **Cadence meaning (must be reflected in UI copy/logic):**
     - **Daily** = coach verifies the client logged/completed workout & nutrition correctly, fixes plan issues if needed.
     - **Weekly** = coach confirms the client did everything right over the past 7 days, ready for next week.
     - **Monthly** = coach confirms the client hit the estimated progress goal set for that period.
-  - **Check-in page (review inbox):** status filter buttons (**All / Submitted / Reviewed**); one card per client showing name, status (submitted vs. reviewed), submission timestamp, and how many items changed. Clicking a client card opens a review modal with the changes info and two actions: **Mark as reviewed** (marks all of that client's unreviewed check-ins as reviewed at once) and **Message client** (chat placeholder — messaging is a v2 feature).
-  - Changes in the review modal (and in check-in history) are **grouped by plan type** (Workout / Nutrition / Cardio), shown **collapsed** and expanded on click; notes on an item are treated as a change. Items are shown as **deltas only** (e.g. `+150 kcal · -5 P · +15 C`), never as target vs. actual pairs, and items done as planned carry no line.
-  - Each change in the review modal has a **coach-note textarea**: the coach can write (or edit) a private note on any changed item (`coachNote` on the log entry, §4.1). These notes persist via `updateCheckInItemCoachNote` and are shown on the client's check-in cards; **in v2 they are excerpted into the client's notification summary.**
-  - In the review modal, workout weights are also **compared against the client's last recorded values for that item** (e.g. `+2.5 kg · -1 rep vs last`), separate from the change vs. plan target.
+  - Each plan defines **named items** (exercises or meals). A check-in reports **per item** `as_planned` or `changed`, with actual values and a timestamp for changed items. `CheckIn` carries `source: 'client_submitted' | 'coach_manual'`, `reviewed`, and `reviewedAt?` (§4.1).
+  - **`/check-ins` page (review inbox):** **client cards** with status filter (**All / Submitted / Reviewed**), changed-item count, submission timestamp, and a review modal. The modal has two actions: **Mark as reviewed** (marks all of that client's unreviewed check-ins as reviewed at once) and **Message client** (chat placeholder — messaging is a v2 feature). Manual **"Log check-in"** lives here as the fallback.
+  - **Review modal:** diff view **grouped by plan type** (Workout / Nutrition / Cardio), shown **collapsed** and expanded on click; a **"vs plan / vs previous"** toggle; and a **coach-note textarea per changed item**. The diff is **computed, not stored**. Items are shown as **deltas only** (e.g. `+150 kcal · -5 P · +15 C`), never as target vs. actual pairs, and items done as planned carry no line. Notes on an item are treated as a change.
+  - **Coach notes:** each change has a private note (`coachNote` on the log entry, §4.1) persisted via `updateCheckInItemCoachNote` and shown on the client's check-in cards; **in v2 they are excerpted into the client's notification summary.**
+  - **Client Page Check-ins tab:** that client's history grouped per plan, plus **"Log check-in"** with a plan picker. Both entry points (`/check-ins` and the Client Page tab) share **one form component**.
+  - **Manual entry design (T3, Option A):** one **plan-driven shared form** in a modal, rendering one row per plan item with an `as_planned` default and per-item change fields. A `coach_manual` check-in is created with **`reviewed: true` and `reviewedAt: now`** — the coach is its author, so it never inflates the review inbox, while still counting in history and compliance.
   - **Concurrency rule:** last-write-wins, no conflict warning needed.
 
 ### 3.7 Progress Tracking
@@ -183,11 +191,27 @@
   - **Every toast automatically appears in a dedicated Notifications page immediately** — this is not conditional on dismissal.
   - "Don't show me again"/OK only stops it from actively popping up (`dismissed: true`) — it does not remove it from the Notifications page.
   - Max **5 toasts visible at once**, overflow queues.
+  - Notifications page supports **type filtering via toggle chips** (`Plan overdue` / `Package expired`) with **OR semantics** — selecting no chip shows all, selecting one shows only that type, selecting both shows all. Visual style mirrors the Clients tag chips.
+  - Each notification card is **clickable and navigates to the client page** (`/clients/$clientId`); the card also has a **Message** button (chat placeholder — messaging is a v2 feature) that shows a toast without navigating; the dismiss button stops propagation so it does not trigger navigation.
 
 ### 3.12 Home / Dashboard
 
-- **Description:** Sidebar-accessible overview page: mocked revenue, active client count, active toasts.
+- **Description:** Sidebar-accessible overview page: mocked revenue, active client count, and pending check-ins. The sidebar is **Home, Clients, Plan Builder, Check-ins, Notifications, Subscriptions, Settings**.
+- **Acceptance Criteria:**
+  - Shows **Active clients** (count, link to Clients), **Monthly revenue** (estimated `$149 × active clients` + coach tier badge), and **Check-ins to review** (count of all unreviewed check-ins across every client, with helper text and a link to the Check-ins inbox).
+  - Home does **not** show active-toasts card or Recent alerts — those are exclusive to the Notifications page to avoid duplication.
+  - Home hosts the **global search box** (planned, not built yet): in-memory match over clients (name, phone, email), tags, plan titles, and activity log `description`; results are grouped and link to the Client Page (§3.9). The Clients-list search is separate and filters clients only.
 - Layout/IA beyond this rough shape to be finalized during implementation.
+
+### 3.12b Subscriptions Page (Coach Offers)
+
+- **Description:** Dedicated route for coach-owned subscription offers — reusable packages the coach creates (title, duration in days, price, optional description) and assigns to clients to renew their `ClientPackage`.
+- **User Flow:** Coach opens Subscriptions → creates an offer (e.g. "3-Month Gold — 90 days — $399") → clicks Assign → picks an active client → client's package expiry is set to `now + durationDays` and `client.isActive` is restored.
+- **Acceptance Criteria:**
+  - Offers are **coach-scoped** (`coachId`) and listed newest-first in a card grid; each card shows title, price, duration, and an Edit + Assign + Delete action.
+  - **Delete** is permanent and does not affect already-assigned client packages (copy/apply semantics, not a live link).
+  - **Assign** renews the target `ClientPackage` (`expiryDate = now + durationDays`, `isActive: true`, `startDate = now`) and reactivates an archived client; the mutation invalidates `subscriptionKeys.offers`, `subscriptionKeys.package(clientId)`, `clientKeys`, and `toastKeys`.
+  - No real payment processing.
 
 ### 3.13 Coach Profile & Settings
 
@@ -196,11 +220,26 @@
 ### 3.14 Activity Log
 
 - **Description:** Per-client audit trail — what changed and when (e.g., "Workout plan updated").
+- **Location:** shown on the **Client Page**, in the **Overview tab** (planned for Milestone 9).
+- **Written where:** inside the `data/*.ts` mutation functions, never in hooks or components. Each entry is a readable sentence that includes the plan title or offer title, because global search matches activity-log text.
+- **Logged events:** client created, archived, reactivated, tags changed, coach notes changed; plan assigned, edited, deleted (title and type); check-in reviewed (single and bulk); progress photo and body measurement added, edited, deleted; package renewed or an offer assigned.
+- **Not logged:** toast dismissals, filters, searches, and reads.
 
 ### 3.15 Empty & Loading States
 
 - **Empty:** simple text only (e.g., "You have no clients yet") — no illustrations.
 - **Loading:** skeleton loaders for content; spinner + auto-disable for in-flight button actions.
+
+### Deferred, not cancelled
+
+- **Supabase Auth, login/signup, protected routes** — Release 2, with the Supabase backend.
+- **Per-type template-count cap in the Plan Builder** (tier gating) — after v1, with real tiers.
+- **Manual drag-and-drop client ordering** (`sortOrder`, `reorderClients`) — after v1.
+- **`noteVisibleToClient` in use** (client-visible notes) — Release 2.
+- **CI pipeline** (lint, types, unit, E2E on every push) — Milestone 9.
+- **Automated accessibility tests** — Milestone 9.
+
+**Not in v1, undecided for later:** plan version history, the 3-version cap, `PlanVersion`, and the `version_cap_reached` toast (see §3.5).
 
 ### Explicitly Out of Scope for Release 1
 
@@ -262,33 +301,43 @@ interface Plan {
   createdAt: string
 }
 
+// PlanVersion (the version-history entity) is not in v1 — plans edit in place.
+// Plan versioning is deferred, not cancelled: version history is a planned future
+// feature, the version cap is deferred, and nothing is built in v1.
+// See §3.5 "Plan versioning — deferred, not cancelled".
+
 type PlanType = 'workout' | 'nutrition' | 'cardio'
 
 type CheckInFrequency = 'daily' | 'weekly' | 'monthly'
 
 type PlanContent = WorkoutPlanContent | NutritionPlanContent | CardioPlanContent
 
+interface WorkoutExercise {
+  id: string
+  name: string
+  targetSets: number
+  targetReps: number
+  restSeconds?: number // rest interval between sets
+  intensity?: {
+    rpe?: number // RPE scale
+    rir?: number // RIR scale
+    percentage1rm?: number // % of 1RM
+  } // all three may be present simultaneously; the whole object is optional
+  tempo?: string // rep tempo, e.g. '3-1-1' or '20X0'
+  notes?: string
+}
+
 interface WorkoutPlanContent {
-  exercises: {
-    name: string
-    targetSets: number
-    targetReps: number
-    restSeconds?: number // rest interval between sets
-    intensity?: {
-      rpe?: number // RPE scale
-      rir?: number // RIR scale
-      percentage1rm?: number // % of 1RM
-    } // all three may be present simultaneously; the whole object is optional
-    tempo?: string // rep tempo, e.g. '3-1-1' or '20X0'
-    notes?: string
-  }[]
+  exercises: WorkoutExercise[]
 }
 
 interface NutritionMeal {
+  id: string
   name: string
   items: string[] // e.g. '2 eggs', '200g chicken'
-  calories: number
-  macros: { protein: number; carbs: number; fat: number }
+  targetCalories: number
+  targetMacros: { protein: number; carbs: number; fat: number }
+  time?: string // optional meal time label
 }
 
 interface NutritionPlanContent {
@@ -299,15 +348,18 @@ interface NutritionPlanContent {
   notes?: string
 }
 
+interface CardioExercise {
+  id: string
+  name: string
+  reps?: number // rep-based cardio
+  durationSeconds?: number // time-based cardio (use one or the other)
+  sets: number
+  targetCalories?: number
+  notes?: string
+}
+
 interface CardioPlanContent {
-  exercises: {
-    name: string
-    reps?: number // rep-based cardio
-    durationSeconds?: number // time-based cardio (use one or the other)
-    sets: number
-    targetCalories?: number
-    notes?: string
-  }[]
+  exercises: CardioExercise[]
 }
 
 type CheckInSource = 'client_submitted' | 'coach_manual'
@@ -393,6 +445,7 @@ interface ProgressPhoto {
   imageUrl: string // mocked path in v1, real Supabase Storage URL in v2
   date: string
   notes?: string
+  noteVisibleToClient?: boolean // dormant, Release 2 preview — no client-facing UI in v1
 }
 
 interface BodyMeasurement {
@@ -405,6 +458,7 @@ interface BodyMeasurement {
   arms?: number
   thighs?: number
   notes?: string
+  noteVisibleToClient?: boolean // dormant, Release 2 preview — no client-facing UI in v1
 }
 
 interface ClientPackage {
@@ -414,6 +468,18 @@ interface ClientPackage {
   startDate: string
   expiryDate: string
   isActive: boolean // mirrors Client.isActive when this drives the archive
+  subscriptionOfferId?: string | null // optional link to the offer that created/renewed this package
+  subscriptionOfferTitle?: string | null // copied offer title, kept as an audit trail after rename/delete
+}
+
+interface SubscriptionOffer {
+  id: string
+  coachId: string
+  title: string
+  durationDays: number
+  price: number
+  description?: string
+  createdAt: string
 }
 
 interface ActivityLogEntry {
@@ -426,7 +492,7 @@ interface ActivityLogEntry {
 interface Toast {
   id: string
   coachId: string
-  type: 'plan_overdue' | 'package_expired'
+  type: 'plan_overdue' | 'package_expired' // v1 types only — 'version_cap_reached' is not in v1 (plan versioning cancelled for v1, later undecided)
   clientId: string
   planType?: 'workout' | 'nutrition' | 'cardio' // needed for plan_overdue
   message: string // static text — elapsed time computed at render, not baked in
@@ -436,7 +502,7 @@ interface Toast {
 }
 
 // Typed result wrappers — used by data-access functions whose expected failure cases
-// are business outcomes, never thrown exceptions (AGENTS.md §6). The result-shape
+// are business outcomes, never thrown exceptions (AGENTS.md §7). The result-shape
 // discriminates on `success`; on failure `reason` carries the machine-readable cause.
 type Result<T, E extends string = string> =
   { success: true; data: T } | { success: false; reason: E }
@@ -453,32 +519,50 @@ getCurrentCoach(): Coach
 // Clients
 getClients(query?: string, page?: number, pageSize?: number): { clients: Client[]; total: number }
 getClientById(id: string): Client | null // scoped to the current coach — returns null for other coaches' clients
+// getClients and getClientById use the single mocked coach (`coaches[0]`); v2 replaces this with Supabase RLS.
 createClient(data: Omit<Client, 'id' | 'coachId' | 'isActive' | 'createdAt'>): Client
+  // also registers any tag in `data.tags` that is not a preset and not already
+  // a coach custom tag (see registerCustomTags below)
 archiveClient(id: string): void // sets isActive = false
 reactivateClient(id: string): void // sets isActive = true (manual)
 updateClientTags(clientId: string, tags: string[]): Result<Client, 'client_not_found'>
+  // stores the tag list on the client and registers any unknown tag as a coach
+  // custom tag, so a save needs one mutation and one invalidation
 updateClientNotes(clientId: string, notes: string): Result<Client, 'client_not_found'>
   // sets (or clears, on an empty string) the coach's private note about the client
   // (`Client.coachNotes`) — never client-facing in v1
 getPresetTags(): string[]
-getAllTags(coachId: string): string[] // preset + coach's custom tags, for autocomplete
+getCustomTags(coachId: string): string[] // coach-level custom tags, registration order
+getAllTags(coachId: string): string[]
+  // merge order: presets (fixed order), then custom tags (registration order),
+  // then tags in use by the coach's clients that are not already listed.
+  // Case-insensitive dedupe; the first spelling encountered wins.
+// registerCustomTags(coachId: string, tags: string[]): string[] — internal to
+// src/data/clients.ts, not exported. Trims each tag, drops empty/whitespace-only
+// tags, and skips (case-insensitively) presets and existing custom tags.
+// Returns the tags it actually registered. Coach custom tags live in the fixture
+// database (reset on reload in v1; Supabase in v2) and are read through
+// `clientKeys.tags(coachId)` — no separate query key.
 
 // Plan Builder (templates)
 getPlanTemplates(coachId: string): Plan[]
 createPlanTemplate(coachId: string, type: Plan['type'], title: string, subType: Plan['subType'], subSubType: Plan['subSubType'], tags: Plan['tags'], content: PlanContent): Plan
 updatePlan(planId: string, title: string, subType: Plan['subType'], subSubType: Plan['subSubType'], tags: Plan['tags'], content: PlanContent):
   Result<Plan, 'plan_not_found'>
-  // Overwrites the plan's meta (title/subType/subSubType/tags) and content in place, and marks it isActive: true.
+  // Overwrites the plan's meta (title/subType/subSubType/tags) and content in place.
+  // Never changes isActive: only assignPlanToClient makes a plan live, and templates stay inactive.
   // Works for both unassigned templates and assigned plans — there are no versions.
 assignPlanToClient(planId: string, clientId: string, checkpointDate: string, checkInFrequency: Plan['checkInFrequency']):
   Result<Plan, 'template_not_found'>
   // Creates a NEW Plan (clientId set), copying the template's content, subType, subSubType, and tags.
   // Original template is untouched; future template edits do not affect assigned clients.
-getPlanSubTypePresets(type: Plan['type']): string[] // e.g. workout splits, cardio types, nutrition goals
-getPlanTagPresets(type: Plan['type']): string[] // e.g. nutrition diet styles
+  // Presets (workout splits, nutrition goals/styles, cardio types) are STATIC CONFIG in
+  // `src/lib/planPresets.ts` — components may import it directly (PlanMetaFields.tsx does).
+  // They are not data-access functions and do not go through TanStack Query.
 
 // Plans (assigned/live)
 getPlansForClient(clientId: string): Plan[]
+getPlansForCoach(coachId: string): Plan[] // every plan (templates + assigned) owned by the coach
 deletePlan(planId: string): ActionResult<'plan_not_found'>
   // Deletes a plan. For a template (clientId null) this deletes only the template —
   // assigned plans are copies and are unaffected. For an assigned plan, its check-ins are kept.
@@ -498,25 +582,39 @@ updateCheckInItemCoachNote(checkInId: string, logType: 'workout' | 'nutrition' |
   // string clears it. In v2 these notes are excerpted into the client's
   // notification summary.
 logCheckIn(clientId: string, planId: string, data: Omit<CheckIn, 'id' | 'clientId' | 'planId'>): CheckIn
-  // v1-deferred (manual coach entry ships in a later release) — stays in the contract for v2.
+  // Manual coach entry is planned, not built — its own feature task after Milestone 7.
+  // It shares one form component with `/check-ins` and the Client Page Check-ins tab.
 
 // Progress
 getProgressPhotos(clientId: string): ProgressPhoto[]
-addProgressPhoto(clientId: string, imageUrl: string, date: string, notes?: string): ProgressPhoto
+addProgressPhoto(clientId: string, imageUrl: string, date: string, notes?: string, noteVisibleToClient?: boolean): ProgressPhoto
+updateProgressPhoto(id: string, data: Pick<ProgressPhoto, 'imageUrl' | 'date'> & { notes?: string; noteVisibleToClient?: boolean }):
+  Result<ProgressPhoto, 'photo_not_found'>
+deleteProgressPhoto(id: string): ActionResult<'photo_not_found'>
 getBodyMeasurements(clientId: string): BodyMeasurement[]
 addBodyMeasurement(clientId: string, data: Omit<BodyMeasurement, 'id' | 'clientId'>): BodyMeasurement
+updateBodyMeasurement(id: string, data: Omit<BodyMeasurement, 'id' | 'clientId'>):
+  Result<BodyMeasurement, 'measurement_not_found'>
+deleteBodyMeasurement(id: string): ActionResult<'measurement_not_found'>
 getComplianceRate(clientId: string, planType: 'workout' | 'nutrition' | 'cardio', period: 'week' | 'month' | '90day'):
   { completed: number; expected: number; rate: number }
 
 // Subscriptions (mocked)
 getCoachSubscription(coachId: string): Result<Coach['subscriptionTier'], 'coach_not_found'>
-getClientPackage(clientId: string): ClientPackage
+getClientPackage(clientId: string): ClientPackage | null
 renewClientPackage(clientId: string, newExpiryDate: string):
   Result<{ client: Client; package: ClientPackage }, 'client_not_found' | 'package_not_found'>
   // sets package.isActive = true AND client.isActive = true
 checkAndArchiveExpiredPackages(coachId: string): Client[]
   // finds expired packages -> sets package.isActive = false AND client.isActive = false
   // returns newly-archived clients (feeds the package_expired toast)
+getSubscriptionOffers(coachId: string): SubscriptionOffer[]
+createSubscriptionOffer(coachId: string, data: Omit<SubscriptionOffer, 'id' | 'coachId' | 'createdAt'>): SubscriptionOffer
+updateSubscriptionOffer(offerId: string, data: Partial<Omit<SubscriptionOffer, 'id' | 'coachId' | 'createdAt'>>): Result<SubscriptionOffer, 'offer_not_found'>
+deleteSubscriptionOffer(offerId: string): ActionResult<'offer_not_found'>
+assignSubscriptionOfferToClient(offerId: string, clientId: string):
+  Result<{ client: Client; package: ClientPackage }, 'offer_not_found' | 'client_not_found' | 'package_not_found'>
+  // sets expiryDate = now + offer.durationDays, isActive true, startDate now, reactivates client
 
 // Toasts / Notifications
 getActiveToasts(coachId: string): Toast[] // dismissed: false — shown as popups
@@ -527,7 +625,12 @@ getNotifications(coachId: string): Toast[] // ALL toasts, always, regardless of 
 getActivityLog(clientId: string): ActivityLogEntry[]
 
 // Global Search
-searchAll(coachId: string, query: string): { clients: Client[]; plans: Plan[]; notes: ActivityLogEntry[] }
+interface SearchResults {
+  clients: Client[]
+  plans: Plan[]
+  notes: ActivityLogEntry[]
+}
+searchAll(coachId: string, query: string): SearchResults
   // matches: client name, phone, email, tags, plan titles, activity log text
 ```
 
@@ -535,90 +638,74 @@ searchAll(coachId: string, query: string): { clients: Client[]; plans: Plan[]; n
 
 ## 5. Project Structure
 
+> **Real structure.** This is the tree in the repo on 2026-11-28. It replaces the earlier "intended structure" list.
+
 ```
-coach-saas/
+F:\coding\Ares\
+├── .opencode/
+│   └── skill/                       # singular; six skills: accessibility-security-review, component-generator, data-access-function, gitflow-release, tailwind-design-system, test-writer
 ├── src/
-│   ├── main.tsx
+│   ├── App.css                      # unused, to be deleted in cleanup
 │   ├── App.tsx
-│   ├── routes/                     # TanStack Router route tree
-│   │   ├── __root.tsx              # sidebar layout, ToastHost, dark/light toggle
-│   │   ├── index.tsx                # Home
-│   │   ├── clients/
-│   │   │   ├── index.tsx            # Clients list (table, search, pagination, tags)
-│   │   │   └── $clientId.tsx        # Client Page (plans, check-ins, progress, measurements, compliance)
-│   │   ├── plan-builder/index.tsx
-│   │   ├── check-ins/index.tsx
-│   │   ├── notifications/index.tsx
-│   │   └── settings/index.tsx
-│   │
-│   ├── features/                    # feature-based domains (NOT MVC)
-│   │   ├── clients/{components,hooks,types.ts}
-│   │   ├── plans/{components,hooks,types.ts}
-│   │   ├── plan-builder/{components,hooks,types.ts}
-│   │   ├── check-ins/{components,hooks,types.ts}
-│   │   ├── progress/{components,hooks}
-│   │   ├── notifications/{components,hooks}
-│   │   └── settings/{components,hooks}
-│   │
-│   ├── data/                         # data-access layer (fixtures now -> Supabase later)
-│   │   ├── fixtures/
-│   │   ├── coach.ts                  # getCurrentCoach
-│   │   ├── clients.ts
-│   │   ├── plans.ts
-│   │   ├── checkIns.ts
-│   │   ├── progress.ts
-│   │   ├── subscriptions.ts
-│   │   ├── toasts.ts
-│   │   ├── activityLog.ts
-│   │   ├── search.ts                 # searchAll (Global Search)
-│   │   └── types.ts                  # §4.1 interfaces live here
-│   │
+│   ├── index.css                    # unused, to be deleted in cleanup
+│   ├── main.tsx
+│   ├── routeTree.gen.ts             # generated
 │   ├── components/
-│   │   ├── ui/                        # shadcn/ui-based primitives: Button, Card, Input, Modal, Table, Skeleton, Badge, Toast, Select, DatePicker
-│   │   ├── layout/                    # Sidebar, SidebarDrawer (mobile nav dialog), TopBar, PageContainer
-│   │   └── shared/                    # generic non-plan building blocks reused across features: SortableItem, TimeUnitInput
-│   │
-│   ├── stores/                        # Zustand — UI state only, not server data
-│   │   ├── uiStore.ts
-│   │   └── toastStore.ts
-│   │
+│   │   ├── layout/                  # PageContainer, Sidebar, SidebarDrawer, TopBar
+│   │   ├── shared/                  # FilterChip, FormField, FormSubmitButton, SortableItem, TimeUnitInput
+│   │   └── ui/                      # shadcn/ui primitives plus ActionToastHost, carousel, date-picker, pagination, segmented, tabs
+│   ├── data/
+│   │   ├── activityLog.ts, checkIns.ts, clients.ts, coach.ts, plans.ts,
+│   │   │   progress.ts, search.ts, subscriptions.ts, toasts.ts, types.ts
+│   │   └── fixtures/                # ids.ts, index.ts, seed.ts
+│   ├── features/
+│   │   ├── check-ins/
+│   │   │   ├── checkInCadence.ts, checkInStats.ts
+│   │   │   ├── checkInDiff/         # diff engine: builders, cardio, formatting, index, lastSession, nutrition, types, utils, workout
+│   │   │   ├── components/          # CheckInCard, CheckInChangesList, CheckInInbox, CheckInsSection, ClientCheckInModal
+│   │   │   └── hooks/
+│   │   ├── clients/
+│   │   │   ├── clientFilters.ts, clientSort.ts
+│   │   │   ├── components/          # table, dialogs, forms, TagPicker, overview and notes sections
+│   │   │   └── hooks/
+│   │   ├── notifications/           # ToastHost, NotificationItem; active-toast and notification hooks
+│   │   ├── plan-builder/            # template dialogs, meta fields, type picker; hooks
+│   │   ├── plans/                   # plan cards, edit dialog, content forms; hooks
+│   │   ├── progress/                # photos, measurements, body weight, compliance; hooks
+│   │   ├── settings/                # components (empty), hooks/useCoach.ts
+│   │   └── subscriptions/           # offer dialogs and cards, package card; hooks
+│   ├── hooks/useHasChanges.ts
 │   ├── lib/
-│   │   ├── pages.ts                    # PageKey union + PAGE_TITLES map (typed PageContainer titles, reused by the sidebar nav)
-│   │   ├── planPresets.ts              # per-type plan subType + tag preset lists (workout splits, nutrition goals/styles, cardio types)
-│   │   ├── queryClient.ts
-│   │   ├── queryKeys.ts                # single source of truth for every query key (see access rules below)
-│   │   ├── validation/                 # Zod schemas
-│   │   └── utils.ts
-│   │
-│   └── styles/
-│       └── globals.css                 # design tokens as CSS root variables
-│
-├── tests/{unit,integration,e2e}
-├── docs/design-system/{tokens.md,typography.md,spacing.md,components.md,patterns.md,accessibility.md}
+│   │   ├── pages.ts, planPresets.ts, queryClient.ts, queryKeys.ts, utils.ts
+│   │   └── validation/              # client.ts, plan.ts, progress.ts
+│   ├── routes/                      # __root.tsx, index.tsx, check-ins/, clients/, notifications/, plan-builder/, settings/, subscriptions/
+│   ├── stores/                      # uiStore, toastStore, actionToastStore, tagStore (tagStore removed in cleanup)
+│   └── styles/globals.css           # design tokens as CSS root variables
+└── tests/
+    ├── e2e/                         # appShell.spec.ts, clientsPage.spec.ts, planBuilder.spec.ts
+    ├── integration/                 # app, checkIns, clientPage, clientPlans, clientsList, planBuilder
+    └── unit/                        # components, data, features, lib, stores
 ```
 
-> **Tailwind config:** Tailwind **v4 CSS-first** approach — no `tailwind.config.ts`. Theme tokens, `@theme` directives, and the `@import "tailwindcss"` entry live in `src/styles/globals.css`, which is also where the CSS root variables (§6) are defined.
-> ├── vite.config.ts
-> ├── tsconfig.json
-> └── package.json
-
-```
+**Tailwind config:** Tailwind **v4 CSS-first** approach — no `tailwind.config.ts`. Theme tokens, `@theme` directives, and the `@import "tailwindcss"` entry live in `src/styles/globals.css`, which is also where the CSS root variables (§6) are defined.
 
 **Routing map:**
 
-| Route | Page |
-|---|---|
-| `/` | Home |
-| `/clients` | Clients list |
-| `/clients/$clientId` | Client Page |
-| `/plan-builder` | Plan Builder |
-| `/check-ins` | Check-in quick-access page |
-| `/notifications` | Notifications (full toast history) |
-| `/settings` | Settings |
+| Route                | Page                               |
+| -------------------- | ---------------------------------- |
+| `/`                  | Home                               |
+| `/clients`           | Clients list                       |
+| `/clients/$clientId` | Client Page                        |
+| `/plan-builder`      | Plan Builder                       |
+| `/check-ins`         | Check-in quick-access page         |
+| `/notifications`     | Notifications (full toast history) |
+| /subscriptions       | Subscriptions (coach offers)       |
+| `/settings`          | Settings                           |
 
 **Design rule:** `data/` is the single seam between UI and backend. Every feature hook calls `data/*.ts` functions — never fixtures directly — so swapping to real Supabase calls in v2 touches only this folder.
 
 **Data-access access rules (enforced, see AGENTS.md §3):**
+
 - `getDatabase()` is a module-level singleton, seeded once from `seed.ts` at load time, returned by reference (no cloning per call).
 - Only functions inside `data/*.ts` may read or write `getDatabase()`'s contents. Nothing outside `data/` may import or call `getDatabase()` or `seedDatabase()`.
 - Reads are consumed only via TanStack Query hooks in `features/*/hooks/` — never call a `data/*.ts` function directly from a component.
@@ -627,14 +714,14 @@ coach-saas/
 
 ---
 
-## 6. Design System (Summary — full detail in `docs/design-system/`)
+## 6. Design System (tokens live in `src/styles/globals.css`)
 
 - **Palette:** Minimal black-and-white base (shadcn/Vercel style), defined as **CSS root variables** (`--background`, `--foreground`, `--surface`, `--border`, `--muted`, `--accent`, `--accent-foreground`) so re-theming later requires editing variable values only, never component code. Semantic colors (success/warning/destructive) kept desaturated.
 - **Dark mode:** In scope for v1, via a `.dark` class variable override — same variable names, different values. Native popups that cannot be themed (e.g., the OS-drawn date input calendar) are avoided in favor of themed shadcn/Radix components (Select, Popover-based DatePicker); scrollbars are themed via CSS tokens (`scrollbar-color`/`color-scheme`) so modal/select/menu scroll areas are dark-compatible.
-- **Typography:** Montserrat (headings/branding), Cabin (body/UI text) — chosen as a tested geometric/humanist pairing. Scale: 12/14/16/20/24/32px. Weights: Regular/Medium/Semibold only.
+- **Typography:** Montserrat (headings/branding), Cabin (body/UI text) — chosen as a tested geometric/humanist pairing. **Self-hosted** via `@fontsource-variable/montserrat` and `@fontsource-variable/cabin` (CSS and font files only, no JS, no external requests, no Google Fonts link). The Latin subset is the only one loaded at runtime; Arabic fonts wait for RTL support (v2/v3). A system sans stack stays as the fallback in `--font-sans` and `--font-heading`. Scale: 12/14/16/20/24/32px. Weights: Regular/Medium/Semibold only.
 - **Spacing:** 4px-based scale (4/8/12/16/24/32/48/64), matches Tailwind defaults.
 - **Icons:** lucide-react, 1.5px stroke, 20px default.
-- **Glassmorphism:** Applied *only* to modals, ToastHost, and sidebar-over-content — never on standard cards/tables (visual noise + performance cost otherwise).
+- **Glassmorphism:** Applied _only_ to modals, ToastHost, and sidebar-over-content — never on standard cards/tables (visual noise + performance cost otherwise).
 - **Interaction states:**
   - Hover: 8-10% color shift + shadow bump (flat → `shadow-sm`), 150ms.
   - Active/pressed: deeper color shift + `scale(0.98)`, 100ms.
@@ -647,7 +734,16 @@ coach-saas/
 
 ## 7. Implementation Roadmap
 
-Gitflow branch per milestone: `feature/<milestone-slug>`, merged to `develop` on completion.
+Gitflow branch per milestone or task: `feature/<slug>`, merged to `develop` on completion. Cleanup and refactor tasks follow the same workflow.
+
+**Current order (2026-11-30):**
+
+1. **T1 — Finish Milestone 7** — E2E fixes (toast stack cap, sidebar-scoped locators), compliance invalidation, missing tests.
+2. **T2 — Rule-compliance cleanup** — custom-tag migration (`tagStore` → data layer), self-hosted fonts, arbitrary values, casts, file splits, dead files.
+3. **T3 — Manual check-in entry** — plan-driven shared form (Option A), own feature branch off `develop`.
+4. **T4 — One active plan per client and type** — rule and implementation, own branch.
+5. **Milestone 8 — Settings & Coach Profile.**
+6. **Milestone 9 — Global search on Home, activity log UI in the Overview tab, CI, performance, accessibility, remaining refactor.**
 
 **Milestone 0 — Project Setup**
 Scaffold Vite+React+TS+pnpm project; Tailwind config with design tokens; install all core dependencies (§1 stack); set up `main`/`develop` branches; empty feature folders per §5; Vitest + Playwright skeleton configured (no real tests yet).
@@ -662,7 +758,7 @@ Root layout (`__root.tsx`), sidebar, full routing tree, dark/light mode toggle, 
 Clients list (table, search, pagination, tags), client creation form, archive/reactivate actions.
 
 **Milestone 4 — Plan Builder & Plans**
-Plan Builder page (template CRUD), assign-to-client flow (copy semantics), plan display + versioning UI on Client Page, plan rename/delete actions.
+Plan Builder page (template CRUD), assign-to-client flow (copy semantics), plan display + in-place edit, plan rename/delete actions.
 
 **Milestone 5 — Check-ins & Logs**
 Check-in form with conditional workout/nutrition/cardio fields, check-in history view, cadence-aware review logic.
@@ -671,13 +767,13 @@ Check-in form with conditional workout/nutrition/cardio fields, check-in history
 Progress photos, body measurements + Recharts visualization, per-plan-type compliance rate cards.
 
 **Milestone 7 — Subscriptions, Toasts & Notifications**
-Mocked subscription tiers/packages, auto-archive/reactivate on expiry/renewal, toast computation (dynamic elapsed time, 5-toast cap), Notifications page.
+Mocked subscription tiers/packages, auto-archive/reactivate on expiry/renewal, toast computation (dynamic elapsed time, 5-toast cap), Notifications page. **In progress** — finish the E2E fixes, compliance invalidation and missing tests.
 
 **Milestone 8 — Settings & Coach Profile**
 Coach profile (photo, bio), settings page (profile edit, toast preferences, mocked tier display).
 
-**Milestone 9 — Refactor, Performance & Accessibility Pass**
-Full WCAG 2.1 AA audit, empty/loading states verified everywhere, animation polish (Framer Motion `LazyMotion` review), bundle-size check on all dependencies, and a **code-health/refactor pass**: extract every inline `className` carrying more than ~20 Tailwind utility tokens into a named `@apply` component class in `src/styles/globals.css` (`@layer components`), then re-audit DRY (shared UI primitives like the interactive base shared by `Button`/`Badge`) and the AGENTS.md §3–4 performance rules (memoization only where a concrete re-render cost is proven).
+**Milestone 9 — Polish, Performance & Accessibility Pass**
+Global search box on Home, activity-log section in the Client Page Overview tab, CI (lint, types, unit and E2E on every push), performance optimization, full WCAG 2.1 AA audit, automated accessibility tests, and the remaining refactor (long inline classNames → `@apply`, shared primitives, DRY re-audit).
 
 Each milestone is broken into smaller tasks at implementation time, following the task template: **Objective → (lightweight) RADIO reference to relevant decisions above → Implementation Plan → Review checklist → Approval before code generation.**
 
@@ -686,10 +782,9 @@ Each milestone is broken into smaller tasks at implementation time, following th
 ## 8. Maintenance Protocol
 
 - **Whenever implementing a feature, update this SPEC.md first (or in the same change) — never rely on chat memory alone.**
-- If a decision recorded here needs to change during implementation, the change must be made **in this file**, with the old approach clearly superseded (not silently deleted) if it helps explain *why* — but the current, authoritative rule is always whatever this file says *now*.
+- If a decision recorded here needs to change during implementation, the change must be made **in this file**, with the old approach clearly superseded (not silently deleted) if it helps explain _why_ — but the current, authoritative rule is always whatever this file says _now_.
 - Any new AI session or tool (Cursor, Opencode, a fresh Claude chat) should be able to read this file alone and continue implementation with zero prior context required.
 
 ---
 
-*End of SPEC.md — Release 1 (MVP) — Coach Dashboard, coach-only, mocked data, Supabase Auth.*
-```
+_End of SPEC.md — Release 1 (MVP) — Coach Dashboard, coach-only, mocked data, Supabase Auth._

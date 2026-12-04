@@ -1,0 +1,282 @@
+# PROJECT_CONTEXT.md — Ares (Coach SaaS)
+
+> Handoff file. Synced on 2026-11-28 with `REPO_STATE.md` (docs-sync task, audited commit `f92b27d`), the owner's decisions, and a full read of `SPEC.md`, `AGENTS.md` and the code.
+> **Authority order:** (1) the actual repo state, (2) `SPEC.md` for features, data shapes and architecture (it was kept current during implementation, so it is newer than the first version of this file), (3) this file for roadmap status, the sync log and the "Deferred" list, (4) `AGENTS.md` for code rules. If two of them disagree, ask the owner. Do not pick silently.
+> To avoid drift, this file now keeps **decisions and deltas only**. Field-level definitions live in `SPEC.md`.
+> **Rule for gaps:** an item that is missing in the code is _not cancelled_. It is either built later (see section 4) or listed as deferred (section 3.12). Nothing is removed from the product without the owner saying so.
+
+---
+
+## 0. What changed in this sync
+
+| Topic                                                       | Before                                                    | Now                                                                                                                                   |
+| ----------------------------------------------------------- | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| Plan versioning, 3-version cap, `version_cap_reached` toast | In the first version of this file                         | **Deferred, not cancelled:** version history is a planned future feature, the version cap is deferred, nothing is built in v1.        |
+| Supabase Auth, login, protected routes                      | In v1                                                     | **Deferred to Release 2** (owner confirmed). v1 uses a mocked current coach.                                                          |
+| Custom client tags                                          | Zustand `tagStore`                                        | **Move to the data layer** in the rule-compliance cleanup task.                                                                       |
+| `ClientPackage`                                             | no offer link                                             | `subscriptionOfferId?`, `subscriptionOfferTitle?` (keep, added to SPEC)                                                               |
+| `ProgressPhoto`, `BodyMeasurement`                          | no flag                                                   | `noteVisibleToClient?` (keep, dormant, added to SPEC)                                                                                 |
+| Global search UI                                            | unspecified                                               | Home page. Milestone 9.                                                                                                               |
+| Activity log UI                                             | unspecified                                               | Client Page **Overview** tab. Milestone 9.                                                                                            |
+| Plan presets functions                                      | `getPlanSubTypePresets`, `getPlanTagPresets` in SPEC §4.2 | Removed. Static config in `lib/planPresets.ts`, used by `PlanMetaFields.tsx`.                                                         |
+| Manual "Log check-in"                                       | `SPEC.md` §3.6 said deferred; this file said v1 fallback  | **Wanted, not built.** Own feature branch after Milestone 7.                                                                          |
+| Gap-closure tasks                                           | Milestone 7 (my first guess)                              | **Own tasks now** — rule breaks are fixed in the cleanup task, not Milestone 9.                                                       |
+| Playwright                                                  | configured                                                | Must be run before each task is called done. CI moves to Milestone 9.                                                                 |
+| TanStack Query hooks                                        | explicit return types required                            | **Inferred return types allowed** for `useQuery`/`useMutation` wrappers.                                                              |
+| `docs/design-system/`                                       | planned six markdown files                                | **Dropped.** Tokens live in `src/styles/globals.css`; SPEC §6 is the reference.                                                       |
+| `README.md` / `ENGINEERING_NOTES.md`                        | not in the repo                                           | **Added** (2026-12-02) as living documents; both carry a "Document status" block and are synced by the `AGENTS.md` §6.1 impact check. |
+| `PROJECT_CONTEXT.md`                                        | never in the repo                                         | **Now lives in the repo root** as a living file.                                                                                      |
+| `SPEC.md` and `AGENTS.md`                                   | not reviewed in my first reply                            | Reviewed and edited. See section 6.                                                                                                   |
+
+## 1. Who and why
+
+- **Owner:** Mohamed, front-end developer in Egypt, works in Arabic and English. Explores front-end opportunities in the Saudi tech market.
+- **Project:** Coach SaaS, also called **Ares**. A dashboard for independent coaches to manage clients, plans and check-ins in one place.
+- **Timeline:** started in August, paused in September for an internship, v1 is close to release.
+- **Goal:** his strongest portfolio project.
+- **Learning gaps to close:** integration and end-to-end testing, and the TanStack Query architecture. Teach as well as implement.
+- **Working style:** senior-to-junior. Milestones and small tasks, explain tradeoffs, ask before assuming, state when a request conflicts with an earlier decision. Plain English, short sentences.
+
+## 2. Product summary
+
+- **Problem:** coaches use Excel, Sheets, WhatsApp and notes. Data is scattered, reminders are manual, progress tracking is weak.
+- **Release 1 (current):** coach-only dashboard. Single mocked coach (no login in v1, see 3.12). No client login, no client app. All client, plan, check-in and subscription data is mocked in memory.
+- **Release 2:** Client Companion App (client auth, clients submit workouts, meals and check-ins, invite-link to claim a profile, push/WhatsApp/email notifications) on a full Supabase backend (Auth, Postgres, Storage). **Coach Supabase Auth also lands here.**
+- **Later:** Arabic and English with RTL, real tiers and billing, spreadsheet auto-import, agency/team support, calendar/Zoom/payment integrations, plan versioning with tier-based caps.
+- **Users:** independent fitness and gym coaches with 5 to 50 clients.
+
+## 3. Final decisions (latest statement wins)
+
+### 3.1 Navigation and screens
+
+- Sidebar: Home, Clients, Plan Builder, Check-ins, Notifications, Subscriptions, Settings.
+- **Home:** active clients count + link, monthly revenue (mocked: `$149 × active clients`, may later use offer prices) + coach tier badge, check-ins-to-review count + link, and the **global search box** (planned, not built yet).
+- **Clients:** table with search (clients only), pagination, tag filter (AND), 3-state column sorting, archive/reactivate, create-client dialog.
+- **Client Page (anchor screen):** back link, info card (name, tags, start date, streak, Message button), 5 tabs: **Overview, Progress, Check-ins, Plans, Notes**.
+  - Overview: weight change, assigned plans, and the **activity log** (planned, not built yet).
+  - Progress: photos carousel, measurements, charts, per-plan-type compliance.
+  - Check-ins: that client's history, review modal, and "Log check-in".
+  - Plans: assigned plan cards, edit in place, delete, preview.
+  - Notes: intake (read-only), coach notes, check-in review notes.
+- **Subscriptions:** the coach defines subscription offers (CRUD) and assigns an offer to a client. Assigning renews the package and reactivates the client.
+- **Settings:** coach profile (photo, bio), toast preferences, mocked tier. Milestone 8.
+
+### 3.2 Clients
+
+- Created manually in v1. Archive, never delete. `isActive: boolean` only.
+- Archived by the coach, or automatically when the package expires (`checkAndArchiveExpiredPackages`). Renewing reactivates.
+
+### 3.3 Plans
+
+- Three independent types per client: Workout, Nutrition, Cardio. Each has its own checkpoint date and check-in frequency (daily, weekly, monthly).
+- **v1: editing a plan overwrites it in place** (`SPEC.md` §3.5, no versions). Plan delete exists.
+- **`isActive` rule (T4, Option 2):** editing a plan, template or assigned, **never changes `isActive`**. Only `assignPlanToClient` makes a plan live, and it already deactivates the other plans of the same client and type. Templates are never live (`isActive` stays `false`). Deleting the active plan leaves no active plan for that type — no automatic promotion.
+- **Plan versioning is deferred, not cancelled.** Version history on edit, `PlanVersion` and the version-history UI are planned future features; the 3-version cap and the `version_cap_reached` toast are deferred too. **Nothing is built in v1.** The per-type template-count cap in the Plan Builder is a separate deferred item.
+- **Plan Builder:** template plans with `clientId: null`, with sub-type, sub-sub-type, tags and drag-drop ordering. Assigning a template **copies** it into a client plan. Editing the template later does not affect assigned plans.
+- Sub-type and tag presets are static config in `src/lib/planPresets.ts`. Components may import them directly. This is the only allowed exception to "components never read data directly", because it is static config, not data.
+
+### 3.4 Compliance
+
+Computed, never stored. Per plan type (never blended) for week, month, 90 days. Based on the ratio of `as_planned` items.
+
+### 3.5 Subscriptions (mocked, no real payments)
+
+- The coach's own tier (starter, pro, elite).
+- The client's package with an expiry date, optionally linked to an offer (`subscriptionOfferId`, `subscriptionOfferTitle`).
+- Offer title is copied onto the package as an audit trail.
+
+### 3.6 Toasts and Notifications page
+
+- Types in v1: `plan_overdue`, `package_expired`. (`version_cap_reached` is deferred with plan versioning.)
+- One message per issue, with a dynamically computed elapsed time ("expired 3 days ago"). Every toast also appears on the Notifications page immediately. Dismissing only stops the popup. Max 5 visible, overflow queues. Coach-facing only.
+- Notifications page has OR filter chips.
+- Separate from these, `actionToastStore` handles short action feedback (non-dismissible, auto-dismiss). Do not mix the two.
+
+### 3.7 Check-in architecture
+
+- v1 mocks fixture data **as if a client app exists**. The coach reviews what the client did against what was assigned. Coach manual entry is the fallback path.
+- Each plan defines named items (exercises or meals). A check-in reports per item `as_planned` or `changed`, with actuals and a timestamp for changed items.
+- `CheckIn` has `source: 'client_submitted' | 'coach_manual'`, `reviewed`, `reviewedAt?`.
+- Daily = verify the client logged correctly and fix problems. Weekly = confirm the last 7 days were on plan and the client is ready for next week. Monthly = confirm the progress goal was hit.
+- **`/check-ins` page:** review inbox of **client cards**, with status filter (All / Submitted / Reviewed), changed-item count, review modal, bulk "mark client check-ins reviewed". Manual "Log check-in" lives here as the fallback.
+- **Review modal:** diff view grouped by plan type, collapsed/expanded, with a "vs plan / vs previous" toggle and a coach note per item. The diff is computed, not stored.
+- **Client Page Check-ins tab:** that client's history grouped per plan, plus "Log check-in" with a plan picker. Both entry points share **one form component**.
+- **Owner decision:** manual entry is **wanted**. Design is **Option A**: one plan-driven shared form in a modal, one shared component for both entry points. A `coach_manual` check-in starts **`reviewed: true` with `reviewedAt: now`** because the coach authored it; it still counts in history and compliance. It is task T3 on its own branch off `develop` after T2. Until it ships, `logCheckIn` stays in the contract and has no UI.
+
+### 3.8 Global search and activity log
+
+- `searchAll` and its hook exist in code but have **no screen yet**. The search box on the Clients list is separate and filters clients only.
+- Global search goes on the **Home page**: in-memory string match over clients (name, phone, email), tags, plan titles and activity log `description`. Results are grouped and link to the Client Page.
+- Per-client activity log (`getActivityLog`) is shown on the Client Page, in the Overview tab (Milestone 9).
+- **Owner decision — logged events** (written inside `data/*.ts` mutations, never in hooks): client created, archived, reactivated, tags changed, coach notes changed; plan assigned, edited, deleted (title and type); check-in reviewed (single and bulk); progress photo and measurement added, edited, deleted; package renewed or an offer assigned. **Not logged:** toast dismissals, filters, searches, reads. Each entry is a readable sentence with the plan or offer title, because global search matches the text.
+
+### 3.9 Data model (current shapes)
+
+```typescript
+interface Client {
+  id: string
+  coachId: string
+  name: string
+  phone: string
+  email: string
+  intakeNotes?: string
+  coachNotes?: string
+  isActive: boolean
+  tags: string[]
+  createdAt: string
+}
+interface ClientPackage {
+  id: string
+  clientId: string
+  startDate: string
+  expiryDate: string
+  isActive: boolean
+  subscriptionOfferId?: string | null
+  subscriptionOfferTitle?: string | null
+}
+interface Toast {
+  id: string
+  coachId: string
+  type: 'plan_overdue' | 'package_expired'
+  clientId: string
+  planType?: 'workout' | 'nutrition' | 'cardio'
+  message: string
+  triggerDate: string
+  dismissed: boolean
+  createdAt: string
+}
+interface ProgressPhoto {
+  id: string
+  clientId: string
+  imageUrl: string
+  date: string
+  notes?: string
+  noteVisibleToClient?: boolean
+}
+interface BodyMeasurement {
+  id: string
+  clientId: string
+  date: string
+  waist?: number
+  chest?: number
+  hips?: number
+  arms?: number
+  thighs?: number
+  notes?: string
+  noteVisibleToClient?: boolean
+}
+```
+
+- `noteVisibleToClient` is a dormant preview for Release 2. v1 has no client-facing UI for it.
+- Plan content, log entries and `CheckIn` match `src/data/types.ts` exactly. Plan content items carry stable `id`s: `WorkoutExercise` and `CardioExercise` each have `id`, and `NutritionMeal` has `id`, `targetCalories`, `targetMacros` and optional `time`. `ExerciseLogEntry`, `MealLogEntry` and `CardioExerciseLogEntry` are as defined in `SPEC.md` §4.1, and `CheckIn` carries `source`, `reviewed` and `reviewedAt?`.
+- `Plan` fields are exactly those in `SPEC.md` §4.1 (including `subType`, `subSubType` and `tags`). `PlanVersion` is not in v1.
+- `SubscriptionOffer` (`id`, `coachId`, `title`, `durationDays`, `price`, `description?`, `createdAt`) is defined in `SPEC.md` §4.1 and §3.12b.
+- **Coach-level custom tags** become a data-layer entity in the cleanup task. Shape and function names are fixed in that task's plan.
+
+### 3.10 Data-access layer and state
+
+- Direct in-memory functions. No simulated HTTP, no MSW. Signatures are designed to be replaced by Supabase calls in v2 with the same names and shapes.
+- `getDatabase()` singleton in `src/data/fixtures/index.ts`, seeded once from `seed.ts`, returned by reference, `resetDatabase()` for test isolation. **Verified:** only `src/data/` touches it.
+- TanStack Query hooks in `features/*/hooks/` wrap every read and mutation. **Verified:** no component calls `data/*.ts` directly. Hook return types are inferred (the AGENTS.md exception).
+- Query keys: factories in `lib/queryKeys.ts` (`clientKeys`, `planKeys`, `checkInKeys`, `progressKeys`, `subscriptionKeys`, `toastKeys`, `activityLogKeys`, `searchKeys`, `coachKeys`). No inline key arrays found. Every mutation invalidates every affected key, including cross-entity ones. **One gap:** `progressKeys.compliance` is not invalidated by `useDeletePlan` or `useAssignPlanToClient`; T1 fixes it.
+- Errors: expected outcomes return discriminated unions (`Result`). Throw only for programmer errors. Top-level Error Boundary for render errors.
+- Zustand is for **UI-only state** (sidebar, filters, toast queue, action toasts). Domain data (like custom tags) belongs in the data layer and TanStack Query.
+- Extra functions that exist and are now documented: `getPlansForCoach`, `updateBodyMeasurement`, `updateProgressPhoto`, `deleteProgressPhoto`, `deleteBodyMeasurement`, with matching hooks. `getClientPackage` returns `ClientPackage | null`.
+
+### 3.11 Stack (locked)
+
+pnpm, Vite, React, TypeScript (strict), Tailwind v4 (CSS-first, tokens in `globals.css`), shadcn/ui and Radix, TanStack Router, TanStack Query, React Hook Form with Zod, Zustand, Framer Motion (`LazyMotion`), @dnd-kit (accessible drag-and-drop ordering), lucide-react, Recharts, Vitest with React Testing Library, Playwright, oxlint, Prettier with `prettier-plugin-tailwindcss`, DOMPurify in reserve. WCAG 2.1 AA. Every library small and tree-shakable. **Do not use:** Next.js or SSR, Redux, Chakra, GraphQL, MSW, barrel files.
+
+- Supabase Auth is in the stack but **not wired in v1** (see 3.12).
+- Gitflow: `main`, `develop`, `feature/*`, `release/*`, `hotfix/*`, Conventional Commits.
+
+### 3.12 Deferred, not cancelled
+
+| Item                                                                 | Planned for                                            |
+| -------------------------------------------------------------------- | ------------------------------------------------------ |
+| Plan version history (`PlanVersion`, version UI)                     | After v1 (deferred, not cancelled)                     |
+| Version cap (3 per type per client) + `version_cap_reached` toast    | After v1 (deferred)                                    |
+| Per-type template-count cap in Plan Builder (tier gating)            | After v1, with real tiers                              |
+| Manual drag-and-drop client ordering (`sortOrder`, `reorderClients`) | After v1                                               |
+| Supabase Auth, login/signup, protected routes                        | Release 2, with the Supabase backend (owner confirmed) |
+| Client-visible notes (`noteVisibleToClient` in use)                  | Release 2                                              |
+| CI pipeline (lint, types, unit, E2E on every push)                   | Last milestone, with performance work                  |
+| Automated accessibility tests                                        | Milestone 9                                            |
+
+**Nothing version-related is built in v1:** v1 edits plans in place, and the toast type stays limited to `plan_overdue` and `package_expired`.
+
+Because v1 has no login, `getCurrentCoach()` returns the mocked coach. Tradeoff: the portfolio demo shows no auth flow, and the E2E practice on auth moves to v2.
+
+### 3.13 Design system
+
+Black-and-white minimal (shadcn/Vercel style) through CSS variables (`--background`, `--foreground`, `--surface`, `--border`, `--muted`, `--accent`, `--accent-foreground`), dark mode through `.dark`, Montserrat headings, Cabin body, scale 12/14/16/20/24/32, weights regular/medium/semibold, 4px spacing, lucide icons 1.5px stroke 20px, flat elevation (`shadow-sm` hover, `shadow-md` modals), glassmorphism only on modals, toast host and sidebar, full interaction states, desaturated semantic colors. If an orange (#FF7A00) filled button is ever used, it needs dark text. `SegmentedControl` is the shared pattern for filters and pickers (client status, check-in status, plan type, compliance period, time unit, Client Page tabs).
+
+## 4. Roadmap
+
+| #   | Milestone                              | Status                                        |
+| --- | -------------------------------------- | --------------------------------------------- |
+| 0   | Setup                                  | Done                                          |
+| 1   | Data layer                             | Done                                          |
+| 2   | App shell and navigation               | Done (auth deferred)                          |
+| 3   | Clients module                         | Done                                          |
+| 4   | Plan Builder and plans                 | Done (in-place edit)                          |
+| 5   | Check-ins inbox and logs               | Done; manual entry is a separate planned task |
+| 6   | Progress and compliance                | Done                                          |
+| 7   | Subscriptions, toasts, notifications   | **In progress**                               |
+| 8   | Settings and coach profile             | Not started                                   |
+| 9   | Polish, accessibility, performance, CI | Not started                                   |
+
+**Current order (2026-11-30):**
+
+1. **T1 — Finish Milestone 7** — E2E fixes (toast cap, sidebar-scoped locators), compliance invalidation, missing tests, logical commits.
+2. **T2 — Rule-compliance cleanup** — own branch; tag migration, self-hosted fonts, arbitrary values, casts, file splits, dead files.
+3. **T3 — Manual check-in entry** — own branch off `develop` (section 3.7), Option A.
+4. **T4 — One active plan per client and type** — own branch.
+5. **Milestone 8** — Settings and coach profile.
+6. **Milestone 9** — activity log UI in the Overview tab, global search on Home, CI, performance, accessibility, remaining refactor.
+
+Milestone 9 also holds: CI (lint, types, unit, E2E on every push), performance optimization, automated a11y checks, consistent empty states (text only), WebAssembly or strict-TDD experiments if a task has a real case.
+
+## 5. Quality gate (every task)
+
+Run `oxlint`, `prettier --check .`, `tsc -b --noEmit`, `vitest run` and `playwright test`, and **always report all five in a table with counts**, even when everything passes. If an E2E test fails: stop, report the test name and cause, say whether the current changes caused it, propose a fix, and do not commit or start new work until the owner decides. Never call a task done with a failing E2E test. E2E locators must be unambiguous — scope them to a landmark such as the sidebar nav.
+
+Baseline on 2026-11-28 (docs-sync task): oxlint 0 warnings; Prettier clean; `tsc -b --noEmit` 0 errors; Vitest **258 passed in 32 files**; Playwright **1 passed, 3 failed** (`appShell` navigation, `clientsPage`, `planBuilder`). The failures are pre-existing and not caused by docs changes. The E2E specs are `appShell`, `clientsPage`, `planBuilder`.
+
+**Documentation sync (added 2026-12-02).** Every task also runs the impact check in `AGENTS.md` §6.1 and updates `README.md` / `ENGINEERING_NOTES.md` when the change is listed there, including the "Document status" block in both files. If nothing documented changed, the report says "no docs impact". A task is not complete while either document contains a claim that is no longer true. This exists because the first documentation audit went stale: Phase 5 findings were never written to the working file, and the status table kept saying "in progress" after the phase closed.
+
+Test gaps from the audit: Auth (deferred), Home page (partial), Client Page Overview and Notes (partial), Check-ins history (partial), no automated accessibility suite.
+
+## 6. Working files
+
+- `SPEC.md`, `AGENTS.md` and `PROJECT_CONTEXT.md` (this file) live in the **repo root**. They are the three living documents; update them in the same change as the code.
+- `README.md` and `ENGINEERING_NOTES.md` live in the **repo root** too. They describe the current repository state and are kept in sync by `AGENTS.md` §6.1; both open with a "Document status" block.
+- `REPO_STATE.md`: overwritten by every task and audit report, following the handover template in section 8.
+- `REPO_STATE_FOLLOWUP.md`: the second audit, kept as evidence **until T2 is finished, then deleted**.
+- `OPENCODE_FOLLOWUP.md`: **obsolete**, do not use.
+- Six skills under `.opencode/skill/` (singular).
+- `docs/design-system/`: **dropped**. Design tokens live in `src/styles/globals.css`; `SPEC.md` §6 is the design reference.
+- `CHECKIN_REVISION.md`: merged into this file and `SPEC.md`.
+- Figma/AI-design prompt: not delivered, regenerate if wanted.
+
+## 7. Remaining questions
+
+None open. The `updatePlan` / `isActive` rule was decided on 2026-11-30 (Option 2: editing never changes `isActive`; only assignment makes a plan live).
+
+Closed since the last sync: plan version history (deferred, not cancelled), manual check-in form (Option A, `reviewed: true`), fonts (self-hosted fontsource variable packages, Latin subset), activity-log events (listed in section 3.8), toast stack (`max-h-96 overflow-y-auto`, 5 visible), `isActive` sibling rule (Option 2).
+
+## 8. Handover protocol
+
+1. **Baseline.** The newest annotated tag `claude-sync-YYYY-MM-DD` marks the last state Claude has read. Never move or delete old tags. If a tag with that date already exists, add `-2`, `-3` and so on.
+2. **Handover file.** `REPO_STATE.md` is the handover. Overwrite it for every audit or task. It must contain these sections, in this order:
+   1. **Header:** generated date, HEAD hash and subject, branch, baseline tag with its hash and date.
+   2. **Working tree:** `git status --short`, grouped, with a one-line reason per group.
+   3. **Commits since baseline:** `git log --oneline <tag>..HEAD`, or "none".
+   4. **Files changed since baseline:** `git diff --stat <tag>..HEAD`, plus the uncommitted stat.
+   5. **Doc changes since baseline:** `SPEC.md`, `AGENTS.md`, `PROJECT_CONTEXT.md`, by section, old → new, one sentence each.
+   6. **Decisions recorded since baseline** (the owner's answers).
+   7. **Quality gate table:** `oxlint`, `prettier --check .`, `tsc -b --noEmit`, `vitest run`, `playwright test`, each with counts, even when all pass.
+   8. **Project copies to refresh:** the docs that changed since baseline, or "none". The Claude Project holds static copies of the docs, so the owner replaces those files there.
+   9. **Open questions.**
+3. **Owner flow.** The owner sends Claude only `REPO_STATE.md`. Claude patches its picture from sections 3 to 8 and asks about section 9.
+4. **Marker flow.** Every prompt Claude writes starts with a `SYNC MARKER` line (commit hash and date of the handover Claude read). OpenCode's first action is to create the annotated tag `claude-sync-<date>` on that commit. The tag does not contain uncommitted files, so section 2 of the handover must list them.

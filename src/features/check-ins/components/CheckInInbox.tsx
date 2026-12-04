@@ -132,7 +132,7 @@ export function CheckInInbox({ coachId }: CheckInInboxProps): ReactElement {
               key={summary.client.id}
               type="button"
               onClick={() => setSelected(summary)}
-              className="bg-card hover:bg-muted/50 focus-ring flex flex-col gap-3 rounded-md border p-4 text-left transition-all duration-150 hover:shadow-sm active:scale-[0.98]"
+              className="card-interactive flex flex-col gap-3 text-left"
             >
               <div className="flex items-start justify-between gap-2">
                 <h3 className="truncate font-medium">{summary.client.name}</h3>

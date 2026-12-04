@@ -1,9 +1,11 @@
 import type { ReactElement } from 'react'
 import { Link, useLocation } from '@tanstack/react-router'
-import { Bell, ClipboardCheck, FilePen, Home, Settings, Users } from 'lucide-react'
+import { Bell, ClipboardCheck, CreditCard, FilePen, Home, Settings, Users } from 'lucide-react'
 import { SidebarDrawer } from '@/components/layout/SidebarDrawer'
 import { cn } from '@/lib/utils'
 import { PAGE_TITLES } from '@/lib/pages'
+import { useActiveToasts } from '@/features/notifications/hooks/useActiveToasts'
+import { useCoach } from '@/features/settings/hooks/useCoach'
 
 const navItems = [
   { to: '/', key: 'home', icon: Home },
@@ -11,12 +13,28 @@ const navItems = [
   { to: '/plan-builder', key: 'plan-builder', icon: FilePen },
   { to: '/check-ins', key: 'check-ins', icon: ClipboardCheck },
   { to: '/notifications', key: 'notifications', icon: Bell },
+  { to: '/subscriptions', key: 'subscriptions', icon: CreditCard },
   { to: '/settings', key: 'settings', icon: Settings },
 ] as const
 
 function useActiveNav(): (to: string) => boolean {
   const pathname = useLocation().pathname
   return (to: string) => (to === '/' ? pathname === '/' : pathname.startsWith(to))
+}
+
+function NotificationBadge(): ReactElement | null {
+  const { data: coach } = useCoach()
+  const { data: toasts } = useActiveToasts(coach?.id ?? '')
+  const count = toasts?.length ?? 0
+  if (count === 0) return null
+  return (
+    <span
+      aria-label={`${count} active notifications`}
+      className="bg-destructive text-destructive-foreground ml-auto rounded-full px-2 py-0.5 text-xs font-medium"
+    >
+      {count}
+    </span>
+  )
 }
 
 function NavList(): ReactElement {
@@ -37,6 +55,7 @@ function NavList(): ReactElement {
         >
           <Icon className="h-5 w-5 shrink-0" aria-hidden="true" strokeWidth={1.5} />
           {PAGE_TITLES[key]}
+          {key === 'notifications' ? <NotificationBadge /> : null}
         </Link>
       ))}
     </nav>

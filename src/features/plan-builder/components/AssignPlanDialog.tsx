@@ -57,7 +57,7 @@ export function AssignPlanDialog({ template, onClose }: AssignPlanDialogProps): 
     handleSubmit,
     watch,
     setValue,
-    formState: { errors },
+    formState: { errors, isDirty },
   } = useForm<AssignPlanValues>({
     resolver: zodResolver(assignPlanSchema),
     defaultValues: { clientId: '', checkpointDate: '', checkInFrequency: 'weekly' },
@@ -179,7 +179,7 @@ export function AssignPlanDialog({ template, onClose }: AssignPlanDialogProps): 
               )}
             </div>
 
-            <Button type="submit" disabled={assignPlan.isPending}>
+            <Button type="submit" disabled={!isDirty || assignPlan.isPending}>
               Assign to client
             </Button>
           </form>

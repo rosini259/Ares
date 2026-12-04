@@ -49,7 +49,8 @@ export function EditPlanDialog({ plan, open, onClose, mode }: EditPlanDialogProp
 
   const {
     register,
-    handleSubmit,
+    trigger,
+    getValues,
     reset,
     control,
     formState: { errors },
@@ -77,34 +78,33 @@ export function EditPlanDialog({ plan, open, onClose, mode }: EditPlanDialogProp
   const hasChanges =
     titleChanged || subTypeChanged || subSubTypeChanged || tagsChanged || contentDirty
 
-  function handleSubmitContent(content: PlanContent) {
-    void handleSubmit((values) => {
-      if (!plan) {
+  async function handleSubmitContent(content: PlanContent): Promise<void> {
+    const titleIsValid = await trigger('title')
+    if (!titleIsValid || !plan) {
+      return
+    }
+    const onSuccess = (result: Result<Plan, string>) => {
+      if (!result.success) {
+        push('This plan no longer exists')
+        onClose()
         return
       }
-      const onSuccess = (result: Result<Plan, string>) => {
-        if (!result.success) {
-          push('This plan no longer exists')
-          onClose()
-          return
-        }
-        push('Plan updated')
-        onClose()
-      }
-      updatePlan.mutate(
-        {
-          planId: plan.id,
-          clientId: plan.clientId,
-          coachId: plan.coachId,
-          title: values.title,
-          subType,
-          subSubType,
-          tags,
-          content,
-        },
-        { onSuccess },
-      )
-    })()
+      push('Plan updated')
+      onClose()
+    }
+    updatePlan.mutate(
+      {
+        planId: plan.id,
+        clientId: plan.clientId,
+        coachId: plan.coachId,
+        title: getValues('title').trim(),
+        subType,
+        subSubType,
+        tags,
+        content,
+      },
+      { onSuccess },
+    )
   }
 
   return (

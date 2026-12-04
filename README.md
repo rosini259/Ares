@@ -1,32 +1,433 @@
-# React + TypeScript + Vite
+# Ares Coach App
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+A coach-only workspace for independent fitness and gym coaches. Client records, training plans, check-ins, progress and subscriptions live in one place instead of a spreadsheet, a chat thread, and a notes app.
 
-Currently, two official plugins are available:
+**Release 1 (MVP) · Milestone 7 of 9 complete · coach dashboard only**
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+> **Document status** - verified against `21806ec` on 2026-12-04.
+> Gates: lint 0 · format clean · types 0 · unit 280/283 · build ok · E2E 1/4.
+> Update this block whenever the repository state changes.
 
-## React Compiler
+---
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Why this exists
 
-## Expanding the Oxlint configuration
+Independent fitness coaches run a real business out of scattered tools: client details in a spreadsheet, plans in WhatsApp messages, check-ins in a notes app, payments remembered by hand. Nothing links a client to the plan they were given, the check-ins they submitted, or the progress they made.
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
+Ares Coach App replaces that with one workflow:
 
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+1. Add a client and tag them.
+2. Build a reusable plan (workout, nutrition, or cardio) and assign a copy to the client.
+3. Review their check-ins against the plan and leave private notes.
+4. Track body weight, measurements, photos, and compliance per plan type.
+5. Renew their package when it expires.
+
+The product is deliberately **coach-only in Release 1**. A client companion app, authentication, and a real backend are Release 2.
+
+---
+
+## What it does
+
+All features below are implemented and working against local fixture data.
+
+| Area               | Capability                                                                                                                                                                                                                                             |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Clients**        | Create, search (name, phone, email, tags, plan titles, activity text), filter by status, filter by multiple tags with AND semantics, sort by name or creation date, paginate, archive, reactivate, edit tags                                           |
+| **Client page**    | Anchor screen with an info card, check-in streak, package status, and five sections: Overview, Progress, Check-ins, Plans, Notes                                                                                                                       |
+| **Plan Builder**   | Create and edit reusable templates for three plan types, with per-type presets (workout splits, nutrition goals and styles, cardio types), exercise/meal ordering by drag and drop, and assign-to-client with a checkpoint date and check-in frequency |
+| **Assigned plans** | Copy-on-assign, in-place editing of title, plan type, sub-type, tags and content, delete, overdue checkpoint indicator                                                                                                                                 |
+| **Check-ins**      | Review inbox with status filter and changed-item counts, review modal with a diff grouped by plan type, "vs plan / vs previous" comparison, per-change coach notes, and a single "mark as reviewed" action per client                                  |
+| **Progress**       | Body weight and measurement line charts, change-per-check-in bars, signed first-to-latest weight summary, progress photo gallery, add/edit/delete photos and measurements                                                                              |
+| **Compliance**     | One card per plan type (workout, nutrition, cardio) with week / month / 90-day windows; measures item adherence today, with cadence-based expectation planned                                                                                          |
+| **Subscriptions**  | Reusable coach offers (title, duration, price), assign-to-client that renews the package and reactivates an archived client, package expiry display                                                                                                    |
+| **Notifications**  | Global toast host capped at five visible with an overflow counter, a Notifications page with the full history, type filtering, and navigation to the related client                                                                                    |
+| **Home**           | Active client count, estimated monthly revenue, pending check-in count, and an expiry sweep on load                                                                                                                                                    |
+
+**Plan content.** Workout plans carry exercises with sets, reps, rest interval, optional intensity (RPE, RIR, % of 1RM, combinable), rep tempo and notes. Nutrition plans carry calorie, macro and water targets plus meals with per-meal macros; saving is blocked when the meals do not sum to the targets. Cardio plans carry exercises with sets and either reps or duration.
+
+**Design.** Black-and-white, token-driven system (shadcn/ui + Tailwind v4 CSS variables), dark mode, Montserrat/Cabin typography, glassmorphism limited to modals, toasts and the mobile sidebar. Keyboard navigation, visible focus rings and ARIA attributes are treated as requirements rather than polish.
+
+---
+
+## Engineering highlights
+
+- **One data seam, one known exception.** Every read and every domain write goes through `src/data/*.ts`; nothing outside that folder touches the in-memory store. Custom tags are the exception — they still live in a Zustand store (`src/stores/tagStore.ts`) and move into the data layer in T2. The seam is designed so replacing fixtures with a real backend is a contained change rather than a rewrite.
+- **Typed business outcomes.** Expected failures return `Result`/`ActionResult` values instead of throwing. The UI maps a `reason` to a toast, so no business case is handled by an exception.
+- **Centralised query keys.** Every cache key comes from one factory module in `src/lib/queryKeys.ts`; there are no ad-hoc inline keys, so a mistyped key reference fails to compile instead of producing a silently stale cache.
+- **A real diff engine.** Check-in review is computed from plan and log data by a standalone, framework-free module with two comparison modes and three plan types.
+- **Copy semantics by construction.** Assigning a template deep-copies its content, so editing a template can never mutate a client's plan.
+
+---
+
+## Tech stack
+
+| Layer         | Choice                                                          |
+| ------------- | --------------------------------------------------------------- |
+| Build         | Vite 8 (client-side SPA, no SSR)                                |
+| UI            | React 19 + TypeScript 6 (strict)                                |
+| Styling       | Tailwind CSS v4 (CSS-first, no config file) + shadcn/ui (Radix) |
+| Routing       | TanStack Router (file-based, type-safe)                         |
+| Server state  | TanStack Query                                                  |
+| Client state  | Zustand (UI only)                                               |
+| Forms         | React Hook Form + Zod                                           |
+| Charts        | Recharts                                                        |
+| Drag and drop | dnd-kit (keyboard accessible)                                   |
+| Icons         | lucide-react                                                    |
+| Data (v1)     | In-memory fixture store behind typed data functions             |
+| Tests         | Vitest + React Testing Library, Playwright                      |
+| Quality       | oxlint, Prettier (+ Tailwind class sorting), Husky pre-push     |
+
+Runtime dependencies are deliberately few: one router, one server-state cache, one UI-state library (Zustand), one chart library and one drag-and-drop library. The bundle is not yet code-split, and installed-but-unused packages are tracked in `ENGINEERING_NOTES.md`.
+
+---
+
+## Architecture
+
+The app is a single-page application. Data access is strictly one-directional: a route renders a feature component, the component calls a feature hook, the hook calls a data function, and only the data layer touches the in-memory store. Components never read the fixture store directly.
+
+That is a boundary around data, not full isolation between features. Several feature modules import each other today (`clients ↔ check-ins ↔ plans`, `plans ↔ plan-builder`, `plans → progress → check-ins`), so a feature cannot yet be understood or lazy-loaded in isolation. The cycle map and the proposed fixes are in `ENGINEERING_NOTES.md` §3.2.
+
+```mermaid
+flowchart TB
+    subgraph SPA["Browser — Vite SPA"]
+        SHELL["App shell<br/>Sidebar · TopBar · ToastHost · ActionToastHost"]
+        ROUTES["Route components<br/>8 screens · TanStack Router"]
+        FEAT["Feature modules (8)<br/>components + TanStack Query hooks"]
+        CACHE["TanStack Query cache<br/>server state"]
+        ZUST["Zustand stores<br/>UI state only"]
+        DATA["Data-access layer<br/>9 modules · 46 typed functions"]
+        MEM[("In-memory database<br/>seeded fixtures")]
+        LIB["Cross-cutting lib<br/>query keys · Zod schemas · presets · utils"]
+
+        SHELL --> ROUTES
+        ROUTES --> FEAT
+        FEAT -->|"useQuery / useMutation"| CACHE
+        CACHE -->|"queryFn / mutationFn"| DATA
+        FEAT -->|"UI state"| ZUST
+        DATA -->|"read / mutate"| MEM
+        FEAT -.->|"imports constants and schemas"| LIB
+    end
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+**Why the seam matters.** The v1 data functions are synchronous and fixture-backed, but they are written as if they were a backend: typed inputs, typed results, no UI knowledge. When the real backend arrives, the components, hooks and business rules stay where they are.
+
+**The layering rules are enforced by convention, not by the compiler.** `getDatabase()` and `seedDatabase()` are imported only inside `src/data/`; no component imports a data function directly; every read goes through a query hook, except custom tags, which are still read from `tagStore` (T2). Mutations declare the cache keys they invalidate; one known gap - plan edits do not invalidate compliance - is recorded in `ENGINEERING_NOTES.md`.
+
+---
+
+## Modules
+
+Eight feature modules, each owning its components, hooks and pure logic. They are not independent yet: three import cycles are documented in `ENGINEERING_NOTES.md` §3.2.
+
+```mermaid
+flowchart LR
+    r0["/"] --> f1["clients"] & f4["check-ins"] & f6["subscriptions"] & f8["settings"]
+    r1["/clients"] --> f1
+    r2["/clients/:clientId"] --> f1 & f2["plans"] & f4 & f5["progress"] & f6
+    r3["/plan-builder"] --> f2 & f3["plan-builder"]
+    r4["/check-ins"] --> f4
+    r5["/notifications"] --> f7["notifications"]
+    r6["/subscriptions"] --> f6 & f1
+    r7["/settings"] --> f8
+
+    f1 --> d1["data/clients"]
+    f2 --> d2["data/plans"]
+    f3 --> d2
+    f4 --> d3["data/checkIns"]
+    f5 --> d3 & d4["data/progress"]
+    f6 --> d5["data/subscriptions"]
+    f7 --> d5 & d6["data/toasts"]
+    f8 --> d9["data/coach"]
+```
+
+| Module          | Responsibility                                                                           |
+| --------------- | ---------------------------------------------------------------------------------------- |
+| `clients`       | Client list, filters, sorting, tags, create/archive/reactivate, notes, overview sections |
+| `plans`         | Assigned plan cards, edit dialog, content forms and summaries                            |
+| `plan-builder`  | Template list, create/edit, assign-to-client                                             |
+| `check-ins`     | Inbox, review modal, diff engine, cadence copy, stats                                    |
+| `progress`      | Charts, photos, measurements, compliance cards                                           |
+| `subscriptions` | Offers CRUD, assign offer, client package card                                           |
+| `notifications` | Toast host, notification list, dismiss actions                                           |
+| `settings`      | Coach hook (shared identity) and the settings route placeholder                          |
+
+`activityLog`, `search` and `logCheckIn` exist in the data layer but have no UI yet; they are scheduled for Milestone 9 and T3.
+
+---
+
+## Data model
+
+There is no database in Release 1. The diagram below is the **logical model** defined by `src/data/types.ts`. Relationships are maintained by the data functions, not by foreign-key constraints, so a reference such as `CheckIn.planId` can outlive the plan it points to.
+
+```mermaid
+erDiagram
+    COACH ||--o{ CLIENT : owns
+    COACH ||--o{ PLAN : authors
+    COACH ||--o{ SUBSCRIPTION_OFFER : creates
+    COACH ||--o{ TOAST : receives
+    CLIENT ||--o{ PLAN : "assigned plans"
+    CLIENT ||--o{ CHECK_IN : logs
+    CLIENT ||--o{ PROGRESS_PHOTO : has
+    CLIENT ||--o{ BODY_MEASUREMENT : has
+    CLIENT ||--o{ ACTIVITY_LOG_ENTRY : records
+    CLIENT ||--o| CLIENT_PACKAGE : subscribes
+    PLAN ||--o{ CHECK_IN : "reviewed per plan"
+    SUBSCRIPTION_OFFER |o--o{ CLIENT_PACKAGE : "renews (optional)"
+```
+
+| Entity              | Purpose                          | Key fields                                                                                     |
+| ------------------- | -------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `Coach`             | Single mocked coach              | `subscriptionTier`                                                                             |
+| `Client`            | Client record                    | `coachId`, `isActive`, `tags`, `coachNotes`                                                    |
+| `Plan`              | Template or assigned plan        | `clientId` (`null` = template), `type`, `subType`, `subSubType`, `tags`, `isActive`, `content` |
+| `CheckIn`           | Per-plan review record           | `planId`, `source`, `reviewed`, one embedded log                                               |
+| `ClientPackage`     | Mocked paid package              | `expiryDate`, `isActive`, `subscriptionOfferId`                                                |
+| `SubscriptionOffer` | Reusable package the coach sells | `durationDays`, `price`                                                                        |
+| `ProgressPhoto`     | Photo entry                      | `imageUrl`, `date`                                                                             |
+| `BodyMeasurement`   | Measurement entry                | `waist`, `chest`, `hips`, `arms`, `thighs`                                                     |
+| `ActivityLogEntry`  | Per-client audit trail           | `description`, `timestamp`                                                                     |
+| `Toast`             | Notification                     | `type`, `triggerDate`, `dismissed`                                                             |
+
+Notes:
+
+- A plan with `clientId: null` is a Plan Builder template; assigning it creates a new plan with copied content.
+- `Plan.content` is a union: workout exercises, nutrition targets and meals, or cardio exercises.
+- A check-in embeds at most one workout, nutrition, or cardio log, with per-item status (`as_planned` or `changed`) and optional coach notes.
+- Check-ins are kept when their plan is deleted, so a check-in can reference a plan that no longer exists.
+- Every id is a UUID. Fixture rows use deterministic UUIDs so tests are stable.
+
+---
+
+## Check-in review flow
+
+The review modal is the most complex interaction in the app. It builds a diff at render time from the plan and the client's logs — nothing is stored.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor Coach
+    participant Inbox as Check-in inbox
+    participant Modal as Review modal
+    participant Diff as Diff engine
+    participant Notes as Coach-note mutation
+    participant Review as Mark-reviewed mutation
+
+    Coach->>Inbox: open /check-ins
+    Inbox-->>Coach: client cards + status filter + changed counts
+
+    Coach->>Modal: open a client's review
+    Modal->>Diff: build changes (plan, check-in, previous, mode)
+    Diff-->>Modal: changes grouped by plan type
+    Note over Diff,Modal: Computed per render — never persisted
+
+    Coach->>Modal: switch "vs plan" / "vs previous"
+    Modal->>Diff: rebuild with the other mode
+
+    Coach->>Modal: write a note on a change
+    Modal->>Notes: update per-item coach note
+    Notes-->>Modal: invalidate check-in queries
+
+    Coach->>Modal: mark as reviewed
+    Modal->>Review: mark all of the client's unreviewed check-ins
+    Review-->>Inbox: invalidate → card updates
+```
+
+The diff engine lives in `src/features/check-ins/checkInDiff/`: builders for each plan type, previous-session comparison, formatting helpers, and no runtime dependency on React or the data layer (it imports domain types only). That is why it has its own unit tests and why adding a fourth plan type would be contained.
+
+---
+
+## Implementation notes
+
+**Copy-on-assign.** `assignPlanToClient` creates a new plan and deep-copies the template's content with `structuredClone`. Editing the template afterwards leaves assigned plans untouched — intentional snapshot semantics.
+
+**Computed diff.** A check-in stores what happened, not what differed, so changing how differences are presented never requires a data migration.
+
+**Per-plan-type compliance.** Compliance is never blended into one client-level number. Each plan type has its own card and period selector, which shows exactly which discipline is slipping.
+
+**Notifications.** A toast stores a static message and a `triggerDate`; elapsed time ("expired 3 days ago") is computed at render, so it does not become a new message every day. At most five are visible; dismissing stops the popup but keeps the item on the Notifications page.
+
+**Client route safety.** The `:clientId` parameter is validated as a UUID before any query runs. An invalid id, an unknown client, and a client owned by another coach all render the same not-found state, so the UI never reveals whether an id exists. In Release 1 this is defence in depth, not access control.
+
+---
+
+## Error handling
+
+Expected failures are values, not exceptions:
+
+```ts
+updatePlan(...)
+// → { success: false, reason: 'plan_not_found' }
+```
+
+Components translate a `reason` into an action toast. Validation errors are handled at the form boundary with Zod and rendered per field with `role="alert"` and `aria-invalid`.
+
+What is **not** covered yet: there is no top-level Error Boundary and no route error component, and mutations have no `onError` handler. Unexpected render or data errors can therefore surface as a blank screen. This is a known gap, scheduled for T1.
+
+---
+
+## Testing
+
+| Level                | Tool                           | Current state                            |
+| -------------------- | ------------------------------ | ---------------------------------------- |
+| Unit and integration | Vitest + React Testing Library | **280 of 283 tests passing** in 34 files |
+| End-to-end           | Playwright (Chromium)          | **1 of 4 tests passing**                 |
+
+The unit suite covers the data layer, the diff engine, stats, filters, sorting, validation schemas, and the stores. Integration tests render the real router with `createMemoryHistory`, a fresh `QueryClient`, and a reseeded database, so they exercise the same wiring as the app.
+
+The failing unit tests hardcode a checkpoint date of `2026-12-01` and began failing when that date became the past — a test-maintenance bug, not an application bug. The suite is calendar-sensitive: two consecutive runs on 2026-12-04 reported 3 failures across 2 files and 4 failures across 3 files. The three failing E2E tests are a direct result of Milestone 7: a Home link made one locator ambiguous, and the new toast stack covers the page header action on the test viewport. Both are real issues, not flaky tests, and all fixes are tracked in T1.
+
+There is no coverage tool configured, so no coverage percentage is claimed here. Automated accessibility tests are planned for Milestone 9.
+
+---
+
+## Getting started
+
+### Prerequisites
+
+- Node.js 20.19 or newer (developed on Node 24)
+- pnpm (developed with pnpm 11)
+
+### Install and run
+
+```bash
+pnpm install
+pnpm dev
+```
+
+Open <http://localhost:5173>. The app starts with seed data: one mocked coach, several clients with plans, check-ins, progress records, packages and notifications.
+
+There are **no environment variables** in Release 1 and no external services to configure. Data lives in memory; reloading the page resets everything to the fixtures.
+
+### Scripts
+
+| Command              | What it does                                    |
+| -------------------- | ----------------------------------------------- |
+| `pnpm dev`           | Start the Vite dev server                       |
+| `pnpm build`         | Type-check the project and build for production |
+| `pnpm preview`       | Serve the production build locally              |
+| `pnpm lint`          | Run oxlint                                      |
+| `pnpm lint:tailwind` | Lint Tailwind classes against the design tokens |
+| `pnpm format`        | Format with Prettier                            |
+| `pnpm format:check`  | Verify formatting                               |
+| `pnpm typecheck`     | Run the project-references type check           |
+| `pnpm test`          | Run unit and integration tests                  |
+| `pnpm test:e2e`      | Run Playwright (starts the dev server)          |
+
+A Husky `pre-push` hook runs lint, Tailwind lint, type-check, format check, and the unit suite. E2E is run manually today; CI is planned for Milestone 9.
+
+---
+
+## Development workflow
+
+**Gitflow.** `main` ← `release/*` ← `develop` ← `feature/*`; `hotfix/*` branches from `main`. Work never goes directly onto `develop`.
+
+**Conventional Commits.** `feat:`, `fix:`, `chore:`, `refactor:`, `test:`, `docs:` — one logical change per commit, single-line subjects.
+
+**Quality gates.** Every task runs lint, format check, type-check, unit tests, and E2E, and reports all five with counts. A task is not complete while a gate is failing.
+
+**Spec first.** `SPEC.md` is the source of truth for features, data shapes and the data-access contract. `AGENTS.md` governs code and process. `PROJECT_CONTEXT.md` holds roadmap status and decisions. If the code and the spec disagree, the spec wins and the difference is resolved explicitly.
+
+**Documentation sync.** `README.md` and `ENGINEERING_NOTES.md` are updated in the same change as the code they describe. Each opens with a document-status block, and the impact check is defined in `AGENTS.md` §6.1.
+
+---
+
+## Contributing
+
+### Workflow
+
+1. Branch from `develop`: `feature/<slug>`.
+2. Read `SPEC.md` before changing behaviour, and update it when the behaviour changes.
+3. Add or update tests at the right level — Vitest for logic and components, Playwright for user flows.
+4. Run all five gates: `pnpm lint`, `pnpm format:check`, `pnpm typecheck`, `pnpm test`, `pnpm test:e2e`.
+5. Update `README.md` / `ENGINEERING_NOTES.md` when the change affects a documented claim (`AGENTS.md` §6.1).
+6. Commit with a Conventional Commit message and open a pull request against `develop`.
+
+### Adding a feature
+
+1. Confirm the data shape in `SPEC.md` §4.1 and the function contract in §4.2.
+2. Add or change the data function in `src/data/<entity>.ts`. Expected failures return `Result` / `ActionResult`, never exceptions.
+3. Add the cache key to `src/lib/queryKeys.ts` when a new entity or filter is introduced.
+4. Add a query or mutation hook in `src/features/<feature>/hooks/`. Wrap the synchronous call in `Promise.resolve(...)` and invalidate every affected key in `onSuccess`.
+5. Build the UI in `src/features/<feature>/components/` and add the route under `src/routes/`, using a `PageKey` from `src/lib/pages.ts` for the title and description.
+6. Add Vitest tests for the data function and the component, and a Playwright flow when the feature spans more than one screen.
+
+A worked example is `src/data/plans.ts` → `src/features/plans/hooks/useUpdatePlan.ts` → `src/features/plans/components/EditPlanDialog.tsx`, covered by `tests/integration/clientPlans.test.tsx`.
+
+### Where code belongs
+
+| Concern                      | Location                                       | Rule                                                                    |
+| ---------------------------- | ---------------------------------------------- | ----------------------------------------------------------------------- |
+| Business rules and mutations | `src/data/*.ts`                                | Only this layer may read or write `getDatabase()`.                      |
+| Validation                   | `src/lib/validation/*.ts`                      | Zod at the boundary, before any data call.                              |
+| Pure feature logic           | `src/features/<feature>/*.ts`                  | e.g. `clientFilters`, `checkInStats`, `checkInDiff/`.                   |
+| Query and mutation hooks     | `src/features/<feature>/hooks/`                | Wiring only; no business rules.                                         |
+| Presentational components    | `src/features/<feature>/components/`           | Typed props and callbacks; no data-function imports.                    |
+| UI-only state                | `src/stores/*.ts` (Zustand)                    | Never domain data (`tagStore` is the current exception, removed in T2). |
+| Shared primitives            | `src/components/shared/`, `src/components/ui/` | Reuse before adding a new one.                                          |
+
+### Data-access conventions
+
+- Only functions in `src/data/*.ts` may import `getDatabase()` or `seedDatabase()`.
+- Reads return typed entities; expected failures return `Result` / `ActionResult` instead of throwing.
+- Mutations write in place and must invalidate every affected query key from the calling hook.
+- IDs are UUIDs: `crypto.randomUUID()` at runtime, deterministic UUIDs in `src/data/fixtures/ids.ts`.
+- Fixtures live in `src/data/fixtures/`. They reset on reload and are deleted when Supabase lands.
+
+### TanStack Query and Zustand
+
+- Query keys come only from `src/lib/queryKeys.ts` (`clientKeys`, `planKeys`, `checkInKeys`, …). `planKeys.templates(coachId)` and `planKeys.forClient(clientId)` are separate namespaces.
+- Hooks wrap synchronous data functions in `Promise.resolve(...)`, so `queryFn` / `mutationFn` always return a Promise.
+- Zustand holds UI state only (theme, sidebar, filters). Domain data belongs to the data layer and the query cache. The one current violation is `tagStore` (custom tags), which T2 removes.
+- Select the smallest slice — `useUiStore((s) => s.theme)`, never the whole store.
+
+### Tests
+
+- Unit tests live in `tests/unit/<area>/`; data tests call `resetDatabase()` in `beforeEach`.
+- Integration tests live in `tests/integration/` and render the real router with `createMemoryHistory` and a fresh `QueryClient`.
+- E2E tests live in `tests/e2e/`; scope locators to a landmark such as the sidebar to avoid strict-mode collisions.
+- Tests must not depend on the current date. Use relative dates or a fake clock; the current suite still violates this and is fixed in T1.
+
+### Dependency direction
+
+- Established today: `route → feature → hook → data → store`, plus imports from `src/lib/` and shared UI.
+- **Recommendation (not enforced yet):** a feature must not import another feature's components or hooks. The current cycles exist because Client Page composition lives under `clients/` and shared plan editing lives under `plan-builder/`; extract both before adding a new cross-feature import.
+- **Recommendation (not enforced yet):** add an import-boundary lint rule once those cycles are removed.
+
+### Accessibility
+
+Semantic HTML first, ARIA only where semantics cannot express the pattern, full keyboard support, visible focus, and `alt` text on every image. Automated accessibility checks are planned for Milestone 9.
+
+---
+
+## Limitations and roadmap
+
+### Current limitations
+
+- **No authentication.** Release 1 runs as a single mocked coach. Every route is accessible; the client-page ownership check is defence in depth, not access control.
+- **Mocked data.** Everything resets on reload. There is no persistence and no backend.
+- **Coach-only.** There is no client app, no client login, and no self-submitted check-ins.
+- **No deployment or CI.** The project runs locally; gates run on a pre-push hook. CI is planned for Milestone 9.
+- **Red test suites.** Three unit tests and three of four E2E tests currently fail (T1).
+- **Placeholder settings.** The Settings route is a placeholder; the coach profile and preferences are not built.
+- **Partial font setup.** The design specifies self-hosted Montserrat and Cabin; the build falls back to system fonts until T2.
+- **Data functions without UI.** Manual check-in entry, global search, and the activity log are implemented in the data layer but not surfaced yet.
+- **Single bundle.** All routes load eagerly; the production build is one 1.20 MB chunk (353 KB gzip).
+
+### Roadmap
+
+| Milestone   | Scope                                                                                                                                     |
+| ----------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| T1          | Restore both test suites (including the date-dependent tests), fix the toast overlay, complete compliance invalidation, add missing tests |
+| T2          | Custom tags in the data layer, self-hosted fonts, type casts, file splits, dead code and unused dependencies                              |
+| T4          | Enforce one active plan per client and plan type                                                                                          |
+| Compliance  | Measure both item adherence and cadence-based expectation                                                                                 |
+| T3          | Manual check-in entry (shared plan-driven form)                                                                                           |
+| Milestone 8 | Settings and coach profile                                                                                                                |
+| Milestone 9 | Global search UI, activity log UI, CI, performance work, accessibility audit                                                              |
+| Release 2   | Supabase backend, authentication, client companion app, external notifications                                                            |
+
+---
+
+## License
+
+MIT © 2026 mohamed sami. See [LICENSE](./LICENSE).

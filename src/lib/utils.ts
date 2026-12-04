@@ -16,6 +16,31 @@ export function formatDate(iso: string): string {
   return `${year}-${month}-${day}`
 }
 
+export function formatElapsed(triggerDate: string): string {
+  const trigger = new Date(triggerDate).getTime()
+  if (Number.isNaN(trigger)) {
+    return ''
+  }
+  const diffMs = Date.now() - trigger
+  const dayMs = 86_400_000
+  const hourMs = 3_600_000
+  if (diffMs < 0) {
+    const futureDays = Math.ceil(-diffMs / dayMs)
+    if (futureDays === 0) return 'today'
+    if (futureDays === 1) return 'in 1 day'
+    return `in ${futureDays} days`
+  }
+  const days = Math.floor(diffMs / dayMs)
+  if (days === 0) {
+    const hours = Math.floor(diffMs / hourMs)
+    if (hours <= 0) return 'today'
+    if (hours === 1) return '1 hour ago'
+    return `${hours} hours ago`
+  }
+  if (days === 1) return '1 day ago'
+  return `${days} days ago`
+}
+
 export function toDateInputValue(iso: string): string {
   return iso.slice(0, 10)
 }

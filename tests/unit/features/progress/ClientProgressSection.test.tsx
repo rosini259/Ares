@@ -38,9 +38,11 @@ describe('ClientProgressSection', () => {
     expect(screen.getByRole('button', { name: 'Add measurement' })).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Add photo' }))
     expect(await screen.findByRole('heading', { name: 'Add progress photo' })).toBeInTheDocument()
+    expect(screen.getByRole('switch', { name: 'Share note with client' })).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Cancel' }))
     await user.click(screen.getByRole('button', { name: 'Add measurement' }))
     expect(await screen.findByRole('heading', { name: 'Add measurement' })).toBeInTheDocument()
+    expect(screen.getByRole('switch', { name: 'Share note with client' })).toBeInTheDocument()
   })
 
   it('shows empty states for a client without data', async () => {
