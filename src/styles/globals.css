@@ -1,5 +1,7 @@
 @import 'tailwindcss';
 @import 'tw-animate-css';
+@import '@fontsource-variable/montserrat/index.css';
+@import '@fontsource-variable/cabin/index.css';
 
 @custom-variant dark (&:is(.dark *));
 
@@ -26,12 +28,16 @@
   --color-ring: hsl(var(--ring));
   --color-input: hsl(var(--input));
 
-  --font-sans: 'Cabin', ui-sans-serif, system-ui, sans-serif;
-  --font-heading: 'Montserrat', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Cabin Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-heading: 'Montserrat Variable', ui-sans-serif, system-ui, sans-serif;
 
   --radius-lg: 8px;
   --radius-md: 6px;
   --radius-sm: 4px;
+
+  --scale-press: 0.98;
+  --blur-hover: 2px;
+  --container-lightbox: 95vw;
 }
 
 :root {
@@ -230,6 +236,32 @@
   }
 
   .card-interactive {
-    @apply bg-card hover:bg-muted/75 focus-ring rounded-md border p-4 transition-all duration-150 hover:shadow-sm active:scale-[0.98];
+    @apply bg-card hover:bg-muted/75 focus-ring active:scale-press rounded-md border p-4 transition-all duration-150 hover:shadow-sm;
+  }
+
+  .dialog-scroll-body {
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+
+  .photo-tile {
+    @apply h-full w-full object-cover transition-all duration-200;
+  }
+
+  .group:hover .photo-tile {
+    filter: blur(2px) brightness(0.9);
+  }
+
+  .photo-overlay {
+    @apply absolute inset-0 flex items-center justify-center gap-2 opacity-0 transition-opacity duration-200 group-focus-within:opacity-100 group-hover:opacity-100;
+    background-color: hsl(0 0% 0% / 0.3);
+    backdrop-filter: blur(1px);
+  }
+
+  .lightbox-image {
+    max-height: 85vh;
+    width: 100%;
+    border-radius: var(--radius-md);
+    object-fit: contain;
   }
 }
