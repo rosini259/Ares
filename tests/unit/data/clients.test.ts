@@ -6,6 +6,7 @@ import {
   getAllTags,
   getClientById,
   getClients,
+  getCustomTags,
   getPresetTags,
   reactivateClient,
   updateClientNotes,
@@ -195,5 +196,72 @@ describe('getPresetTags and getAllTags', () => {
     expect(tags).toContain('Weight Loss')
     expect(tags).toContain('Athlete')
     expect(tags.indexOf('Weight Loss')).toBe(tags.lastIndexOf('Weight Loss'))
+  })
+})
+
+describe('custom tags', () => {
+  beforeEach(() => {
+    resetDatabase()
+  })
+
+  it('starts with no custom tags', () => {
+    expect(getCustomTags(ids['coach-1'])).toEqual([])
+  })
+
+  it('registers an unknown tag when client tags are saved', () => {
+    updateClientTags(ids['client-1'], ['Recovery'])
+    expect(getCustomTags(ids['coach-1'])).toEqual(['Recovery'])
+  })
+
+  it('registers an unknown tag when a client is created', () => {
+    createClient({
+      name: 'Nadine Adel',
+      phone: '+201000000009',
+      email: 'nadine@example.test',
+      tags: ['Beginner'],
+    })
+    expect(getCustomTags(ids['coach-1'])).toEqual(['Beginner'])
+  })
+
+  it('never registers a preset tag', () => {
+    updateClientTags(ids['client-1'], ['VIP', 'Weight Loss'])
+    expect(getCustomTags(ids['coach-1'])).toEqual([])
+  })
+
+  it('skips a custom tag it already knows, ignoring case', () => {
+    updateClientTags(ids['client-1'], ['Recovery'])
+    updateClientTags(ids['client-1'], ['recovery', 'Mobility'])
+    expect(getCustomTags(ids['coach-1'])).toEqual(['Recovery', 'Mobility'])
+  })
+
+  it('trims tags, drops blanks and dedupes the saved list', () => {
+    const result = updateClientTags(ids['client-1'], [
+      '  Mobility  ',
+      '',
+      '   ',
+      'mobility',
+      'Recovery',
+    ])
+    expect(result.success).toBe(true)
+    if (result.success) {
+      expect(result.data.tags).toEqual(['Mobility', 'Recovery'])
+    }
+    expect(getClientById(ids['client-1'])?.tags).toEqual(['Mobility', 'Recovery'])
+    expect(getCustomTags(ids['coach-1'])).toEqual(['Mobility', 'Recovery'])
+  })
+
+  it('lists presets, then custom tags, then tags only in use', () => {
+    updateClientTags(ids['client-1'], ['Recovery'])
+    const tags = getAllTags(ids['coach-1'])
+    expect(tags.slice(0, 5)).toEqual(getPresetTags())
+    expect(tags.indexOf('Recovery')).toBe(5)
+    expect(tags.indexOf('Athlete')).toBeGreaterThan(tags.indexOf('Recovery'))
+  })
+
+  it('dedupes case-insensitively across every source', () => {
+    updateClientTags(ids['client-1'], ['weight loss'])
+    const tags = getAllTags(ids['coach-1'])
+    const weightLoss = tags.filter((tag) => tag.toLowerCase() === 'weight loss')
+    expect(weightLoss).toEqual(['Weight Loss'])
   })
 })

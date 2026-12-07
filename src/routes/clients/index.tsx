@@ -17,7 +17,6 @@ import { useCoach } from '@/features/settings/hooks/useCoach'
 import type { Client } from '@/data/types'
 import type { ClientSort, ClientStatus } from '@/lib/queryKeys'
 import { FilterChipGroup } from '@/components/shared/FilterChipGroup'
-import { useTagStore } from '@/stores/tagStore'
 
 const PAGE_SIZE = 10
 
@@ -40,8 +39,7 @@ function ClientsPage() {
 
   const { data: coach } = useCoach()
   const { data: allTags } = useAllTags(coach?.id ?? '')
-  const customTags = useTagStore((s) => s.customTags)
-  const availableTags = Array.from(new Set([...(allTags ?? []), ...customTags]))
+  const availableTags = allTags ?? []
 
   const { data, isPending, isError, refetch } = useClients({
     query: debouncedQuery,
