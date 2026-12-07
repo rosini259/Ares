@@ -24,7 +24,9 @@ function promote(
   const nextVisible = [...visible]
   const nextPending = [...pending]
   while (nextVisible.length < MAX_VISIBLE_TOASTS && nextPending.length > 0) {
-    nextVisible.push(nextPending.shift() as ToastItem)
+    const next = nextPending.shift()
+    if (!next) break
+    nextVisible.push(next)
   }
   return { visible: nextVisible, pending: nextPending }
 }

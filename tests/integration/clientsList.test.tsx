@@ -6,7 +6,6 @@ import userEvent from '@testing-library/user-event'
 import { routeTree } from '@/routeTree.gen'
 import { getDatabase, ids, resetDatabase } from '@/data/fixtures'
 import { useActionToastStore } from '@/stores/actionToastStore'
-import { useTagStore } from '@/stores/tagStore'
 import { useUiStore } from '@/stores/uiStore'
 
 function renderAt(path: string) {
@@ -29,7 +28,6 @@ describe('Clients page', () => {
     resetDatabase()
     useUiStore.setState({ sidebarOpen: false, theme: 'light' })
     useActionToastStore.getState().clear()
-    useTagStore.setState({ customTags: [] })
     document.documentElement.classList.remove('dark')
   })
 

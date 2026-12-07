@@ -1,9 +1,10 @@
 import { z } from 'zod'
 
-const optionalPositiveInt = z.preprocess(
-  (value) => (value === '' || value == null ? undefined : value),
-  z.coerce.number().int().min(1, 'Must be at least 1').optional(),
-)
+const optionalPositiveInt = z
+  .union([z.string(), z.number(), z.null()])
+  .transform((value) => (value === '' || value === null ? undefined : Number(value)))
+  .pipe(z.number().int().min(1, 'Must be at least 1').optional())
+  .optional()
 
 const exerciseNameSchema = z.string().trim().min(1, 'Exercise name is required')
 

@@ -39,7 +39,6 @@ export function EditClientTagsDialog({
   const currentClient: Client = client
   const initial = currentClient.tags
 
-  // more robust unordered compare for hasChanges when order may differ but content same
   const sortedCurrent = [...tags].sort().join(',')
   const sortedInitial = [...initial].sort().join(',')
   const dirty = sortedCurrent !== sortedInitial

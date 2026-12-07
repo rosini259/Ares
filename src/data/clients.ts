@@ -7,17 +7,57 @@ export function getPresetTags(): string[] {
   return [...PRESET_TAGS]
 }
 
+export function getCustomTags(coachId: string): string[] {
+  return getDatabase()
+    .customTags.filter((entry) => entry.coachId === coachId)
+    .map((entry) => entry.tag)
+}
+
+function normalizeTags(tags: string[]): string[] {
+  const seen = new Set<string>()
+  const normalized: string[] = []
+  for (const tag of tags) {
+    const trimmed = tag.trim()
+    if (trimmed === '') continue
+    const key = trimmed.toLowerCase()
+    if (seen.has(key)) continue
+    seen.add(key)
+    normalized.push(trimmed)
+  }
+  return normalized
+}
+
+function registerCustomTags(coachId: string, tags: string[]): string[] {
+  const { customTags } = getDatabase()
+  const known = new Set([...PRESET_TAGS, ...getCustomTags(coachId)].map((tag) => tag.toLowerCase()))
+  const registered: string[] = []
+  for (const tag of normalizeTags(tags)) {
+    const key = tag.toLowerCase()
+    if (known.has(key)) continue
+    known.add(key)
+    customTags.push({ coachId, tag })
+    registered.push(tag)
+  }
+  return registered
+}
+
 export function getAllTags(coachId: string): string[] {
   const { clients } = getDatabase()
-  const customTags = new Set<string>()
+  const merged = [...PRESET_TAGS, ...getCustomTags(coachId)]
   for (const client of clients) {
     if (client.coachId === coachId) {
-      for (const tag of client.tags) {
-        customTags.add(tag)
-      }
+      merged.push(...client.tags)
     }
   }
-  return [...new Set([...PRESET_TAGS, ...customTags])]
+  const seen = new Set<string>()
+  const result: string[] = []
+  for (const tag of merged) {
+    const key = tag.toLowerCase()
+    if (seen.has(key)) continue
+    seen.add(key)
+    result.push(tag)
+  }
+  return result
 }
 
 function clientMatchesQuery(client: Client, coachId: string, query: string): boolean {
@@ -67,8 +107,11 @@ export function createClient(
 ): Client {
   const database = getDatabase()
   const coachId = database.coaches[0].id
+  const tags = normalizeTags(data.tags)
+  registerCustomTags(coachId, tags)
   const client: Client = {
     ...data,
+    tags,
     id: createId(),
     coachId,
     isActive: true,
@@ -100,7 +143,9 @@ export function updateClientTags(
   if (!client) {
     return { success: false, reason: 'client_not_found' }
   }
-  client.tags = [...tags]
+  const normalized = normalizeTags(tags)
+  registerCustomTags(client.coachId, normalized)
+  client.tags = normalized
   return { success: true, data: client }
 }
 

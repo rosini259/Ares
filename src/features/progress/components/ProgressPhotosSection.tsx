@@ -55,9 +55,9 @@ export function ProgressPhotosSection({
                       <img
                         src={photo.imageUrl}
                         alt={`Progress photo from ${formatDate(photo.date)}`}
-                        className="h-full w-full object-cover transition-all duration-200 group-hover:blur-[2px] group-hover:brightness-90"
+                        className="photo-tile"
                       />
-                      <div className="absolute inset-0 flex items-center justify-center gap-2 bg-black/30 opacity-0 backdrop-blur-[1px] transition-opacity duration-200 group-focus-within:opacity-100 group-hover:opacity-100">
+                      <div className="photo-overlay">
                         <Button
                           type="button"
                           size="sm"
@@ -84,7 +84,7 @@ export function ProgressPhotosSection({
                       <div className="flex items-center justify-between gap-2">
                         <span>{formatDate(photo.date)}</span>
                         {photo.notes && (
-                          <span className="flex items-center gap-1 text-[11px]">
+                          <span className="flex items-center gap-1 text-xs">
                             {photo.noteVisibleToClient ? (
                               <Eye className="h-3 w-3" aria-hidden="true" strokeWidth={1.5} />
                             ) : (
@@ -97,7 +97,7 @@ export function ProgressPhotosSection({
                         <span className="text-foreground line-clamp-2 text-xs">
                           {photo.notes}
                           {photo.noteVisibleToClient ? (
-                            <span className="text-muted-foreground ml-1 text-[11px]">
+                            <span className="text-muted-foreground ml-1 text-xs">
                               (visible to client)
                             </span>
                           ) : null}
@@ -121,7 +121,7 @@ export function ProgressPhotosSection({
       </section>
 
       <Dialog open={previewPhoto !== null} onOpenChange={(open) => !open && setPreviewPhoto(null)}>
-        <DialogContent className="max-w-[95vw] sm:max-w-4xl">
+        <DialogContent className="max-w-lightbox sm:max-w-4xl">
           <DialogHeader>
             <DialogTitle>
               {previewPhoto ? `Progress photo — ${formatDate(previewPhoto.date)}` : 'Preview'}
@@ -132,7 +132,7 @@ export function ProgressPhotosSection({
               <img
                 src={previewPhoto.imageUrl}
                 alt={`Progress photo from ${formatDate(previewPhoto.date)}`}
-                className="max-h-[85vh] w-full rounded-md object-contain"
+                className="lightbox-image"
               />
               {previewPhoto.notes && <p className="text-sm">{previewPhoto.notes}</p>}
               <div className="flex justify-end gap-2">

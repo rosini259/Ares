@@ -1,10 +1,18 @@
+import type { ReactElement } from 'react'
 import { useRef, useState } from 'react'
 import { ImageIcon, Upload } from 'lucide-react'
 
 function readFileAsDataUrl(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader()
-    reader.onload = () => resolve(reader.result as string)
+    reader.onload = () => {
+      const result = reader.result
+      if (typeof result === 'string') {
+        resolve(result)
+        return
+      }
+      reject(new Error('Failed to read file'))
+    }
     reader.onerror = () => reject(new Error('Failed to read file'))
     reader.readAsDataURL(file)
   })
@@ -16,7 +24,7 @@ interface PhotoDropzoneProps {
   onError: (message: string | null) => void
 }
 
-export function PhotoDropzone({ previewUrl, onFile, onError }: PhotoDropzoneProps) {
+export function PhotoDropzone({ previewUrl, onFile, onError }: PhotoDropzoneProps): ReactElement {
   const inputRef = useRef<HTMLInputElement>(null)
   const [dragActive, setDragActive] = useState(false)
 

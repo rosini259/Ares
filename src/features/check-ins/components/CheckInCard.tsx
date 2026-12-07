@@ -103,7 +103,7 @@ export function CheckInCard({
     <button
       type="button"
       onClick={onOpenReview}
-      className="bg-card hover:bg-muted/50 focus-ring flex w-full flex-col gap-3 rounded-md border p-4 text-left transition-all duration-150 hover:shadow-sm active:scale-[0.98]"
+      className="bg-card hover:bg-muted/50 focus-ring active:scale-press flex w-full flex-col gap-3 rounded-md border p-4 text-left transition-all duration-150 hover:shadow-sm"
     >
       {content}
     </button>

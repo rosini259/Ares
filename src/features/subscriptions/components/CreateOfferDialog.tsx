@@ -72,7 +72,7 @@ export function CreateOfferDialog(): ReactElement {
           New offer
         </Button>
       </DialogTrigger>
-      <DialogContent className="max-h-[85vh] overflow-y-auto">
+      <DialogContent className="dialog-scroll-body">
         <DialogHeader>
           <DialogTitle>New subscription offer</DialogTitle>
           <DialogDescription>

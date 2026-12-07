@@ -105,7 +105,7 @@ export function NewPlanDialog(): ReactElement {
           New plan
         </Button>
       </DialogTrigger>
-      <DialogContent className="max-h-[85vh] overflow-y-auto">
+      <DialogContent className="dialog-scroll-body">
         <DialogHeader>
           <DialogTitle>New plan</DialogTitle>
           <DialogDescription>

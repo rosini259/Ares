@@ -179,8 +179,8 @@ export function MeasurementsSection({
                   name={MEASUREMENT_LABELS[key]}
                   stroke={MEASUREMENT_COLORS[key]}
                   strokeWidth={2}
-                  dot={renderDot(MEASUREMENT_COLORS[key]) as unknown as boolean}
-                  activeDot={renderActiveDot(MEASUREMENT_COLORS[key]) as unknown as boolean}
+                  dot={renderDot(MEASUREMENT_COLORS[key])}
+                  activeDot={renderActiveDot(MEASUREMENT_COLORS[key])}
                 />
               ))}
             </LineChart>

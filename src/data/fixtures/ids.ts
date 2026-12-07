@@ -1,9 +1,6 @@
-/**
- * Deterministic UUIDs for every fixture entity, keyed by the readable slug the
- * seed data uses so tests can reference entities without hardcoding UUIDs.
- * Generated once with UUID v5 (namespace DNS); do not regenerate casually —
- * changing a value here silently changes every referencing test.
- */
+// Deterministic UUIDs (v5, DNS namespace) keyed by the seed's readable slug, so tests
+// reference entities without hardcoding UUIDs. Do not regenerate: every referencing test
+// would silently change.
 export const ids = {
   'coach-1': 'b11d0d63-cfae-5bdd-828e-a98bdf939391',
 

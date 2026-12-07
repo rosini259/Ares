@@ -22,7 +22,8 @@ const UNIT_OPTIONS: { value: TimeUnit; label: string }[] = [
 export function TimeUnitInput({ name, id, label, error }: TimeUnitInputProps): ReactElement {
   const { watch, setValue } = useFormContext()
   const [unit, setUnit] = useState<TimeUnit>('seconds')
-  const seconds = watch(name) as number | undefined
+  const watchedSeconds = watch(name)
+  const seconds = typeof watchedSeconds === 'number' ? watchedSeconds : undefined
   const unitFactor = unit === 'minutes' ? 60 : 1
   const displayValue = seconds == null ? '' : seconds / unitFactor
 

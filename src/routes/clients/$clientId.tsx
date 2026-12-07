@@ -28,6 +28,10 @@ const SECTION_OPTIONS = [
 
 type SectionValue = (typeof SECTION_OPTIONS)[number]['value']
 
+function isSectionValue(value: string): value is SectionValue {
+  return SECTION_OPTIONS.some((option) => option.value === value)
+}
+
 function ClientNotFound() {
   return (
     <PageContainer
@@ -83,7 +87,9 @@ function ClientPage() {
       </div>
       <Tabs
         value={section}
-        onValueChange={(next) => setSection(next as SectionValue)}
+        onValueChange={(next) => {
+          if (isSectionValue(next)) setSection(next)
+        }}
         className="mt-6"
       >
         <SegmentedControl

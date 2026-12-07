@@ -5,7 +5,6 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
 import { cn } from '@/lib/utils'
-import { useTagStore } from '@/stores/tagStore'
 import { useAllTags } from '../hooks/useAllTags'
 
 export interface TagPickerProps {
@@ -16,8 +15,6 @@ export interface TagPickerProps {
 
 export function TagPicker({ coachId, value, onChange }: TagPickerProps): ReactElement {
   const { data: tags, isPending } = useAllTags(coachId)
-  const customTags = useTagStore((s) => s.customTags)
-  const addKnownCustomTag = useTagStore((s) => s.addCustomTag)
   const [customTag, setCustomTag] = useState('')
 
   function toggleTag(tag: string) {
@@ -30,9 +27,9 @@ export function TagPicker({ coachId, value, onChange }: TagPickerProps): ReactEl
 
   function addCustomTag() {
     const tag = customTag.trim()
-    if (tag && !value.includes(tag)) {
+    const alreadySelected = value.some((existing) => existing.toLowerCase() === tag.toLowerCase())
+    if (tag !== '' && !alreadySelected) {
       onChange([...value, tag])
-      addKnownCustomTag(tag)
     }
     setCustomTag('')
   }
@@ -47,7 +44,7 @@ export function TagPicker({ coachId, value, onChange }: TagPickerProps): ReactEl
     )
   }
 
-  const availableTags = Array.from(new Set([...(tags ?? []), ...customTags, ...value]))
+  const availableTags = Array.from(new Set([...(tags ?? []), ...value]))
 
   return (
     <div className="grid gap-2">

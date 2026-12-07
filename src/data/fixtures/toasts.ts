@@ -1,0 +1,71 @@
+import type { Toast } from '../types'
+import { coach } from './coach'
+import { daysAgo } from './dates'
+import { ids } from './ids'
+
+export const toasts: Toast[] = [
+  {
+    id: ids['toast-1'],
+    coachId: coach.id,
+    type: 'package_expired',
+    clientId: ids['client-4'],
+    message: "Karim Nour's package expired",
+    triggerDate: daysAgo(2),
+    dismissed: false,
+    createdAt: daysAgo(2),
+  },
+  {
+    id: ids['toast-2'],
+    coachId: coach.id,
+    type: 'plan_overdue',
+    clientId: ids['client-4'],
+    planType: 'workout',
+    message: "Karim Nour's workout plan checkpoint is overdue",
+    triggerDate: daysAgo(2),
+    dismissed: false,
+    createdAt: daysAgo(2),
+  },
+  {
+    id: ids['toast-3'],
+    coachId: coach.id,
+    type: 'plan_overdue',
+    clientId: ids['client-4'],
+    planType: 'nutrition',
+    message: "Karim Nour's nutrition plan checkpoint is overdue",
+    triggerDate: daysAgo(2),
+    dismissed: false,
+    createdAt: daysAgo(2),
+  },
+  {
+    id: ids['toast-4'],
+    coachId: coach.id,
+    type: 'plan_overdue',
+    clientId: ids['client-2'],
+    planType: 'nutrition',
+    message: "Omar Haddad's nutrition plan checkpoint is overdue",
+    triggerDate: daysAgo(5),
+    dismissed: false,
+    createdAt: daysAgo(5),
+  },
+  {
+    id: ids['toast-5'],
+    coachId: coach.id,
+    type: 'plan_overdue',
+    clientId: ids['client-5'],
+    planType: 'workout',
+    message: "Sarah Younes's workout plan checkpoint is overdue",
+    triggerDate: daysAgo(15),
+    dismissed: true,
+    createdAt: daysAgo(15),
+  },
+  {
+    id: ids['toast-6'],
+    coachId: coach.id,
+    type: 'package_expired',
+    clientId: ids['client-5'],
+    message: "Sarah Younes's package expired",
+    triggerDate: daysAgo(10),
+    dismissed: false,
+    createdAt: daysAgo(10),
+  },
+]

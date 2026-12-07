@@ -85,7 +85,7 @@ export function EditOfferDialog({ offer, onClose }: EditOfferDialogProps): React
 
   return (
     <Dialog open={offer !== null} onOpenChange={handleClose}>
-      <DialogContent className="max-h-[85vh] overflow-y-auto">
+      <DialogContent className="dialog-scroll-body">
         <DialogHeader>
           <DialogTitle>Edit {offer?.title}</DialogTitle>
           <DialogDescription>

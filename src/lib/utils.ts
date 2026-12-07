@@ -49,13 +49,17 @@ export function normalizeOptionalString(value: string | null | undefined): strin
   return value == null || value === '' ? null : value
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === 'object' && !Array.isArray(value)
+}
+
 function normalizeComparable(value: unknown): unknown {
   if (Array.isArray(value)) {
     return value.map(normalizeComparable)
   }
-  if (value !== null && typeof value === 'object') {
+  if (isRecord(value)) {
     const next: Record<string, unknown> = {}
-    for (const [key, item] of Object.entries(value as Record<string, unknown>)) {
+    for (const [key, item] of Object.entries(value)) {
       if (item === undefined || item === '') {
         continue
       }

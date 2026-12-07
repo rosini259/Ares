@@ -18,10 +18,10 @@ export const progressPhotoFormSchema = z.object({
 export type ProgressPhotoFormValues = z.infer<typeof progressPhotoFormSchema>
 export type ProgressPhotoFormInput = z.input<typeof progressPhotoFormSchema>
 
-const requiredPositiveNumber = z.preprocess(
-  (value) => (value === '' || value == null ? undefined : value),
-  z.coerce.number({ error: 'Required' }).min(0, 'Must be 0 or more'),
-)
+const requiredPositiveNumber = z
+  .union([z.string(), z.number()])
+  .transform((value) => (value === '' ? Number.NaN : Number(value)))
+  .pipe(z.number({ error: 'Required' }).min(0, 'Must be 0 or more'))
 
 export const bodyMeasurementFormSchema = z.object({
   date: z
