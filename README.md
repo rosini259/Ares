@@ -4,8 +4,8 @@ A coach-only workspace for independent fitness and gym coaches. Client records, 
 
 **Release 1 (MVP) · Milestone 7 of 9 complete · coach dashboard only**
 
-> **Document status** - verified against `21806ec` on 2026-12-04.
-> Gates: lint 0 · format clean · types 0 · unit 280/283 · build ok · E2E 1/4.
+> **Document status** — verified against `2142f4f` on 2026-12-07.
+> Gates: lint 0 · format clean · types 0 · unit 295/295 · build ok · E2E 8/8.
 > Update this block whenever the repository state changes.
 
 ---
@@ -51,7 +51,7 @@ All features below are implemented and working against local fixture data.
 
 ## Engineering highlights
 
-- **One data seam, one known exception.** Every read and every domain write goes through `src/data/*.ts`; nothing outside that folder touches the in-memory store. Custom tags are the exception — they still live in a Zustand store (`src/stores/tagStore.ts`) and move into the data layer in T2. The seam is designed so replacing fixtures with a real backend is a contained change rather than a rewrite.
+- **One data seam.** Every read and every domain write goes through `src/data/*.ts`; nothing outside that folder touches the in-memory store. Coach custom tags are part of that seam too (`getCustomTags` / `getAllTags`), not a separate client store. The seam is designed so replacing fixtures with a real backend is a contained change rather than a rewrite.
 - **Typed business outcomes.** Expected failures return `Result`/`ActionResult` values instead of throwing. The UI maps a `reason` to a toast, so no business case is handled by an exception.
 - **Centralised query keys.** Every cache key comes from one factory module in `src/lib/queryKeys.ts`; there are no ad-hoc inline keys, so a mistyped key reference fails to compile instead of producing a silently stale cache.
 - **A real diff engine.** Check-in review is computed from plan and log data by a standalone, framework-free module with two comparison modes and three plan types.
@@ -73,11 +73,12 @@ All features below are implemented and working against local fixture data.
 | Charts        | Recharts                                                        |
 | Drag and drop | dnd-kit (keyboard accessible)                                   |
 | Icons         | lucide-react                                                    |
+| Fonts         | Self-hosted Montserrat and Cabin (`@fontsource-variable/*`)     |
 | Data (v1)     | In-memory fixture store behind typed data functions             |
 | Tests         | Vitest + React Testing Library, Playwright                      |
 | Quality       | oxlint, Prettier (+ Tailwind class sorting), Husky pre-push     |
 
-Runtime dependencies are deliberately few: one router, one server-state cache, one UI-state library (Zustand), one chart library and one drag-and-drop library. The bundle is not yet code-split, and installed-but-unused packages are tracked in `ENGINEERING_NOTES.md`.
+Runtime dependencies are deliberately few: one router, one server-state cache, one UI-state library (Zustand), one chart library and one drag-and-drop library. Fonts are served from the app's own origin — no Google Fonts request. The bundle is not yet code-split.
 
 ---
 
@@ -111,7 +112,7 @@ flowchart TB
 
 **Why the seam matters.** The v1 data functions are synchronous and fixture-backed, but they are written as if they were a backend: typed inputs, typed results, no UI knowledge. When the real backend arrives, the components, hooks and business rules stay where they are.
 
-**The layering rules are enforced by convention, not by the compiler.** `getDatabase()` and `seedDatabase()` are imported only inside `src/data/`; no component imports a data function directly; every read goes through a query hook, except custom tags, which are still read from `tagStore` (T2). Mutations declare the cache keys they invalidate; one known gap - plan edits do not invalidate compliance - is recorded in `ENGINEERING_NOTES.md`.
+**The layering rules are enforced by convention, not by the compiler.** `getDatabase()` and `seedDatabase()` are imported only inside `src/data/`; no component imports a data function directly; every read goes through a query hook. Mutations declare the cache keys they invalidate, including the compliance key for plan edits, deletes and assignments.
 
 ---
 
@@ -195,6 +196,7 @@ Notes:
 - A check-in embeds at most one workout, nutrition, or cardio log, with per-item status (`as_planned` or `changed`) and optional coach notes.
 - Check-ins are kept when their plan is deleted, so a check-in can reference a plan that no longer exists.
 - Every id is a UUID. Fixture rows use deterministic UUIDs so tests are stable.
+- Coach custom tags are stored on the fixture database (`customTags: { coachId, tag }[]`) and merged by `getAllTags(coachId)` in the order presets → coach custom tags → tags already in use by that coach's clients, deduped case-insensitively.
 
 ---
 
@@ -269,12 +271,12 @@ What is **not** covered yet: there is no top-level Error Boundary and no route e
 
 | Level                | Tool                           | Current state                            |
 | -------------------- | ------------------------------ | ---------------------------------------- |
-| Unit and integration | Vitest + React Testing Library | **280 of 283 tests passing** in 34 files |
-| End-to-end           | Playwright (Chromium)          | **1 of 4 tests passing**                 |
+| Unit and integration | Vitest + React Testing Library | **287 of 287 tests passing** in 35 files |
+| End-to-end           | Playwright (Chromium)          | **8 of 8 tests passing**                 |
 
 The unit suite covers the data layer, the diff engine, stats, filters, sorting, validation schemas, and the stores. Integration tests render the real router with `createMemoryHistory`, a fresh `QueryClient`, and a reseeded database, so they exercise the same wiring as the app.
 
-The failing unit tests hardcode a checkpoint date of `2026-12-01` and began failing when that date became the past — a test-maintenance bug, not an application bug. The suite is calendar-sensitive: two consecutive runs on 2026-12-04 reported 3 failures across 2 files and 4 failures across 3 files. The three failing E2E tests are a direct result of Milestone 7: a Home link made one locator ambiguous, and the new toast stack covers the page header action on the test viewport. Both are real issues, not flaky tests, and all fixes are tracked in T1.
+Both suites are green. Checkpoint dates in the plan tests are computed relative to today, so the suite no longer breaks when a hardcoded date expires. E2E navigation is scoped to the sidebar landmark, and the toast stack is height-capped so it cannot cover page actions. The E2E specs cover the app shell, clients, plan building, subscriptions, and notifications.
 
 There is no coverage tool configured, so no coverage percentage is claimed here. Automated accessibility tests are planned for Milestone 9.
 
@@ -355,15 +357,15 @@ A worked example is `src/data/plans.ts` → `src/features/plans/hooks/useUpdateP
 
 ### Where code belongs
 
-| Concern                      | Location                                       | Rule                                                                    |
-| ---------------------------- | ---------------------------------------------- | ----------------------------------------------------------------------- |
-| Business rules and mutations | `src/data/*.ts`                                | Only this layer may read or write `getDatabase()`.                      |
-| Validation                   | `src/lib/validation/*.ts`                      | Zod at the boundary, before any data call.                              |
-| Pure feature logic           | `src/features/<feature>/*.ts`                  | e.g. `clientFilters`, `checkInStats`, `checkInDiff/`.                   |
-| Query and mutation hooks     | `src/features/<feature>/hooks/`                | Wiring only; no business rules.                                         |
-| Presentational components    | `src/features/<feature>/components/`           | Typed props and callbacks; no data-function imports.                    |
-| UI-only state                | `src/stores/*.ts` (Zustand)                    | Never domain data (`tagStore` is the current exception, removed in T2). |
-| Shared primitives            | `src/components/shared/`, `src/components/ui/` | Reuse before adding a new one.                                          |
+| Concern                      | Location                                       | Rule                                                        |
+| ---------------------------- | ---------------------------------------------- | ----------------------------------------------------------- |
+| Business rules and mutations | `src/data/*.ts`                                | Only this layer may read or write `getDatabase()`.          |
+| Validation                   | `src/lib/validation/*.ts`                      | Zod at the boundary, before any data call.                  |
+| Pure feature logic           | `src/features/<feature>/*.ts`                  | e.g. `clientFilters`, `checkInStats`, `checkInDiff/`.       |
+| Query and mutation hooks     | `src/features/<feature>/hooks/`                | Wiring only; no business rules.                             |
+| Presentational components    | `src/features/<feature>/components/`           | Typed props and callbacks; no data-function imports.        |
+| UI-only state                | `src/stores/*.ts` (Zustand)                    | Never domain data; domain reads go through the query hooks. |
+| Shared primitives            | `src/components/shared/`, `src/components/ui/` | Reuse before adding a new one.                              |
 
 ### Data-access conventions
 
@@ -377,7 +379,7 @@ A worked example is `src/data/plans.ts` → `src/features/plans/hooks/useUpdateP
 
 - Query keys come only from `src/lib/queryKeys.ts` (`clientKeys`, `planKeys`, `checkInKeys`, …). `planKeys.templates(coachId)` and `planKeys.forClient(clientId)` are separate namespaces.
 - Hooks wrap synchronous data functions in `Promise.resolve(...)`, so `queryFn` / `mutationFn` always return a Promise.
-- Zustand holds UI state only (theme, sidebar, filters). Domain data belongs to the data layer and the query cache. The one current violation is `tagStore` (custom tags), which T2 removes.
+- Zustand holds UI state only (theme, sidebar, filters). Domain data — including coach custom tags — belongs to the data layer and the query cache.
 - Select the smallest slice — `useUiStore((s) => s.theme)`, never the whole store.
 
 ### Tests
@@ -385,7 +387,7 @@ A worked example is `src/data/plans.ts` → `src/features/plans/hooks/useUpdateP
 - Unit tests live in `tests/unit/<area>/`; data tests call `resetDatabase()` in `beforeEach`.
 - Integration tests live in `tests/integration/` and render the real router with `createMemoryHistory` and a fresh `QueryClient`.
 - E2E tests live in `tests/e2e/`; scope locators to a landmark such as the sidebar to avoid strict-mode collisions.
-- Tests must not depend on the current date. Use relative dates or a fake clock; the current suite still violates this and is fixed in T1.
+- Tests must not depend on the current date. Use relative dates or a fake clock.
 
 ### Dependency direction
 
@@ -407,24 +409,22 @@ Semantic HTML first, ARIA only where semantics cannot express the pattern, full 
 - **Mocked data.** Everything resets on reload. There is no persistence and no backend.
 - **Coach-only.** There is no client app, no client login, and no self-submitted check-ins.
 - **No deployment or CI.** The project runs locally; gates run on a pre-push hook. CI is planned for Milestone 9.
-- **Red test suites.** Three unit tests and three of four E2E tests currently fail (T1).
 - **Placeholder settings.** The Settings route is a placeholder; the coach profile and preferences are not built.
-- **Partial font setup.** The design specifies self-hosted Montserrat and Cabin; the build falls back to system fonts until T2.
 - **Data functions without UI.** Manual check-in entry, global search, and the activity log are implemented in the data layer but not surfaced yet.
 - **Single bundle.** All routes load eagerly; the production build is one 1.20 MB chunk (353 KB gzip).
 
 ### Roadmap
 
-| Milestone   | Scope                                                                                                                                     |
-| ----------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| T1          | Restore both test suites (including the date-dependent tests), fix the toast overlay, complete compliance invalidation, add missing tests |
-| T2          | Custom tags in the data layer, self-hosted fonts, type casts, file splits, dead code and unused dependencies                              |
-| T4          | Enforce one active plan per client and plan type                                                                                          |
-| Compliance  | Measure both item adherence and cadence-based expectation                                                                                 |
-| T3          | Manual check-in entry (shared plan-driven form)                                                                                           |
-| Milestone 8 | Settings and coach profile                                                                                                                |
-| Milestone 9 | Global search UI, activity log UI, CI, performance work, accessibility audit                                                              |
-| Release 2   | Supabase backend, authentication, client companion app, external notifications                                                            |
+| Milestone   | Scope                                                                                                                                                                    |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| T1          | Restore both test suites (including the date-dependent tests), fix the toast overlay, complete compliance invalidation, add missing tests — **done**                     |
+| T2          | Custom tags in the data layer, self-hosted fonts, type casts, file splits, dead code and unused dependencies — **done**                                                  |
+| T4          | Enforce one active plan per client and plan type                                                                                                                         |
+| Compliance  | Measure both item adherence and cadence-based expectation                                                                                                                |
+| T3          | Manual check-in entry (shared plan-driven form)                                                                                                                          |
+| Milestone 8 | Settings and coach profile                                                                                                                                               |
+| Milestone 9 | Global search UI, activity log UI, CI, performance work (code-splitting, scoped resource hints, measured budgets via DevTools MCP + Playwright/CDP), accessibility audit |
+| Release 2   | Supabase backend, authentication, client companion app, external notifications                                                                                           |
 
 ---
 

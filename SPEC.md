@@ -638,51 +638,49 @@ searchAll(coachId: string, query: string): SearchResults
 
 ## 5. Project Structure
 
-> **Real structure.** This is the tree in the repo on 2026-11-28. It replaces the earlier "intended structure" list.
+> **Real structure.** This is the tree in the repo on 2026-12-05. It replaces the earlier "intended structure" list.
 
 ```
 F:\coding\Ares\
 ├── .opencode/
 │   └── skill/                       # singular; six skills: accessibility-security-review, component-generator, data-access-function, gitflow-release, tailwind-design-system, test-writer
 ├── src/
-│   ├── App.css                      # unused, to be deleted in cleanup
 │   ├── App.tsx
-│   ├── index.css                    # unused, to be deleted in cleanup
 │   ├── main.tsx
 │   ├── routeTree.gen.ts             # generated
 │   ├── components/
 │   │   ├── layout/                  # PageContainer, Sidebar, SidebarDrawer, TopBar
-│   │   ├── shared/                  # FilterChip, FormField, FormSubmitButton, SortableItem, TimeUnitInput
+│   │   ├── shared/                  # DialogFormActions, FilterChipGroup, FormField, SortableItem, TimeUnitInput
 │   │   └── ui/                      # shadcn/ui primitives plus ActionToastHost, carousel, date-picker, pagination, segmented, tabs
 │   ├── data/
 │   │   ├── activityLog.ts, checkIns.ts, clients.ts, coach.ts, plans.ts,
 │   │   │   progress.ts, search.ts, subscriptions.ts, toasts.ts, types.ts
-│   │   └── fixtures/                # ids.ts, index.ts, seed.ts
+│   │   └── fixtures/                # ids.ts, dates.ts, coach.ts, clients.ts, plans.ts, checkIns.ts, progress.ts, packages.ts, activityLogs.ts, offers.ts, toasts.ts, index.ts, seed.ts
 │   ├── features/
 │   │   ├── check-ins/
-│   │   │   ├── checkInCadence.ts, checkInStats.ts
-│   │   │   ├── checkInDiff/         # diff engine: builders, cardio, formatting, index, lastSession, nutrition, types, utils, workout
-│   │   │   ├── components/          # CheckInCard, CheckInChangesList, CheckInInbox, CheckInsSection, ClientCheckInModal
+│   │   │   ├── checkInCadence.ts, checkInStats.ts, checkInGroups.ts
+│   │   │   ├── checkInDiff/         # diff engine: builders, cardio, formatting, lastSession, nutrition, types, utils, workout
+│   │   │   ├── components/          # CheckInCard, CheckInChangesList, CheckInInbox, CheckInsSection, CheckInTypeGroupSection, ClientCheckInModal
 │   │   │   └── hooks/
 │   │   ├── clients/
 │   │   │   ├── clientFilters.ts, clientSort.ts
-│   │   │   ├── components/          # table, dialogs, forms, TagPicker, overview and notes sections
+│   │   │   ├── components/          # table, row, header, dialogs, forms, TagPicker, overview and notes sections
 │   │   │   └── hooks/
 │   │   ├── notifications/           # ToastHost, NotificationItem; active-toast and notification hooks
 │   │   ├── plan-builder/            # template dialogs, meta fields, type picker; hooks
-│   │   ├── plans/                   # plan cards, edit dialog, content forms; hooks
+│   │   ├── plans/                   # plan cards, edit dialog, content forms and field groups, form models; hooks
 │   │   ├── progress/                # photos, measurements, body weight, compliance; hooks
 │   │   ├── settings/                # components (empty), hooks/useCoach.ts
-│   │   └── subscriptions/           # offer dialogs and cards, package card; hooks
+│   │   └── subscriptions/           # offer dialogs and cards, client picker, package card; hooks
 │   ├── hooks/useHasChanges.ts
 │   ├── lib/
 │   │   ├── pages.ts, planPresets.ts, queryClient.ts, queryKeys.ts, utils.ts
 │   │   └── validation/              # client.ts, plan.ts, progress.ts
 │   ├── routes/                      # __root.tsx, index.tsx, check-ins/, clients/, notifications/, plan-builder/, settings/, subscriptions/
-│   ├── stores/                      # uiStore, toastStore, actionToastStore, tagStore (tagStore removed in cleanup)
+│   ├── stores/                      # uiStore, toastStore, actionToastStore
 │   └── styles/globals.css           # design tokens as CSS root variables
 └── tests/
-    ├── e2e/                         # appShell.spec.ts, clientsPage.spec.ts, planBuilder.spec.ts
+    ├── e2e/                         # appShell.spec.ts, clientsPage.spec.ts, planBuilder.spec.ts, subscriptions.spec.ts, notifications.spec.ts
     ├── integration/                 # app, checkIns, clientPage, clientPlans, clientsList, planBuilder
     └── unit/                        # components, data, features, lib, stores
 ```
@@ -736,14 +734,14 @@ F:\coding\Ares\
 
 Gitflow branch per milestone or task: `feature/<slug>`, merged to `develop` on completion. Cleanup and refactor tasks follow the same workflow.
 
-**Current order (2026-11-30):**
+**Current order (2026-12-05):**
 
-1. **T1 — Finish Milestone 7** — E2E fixes (toast stack cap, sidebar-scoped locators), compliance invalidation, missing tests.
-2. **T2 — Rule-compliance cleanup** — custom-tag migration (`tagStore` → data layer), self-hosted fonts, arbitrary values, casts, file splits, dead files.
+1. **T1 — Finish Milestone 7** — **done 2026-12-04.** E2E fixes (toast stack cap, sidebar-scoped locators), compliance invalidation, missing tests.
+2. **T2 — Rule-compliance cleanup** — **done 2026-12-05.** Custom-tag migration (`tagStore` → data layer), self-hosted fonts, arbitrary values, casts, file splits, dead files.
 3. **T3 — Manual check-in entry** — plan-driven shared form (Option A), own feature branch off `develop`.
 4. **T4 — One active plan per client and type** — rule and implementation, own branch.
 5. **Milestone 8 — Settings & Coach Profile.**
-6. **Milestone 9 — Global search on Home, activity log UI in the Overview tab, CI, performance, accessibility, remaining refactor.**
+6. **Milestone 9 — Global search on Home, activity log UI in the Overview tab, CI, performance (code-splitting, resource hints, measured budgets via `chrome-devtools-mcp` + Playwright/CDP), accessibility, a styling/animation/UX-practices pass, remaining refactor.**
 
 **Milestone 0 — Project Setup**
 Scaffold Vite+React+TS+pnpm project; Tailwind config with design tokens; install all core dependencies (§1 stack); set up `main`/`develop` branches; empty feature folders per §5; Vitest + Playwright skeleton configured (no real tests yet).
@@ -773,7 +771,7 @@ Mocked subscription tiers/packages, auto-archive/reactivate on expiry/renewal, t
 Coach profile (photo, bio), settings page (profile edit, toast preferences, mocked tier display).
 
 **Milestone 9 — Polish, Performance & Accessibility Pass**
-Global search box on Home, activity-log section in the Client Page Overview tab, CI (lint, types, unit and E2E on every push), performance optimization, full WCAG 2.1 AA audit, automated accessibility tests, and the remaining refactor (long inline classNames → `@apply`, shared primitives, DRY re-audit).
+Global search box on Home, activity-log section in the Client Page Overview tab, and CI (lint, types, unit and E2E on every push). **Performance:** route-level code-splitting first, then **resource hints** — `preload` scoped to the two Latin woff2 files only (with `crossorigin`), `modulepreload` for the route chunks on the critical path, and **no third-party `preconnect`** because the app makes no third-party requests — followed by **measured budgets** for initial JS/CSS/font bytes and LCP/CLS/INP on Home and Clients. Measurement uses **both** tools, by decision: `chrome-devtools-mcp` for interactive performance traces, network waterfall and Lighthouse inspection during the pass, and a **Playwright + CDP check** in `tests/perf/` that reproduces the same numbers and runs in CI. A hint that shows no measurable gain is removed rather than kept, and every number is recorded in `ENGINEERING_NOTES.md`. Then the full WCAG 2.1 AA audit, automated accessibility tests, a **styling, animation and UX-practices improvement pass** (Framer Motion `LazyMotion` entrances for route and list changes, hover/press/focus polish against §6 interaction states, glassmorphism kept to modals/toasts/sidebar, spacing and typography consistency, and a written checklist of the UX practices applied), and the remaining refactor (long inline classNames to `@apply`, shared primitives, DRY re-audit).
 
 Each milestone is broken into smaller tasks at implementation time, following the task template: **Objective → (lightweight) RADIO reference to relevant decisions above → Implementation Plan → Review checklist → Approval before code generation.**
 

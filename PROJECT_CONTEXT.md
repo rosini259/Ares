@@ -13,7 +13,7 @@
 | ----------------------------------------------------------- | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
 | Plan versioning, 3-version cap, `version_cap_reached` toast | In the first version of this file                         | **Deferred, not cancelled:** version history is a planned future feature, the version cap is deferred, nothing is built in v1.        |
 | Supabase Auth, login, protected routes                      | In v1                                                     | **Deferred to Release 2** (owner confirmed). v1 uses a mocked current coach.                                                          |
-| Custom client tags                                          | Zustand `tagStore`                                        | **Move to the data layer** in the rule-compliance cleanup task.                                                                       |
+| Custom client tags                                          | Zustand `tagStore`                                        | **Moved to the data layer in T2** (`customTags` on the fixture database, read through `clientKeys.tags`).                             |
 | `ClientPackage`                                             | no offer link                                             | `subscriptionOfferId?`, `subscriptionOfferTitle?` (keep, added to SPEC)                                                               |
 | `ProgressPhoto`, `BodyMeasurement`                          | no flag                                                   | `noteVisibleToClient?` (keep, dormant, added to SPEC)                                                                                 |
 | Global search UI                                            | unspecified                                               | Home page. Milestone 9.                                                                                                               |
@@ -178,7 +178,7 @@ interface BodyMeasurement {
 - Direct in-memory functions. No simulated HTTP, no MSW. Signatures are designed to be replaced by Supabase calls in v2 with the same names and shapes.
 - `getDatabase()` singleton in `src/data/fixtures/index.ts`, seeded once from `seed.ts`, returned by reference, `resetDatabase()` for test isolation. **Verified:** only `src/data/` touches it.
 - TanStack Query hooks in `features/*/hooks/` wrap every read and mutation. **Verified:** no component calls `data/*.ts` directly. Hook return types are inferred (the AGENTS.md exception).
-- Query keys: factories in `lib/queryKeys.ts` (`clientKeys`, `planKeys`, `checkInKeys`, `progressKeys`, `subscriptionKeys`, `toastKeys`, `activityLogKeys`, `searchKeys`, `coachKeys`). No inline key arrays found. Every mutation invalidates every affected key, including cross-entity ones. **One gap:** `progressKeys.compliance` is not invalidated by `useDeletePlan` or `useAssignPlanToClient`; T1 fixes it.
+- Query keys: factories in `lib/queryKeys.ts` (`clientKeys`, `planKeys`, `checkInKeys`, `progressKeys`, `subscriptionKeys`, `toastKeys`, `activityLogKeys`, `searchKeys`, `coachKeys`). No inline key arrays found. Every mutation invalidates every affected key, including cross-entity ones; `progressKeys.compliance` is invalidated by plan update, delete and assignment (fixed in T1).
 - Errors: expected outcomes return discriminated unions (`Result`). Throw only for programmer errors. Top-level Error Boundary for render errors.
 - Zustand is for **UI-only state** (sidebar, filters, toast queue, action toasts). Domain data (like custom tags) belongs in the data layer and TanStack Query.
 - Extra functions that exist and are now documented: `getPlansForCoach`, `updateBodyMeasurement`, `updateProgressPhoto`, `deleteProgressPhoto`, `deleteBodyMeasurement`, with matching hooks. `getClientPackage` returns `ClientPackage | null`.
@@ -222,28 +222,34 @@ Black-and-white minimal (shadcn/Vercel style) through CSS variables (`--backgrou
 | 4   | Plan Builder and plans                 | Done (in-place edit)                          |
 | 5   | Check-ins inbox and logs               | Done; manual entry is a separate planned task |
 | 6   | Progress and compliance                | Done                                          |
-| 7   | Subscriptions, toasts, notifications   | **In progress**                               |
+| 7   | Subscriptions, toasts, notifications   | **Done** (T1 closed 2026-12-04)               |
 | 8   | Settings and coach profile             | Not started                                   |
 | 9   | Polish, accessibility, performance, CI | Not started                                   |
 
-**Current order (2026-11-30):**
+**Current order (2026-12-04):**
 
-1. **T1 — Finish Milestone 7** — E2E fixes (toast cap, sidebar-scoped locators), compliance invalidation, missing tests, logical commits.
-2. **T2 — Rule-compliance cleanup** — own branch; tag migration, self-hosted fonts, arbitrary values, casts, file splits, dead files.
+1. **T1 - Finish Milestone 7** - **Done 2026-12-04.** E2E 8/8, compliance invalidation in the three plan mutations, relative checkpoint dates, subscriptions and notifications covered at the browser level.
+2. **T2 - Rule-compliance cleanup** - **Done 2026-12-05.** Custom tags moved into the data layer (`tagStore` deleted), self-hosted Montserrat/Cabin, arbitrary values replaced with tokens and component classes, all unsafe casts removed, the fixture seed and eight oversized files split, dead files and unused dependencies removed.
 3. **T3 — Manual check-in entry** — own branch off `develop` (section 3.7), Option A.
 4. **T4 — One active plan per client and type** — own branch.
 5. **Milestone 8** — Settings and coach profile.
 6. **Milestone 9** — activity log UI in the Overview tab, global search on Home, CI, performance, accessibility, remaining refactor.
 
-Milestone 9 also holds: CI (lint, types, unit, E2E on every push), performance optimization, automated a11y checks, consistent empty states (text only), WebAssembly or strict-TDD experiments if a task has a real case.
+**Milestone 8 is gated.** It does not start until T1–T4 are all finished. T1–T4 are worked in sequence, their sync docs stay in the working tree, and the whole batch is committed and pushed together.
+
+**T3 design choices (recorded, settled when T3 starts):** the three questions from the T3 plan are parked here rather than answered now, because they only matter when that task is written. Current recommendation for each: (1) a `changed` item is valid with at least one actual **or** a non-empty note; (2) block future dates and dates before the client's start date, and allow a second check-in for the same plan and date; (3) keep a plan with no items selectable and disable submit with a clear message. Confirm or change them at T3 kickoff.
+
+Milestone 9 also holds: CI (lint, types, unit, E2E on every push), performance work (route code-splitting, **resource hints** — `preload` scoped to the two Latin woff2 files with `crossorigin`, `modulepreload` for critical route chunks, no third-party `preconnect`; measured initial JS/CSS/font bytes and LCP/CLS/INP on Home and Clients, observed with **both** `chrome-devtools-mcp` for interactive traces and **Playwright + CDP** for repeatable CI numbers), automated a11y checks, consistent empty states (text only), **a styling/animation/UX-practices improvement pass** (Framer Motion `LazyMotion` entrances, hover/press/focus polish, glassmorphism only where specified, spacing and typography consistency, plus a documented checklist of the UX practices applied), WebAssembly or strict-TDD experiments if a task has a real case.
 
 ## 5. Quality gate (every task)
 
 Run `oxlint`, `prettier --check .`, `tsc -b --noEmit`, `vitest run` and `playwright test`, and **always report all five in a table with counts**, even when everything passes. If an E2E test fails: stop, report the test name and cause, say whether the current changes caused it, propose a fix, and do not commit or start new work until the owner decides. Never call a task done with a failing E2E test. E2E locators must be unambiguous — scope them to a landmark such as the sidebar nav.
 
-Baseline on 2026-11-28 (docs-sync task): oxlint 0 warnings; Prettier clean; `tsc -b --noEmit` 0 errors; Vitest **258 passed in 32 files**; Playwright **1 passed, 3 failed** (`appShell` navigation, `clientsPage`, `planBuilder`). The failures are pre-existing and not caused by docs changes. The E2E specs are `appShell`, `clientsPage`, `planBuilder`.
+Baseline on 2026-12-05 (after T2): oxlint 0 warnings; Prettier clean; `tsc -b --noEmit` 0 errors; Vitest **295 passed in 35 files**; Playwright **8 passed** (`appShell`, `clientsPage`, `planBuilder`, `subscriptions`, `notifications`). Build: one 1,201.49 kB chunk (353.22 kB gzip) plus a 60.07 kB stylesheet (10.18 kB gzip); fonts are emitted as self-hosted woff2 files and only the Latin subset is fetched. `pnpm-lock.yaml` is excluded from Prettier via a new `.prettierignore`.
 
 **Documentation sync (added 2026-12-02).** Every task also runs the impact check in `AGENTS.md` §6.1 and updates `README.md` / `ENGINEERING_NOTES.md` when the change is listed there, including the "Document status" block in both files. If nothing documented changed, the report says "no docs impact". A task is not complete while either document contains a claim that is no longer true. This exists because the first documentation audit went stale: Phase 5 findings were never written to the working file, and the status table kept saying "in progress" after the phase closed.
+
+**Sync-doc commit timing (added 2026-12-04).** `README.md`, `ENGINEERING_NOTES.md`, `REPO_STATE.md` and `readme-setup.md` are refreshed in place but stay **uncommitted in the working tree** across tasks; they are committed once, with the batch they belong to, right before that batch is pushed. No separate `docs:` commit after each task.
 
 Test gaps from the audit: Auth (deferred), Home page (partial), Client Page Overview and Notes (partial), Check-ins history (partial), no automated accessibility suite.
 
@@ -252,7 +258,6 @@ Test gaps from the audit: Auth (deferred), Home page (partial), Client Page Over
 - `SPEC.md`, `AGENTS.md` and `PROJECT_CONTEXT.md` (this file) live in the **repo root**. They are the three living documents; update them in the same change as the code.
 - `README.md` and `ENGINEERING_NOTES.md` live in the **repo root** too. They describe the current repository state and are kept in sync by `AGENTS.md` §6.1; both open with a "Document status" block.
 - `REPO_STATE.md`: overwritten by every task and audit report, following the handover template in section 8.
-- `REPO_STATE_FOLLOWUP.md`: the second audit, kept as evidence **until T2 is finished, then deleted**.
 - `OPENCODE_FOLLOWUP.md`: **obsolete**, do not use.
 - Six skills under `.opencode/skill/` (singular).
 - `docs/design-system/`: **dropped**. Design tokens live in `src/styles/globals.css`; `SPEC.md` §6 is the design reference.
@@ -263,7 +268,11 @@ Test gaps from the audit: Auth (deferred), Home page (partial), Client Page Over
 
 None open. The `updatePlan` / `isActive` rule was decided on 2026-11-30 (Option 2: editing never changes `isActive`; only assignment makes a plan live).
 
-Closed since the last sync: plan version history (deferred, not cancelled), manual check-in form (Option A, `reviewed: true`), fonts (self-hosted fontsource variable packages, Latin subset), activity-log events (listed in section 3.8), toast stack (`max-h-96 overflow-y-auto`, 5 visible), `isActive` sibling rule (Option 2).
+Closed since the last sync: plan version history (deferred, not cancelled), manual check-in form (Option A, `reviewed: true`), fonts (self-hosted fontsource variable packages, Latin subset — no Google Fonts CDN request), activity-log events (listed in section 3.8), toast stack (`max-h-96 overflow-y-auto`, 5 visible), `isActive` sibling rule (Option 2).
+
+T2 decisions (2026-12-05): custom tags live in the fixture database and are read through `clientKeys.tags(coachId)` (no separate store or key); `tw-animate-css` is kept because the shadcn dialog/alert-dialog/popover/select primitives depend on its animation classes; `framer-motion` stays declared for the Milestone 9 animation pass; the fixture seed is split into per-entity modules behind the unchanged `seedDatabase()` entry point; `src/routeTree.gen.ts` is excluded from lint instead of being edited; `.prettierignore` excludes the lockfile.
+
+One scope note from T1: `ENGINEERING_NOTES.md` had listed the missing Error Boundary under T1, but the approved T1 plan did not include it. It is now carried under Milestone 9. The owner can bring it forward.
 
 ## 8. Handover protocol
 
