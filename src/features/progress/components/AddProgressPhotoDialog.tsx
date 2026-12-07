@@ -1,20 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import type { ReactElement } from 'react'
 import { useEffect, useState } from 'react'
-import { Controller, useForm } from 'react-hook-form'
-import { Loader2, Trash2 } from 'lucide-react'
-import { Button } from '@/components/ui/button'
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@/components/ui/alert-dialog'
-import { DatePicker } from '@/components/ui/date-picker'
+import { useForm } from 'react-hook-form'
 import {
   Dialog,
   DialogContent,
@@ -22,9 +9,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
-import { Label } from '@/components/ui/label'
-import { Switch } from '@/components/ui/switch'
-import { Textarea } from '@/components/ui/textarea'
 import type { ProgressPhoto } from '@/data/types'
 import { progressPhotoFormSchema, type ProgressPhotoFormInput } from '@/lib/validation/progress'
 import { toDateInputValue } from '@/lib/utils'
@@ -32,7 +16,9 @@ import { useActionToastStore } from '@/stores/actionToastStore'
 import { useAddProgressPhoto } from '@/features/progress/hooks/useAddProgressPhoto'
 import { useDeleteProgressPhoto } from '@/features/progress/hooks/useDeleteProgressPhoto'
 import { useUpdateProgressPhoto } from '@/features/progress/hooks/useUpdateProgressPhoto'
-import { PhotoDropzone } from './PhotoDropzone'
+import { DialogFormActions } from '@/components/shared/DialogFormActions'
+import { ConfirmDeleteDialog } from './ConfirmDeleteDialog'
+import { ProgressPhotoFields } from './ProgressPhotoFields'
 
 interface AddProgressPhotoDialogProps {
   clientId: string
@@ -159,124 +145,39 @@ export function AddProgressPhotoDialog({
             </DialogDescription>
           </DialogHeader>
           <form onSubmit={handleSubmit(onSubmit)} className="grid gap-4" noValidate>
-            <div className="grid gap-1.5">
-              <Label>Photo</Label>
-              <PhotoDropzone
-                previewUrl={previewUrl}
-                onFile={(dataUrl) => setValue('imageUrl', dataUrl, { shouldValidate: true })}
-                onError={setFileError}
-              />
-              <input type="hidden" {...register('imageUrl')} />
-              {(errors.imageUrl || fileError) && (
-                <p id="progress-photo-url-error" role="alert" className="text-destructive text-xs">
-                  {fileError ?? errors.imageUrl?.message}
-                </p>
-              )}
-            </div>
-            <div className="grid gap-1.5">
-              <Label htmlFor="progress-photo-date">Date</Label>
-              <Controller
-                control={control}
-                name="date"
-                render={({ field }) => (
-                  <DatePicker
-                    id="progress-photo-date"
-                    value={field.value ?? ''}
-                    onChange={field.onChange}
-                    ariaInvalid={errors.date ? true : undefined}
-                    ariaDescribedBy={errors.date ? 'progress-photo-date-error' : undefined}
-                  />
-                )}
-              />
-              {errors.date && (
-                <p id="progress-photo-date-error" role="alert" className="text-destructive text-xs">
-                  {errors.date.message}
-                </p>
-              )}
-            </div>
-            <div className="grid gap-1.5">
-              <Label htmlFor="progress-photo-notes">Notes (optional)</Label>
-              <Textarea
-                id="progress-photo-notes"
-                placeholder="Front, side, etc."
-                {...register('notes')}
-              />
-              <Controller
-                control={control}
-                name="noteVisibleToClient"
-                render={({ field }) => (
-                  <div className="flex items-center gap-2">
-                    <Switch
-                      id="progress-photo-note-visible"
-                      checked={field.value ?? false}
-                      onCheckedChange={field.onChange}
-                    />
-                    <Label htmlFor="progress-photo-note-visible" className="text-sm font-normal">
-                      Share note with client
-                    </Label>
-                  </div>
-                )}
-              />
-            </div>
+            <ProgressPhotoFields
+              register={register}
+              control={control}
+              errors={errors}
+              previewUrl={previewUrl}
+              fileError={fileError}
+              onFile={(dataUrl) => setValue('imageUrl', dataUrl, { shouldValidate: true })}
+              onFileError={setFileError}
+            />
             {isError && (
               <p role="alert" className="text-destructive text-sm">
                 Something went wrong saving the photo. Please try again.
               </p>
             )}
-            <div className="flex justify-between gap-2">
-              <div>
-                {isEditing && (
-                  <Button
-                    type="button"
-                    variant="destructive"
-                    onClick={() => setConfirmDeleteOpen(true)}
-                    disabled={isPending}
-                  >
-                    <Trash2 className="h-4 w-4" aria-hidden="true" strokeWidth={1.5} />
-                    Delete
-                  </Button>
-                )}
-              </div>
-              <div className="flex gap-2">
-                <Button type="button" variant="outline" onClick={onClose}>
-                  Cancel
-                </Button>
-                <Button type="submit" disabled={isPending}>
-                  {isPending && (
-                    <Loader2
-                      className="h-4 w-4 animate-spin"
-                      aria-hidden="true"
-                      strokeWidth={1.5}
-                    />
-                  )}
-                  {isEditing ? 'Save changes' : 'Add photo'}
-                </Button>
-              </div>
-            </div>
+            <DialogFormActions
+              isPending={isPending}
+              submitLabel={isEditing ? 'Save changes' : 'Add photo'}
+              onCancel={onClose}
+              onDelete={isEditing ? () => setConfirmDeleteOpen(true) : undefined}
+            />
           </form>
         </DialogContent>
       </Dialog>
 
-      <AlertDialog open={confirmDeleteOpen} onOpenChange={setConfirmDeleteOpen}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Delete photo?</AlertDialogTitle>
-            <AlertDialogDescription>
-              This will permanently delete the progress photo from{' '}
-              {photo ? toDateInputValue(photo.date) : ''}. This cannot be undone.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction
-              onClick={handleDelete}
-              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-            >
-              Delete
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <ConfirmDeleteDialog
+        open={confirmDeleteOpen}
+        onOpenChange={setConfirmDeleteOpen}
+        title="Delete photo?"
+        description={`This will permanently delete the progress photo from ${
+          photo ? toDateInputValue(photo.date) : ''
+        }. This cannot be undone.`}
+        onConfirm={handleDelete}
+      />
     </>
   )
 }

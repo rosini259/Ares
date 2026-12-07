@@ -1,20 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import type { ReactElement } from 'react'
 import { useEffect, useState } from 'react'
-import { Controller, useForm } from 'react-hook-form'
-import { Loader2, Trash2 } from 'lucide-react'
-import { Button } from '@/components/ui/button'
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@/components/ui/alert-dialog'
-import { DatePicker } from '@/components/ui/date-picker'
+import { useForm } from 'react-hook-form'
 import {
   Dialog,
   DialogContent,
@@ -22,9 +9,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
-import { Label } from '@/components/ui/label'
-import { Switch } from '@/components/ui/switch'
-import { Textarea } from '@/components/ui/textarea'
 import type { BodyMeasurement } from '@/data/types'
 import {
   bodyMeasurementFormSchema,
@@ -36,6 +20,9 @@ import { useActionToastStore } from '@/stores/actionToastStore'
 import { useAddBodyMeasurement } from '@/features/progress/hooks/useAddBodyMeasurement'
 import { useDeleteBodyMeasurement } from '@/features/progress/hooks/useDeleteBodyMeasurement'
 import { useUpdateBodyMeasurement } from '@/features/progress/hooks/useUpdateBodyMeasurement'
+import { DialogFormActions } from '@/components/shared/DialogFormActions'
+import { ConfirmDeleteDialog } from './ConfirmDeleteDialog'
+import { MeasurementDetailsFields } from './MeasurementDetailsFields'
 import { MeasurementFields } from './MeasurementFields'
 
 interface AddBodyMeasurementDialogProps {
@@ -45,7 +32,7 @@ interface AddBodyMeasurementDialogProps {
   measurement?: BodyMeasurement | null
 }
 
-const EMPTY_VALUES = {
+const EMPTY_VALUES: BodyMeasurementFormInput = {
   date: '',
   waist: '',
   chest: '',
@@ -54,7 +41,7 @@ const EMPTY_VALUES = {
   thighs: '',
   notes: '',
   noteVisibleToClient: false,
-} as unknown as BodyMeasurementFormInput
+}
 
 export function AddBodyMeasurementDialog({
   clientId,
@@ -88,14 +75,14 @@ export function AddBodyMeasurementDialog({
     if (measurement) {
       reset({
         date: toDateInputValue(measurement.date),
-        waist: measurement.waist,
-        chest: measurement.chest,
-        hips: measurement.hips,
-        arms: measurement.arms,
-        thighs: measurement.thighs,
+        waist: measurement.waist ?? '',
+        chest: measurement.chest ?? '',
+        hips: measurement.hips ?? '',
+        arms: measurement.arms ?? '',
+        thighs: measurement.thighs ?? '',
         notes: measurement.notes ?? '',
         noteVisibleToClient: measurement.noteVisibleToClient ?? false,
-      } as unknown as BodyMeasurementFormInput)
+      })
       return
     }
     reset(EMPTY_VALUES)
@@ -158,7 +145,7 @@ export function AddBodyMeasurementDialog({
   return (
     <>
       <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
-        <DialogContent className="max-h-[85vh] overflow-y-auto">
+        <DialogContent className="dialog-scroll-body">
           <DialogHeader>
             <DialogTitle>{isEditing ? 'Edit measurement' : 'Add measurement'}</DialogTitle>
             <DialogDescription>
@@ -168,114 +155,32 @@ export function AddBodyMeasurementDialog({
             </DialogDescription>
           </DialogHeader>
           <form onSubmit={handleSubmit(onSubmit)} className="grid gap-4" noValidate>
-            <div className="grid gap-1.5">
-              <Label htmlFor="measurement-date">Date</Label>
-              <Controller
-                control={control}
-                name="date"
-                render={({ field }) => (
-                  <DatePicker
-                    id="measurement-date"
-                    value={field.value ?? ''}
-                    onChange={field.onChange}
-                    ariaInvalid={errors.date ? true : undefined}
-                    ariaDescribedBy={errors.date ? 'measurement-date-error' : undefined}
-                  />
-                )}
-              />
-              {errors.date && (
-                <p id="measurement-date-error" role="alert" className="text-destructive text-xs">
-                  {errors.date.message}
-                </p>
-              )}
-            </div>
+            <MeasurementDetailsFields register={register} control={control} errors={errors} />
             <MeasurementFields register={register} errors={errors} />
-            <div className="grid gap-1.5">
-              <Label htmlFor="measurement-notes">Notes (optional)</Label>
-              <Textarea
-                id="measurement-notes"
-                placeholder="e.g. fasted, post-workout, conditions"
-                {...register('notes')}
-              />
-              <p className="text-muted-foreground text-xs">
-                Coach note — visible here in the client's timeline.
-              </p>
-              <Controller
-                control={control}
-                name="noteVisibleToClient"
-                render={({ field }) => (
-                  <div className="flex items-center gap-2">
-                    <Switch
-                      id="measurement-note-visible"
-                      checked={field.value ?? false}
-                      onCheckedChange={field.onChange}
-                    />
-                    <Label htmlFor="measurement-note-visible" className="text-sm font-normal">
-                      Share note with client
-                    </Label>
-                  </div>
-                )}
-              />
-            </div>
             {isError && (
               <p role="alert" className="text-destructive text-sm">
                 Something went wrong saving the measurement. Please try again.
               </p>
             )}
-            <div className="flex justify-between gap-2">
-              <div>
-                {isEditing && (
-                  <Button
-                    type="button"
-                    variant="destructive"
-                    onClick={() => setConfirmDeleteOpen(true)}
-                    disabled={isPending}
-                  >
-                    <Trash2 className="h-4 w-4" aria-hidden="true" strokeWidth={1.5} />
-                    Delete
-                  </Button>
-                )}
-              </div>
-              <div className="flex gap-2">
-                <Button type="button" variant="outline" onClick={onClose}>
-                  Cancel
-                </Button>
-                <Button type="submit" disabled={isPending}>
-                  {isPending && (
-                    <Loader2
-                      className="h-4 w-4 animate-spin"
-                      aria-hidden="true"
-                      strokeWidth={1.5}
-                    />
-                  )}
-                  {isEditing ? 'Save changes' : 'Add measurement'}
-                </Button>
-              </div>
-            </div>
+            <DialogFormActions
+              isPending={isPending}
+              submitLabel={isEditing ? 'Save changes' : 'Add measurement'}
+              onCancel={onClose}
+              onDelete={isEditing ? () => setConfirmDeleteOpen(true) : undefined}
+            />
           </form>
         </DialogContent>
       </Dialog>
 
-      <AlertDialog open={confirmDeleteOpen} onOpenChange={setConfirmDeleteOpen}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Delete measurement?</AlertDialogTitle>
-            <AlertDialogDescription>
-              This will permanently delete the measurement from{' '}
-              {measurement ? toDateInputValue(measurement.date) : ''}. This cannot be undone.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction
-              onClick={handleDelete}
-              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-            >
-              Delete
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <ConfirmDeleteDialog
+        open={confirmDeleteOpen}
+        onOpenChange={setConfirmDeleteOpen}
+        title="Delete measurement?"
+        description={`This will permanently delete the measurement from ${
+          measurement ? toDateInputValue(measurement.date) : ''
+        }. This cannot be undone.`}
+        onConfirm={handleDelete}
+      />
     </>
   )
 }
