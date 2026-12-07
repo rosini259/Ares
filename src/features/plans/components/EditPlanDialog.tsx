@@ -116,7 +116,7 @@ export function EditPlanDialog({ plan, open, onClose, mode }: EditPlanDialogProp
         }
       }}
     >
-      <DialogContent className="max-h-[85vh] overflow-y-auto">
+      <DialogContent className="dialog-scroll-body">
         <DialogHeader>
           <DialogTitle>Edit {plan?.title}</DialogTitle>
           <DialogDescription>{copy.description}</DialogDescription>
