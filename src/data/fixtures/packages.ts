@@ -1,0 +1,78 @@
+import type { ClientPackage } from '../types'
+import { daysAgo, daysFromNow } from './dates'
+import { ids } from './ids'
+
+export const clientPackages: ClientPackage[] = [
+  {
+    id: ids['package-1'],
+    clientId: ids['client-1'],
+    startDate: daysAgo(300),
+    expiryDate: daysFromNow(65),
+    isActive: true,
+    subscriptionOfferId: 'c9a10000-0000-4000-8000-000000000004',
+    subscriptionOfferTitle: '3-Month Transformation',
+  },
+  {
+    id: ids['package-2'],
+    clientId: ids['client-2'],
+    startDate: daysAgo(280),
+    expiryDate: daysFromNow(85),
+    isActive: true,
+    subscriptionOfferId: 'c9a10000-0000-4000-8000-000000000004',
+    subscriptionOfferTitle: '3-Month Transformation',
+  },
+  {
+    id: ids['package-3'],
+    clientId: ids['client-3'],
+    startDate: daysAgo(250),
+    expiryDate: daysFromNow(115),
+    isActive: true,
+    subscriptionOfferId: 'c9a10000-0000-4000-8000-000000000002',
+    subscriptionOfferTitle: 'Monthly Standard',
+  },
+  {
+    id: ids['package-4'],
+    clientId: ids['client-4'],
+    startDate: daysAgo(220),
+    expiryDate: daysAgo(2),
+    isActive: true,
+    subscriptionOfferId: 'c9a10000-0000-4000-8000-000000000002',
+    subscriptionOfferTitle: 'Monthly Standard',
+  },
+  {
+    id: ids['package-5'],
+    clientId: ids['client-5'],
+    startDate: daysAgo(200),
+    expiryDate: daysAgo(10),
+    isActive: false,
+    subscriptionOfferId: 'c9a10000-0000-4000-8000-000000000002',
+    subscriptionOfferTitle: 'Monthly Standard',
+  },
+  {
+    id: ids['package-6'],
+    clientId: ids['client-6'],
+    startDate: daysAgo(90),
+    expiryDate: daysFromNow(95),
+    isActive: true,
+    subscriptionOfferId: 'c9a10000-0000-4000-8000-000000000003',
+    subscriptionOfferTitle: '6-Week Shred',
+  },
+  {
+    id: ids['package-7'],
+    clientId: ids['client-7'],
+    startDate: daysAgo(180),
+    expiryDate: daysAgo(30),
+    isActive: false,
+    subscriptionOfferId: 'c9a10000-0000-4000-8000-000000000001',
+    subscriptionOfferTitle: 'Weekly Kickstart',
+  },
+  {
+    id: ids['package-8'],
+    clientId: ids['client-8'],
+    startDate: daysAgo(90),
+    expiryDate: daysFromNow(95),
+    isActive: true,
+    subscriptionOfferId: 'c9a10000-0000-4000-8000-000000000002',
+    subscriptionOfferTitle: 'Monthly Standard',
+  },
+]
