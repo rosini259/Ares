@@ -1,6 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { createSubscriptionOffer } from '@/data/subscriptions'
-import type { SubscriptionOffer } from '@/data/types'
 import { subscriptionKeys } from '@/lib/queryKeys'
 
 export interface CreateSubscriptionOfferInput {
@@ -27,7 +26,7 @@ export function useCreateSubscriptionOffer() {
           durationDays,
           price,
           description,
-        } as Omit<SubscriptionOffer, 'id' | 'coachId' | 'createdAt'>),
+        }),
       ),
     onSuccess: (_data, { coachId }) => {
       queryClient.invalidateQueries({ queryKey: subscriptionKeys.offers(coachId) })

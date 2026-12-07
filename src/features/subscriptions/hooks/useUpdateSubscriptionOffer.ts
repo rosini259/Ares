@@ -1,6 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { updateSubscriptionOffer } from '@/data/subscriptions'
-import type { SubscriptionOffer } from '@/data/types'
 import { subscriptionKeys } from '@/lib/queryKeys'
 
 export interface UpdateSubscriptionOfferInput {
@@ -23,9 +22,7 @@ export function useUpdateSubscriptionOffer() {
       description,
     }: UpdateSubscriptionOfferInput) =>
       Promise.resolve(
-        updateSubscriptionOffer(offerId, { title, durationDays, price, description } as Partial<
-          Omit<SubscriptionOffer, 'id' | 'coachId' | 'createdAt'>
-        >),
+        updateSubscriptionOffer(offerId, { title, durationDays, price, description }),
       ),
     onSuccess: (result, { coachId }) => {
       if (!result.success) return
