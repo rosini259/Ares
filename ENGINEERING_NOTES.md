@@ -2,7 +2,7 @@
 
 A candid assessment of the Release 1 codebase: what is strong, what is weak, what was traded away, and what to fix next.
 
-> **Document status** — verified against `2142f4f` on 2026-12-07.
+> **Document status** — verified against `50f67bc` on 2026-12-08.
 > Gates: lint 0 · format clean · types 0 · unit 295/295 · build ok · E2E 8/8.
 > Update this block whenever the repository state changes.
 
@@ -271,24 +271,25 @@ The guards are well placed, but they assert the relationship rather than prove i
 
 ## 10. Edge cases
 
-| #   | Case                                | Current behaviour                                                       | Assessment                                      |
-| --- | ----------------------------------- | ----------------------------------------------------------------------- | ----------------------------------------------- |
-| 1   | Archive the last row on page 2      | Page stays 2; table renders empty                                       | Missing clamp                                   |
-| 2   | Streak across a DST fall-back day   | `<= 86_400_000` comparison breaks the streak on a 25-hour day           | Real but rare                                   |
-| 3   | Nutrition sums with decimals        | Schema allows decimals; strict `!==` comparison can reject `0.1 + 0.2`  | Preventable                                     |
-| 4   | Delete a plan that has check-ins    | Check-ins kept with a dangling `planId`; inbox silently skips the group | Intentional data rule, undisclosed UI behaviour |
-| 5   | Compliance with zero check-ins      | `expected = 0`, card renders "—"                                        | Honest                                          |
-| 6   | Latest check-in is old              | Streak counts back from the latest check-in, not from today             | Matches the spec                                |
-| 7   | Empty client list vs filtered-empty | Distinct messages                                                       | Good                                            |
-| 8   | Search scope                        | Also matches `intakeNotes`, wider than the spec list                    | Harmless                                        |
-| 9   | Client id is not a UUID             | Not-found state before any query                                        | Good                                            |
-| 10  | Client belongs to another coach     | Same not-found state; no existence oracle                               | Good                                            |
+| #   | Case                                | Current behaviour                                                          | Assessment                                           |
+| --- | ----------------------------------- | -------------------------------------------------------------------------- | ---------------------------------------------------- |
+| 1   | Archive the last row on page 2      | Page stays 2; table renders empty                                          | Missing clamp                                        |
+| 2   | Streak across a DST fall-back day   | `<= 86_400_000` comparison breaks the streak on a 25-hour day              | Real but rare                                        |
+| 3   | Nutrition sums with decimals        | Schema allows decimals; strict `!==` comparison can reject `0.1 + 0.2`     | Preventable                                          |
+| 4   | Delete a plan that has check-ins    | Check-ins kept with a dangling `planId`; inbox silently skips the group    | Intentional data rule, undisclosed UI behaviour      |
+| 5   | Compliance with zero check-ins      | `expected = 0`, card renders "—"                                           | Honest                                               |
+| 6   | Latest check-in is old              | Streak counts back from the latest check-in, not from today                | Matches the spec                                     |
+| 7   | Empty client list vs filtered-empty | Distinct messages                                                          | Good                                                 |
+| 8   | Search scope                        | Clients-list search also matches `intakeNotes`, wider than the agreed list | Narrows to name/phone/email in the search task (9.2) |
+| 9   | Client id is not a UUID             | Not-found state before any query                                           | Good                                                 |
+| 10  | Client belongs to another coach     | Same not-found state; no existence oracle                                  | Good                                                 |
+| 11  | Template edited after assignment    | Assigned copies are unchanged (copy-on-assign); the coach gets no notice   | By design; notice deferred to T5                     |
 
 ---
 
 ## 11. Testing quality
 
-**Breadth `[Verified]`.** 287 tests in 35 files, covering the data layer, feature logic, integration flows, stores and components. **All 287 pass on 2026-12-04.**
+**Breadth `[Verified]`.** 295 tests in 35 files, covering the data layer, feature logic, integration flows, stores and components. **All 295 pass on 2026-12-08.**
 
 **The date rot is fixed `[Verified, 2026-12-04]`.** `tests/unit/features/plans/planSchema.test.ts`, `tests/integration/planBuilder.test.tsx` and `tests/e2e/planBuilder.spec.ts` previously hardcoded a checkpoint date of `2026-12-01`. They now compute a future date from today, so the suite no longer depends on a calendar date that expires.
 
@@ -308,7 +309,7 @@ The guards are well placed, but they assert the relationship rather than prove i
 - `tests/unit/setup.test.tsx` tests the harness rather than the application.
 - One test locks in a bug: "marks the plan active on update" in `tests/unit/data/plans.test.ts`.
 
-**E2E is green `[Verified, 2026-12-04]`.** 8 passed, 0 failed. The two Milestone 7 regressions were fixed in T1:
+**E2E is green `[Verified, 2026-12-08]`.** 8 passed, 0 failed. The two Milestone 7 regressions were fixed in T1:
 
 | Previous failure                      | Fix                                                                                                            |
 | ------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
@@ -560,7 +561,7 @@ For an honest reading of this repository:
 
 - **Architecture and product decisions are owner-led.** Scope, data shapes and rules were decided and recorded before generation, and remain the source of truth.
 - **Implementation was largely AI-generated and then reviewed.** The layering patterns, consistency and documentation quality reflect the written rules; the gaps in this document (missing boundary, cyclic features, dead store, red E2E) are places where the rules were not enforced or not yet applied.
-- **The code has been type-checked, linted, built and tested.** 287 of 287 unit/integration tests and 8 of 8 E2E tests pass on 2026-12-04. The browser layer is green and covers every built route except the Settings placeholder.
+- **The code has been type-checked, linted, built and tested.** 295 of 295 unit/integration tests and 8 of 8 E2E tests pass on 2026-12-08. The browser layer is green and covers every built route except the Settings placeholder.
 - **This assessment was produced by reading the code and running the gates**, not by trusting the project's own descriptions. Where the spec and the implementation disagree, both are reported.
 
 The value of the exercise is not that AI can generate a large React app. It is that a written spec, enforced quality gates and an honest audit make the result reviewable.

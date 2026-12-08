@@ -4,7 +4,7 @@ A coach-only workspace for independent fitness and gym coaches. Client records, 
 
 **Release 1 (MVP) · Milestone 7 of 9 complete · coach dashboard only**
 
-> **Document status** — verified against `2142f4f` on 2026-12-07.
+> **Document status** — verified against `50f67bc` on 2026-12-08.
 > Gates: lint 0 · format clean · types 0 · unit 295/295 · build ok · E2E 8/8.
 > Update this block whenever the repository state changes.
 
@@ -152,7 +152,7 @@ flowchart LR
 | `notifications` | Toast host, notification list, dismiss actions                                           |
 | `settings`      | Coach hook (shared identity) and the settings route placeholder                          |
 
-`activityLog`, `search` and `logCheckIn` exist in the data layer but have no UI yet; they are scheduled for Milestone 9 and T3.
+`activityLog`, `search` and `logCheckIn` exist in the data layer but have no UI yet; they are scheduled for Milestone 9 (9.1–9.2) and T3.
 
 ---
 
@@ -263,7 +263,7 @@ updatePlan(...)
 
 Components translate a `reason` into an action toast. Validation errors are handled at the form boundary with Zod and rendered per field with `role="alert"` and `aria-invalid`.
 
-What is **not** covered yet: there is no top-level Error Boundary and no route error component, and mutations have no `onError` handler. Unexpected render or data errors can therefore surface as a blank screen. This is a known gap, scheduled for T1.
+What is **not** covered yet: there is no top-level Error Boundary and no route error component, and mutations have no `onError` handler. Unexpected render or data errors can therefore surface as a blank screen. This is a known gap, scheduled for T1c.
 
 ---
 
@@ -271,7 +271,7 @@ What is **not** covered yet: there is no top-level Error Boundary and no route e
 
 | Level                | Tool                           | Current state                            |
 | -------------------- | ------------------------------ | ---------------------------------------- |
-| Unit and integration | Vitest + React Testing Library | **287 of 287 tests passing** in 35 files |
+| Unit and integration | Vitest + React Testing Library | **295 of 295 tests passing** in 35 files |
 | End-to-end           | Playwright (Chromium)          | **8 of 8 tests passing**                 |
 
 The unit suite covers the data layer, the diff engine, stats, filters, sorting, validation schemas, and the stores. Integration tests render the real router with `createMemoryHistory`, a fresh `QueryClient`, and a reseeded database, so they exercise the same wiring as the app.
@@ -415,16 +415,21 @@ Semantic HTML first, ARIA only where semantics cannot express the pattern, full 
 
 ### Roadmap
 
-| Milestone   | Scope                                                                                                                                                                    |
-| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| T1          | Restore both test suites (including the date-dependent tests), fix the toast overlay, complete compliance invalidation, add missing tests — **done**                     |
-| T2          | Custom tags in the data layer, self-hosted fonts, type casts, file splits, dead code and unused dependencies — **done**                                                  |
-| T4          | Enforce one active plan per client and plan type                                                                                                                         |
-| Compliance  | Measure both item adherence and cadence-based expectation                                                                                                                |
-| T3          | Manual check-in entry (shared plan-driven form)                                                                                                                          |
-| Milestone 8 | Settings and coach profile                                                                                                                                               |
-| Milestone 9 | Global search UI, activity log UI, CI, performance work (code-splitting, scoped resource hints, measured budgets via DevTools MCP + Playwright/CDP), accessibility audit |
-| Release 2   | Supabase backend, authentication, client companion app, external notifications                                                                                           |
+| Milestone   | Scope                                                                                                                                                          |
+| ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| T1          | Restore both test suites (including the date-dependent tests), fix the toast overlay, complete compliance invalidation, add missing tests — **done**           |
+| T2          | Custom tags in the data layer, self-hosted fonts, type casts, file splits, dead code and unused dependencies — **done**                                        |
+| T1d         | Toast dismiss semantics, skip the empty expiry-sweep invalidation, missing component tests, E2E in the pre-push hook                                           |
+| T1c         | Top-level Error Boundary, 404 page and route error component, global query/mutation `onError` action toast                                                     |
+| T1b         | Runtime `package_expired` and `plan_overdue` toasts, one per issue, no duplicates                                                                              |
+| T4          | Enforce one active plan per client and plan type                                                                                                               |
+| C2          | Compliance shows two numbers per plan type: adherence and cadence                                                                                              |
+| T3          | Manual check-in entry (shared plan-driven form)                                                                                                                |
+| T5          | Edge cases: DST streak, nutrition decimal sums, deleted-plan inbox group, pagination clamp, template-edit notice                                               |
+| Cleanup     | Delete `readme-setup.md` and `REPO_STATE_FOLLOWUP.md` once their findings are covered                                                                          |
+| Milestone 8 | Settings and coach profile                                                                                                                                     |
+| Milestone 9 | 9.1 activity log · 9.2 global search · 9.3 architecture · 9.4 performance · 9.5 UI polish · 9.6 accessibility · 9.7 test infrastructure · 9.8 CI · 9.9 release |
+| Release 2   | Supabase backend, authentication, client companion app, external notifications                                                                                 |
 
 ---
 

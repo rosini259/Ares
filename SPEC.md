@@ -55,6 +55,8 @@
 > **Note on Mock Data Strategy (deliberate deviation from a generic "mock API" pattern):**
 > This project does **not** simulate real HTTP REST endpoints for its mock data (no MSW, no fake network layer, no request/response JSON contracts over HTTP). Instead, v1 uses a **direct data-access layer**: a set of plain TypeScript functions (e.g., `getClients()`, `updatePlan()`) that operate on in-memory/local fixture data and return typed objects/Promises directly — no network simulation involved. This was a deliberate, explicit decision (not an oversight) to keep v1 simple. These function signatures are designed to be **drop-in replaceable** with real Supabase calls in v2 — same names, same shapes, different internals. Do not introduce a mock REST/HTTP layer unless this decision is explicitly revisited.
 
+> **Note on packages (T2):** `framer-motion` **stays** — it is the declared animation stack for the Milestone 9 styling/animation pass. `@supabase/supabase-js` was **removed in T2** because v1 has no backend calls, and it is **re-added in v2** with the Supabase backend. The T2 fixture-seed split into per-entity modules **stays**; `seed.ts` remains the assembler behind the unchanged `seedDatabase()` entry point.
+
 > **Note on Experimental Techniques (WebAssembly, strict TDD):**
 > Neither is used by default. However, if during implementation a specific task appears to have real, measurable justification for either (e.g., a genuinely CPU-heavy computation for WASM, or a task where writing tests first would meaningfully reduce risk for TDD), **flag it to the user and ask before proceeding** — don't default to using them, but don't silently rule them out either.
 
@@ -84,7 +86,7 @@
 - **Description:** Coach manually creates, views, searches, tags, archives, and reactivates clients.
 - **User Flow:** Coach clicks "Add Client" → enters name, phone, email, intake notes, optional tags → client appears in list (active).
 - **Acceptance Criteria:**
-  - Client list supports search (name, phone, email, tags, plan titles, activity log text — see §3.9), pagination, and tag filtering via toggle chips.
+  - Client list supports search (name, phone, email only) plus tag filtering via toggle chips. Tags are matched through the chips, not the text query; plan titles, activity log text, intake notes and coach notes move to global search (§3.9).
   - Tag filtering is **AND semantics**: selecting multiple tags shows only clients carrying all selected tags. Tag chips include preset tags, tags in use by existing clients, and the coach's custom tags. Custom tags are a **coach-level list in the data layer**, merged into `getAllTags(coachId)`; the Zustand `tagStore` is removed. Like all mock data, custom tags reset on reload in v1; in v2 they are stored in Supabase.
   - Client list sorts by **name** or **created date**, ascending/descending via column-header toggles (3-state cycle: asc → desc → off). Sorting applies client-side after filtering; the `getClients()` contract (§4.2) is unchanged.
   - **Future (deferred from v1):** manual drag-and-drop client ordering (coach-controlled order). It requires a `sortOrder: number` field on `Client` (SPEC §4.1) plus a `reorderClients(orderedIds)` data-access function (SPEC §4.2) with an invalidating `useMutation`. v1 ships column sorting only.
@@ -164,13 +166,23 @@
 
 ### 3.8 Compliance / Adherence Rate
 
-- **Description:** Computed (not stored) view comparing actual check-ins logged vs. expected cadence.
-- **Acceptance Criteria:** Shown **per plan type** (Workout / Nutrition / Cardio separately) — never as one blended client-level number. Supports week / month / 90-day windows. v1 renders one compliance card per plan type inside the client page's **Plans tab** (each card has its own period selector).
+- **Description:** Computed (not stored) view with **two numbers per plan type** (C2).
+- **Adherence:** `as_planned` items ÷ logged items in the window (the current v1 number).
+- **Cadence:** distinct due periods with at least one check-in ÷ periods due in the window. Due periods come from the plan's check-in frequency and its assignment/start date: days for `daily`, ISO weeks for `weekly`, calendar months for `monthly`.
+- **Acceptance Criteria:** Shown **per plan type** (Workout / Nutrition / Cardio separately) — never as one blended client-level number. Supports week / month / 90-day windows. One compliance card per plan type inside the client page's **Plans tab**, each with its own period selector showing both numbers and their labels. A window with no logged items (adherence) or no due periods (cadence) renders `—`, never a misleading 0% or 100%.
 
 ### 3.9 Global Search
 
-- **Description:** Search across clients, plan titles, tags, and activity log text.
-- **Acceptance Criteria:** Simple in-memory string matching is sufficient for v1 fixture-scale data (no indexing/optimization needed yet — deferred to v2 real-data scale).
+- **Description:** One search box on **Home** across the coach's whole workspace. In-memory, case-insensitive substring matching (no indexing in v1; deferred to v2 real-data scale). Results are grouped and each result navigates to its screen.
+- **Entities and fields:**
+  - **Clients:** name, phone, email, tags, intake notes, coach notes → Client Page.
+  - **Plans:** title, sub-type, tags → the client's **Plans** tab when assigned; the **Plan Builder** when `clientId` is `null` (template).
+  - **Subscription offers:** title, description → Subscriptions.
+  - **Notifications:** message → Notifications.
+  - **Check-ins:** coach notes (check-in level and per-item `coachNote`) → the client's **Check-ins** tab.
+  - **Activity log:** description → Client Page (Overview tab once it lands).
+  - **Pages and settings:** a fixed list of screen names (Home, Clients, Plan Builder, Check-ins, Notifications, Subscriptions, Settings) → the route.
+- **Acceptance Criteria:** An empty or whitespace query returns no results. Groups with zero matches are not rendered. The Clients-list search is a separate, narrower filter (§3.2). Every mutation that changes a searched field invalidates `searchKeys.all`.
 
 ### 3.10 Subscriptions (Mocked, No Real Payments)
 
@@ -200,7 +212,7 @@
 - **Acceptance Criteria:**
   - Shows **Active clients** (count, link to Clients), **Monthly revenue** (estimated `$149 × active clients` + coach tier badge), and **Check-ins to review** (count of all unreviewed check-ins across every client, with helper text and a link to the Check-ins inbox).
   - Home does **not** show active-toasts card or Recent alerts — those are exclusive to the Notifications page to avoid duplication.
-  - Home hosts the **global search box** (planned, not built yet): in-memory match over clients (name, phone, email), tags, plan titles, and activity log `description`; results are grouped and link to the Client Page (§3.9). The Clients-list search is separate and filters clients only.
+  - Home hosts the **global search box** (planned, not built yet): in-memory match over the entities and fields listed in §3.9, grouped results, each navigating to its screen. The Clients-list search is separate and filters clients by name, phone and email only.
 - Layout/IA beyond this rough shape to be finalized during implementation.
 
 ### 3.12b Subscriptions Page (Coach Offers)
@@ -625,13 +637,22 @@ getNotifications(coachId: string): Toast[] // ALL toasts, always, regardless of 
 getActivityLog(clientId: string): ActivityLogEntry[]
 
 // Global Search
+interface SearchPageResult {
+  label: string // fixed screen name, e.g. 'Plan Builder'
+  to: string // route path, e.g. '/plan-builder'
+}
 interface SearchResults {
-  clients: Client[]
-  plans: Plan[]
-  notes: ActivityLogEntry[]
+  clients: Client[] // name, phone, email, tags, intakeNotes, coachNotes
+  plans: Plan[] // title, subType, tags; clientId null = template
+  offers: SubscriptionOffer[] // title, description
+  notifications: Toast[] // message
+  checkIns: CheckIn[] // coachNotes and per-item coachNote
+  activity: ActivityLogEntry[] // description
+  pages: SearchPageResult[] // static list from src/lib/searchPages.ts
 }
 searchAll(coachId: string, query: string): SearchResults
-  // matches: client name, phone, email, tags, plan titles, activity log text
+  // case-insensitive substring match; empty/whitespace query returns empty groups;
+  // every mutation that touches a searched field invalidates searchKeys.all
 ```
 
 ---
@@ -734,14 +755,20 @@ F:\coding\Ares\
 
 Gitflow branch per milestone or task: `feature/<slug>`, merged to `develop` on completion. Cleanup and refactor tasks follow the same workflow.
 
-**Current order (2026-12-05):**
+**Current order (2026-12-08):**
 
 1. **T1 — Finish Milestone 7** — **done 2026-12-04.** E2E fixes (toast stack cap, sidebar-scoped locators), compliance invalidation, missing tests.
 2. **T2 — Rule-compliance cleanup** — **done 2026-12-05.** Custom-tag migration (`tagStore` → data layer), self-hosted fonts, arbitrary values, casts, file splits, dead files.
-3. **T3 — Manual check-in entry** — plan-driven shared form (Option A), own feature branch off `develop`.
-4. **T4 — One active plan per client and type** — rule and implementation, own branch.
-5. **Milestone 8 — Settings & Coach Profile.**
-6. **Milestone 9 — Global search on Home, activity log UI in the Overview tab, CI, performance (code-splitting, resource hints, measured budgets via `chrome-devtools-mcp` + Playwright/CDP), accessibility, a styling/animation/UX-practices pass, remaining refactor.**
+3. **T1d — T1 leftovers** — dismiss semantics and the unused `useToastStore`; Home skips the sweep invalidation when nothing was archived; component tests for the tag dialog, the progress add dialogs and the plan content forms; E2E moves into the pre-push hook.
+4. **T1c — Technical errors** — top-level Error Boundary, 404 page and route `errorComponent`, and a global Query `onError` that shows an action toast. Business outcomes stay typed results.
+5. **T1b — Runtime toasts** — create `package_expired` when the sweep archives a client and `plan_overdue` from the checkpoint date, one per issue, no duplicates.
+6. **T4 — One active plan per client and type** — rule and implementation, own branch.
+7. **C2 — Compliance, two numbers** — adherence plus cadence-based expectation per plan type (§3.8).
+8. **T3 — Manual check-in entry** — plan-driven shared form (Option A), own feature branch off `develop`.
+9. **T5 — Edge cases** — DST streak, nutrition decimal sums, "Deleted plan" inbox group, pagination clamp after archiving, template-edit notice.
+10. **Cleanup commit** — delete `readme-setup.md` and `REPO_STATE_FOLLOWUP.md` once every finding in them is covered.
+11. **Milestone 8 — Settings & Coach Profile.** Starts only after T1d, T1c, T1b, T4, C2, T3 and T5 are done.
+12. **Milestone 9 — split into 9.1–9.9** (below).
 
 **Milestone 0 — Project Setup**
 Scaffold Vite+React+TS+pnpm project; Tailwind config with design tokens; install all core dependencies (§1 stack); set up `main`/`develop` branches; empty feature folders per §5; Vitest + Playwright skeleton configured (no real tests yet).
@@ -765,13 +792,25 @@ Check-in form with conditional workout/nutrition/cardio fields, check-in history
 Progress photos, body measurements + Recharts visualization, per-plan-type compliance rate cards.
 
 **Milestone 7 — Subscriptions, Toasts & Notifications**
-Mocked subscription tiers/packages, auto-archive/reactivate on expiry/renewal, toast computation (dynamic elapsed time, 5-toast cap), Notifications page. **In progress** — finish the E2E fixes, compliance invalidation and missing tests.
+Mocked subscription tiers/packages, auto-archive/reactivate on expiry/renewal, toast computation (dynamic elapsed time, 5-toast cap), Notifications page. **Done 2026-12-04** (T1 closed). Runtime toast generation and the remaining leftovers are tracked as T1b and T1d.
 
 **Milestone 8 — Settings & Coach Profile**
-Coach profile (photo, bio), settings page (profile edit, toast preferences, mocked tier display).
+Coach profile (photo, bio), settings page (profile edit, toast preferences, mocked tier display). Does not start until T1d, T1c, T1b, T4, C2, T3 and T5 are done.
 
-**Milestone 9 — Polish, Performance & Accessibility Pass**
-Global search box on Home, activity-log section in the Client Page Overview tab, and CI (lint, types, unit and E2E on every push). **Performance:** route-level code-splitting first, then **resource hints** — `preload` scoped to the two Latin woff2 files only (with `crossorigin`), `modulepreload` for the route chunks on the critical path, and **no third-party `preconnect`** because the app makes no third-party requests — followed by **measured budgets** for initial JS/CSS/font bytes and LCP/CLS/INP on Home and Clients. Measurement uses **both** tools, by decision: `chrome-devtools-mcp` for interactive performance traces, network waterfall and Lighthouse inspection during the pass, and a **Playwright + CDP check** in `tests/perf/` that reproduces the same numbers and runs in CI. A hint that shows no measurable gain is removed rather than kept, and every number is recorded in `ENGINEERING_NOTES.md`. Then the full WCAG 2.1 AA audit, automated accessibility tests, a **styling, animation and UX-practices improvement pass** (Framer Motion `LazyMotion` entrances for route and list changes, hover/press/focus polish against §6 interaction states, glassmorphism kept to modals/toasts/sidebar, spacing and typography consistency, and a written checklist of the UX practices applied), and the remaining refactor (long inline classNames to `@apply`, shared primitives, DRY re-audit).
+**Milestone 9 — Polish, Performance & Accessibility Pass (9.1–9.9)**
+Each sub-task gets its own RADIO, plan and approval; they are worked in order.
+
+- **9.1 Activity log.** Entries written inside the `data/*.ts` mutations (the event list is fixed in §3.14), plus the activity-log section in the Client Page Overview tab.
+- **9.2 Global search on Home.** Needs 9.1 so activity text is available. Entities, fields and result groups are defined in §3.9 and `SearchResults` in §4.1.
+- **9.3 Architecture.** Break the three feature cycles (a Client Page composition layer and a shared plan-editing module), return copies from read functions instead of store objects, centralise the coach lookup in one function, and enable `noUncheckedIndexedAccess`.
+- **9.4 Performance.** Route-level code splitting and bundle-size reduction first, then **resource hints** — `preload` scoped to the two Latin woff2 files only (with `crossorigin`), `modulepreload` for the route chunks on the critical path, and **no third-party `preconnect`** because the app makes no third-party requests — followed by **measured budgets** for initial JS/CSS/font bytes and LCP/CLS/INP on Home and Clients. Measurement uses **both** tools, by decision: `chrome-devtools-mcp` for interactive traces and Lighthouse inspection, and a **Playwright + CDP check** in `tests/perf/` that reproduces the numbers in CI. A hint that shows no measurable gain is removed; every number is recorded in `ENGINEERING_NOTES.md`. Memoize only where a cost is proven.
+- **9.5 UI polish.** Consistent empty and loading states, class strings over 20 tokens extracted to `@apply`, a DRY re-audit, and the styling/animation/UX-practices pass (Framer Motion `LazyMotion` entrances for route and list changes, hover/press/focus polish against §6, glassmorphism kept to modals/toasts/sidebar, spacing and typography consistency, plus a written checklist of the UX practices applied).
+- **9.6 Accessibility.** Manual WCAG 2.1 AA pass plus automated accessibility checks.
+- **9.7 Test infrastructure.** A coverage tool, and extra E2E for search and the activity log.
+- **9.8 CI.** Lint, types, unit, build and E2E on every push.
+- **9.9 Release.** Re-audit `README.md` and `ENGINEERING_NOTES.md`, cut a `release/*` branch, tag the version.
+
+Note: C2 (compliance) and the DST streak fix (T5) are good candidates for strict TDD; flag it at their kickoff (§1, Experimental Techniques).
 
 Each milestone is broken into smaller tasks at implementation time, following the task template: **Objective → (lightweight) RADIO reference to relevant decisions above → Implementation Plan → Review checklist → Approval before code generation.**
 

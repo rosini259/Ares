@@ -1,6 +1,6 @@
 # PROJECT_CONTEXT.md — Ares (Coach SaaS)
 
-> Handoff file. Synced on 2026-11-28 with `REPO_STATE.md` (docs-sync task, audited commit `f92b27d`), the owner's decisions, and a full read of `SPEC.md`, `AGENTS.md` and the code.
+> Handoff file. Synced on 2026-12-08 with `REPO_STATE.md` (docs-sync task, baseline tag `claude-sync-2026-12-08` → `50f67bc`), the owner's decisions, and a full read of `SPEC.md`, `AGENTS.md` and the code.
 > **Authority order:** (1) the actual repo state, (2) `SPEC.md` for features, data shapes and architecture (it was kept current during implementation, so it is newer than the first version of this file), (3) this file for roadmap status, the sync log and the "Deferred" list, (4) `AGENTS.md` for code rules. If two of them disagree, ask the owner. Do not pick silently.
 > To avoid drift, this file now keeps **decisions and deltas only**. Field-level definitions live in `SPEC.md`.
 > **Rule for gaps:** an item that is missing in the code is _not cancelled_. It is either built later (see section 4) or listed as deferred (section 3.12). Nothing is removed from the product without the owner saying so.
@@ -9,24 +9,29 @@
 
 ## 0. What changed in this sync
 
-| Topic                                                       | Before                                                    | Now                                                                                                                                   |
-| ----------------------------------------------------------- | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| Plan versioning, 3-version cap, `version_cap_reached` toast | In the first version of this file                         | **Deferred, not cancelled:** version history is a planned future feature, the version cap is deferred, nothing is built in v1.        |
-| Supabase Auth, login, protected routes                      | In v1                                                     | **Deferred to Release 2** (owner confirmed). v1 uses a mocked current coach.                                                          |
-| Custom client tags                                          | Zustand `tagStore`                                        | **Moved to the data layer in T2** (`customTags` on the fixture database, read through `clientKeys.tags`).                             |
-| `ClientPackage`                                             | no offer link                                             | `subscriptionOfferId?`, `subscriptionOfferTitle?` (keep, added to SPEC)                                                               |
-| `ProgressPhoto`, `BodyMeasurement`                          | no flag                                                   | `noteVisibleToClient?` (keep, dormant, added to SPEC)                                                                                 |
-| Global search UI                                            | unspecified                                               | Home page. Milestone 9.                                                                                                               |
-| Activity log UI                                             | unspecified                                               | Client Page **Overview** tab. Milestone 9.                                                                                            |
-| Plan presets functions                                      | `getPlanSubTypePresets`, `getPlanTagPresets` in SPEC §4.2 | Removed. Static config in `lib/planPresets.ts`, used by `PlanMetaFields.tsx`.                                                         |
-| Manual "Log check-in"                                       | `SPEC.md` §3.6 said deferred; this file said v1 fallback  | **Wanted, not built.** Own feature branch after Milestone 7.                                                                          |
-| Gap-closure tasks                                           | Milestone 7 (my first guess)                              | **Own tasks now** — rule breaks are fixed in the cleanup task, not Milestone 9.                                                       |
-| Playwright                                                  | configured                                                | Must be run before each task is called done. CI moves to Milestone 9.                                                                 |
-| TanStack Query hooks                                        | explicit return types required                            | **Inferred return types allowed** for `useQuery`/`useMutation` wrappers.                                                              |
-| `docs/design-system/`                                       | planned six markdown files                                | **Dropped.** Tokens live in `src/styles/globals.css`; SPEC §6 is the reference.                                                       |
-| `README.md` / `ENGINEERING_NOTES.md`                        | not in the repo                                           | **Added** (2026-12-02) as living documents; both carry a "Document status" block and are synced by the `AGENTS.md` §6.1 impact check. |
-| `PROJECT_CONTEXT.md`                                        | never in the repo                                         | **Now lives in the repo root** as a living file.                                                                                      |
-| `SPEC.md` and `AGENTS.md`                                   | not reviewed in my first reply                            | Reviewed and edited. See section 6.                                                                                                   |
+| Topic                                                       | Before                                                    | Now                                                                                                                                                                        |
+| ----------------------------------------------------------- | --------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Plan versioning, 3-version cap, `version_cap_reached` toast | In the first version of this file                         | **Deferred, not cancelled:** version history is a planned future feature, the version cap is deferred, nothing is built in v1.                                             |
+| Supabase Auth, login, protected routes                      | In v1                                                     | **Deferred to Release 2** (owner confirmed). v1 uses a mocked current coach.                                                                                               |
+| Custom client tags                                          | Zustand `tagStore`                                        | **Moved to the data layer in T2** (`customTags` on the fixture database, read through `clientKeys.tags`).                                                                  |
+| `ClientPackage`                                             | no offer link                                             | `subscriptionOfferId?`, `subscriptionOfferTitle?` (keep, added to SPEC)                                                                                                    |
+| `ProgressPhoto`, `BodyMeasurement`                          | no flag                                                   | `noteVisibleToClient?` (keep, dormant, added to SPEC)                                                                                                                      |
+| Global search UI                                            | unspecified                                               | Home page. Milestone 9.                                                                                                                                                    |
+| Activity log UI                                             | unspecified                                               | Client Page **Overview** tab. Milestone 9.                                                                                                                                 |
+| Plan presets functions                                      | `getPlanSubTypePresets`, `getPlanTagPresets` in SPEC §4.2 | Removed. Static config in `lib/planPresets.ts`, used by `PlanMetaFields.tsx`.                                                                                              |
+| Manual "Log check-in"                                       | `SPEC.md` §3.6 said deferred; this file said v1 fallback  | **Wanted, not built.** Own feature branch after Milestone 7.                                                                                                               |
+| Gap-closure tasks                                           | Milestone 7 (my first guess)                              | **Own tasks now** — rule breaks are fixed in the cleanup task, not Milestone 9.                                                                                            |
+| Playwright                                                  | configured                                                | Must be run before each task is called done. CI moves to Milestone 9.                                                                                                      |
+| TanStack Query hooks                                        | explicit return types required                            | **Inferred return types allowed** for `useQuery`/`useMutation` wrappers.                                                                                                   |
+| `docs/design-system/`                                       | planned six markdown files                                | **Dropped.** Tokens live in `src/styles/globals.css`; SPEC §6 is the reference.                                                                                            |
+| `README.md` / `ENGINEERING_NOTES.md`                        | not in the repo                                           | **Added** (2026-12-02) as living documents; both carry a "Document status" block and are synced by the `AGENTS.md` §6.1 impact check.                                      |
+| `PROJECT_CONTEXT.md`                                        | never in the repo                                         | **Now lives in the repo root** as a living file.                                                                                                                           |
+| `SPEC.md` and `AGENTS.md`                                   | not reviewed in my first reply                            | Reviewed and edited. See section 6.                                                                                                                                        |
+| Milestone 9                                                 | one undifferentiated pass                                 | **Split into 9.1–9.9** (activity log → search → architecture → performance → UI polish → accessibility → test infra → CI → release), each with its own RADIO and approval. |
+| Order before Milestone 8                                    | T3 → T4                                                   | **T1d → T1c → T1b → T4 → C2 → T3 → T5 → cleanup commit**, then Milestone 8.                                                                                                |
+| Compliance (C2)                                             | one adherence number                                      | **Two numbers per plan type:** adherence and cadence. `SPEC.md` §3.8.                                                                                                      |
+| Clients-list search                                         | name, phone, email, tags, plan titles, activity log text  | **Name, phone, email only**, plus tag chips. Intake/coach notes and plan/activity text move to global search. `SPEC.md` §3.2.                                              |
+| Global search                                               | clients, plans, activity text                             | **Clients, plans, offers, notifications, check-ins, activity, fixed pages list.** `SPEC.md` §3.9.                                                                          |
 
 ## 1. Who and why
 
@@ -77,7 +82,7 @@
 
 ### 3.4 Compliance
 
-Computed, never stored. Per plan type (never blended) for week, month, 90 days. Based on the ratio of `as_planned` items.
+Computed, never stored. Per plan type (never blended) for week, month, 90 days. **Two numbers per type (C2):** **adherence** (`as_planned` items ÷ logged items in the window) and **cadence** (distinct due periods with at least one check-in ÷ periods due, where due periods come from the plan's frequency and start date — days / ISO weeks / calendar months). A window with no logged items or no due periods renders `—`, never a misleading 0% or 100%. The current v1 code renders adherence only; cadence is task C2.
 
 ### 3.5 Subscriptions (mocked, no real payments)
 
@@ -105,8 +110,9 @@ Computed, never stored. Per plan type (never blended) for week, month, 90 days. 
 
 ### 3.8 Global search and activity log
 
-- `searchAll` and its hook exist in code but have **no screen yet**. The search box on the Clients list is separate and filters clients only.
-- Global search goes on the **Home page**: in-memory string match over clients (name, phone, email), tags, plan titles and activity log `description`. Results are grouped and link to the Client Page.
+- `searchAll` exists in code (clients, plans, activity text) but has **no screen yet**, and its shape is narrower than the agreed scope. Task 9.2 widens it. The search box on the Clients list is separate and now filters **name, phone and email only**; tag matching is through the chips (§3.2).
+- Global search goes on the **Home page** over the coach's whole workspace: **clients** (name, phone, email, tags, intake notes, coach notes), **plans** (title, sub-type, tags — assigned plans link to the client's Plans tab, templates to the Plan Builder), **subscription offers** (title, description), **notifications** (message), **check-ins** (coach notes and per-item `coachNote`), **activity log** (description), and a **fixed pages/settings list** (Home, Clients, Plan Builder, Check-ins, Notifications, Subscriptions, Settings). Results are grouped; empty/whitespace queries and empty groups render nothing. `SPEC.md` §3.9 and §4.1 define the shape.
+- Per-client activity log (`getActivityLog`) is shown on the Client Page, in the Overview tab (9.1). No mutation currently writes entries — the fixtures are the only source, so 9.1 adds the writers.
 - Per-client activity log (`getActivityLog`) is shown on the Client Page, in the Overview tab (Milestone 9).
 - **Owner decision — logged events** (written inside `data/*.ts` mutations, never in hooks): client created, archived, reactivated, tags changed, coach notes changed; plan assigned, edited, deleted (title and type); check-in reviewed (single and bulk); progress photo and measurement added, edited, deleted; package renewed or an offer assigned. **Not logged:** toast dismissals, filters, searches, reads. Each entry is a readable sentence with the plan or offer title, because global search matches the text.
 
@@ -226,16 +232,22 @@ Black-and-white minimal (shadcn/Vercel style) through CSS variables (`--backgrou
 | 8   | Settings and coach profile             | Not started                                   |
 | 9   | Polish, accessibility, performance, CI | Not started                                   |
 
-**Current order (2026-12-04):**
+**Current order (2026-12-08):**
 
 1. **T1 - Finish Milestone 7** - **Done 2026-12-04.** E2E 8/8, compliance invalidation in the three plan mutations, relative checkpoint dates, subscriptions and notifications covered at the browser level.
 2. **T2 - Rule-compliance cleanup** - **Done 2026-12-05.** Custom tags moved into the data layer (`tagStore` deleted), self-hosted Montserrat/Cabin, arbitrary values replaced with tokens and component classes, all unsafe casts removed, the fixture seed and eight oversized files split, dead files and unused dependencies removed.
-3. **T3 — Manual check-in entry** — own branch off `develop` (section 3.7), Option A.
-4. **T4 — One active plan per client and type** — own branch.
-5. **Milestone 8** — Settings and coach profile.
-6. **Milestone 9** — activity log UI in the Overview tab, global search on Home, CI, performance, accessibility, remaining refactor.
+3. **T1d — T1 leftovers** — toast close calls `dismissToast`, delete the unused `useToastStore`; Home skips the sweep invalidation when nothing was archived; component tests for the tag dialog, the progress add dialogs and the plan content forms; E2E moves into the pre-push Husky hook.
+4. **T1c — Technical errors** — top-level Error Boundary, 404 page and route `errorComponent`, global Query/mutation `onError` action toast. Business outcomes stay typed results.
+5. **T1b — Runtime toasts** — create `package_expired` when the sweep archives a client and `plan_overdue` from the checkpoint date, one per issue, no duplicates.
+6. **T4 — One active plan per client and type** — own branch.
+7. **C2 — Compliance, two numbers** — adherence plus cadence per plan type (§3.4).
+8. **T3 — Manual check-in entry** — own branch off `develop` (section 3.7), Option A.
+9. **T5 — Edge cases** — DST streak, nutrition decimal sums, "Deleted plan" inbox group, pagination clamp after archiving, template-edit notice.
+10. **Cleanup commit** — delete `readme-setup.md` and `REPO_STATE_FOLLOWUP.md` once every finding in them is covered.
+11. **Milestone 8** — Settings and coach profile.
+12. **Milestone 9** — split into 9.1–9.9 (activity log → search → architecture → performance → UI polish → accessibility → test infra → CI → release).
 
-**Milestone 8 is gated.** It does not start until T1–T4 are all finished. T1–T4 are worked in sequence, their sync docs stay in the working tree, and the whole batch is committed and pushed together.
+**Milestone 8 is gated.** It does not start until T1d, T1c, T1b, T4, C2, T3 and T5 are all finished. They are worked in sequence, their sync docs stay in the working tree, and the whole batch is committed and pushed together.
 
 **T3 design choices (recorded, settled when T3 starts):** the three questions from the T3 plan are parked here rather than answered now, because they only matter when that task is written. Current recommendation for each: (1) a `changed` item is valid with at least one actual **or** a non-empty note; (2) block future dates and dates before the client's start date, and allow a second check-in for the same plan and date; (3) keep a plan with no items selectable and disable submit with a clear message. Confirm or change them at T3 kickoff.
 
@@ -271,6 +283,8 @@ None open. The `updatePlan` / `isActive` rule was decided on 2026-11-30 (Option 
 Closed since the last sync: plan version history (deferred, not cancelled), manual check-in form (Option A, `reviewed: true`), fonts (self-hosted fontsource variable packages, Latin subset — no Google Fonts CDN request), activity-log events (listed in section 3.8), toast stack (`max-h-96 overflow-y-auto`, 5 visible), `isActive` sibling rule (Option 2).
 
 T2 decisions (2026-12-05): custom tags live in the fixture database and are read through `clientKeys.tags(coachId)` (no separate store or key); `tw-animate-css` is kept because the shadcn dialog/alert-dialog/popover/select primitives depend on its animation classes; `framer-motion` stays declared for the Milestone 9 animation pass; the fixture seed is split into per-entity modules behind the unchanged `seedDatabase()` entry point; `src/routeTree.gen.ts` is excluded from lint instead of being edited; `.prettierignore` excludes the lockfile.
+
+Decisions (2026-12-08): Milestone 9 is split into 9.1–9.9 in the order activity log → global search → architecture → performance → UI polish → accessibility → test infrastructure → CI → release, each needing its own RADIO and approval. The order before Milestone 8 is T1d → T1c → T1b → T4 → C2 → T3 → T5 → cleanup commit. C2 and the T5 DST-streak fix are strict-TDD candidates (flag at kickoff, never default). Compliance gets two numbers (adherence + cadence). Clients-list search narrows to name/phone/email; intake notes move to global search. Global search covers clients, plans, offers, notifications, check-ins, activity and a fixed pages list. `framer-motion` stays; `@supabase/supabase-js` returns in v2. A template edited after assignment does nothing, by design — the coach gets no notice until T5.
 
 One scope note from T1: `ENGINEERING_NOTES.md` had listed the missing Error Boundary under T1, but the approved T1 plan did not include it. It is now carried under Milestone 9. The owner can bring it forward.
 
