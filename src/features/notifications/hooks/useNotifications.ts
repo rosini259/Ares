@@ -7,5 +7,6 @@ export function useNotifications(coachId: string) {
     queryKey: toastKeys.notifications(coachId),
     queryFn: () => getNotifications(coachId),
     enabled: coachId.length > 0,
+    structuralSharing: false,
   })
 }
