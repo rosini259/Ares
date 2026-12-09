@@ -1,426 +1,398 @@
 # REPO_STATE.md — handover
 
+> Generated 2026-12-09 by OpenCode after `OPENCODE_PROMPT_5.md` (third decision batch applied).
+> Baseline tag: `claude-sync-2026-12-08-2` (annotated) → commit `bd83ea1`, created 2026-12-08.
+> Previous baseline: `claude-sync-2026-12-08` → `50f67bc`.
+
+**Codes used in this report — plain words.**
+
+| Code         | Meaning                                                                                                                               |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `T1d`        | Small cleanup task: toast close button, unused toast store, Home refetch, missing component tests, E2E in pre-push.                   |
+| `T2b`        | Small cleanup task: finishes what `T2` (the rule-compliance cleanup) left behind.                                                     |
+| `A11y fixes` | Task that fixes the measured contrast, heading-order and notification-label failures, with a before/after Lighthouse run.             |
+| `T1c`        | Task that adds error screens: top-level Error Boundary, 404 page, route error, global query error toast.                              |
+| `T1b`        | Task that creates toasts at runtime (package expired, plan overdue), one per issue, no duplicates.                                    |
+| `T4`         | Task that enforces one active plan per client and plan type.                                                                          |
+| `C2`         | Compliance task: show two numbers per plan type (adherence and cadence).                                                              |
+| `T3`         | Task that adds manual check-in entry, using one shared form.                                                                          |
+| `T5`         | Task that fixes small edge cases (DST streak, decimal sums, deleted-plan group, pagination).                                          |
+| `M8`         | Milestone 8: Settings and coach profile.                                                                                              |
+| `9.1`–`9.9`  | Milestone 9 is split into nine sub-tasks: activity log, search, architecture, performance, polish, accessibility, tests, CI, release. |
+| `Q1`–`Q8`    | Open questions in section 9.                                                                                                          |
+
+---
+
 ## 1. Header
 
-- **Generated:** 2026-12-04
-- **HEAD:** `21806ec` — `docs: refresh test counts and gate table after the new coverage`, with this handover commit on top (tagged `claude-sync-2026-12-04`).
-- **Branch:** `feature/milestone-7-subscriptions-notifications`
-- **Baseline tag:** `claude-sync-2026-12-04` → the tip commit carrying this handover, created 2026-12-04.
-- **Previous baselines:** `claude-sync-2026-11-30-3` → `cd6c1eb`; `claude-sync-2026-11-30-2` → `1331bf5`; `claude-sync-2026-11-30` → `d5e2597`
-- **Audited predecessor:** `f92b27d`
-- **Scope:** the Milestone 7 code and tests, committed as ten focused commits after the documentation commit, followed by this handover commit and the `claude-sync-2026-12-04` tag.
+| Item             | Value                                                                        |
+| ---------------- | ---------------------------------------------------------------------------- |
+| Generated        | 2026-12-09                                                                   |
+| Branch           | `docs/sync-after-t2`                                                         |
+| HEAD             | `bd83ea1` — `docs: record the 2026-12-08 roadmap decisions`                  |
+| Baseline tag     | `claude-sync-2026-12-08-2` → `bd83ea1` (2026-12-08)                          |
+| Previous tag     | `claude-sync-2026-12-08` → `50f67bc`                                         |
+| `develop`        | `2142f4f` — `Merge branch 'feature/t2-rule-compliance-cleanup' into develop` |
+| `origin/develop` | `2142f4f` (same commit; nothing to pull)                                     |
+
+---
 
 ## 2. Working tree
 
-`git status --short` — clean after the handover commit; every Milestone 7 change and the documentation refresh are committed.
+`git status --short`:
 
-- **UI:** new shared `FilterChipGroup`, `.filter-chip*` and `.card-interactive` styles, `CheckInInbox` switched to the card class.
-- **Notifications:** `ToastHost` driven by data hooks, `NotificationItem`, the three notification hooks, the Notifications page, `formatElapsed` and its tests.
-- **Subscriptions:** offer and package types, data functions, seed offers, `subscriptionKeys.offers`, the `subscriptions` page key, its generated route, the sidebar entry and badge, seven components and nine hooks, the route, the client package card, the `Switch` primitive and the shared offer schema.
-- **Clients:** tag editing from the table and the info card, plus the streak/compliance comment in `checkInStats`.
-- **Forms and Home:** submit disabled until a form changes (`NewClientForm`, `AssignPlanDialog`, `NewPlanDialog`, `EditPlanDialog`), and the Home metrics.
-- **Follow-up review fixes:** `FilterChip` replaced by the options-driven `FilterChipGroup`, `handleSubmit(...)()` replaced by `trigger`/`getValues` in both plan dialogs, `useMemo` removed from `AssignOfferDialog`, the offer schema moved to `src/lib/validation/subscription.ts`, and every remaining native checkbox replaced by the `Switch` primitive. The unused `FormSubmitButton.tsx` and `useHasChanges.ts` were deleted, along with `src/hooks/`.
-- **Tests added:** `tests/unit/data/subscriptions.test.ts` (extended), `tests/integration/subscriptionsPage.test.tsx`, `tests/integration/notificationsPage.test.tsx`, `tests/unit/lib/formatElapsed.test.ts`.
+```
+ M AGENTS.md
+ M ENGINEERING_NOTES.md
+ M PROJECT_CONTEXT.md
+ M README.md
+ M SPEC.md
+ M REPO_STATE.md
+```
+
+| Group                  | Reason                                                                                                                          |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `SPEC.md`              | New `T2b` in the roadmap, T3 validation rules, runtime toast sync, 9.3–9.8 measurement and accessibility details.               |
+| `PROJECT_CONTEXT.md`   | Sync header, new section-0 rows, T3 rules, toast sync, roadmap order, Tailwind check, second decision batch, new section 9.     |
+| `README.md`            | Document status, roadmap with `T2b`, T2/T5 corrections, accessibility line.                                                     |
+| `ENGINEERING_NOTES.md` | Document status, corrected T2 claims (`any`, casts, duplication), debt-table milestones, roadmap order, measured a11y findings. |
+| `AGENTS.md`            | File-size exemption for data files, Clarity rule for reports, pre-push arbitrary-value check sentence.                          |
+| `REPO_STATE.md`        | This handover: decisions, T2b plan, read-only audit results.                                                                    |
+
+Per `AGENTS.md` §5, these sync docs stay uncommitted until the batch is pushed. **No source code was changed** in this task.
+
+---
 
 ## 3. Commits since baseline
 
-`git log --oneline claude-sync-2026-11-30-3..HEAD` — twelve commits, eleven of them in this task:
+None. The baseline tag sits on `HEAD` (`bd83ea1`).
 
-```
-docs: refresh the handover and status blocks after the milestone commits   (this commit, tagged claude-sync-2026-12-04)
-21806ec docs: refresh test counts and gate table after the new coverage
-c342303 test(notifications): cover the notifications page
-e430fc5 test(subscriptions): cover offers, assignment and package renewal
-e73ca01 feat(home): show revenue, active clients and pending check-ins
-d3d7302 feat(progress): replace the share-note checkboxes with switches
-0a6b91d feat(forms): disable submit until a form changes
-c0b959d feat(clients): edit tags from the client list and info card
-9b83f63 feat(subscriptions): add coach offers, client packages and assignment
-f4afea5 feat(notifications): drive toasts from the data layer and build the notifications page
-0de6822 feat(ui): add shared filter chip group and card interaction styles
-f4e3711 docs: add README, engineering notes and handover files, sync SPEC, AGENTS and PROJECT_CONTEXT
-```
+---
 
 ## 4. Files changed since baseline
 
-`git diff --stat claude-sync-2026-11-30-3..21806ec` — 66 files, 5,347 insertions, 227 deletions. The handover commit on top only rewrites the four documentation files.
+**Committed (`claude-sync-2026-12-08-2..HEAD`):** none.
 
-Uncommitted: none after the handover commit.
+**Uncommitted working tree (docs only):**
+
+| File                   | Insertions | Deletions |
+| ---------------------- | ---------: | --------: |
+| `AGENTS.md`            |          4 |         2 |
+| `SPEC.md`              |         33 |        18 |
+| `PROJECT_CONTEXT.md`   |        126 |        52 |
+| `README.md`            |         19 |        18 |
+| `ENGINEERING_NOTES.md` |         72 |        65 |
+| `REPO_STATE.md`        |        209 |       238 |
+| **Total (five docs)**  |    **254** |   **155** |
+
+---
 
 ## 5. Doc changes since baseline
 
 ### `SPEC.md`
 
-- **§4.2 Clients:** replaced the "custom tag signatures are fixed in the cleanup task plan" placeholder with the final contract — `createClient` and `updateClientTags` register unknown tags, `getCustomTags(coachId): string[]`, the `getAllTags` merge order and case-insensitive dedupe, and the internal `registerCustomTags` validation rules. No new query key; reads use `clientKeys.tags(coachId)`.
-- **§1 copy:** "fitness/life/business coaches" narrowed to "fitness and gym coaches".
+| Section            | Old → new (one sentence)                                                                                                                                                                     |
+| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| §3.6               | Added the three T3 validation rules (a change needs a value or a note; block future/pre-start dates; an empty plan stays selectable but submit is off).                                      |
+| §3.11              | Added runtime generation through `syncCoachNotifications` once per app open and the `toastIssueKey` duplicate rule.                                                                          |
+| §4.2               | Added `syncCoachNotifications(coachId)` to the toast contract.                                                                                                                               |
+| §7                 | Roadmap order now has `T2b` after `T1d`, **A11y fixes** after `T2b`, T5 drops the template-edit notice, M8 gate list includes `T2b` and A11y fixes, and 9.3–9.8 carry explicit measurements. |
+| §7 (new paragraph) | Measurement rule: every improvement claim records a measured before/after in `ENGINEERING_NOTES.md`.                                                                                         |
+| §7 (9.4)           | Measurement is Playwright + CDP on the production build; `chrome-devtools-mcp` only if interactive traces are needed later.                                                                  |
+| §7 (9.6)           | 9.6 adds real `ul`/`li` lists for the three card grids and a native button/label for `PhotoDropzone`.                                                                                        |
 
 ### `AGENTS.md`
 
-- **§2 item 10:** new docs-sync quality gate pointing at §6.1.
-- **§6.1:** new documentation impact matrix, the Document status block and its rules.
+| Section | Old → new (one sentence)                                                                                    |
+| ------- | ----------------------------------------------------------------------------------------------------------- |
+| §3      | The 150–200 line file rule now exempts data-declaration files (`src/data/fixtures/*`, `src/data/types.ts`). |
+| §4      | The no-arbitrary-values rule names the targeted pre-push check and keeps `lint:tailwind` supplementary.     |
+| §6      | New Clarity rule: explain every task/question code in plain words at first use, and keep sentences short.   |
 
 ### `PROJECT_CONTEXT.md`
 
-- **§0:** new row recording that `README.md` and `ENGINEERING_NOTES.md` were added as living documents on 2026-12-02.
-- **§5:** new paragraph requiring the §6.1 impact check on every task, with the reason it exists (the first documentation audit went stale).
-- **§6:** root-document list now includes `README.md` and `ENGINEERING_NOTES.md`; the user description is narrowed to fitness and gym coaches.
+| Section  | Old → new (one sentence)                                                                                                                                                          |
+| -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Header   | Sync baseline updated to `claude-sync-2026-12-08-2` → `bd83ea1`.                                                                                                                  |
+| §0       | Added rows for T2 completeness, template-edit notice, toast generation, T3 answers, measurement, accessibility, the second batch and the third batch.                             |
+| §3.6     | Added the runtime toast sync and duplicate rule.                                                                                                                                  |
+| §3.7     | Added the three closed T3 validation rules.                                                                                                                                       |
+| §3.12    | Records the Web API feedback idea (not scheduled) and points accessibility automation at 9.6.                                                                                     |
+| §4       | Roadmap order now includes `T2b` and **A11y fixes**; M8 gate list includes both; measurement rule names Lighthouse for A11y fixes and Playwright on the production build for 9.4. |
+| §5       | Baseline gate numbers dated 2026-12-08; added the Tailwind arbitrary-value check paragraph.                                                                                       |
+| §7       | Added the second and third decision batches (T2b, toast sync, T3, Tailwind, cleanup, keep branches, measurement, a11y split).                                                     |
+| §9 (new) | The `readme-setup.md` findings checklist, copied here so the file can be deleted at the cleanup commit; A11y-1–A11y-4 rows added.                                                 |
 
 ### `README.md`
 
-- Replaced the Vite template with the project README: status block, features, four Mermaid diagrams, data model, testing, getting started, limitations and roadmap.
+| Section         | Old → new (one sentence)                                                                                  |
+| --------------- | --------------------------------------------------------------------------------------------------------- |
+| Document status | Verified against `bd83ea1` on 2026-12-08.                                                                 |
+| Testing         | Accessibility testing now points at 9.6 and names the axe + manual pass.                                  |
+| Accessibility   | Same 9.6 detail in the accessibility section.                                                             |
+| Roadmap         | Added `T2b` and **A11y fixes**, marked T2 as "not fully clean", removed the template-edit notice from T5. |
 
 ### `ENGINEERING_NOTES.md`
 
-- New: 21 numbered sections, evidence tags, architecture assessment, debt register, weaknesses and an AI-assisted-development note.
-
-### `readme-setup.md`
-
-- New working file: the documentation audit record and the README update queue of items to add when later milestones land.
-
-### `REPO_STATE.md` / `REPO_STATE_FOLLOWUP.md`
-
-- `REPO_STATE.md` refreshed to this handover for 2026-12-04. `REPO_STATE_FOLLOWUP.md` kept as historical evidence (the 2026-11-27 audit) with a status note; it is deleted when T2 finishes.
-
-### This task's documentation edits (after `f4e3711`)
-
-- **`README.md` and `ENGINEERING_NOTES.md`:** Document status blocks now read `21806ec` instead of "`cd6c1eb` plus the uncommitted working tree"; test counts 280/283, bundle 1,200.12 kB / 352.60 kB gzip, "nine shadcn primitives".
-- **`ENGINEERING_NOTES.md` §21:** "255 of 258 tests pass" → "280 of 283".
-- **`readme-setup.md`:** §1 HEAD/working-tree rows and §12 HEAD moved to `21806ec`, plus the follow-up table recording the five review fixes and the switch replacement.
-- **`REPO_STATE.md`:** overwritten with this handover.
-
-## 6. Decisions recorded since baseline
-
-- **2026-12-04 — docs commit scope:** commit the eight documentation files together in one docs commit; that earlier docs commit carried no tag.
-- **2026-12-04 — tag:** the owner asked for a `claude-sync-*` tag after the milestone commits, so `claude-sync-2026-12-04` is an annotated tag on the handover commit. Older tags are untouched.
-- **2026-12-04 — handover files are tracked:** `REPO_STATE.md`, `REPO_STATE_FOLLOWUP.md` and `readme-setup.md` stay in the repository instead of being gitignored; an earlier `.gitignore` change for them was reverted before it was applied or committed.
-- **2026-12-04 — the chip is a group, not a chip:** the duplicated unit was the options map, so `FilterChip` became the generic `FilterChipGroup` (options, `selected`, `onToggle`, optional `trailing`) and both the Clients tag row and the Notifications type row use it.
-- **2026-12-04 — every checkbox is a switch:** the offer dialog and the two progress dialogs now use the new Radix `Switch` primitive instead of native checkboxes.
-- **2026-12-04 — shared offer schema:** `subscriptionOfferSchema`, its inferred values type and its defaults live in `src/lib/validation/subscription.ts`, used by both offer dialogs and the shared fields component.
-- No new product decisions. The T4 rule and the established-patterns section are inside the baseline commit; the three T3 questions are still open (section 9).
-
-## 7. Quality gate table
-
-| Gate               | Command                              | Result                                                         |
-| ------------------ | ------------------------------------ | -------------------------------------------------------------- |
-| Lint               | `pnpm lint` (oxlint)                 | **0 warnings, 0 errors**                                       |
-| Format             | `pnpm exec prettier --check .`       | **clean**                                                      |
-| Types              | `pnpm typecheck` (`tsc -b --noEmit`) | **0 errors**                                                   |
-| Unit / integration | `pnpm test` (vitest run)             | **34 files, 280 passed, 3 failed** (283 total; run 2026-12-04) |
-| Build              | `pnpm build`                         | **ok — 1,200.12 kB / 352.60 kB gzip**                          |
-| E2E                | `pnpm test:e2e` (playwright)         | **1 passed, 3 failed** (4 total)                               |
-
-The unit failures are date rot, not regressions: `planSchema.test.ts` and `planBuilder.test.tsx` hardcode a checkpoint date of `2026-12-01`, which the schema now treats as past. Two consecutive runs on 2026-12-04 reported 3 failures (2 files) and 4 failures (3 files), so the failing set varies between runs. T1 replaces the hardcoded dates.
-
-The 3 E2E failures are the same pre-existing ones, unchanged by these commits: `appShell` (strict-mode "Clients" link), `clientsPage` and `planBuilder` (toast stack covering the page action). T1 fixes both causes.
-
-## 8. Project copies to refresh
-
-- `SPEC.md`, `AGENTS.md`, `PROJECT_CONTEXT.md`, `README.md`, `ENGINEERING_NOTES.md`
-
-(`REPO_STATE.md` and `readme-setup.md` are working files that stay in the repository.)
-
-## 9. Open questions
-
-The three T3 decisions still need owner confirmation (details and recommendations in Appendix E, section "Questions"), plus one test-hygiene question:
-
-1. **Changed item validity:** allow `status: 'changed'` with at least one actual **or** a non-empty note (recommended), so the Zod rule matches SPEC §3.6 ("notes on an item are treated as a change").
-2. **Date rules:** block future dates and dates before the client's start date; allow a second check-in for the same plan on the same date (recommended).
-3. **Plan with no items:** keep it selectable, show a clear message and disable submit (recommended).
-4. **Date-sensitive unit tests:** replace the hardcoded `2026-12-01` checkpoint dates with relative dates and a fake clock where the exact value matters (recommended, scheduled for T1).
-
-The earlier `readme-setup.md` formatting question is closed: the file is Prettier-clean and is committed with the docs.
+| Section         | Old → new (one sentence)                                                                                                                                                        |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Document status | Verified against `bd83ea1` on 2026-12-08.                                                                                                                                       |
+| §5              | Duplication corrected to `formatSigned` ×2 and points at T2b.                                                                                                                   |
+| §6              | `any` section now names the one remaining `CardioContentForm` generic; casts section names the three `MeasurementsSection` casts.                                               |
+| §6 (positive)   | "No `any` in application logic" corrected to "apart from the one form generic".                                                                                                 |
+| §10             | Template-edit row now says the edit and assign dialogs explain copy-on-assign.                                                                                                  |
+| §15             | Gaps carry task pointers and the measured Lighthouse findings; the measured failures now point at **A11y fixes**, the structural ones at 9.6, and `setup.test.tsx` goes to T2b. |
+| §15 debt table  | Every row now points at a concrete task (`A11y fixes`, `T1c`, `T1d`, `T2b`, `T4`, `T5`, `9.3`, `9.4`), not "M9"/"Cleanup"/"Proposed".                                           |
+| §18             | Roadmap rebuilt to the confirmed order, now including **A11y fixes** after T2b; effort/risk column kept.                                                                        |
 
 ---
 
-## Appendix A — Font verification
+## 6. Decisions recorded since baseline
 
-| Package                           | Version | Axis           | Latin woff2 shipped |
-| --------------------------------- | ------- | -------------- | ------------------- |
-| `@fontsource-variable/montserrat` | 5.3.0   | `wght` 100–900 | 37,956 B (37.1 KB)  |
-| `@fontsource-variable/cabin`      | 5.3.0   | `wght` 400–700 | 28,320 B (27.7 KB)  |
+The owner's 2026-12-08 decisions, second batch:
 
-Only the two Latin files are fetched at runtime (~64.8 KB); the other subsets are declared with `unicode-range` and never requested. Family names are `Montserrat Variable` and `Cabin Variable`. Import at the top of `globals.css`, after the Tailwind imports; update `--font-heading`/`--font-sans` with the system fallback; verify with `pnpm build` that only the two woff2 files appear.
+1. **`T2` was not fully clean.** One `any` (`CardioContentForm`), three Recharts `as` casts (`MeasurementsSection`), three duplicated constants/helpers and `setup.test.tsx` remain. A new task, **`T2b`**, fixes them, placed after `T1d`.
+2. **Toast generation.** One function, `syncCoachNotifications(coachId)`, runs in the app shell once per app open. It calls the unchanged `checkAndArchiveExpiredPackages`, then creates one `package_expired` toast per newly archived client and one `plan_overdue` toast per assigned plan past its checkpoint date.
+3. **Toast duplicates.** A toast is created only when no existing toast matches type + client + plan type + trigger date. The match lives in one pure helper, `toastIssueKey`. No schema change.
+4. **T3 validation is closed.** A changed item needs at least one actual value or a non-empty note; future and pre-start dates are blocked and same-day repeats are allowed; a plan with no items stays selectable but submit is disabled.
+5. **Template-edit notice is not a T5 item.** The text already exists in `EditPlanDialog` and `AssignPlanDialog`.
+6. **Tailwind arbitrary values.** A small targeted script in the pre-push hook (no new dependency) fails on `[...]` in `className`. `src/components/ui/` is exempt. `lint:tailwind` stays supplementary and is **not** a sixth gate.
+7. **Cleanup commit.** A finding is "covered" when it is fixed or has a roadmap pointer. The `readme-setup.md` checklist now lives in `PROJECT_CONTEXT.md` §9; the file is deleted at the cleanup commit. `REPO_STATE_FOLLOWUP.md` does not exist.
+8. **Merged branches.** After the owner approves the list, delete merged feature branches locally and remotely. Never delete `main` or `develop`. Tags stay.
+9. **Measurements.** Every improvement claim records what changed, the number, the tool, the date and the commit in `ENGINEERING_NOTES.md`. Never estimate.
+10. **Accessibility.** 9.6 runs a semantic HTML audit first, then `@axe-core/playwright` on every route in light and dark mode, and keeps manual keyboard and screen-reader checks.
+
+The owner's 2026-12-09 decisions, third batch (answers to Q6–Q8):
 
-## Appendix B — T1 plan (finish Milestone 7, current branch)
+1. **Merged feature branches are kept.** The earlier deletion decision is withdrawn. There is no branch-deletion step; tags stay.
+2. **A new "A11y fixes" task** runs right after `T2b` and before `T1c`. It fixes the three contrast tokens, adds an `h2` section heading to Plan Builder, Check-ins and Subscriptions, and fixes the Notifications card label. Lighthouse runs before and after on all 8 routes in both themes, and both numbers go into `ENGINEERING_NOTES.md`.
+3. **The structural a11y findings stay in 9.6:** real `ul`/`li` lists for the three card grids and a native button or label instead of the `PhotoDropzone` `role="button"` div.
+4. **9.4 measures with Playwright now**, on the production build (`pnpm build` then `pnpm preview`). `chrome-devtools-mcp` is installed later, only if interactive traces are needed.
+5. **Order:** `T1d` → `T2b` → **A11y fixes** → `T1c` → `T1b` → `T4` → `C2` → `T3` → `T5` → cleanup commit → Milestone 8.
+
+---
 
-**Objective:** green 4/4 E2E, correct compliance invalidation, complete M7 coverage, M7 work committed in logical commits.
+## 7. Quality gate table
 
-**RADIO:** SPEC §3.10–§3.12b; AGENTS §2 item 8 (E2E stop rule, scoped locators), §3 (invalidation), §5 (commit approval); owner toast-cap decision.
+Run on 2026-12-09 against the working tree above.
 
-**Implementation plan**
+| Gate             | Command              | Result                                                             |
+| ---------------- | -------------------- | ------------------------------------------------------------------ |
+| Lint             | `pnpm lint` (oxlint) | **0 warnings, 0 errors** (exit 0)                                  |
+| Format           | `prettier --check .` | **clean** (all matched files)                                      |
+| Types            | `pnpm typecheck`     | **0 errors** (`tsc -b --noEmit`, exit 0)                           |
+| Unit/integration | `pnpm test`          | **295 passed / 295**, 35 files                                     |
+| E2E              | `pnpm test:e2e`      | **8 passed / 8**, 0 failed, 0 flaky (Chromium, 6 workers)          |
+| Build (info)     | `pnpm build`         | ok — 1,201.49 kB JS (353.22 kB gzip), 60.00 kB CSS (10.14 kB gzip) |
 
-1. **Toast stack (app side).** `ToastHost.tsx`: `max-h-96 overflow-y-auto` on the stack, `pointer-events-none` container, `pointer-events-auto` per toast; extract `.toast-stack` if the class string passes ~20 tokens. Keep the 5-toast cap.
-2. **Sidebar-scoped locators.** Every E2E navigation click targets the sidebar landmark, never a page-wide role query.
-3. **Compliance invalidation.** Add `progressKeys.compliance(...)` (or `progressKeys.all`) invalidation to `useDeletePlan`, `useAssignPlanToClient`, `useUpdatePlan`; audit every other plan mutation.
-4. **Tests.** Offer CRUD + assign + archive at data level; assign-offer and auto-archive hooks; Subscriptions page integration; Notifications page integration (all toasts, OR chips, navigation, Message, dismiss); two E2E specs.
-5. **Commit plan (approval required):**
-   - `feat(notifications): add toast stack, notification item and hooks`
-   - `feat(subscriptions): add offer CRUD, assignment and package renewal`
-   - `feat(clients): add tag editing and shared form controls`
-   - `feat(home): show dashboard metrics`
-   - `fix(notifications): keep the toast stack clear of page actions`
-   - `fix(plans): invalidate compliance on plan mutations`
-   - `test(subscriptions): cover offers, assignment and archive`
-   - `test(notifications): cover page filters and navigation`
-   - `test(e2e): scope sidebar locators and cover subscriptions/notifications`
+Supplementary, not one of the five gates: `pnpm lint:tailwind` exits 0 and reports **2 `cssConflict` warnings** at `src/styles/globals.css:256` (`opacity-0` vs `group-focus-within:opacity-100` in `.photo-overlay`). This is a variant false positive. It also does not enforce the no-arbitrary-values rule.
 
-**Review checklist:** 4/4 E2E; landmark-scoped locators; compliance invalidated by every plan mutation; new tests fail before fixes; five gates clean; no arbitrary values; no `any`; no inline disables.
+---
 
-## Appendix C — T2 plan (rule-compliance cleanup, after T1)
+## 8. Project copies to refresh
 
-**Objective:** close every AGENTS rule break and load the fonts, without behavior change.
+The Claude Project holds static copies. Replace these five files there:
 
-**RADIO:** AGENTS §3–§5, §10; SPEC §3.2 (coach-level tags), §4.2 (tag contract), §6 (tokens + fonts); owner font decision.
+- `SPEC.md` (changed)
+- `PROJECT_CONTEXT.md` (changed)
+- `README.md` (changed)
+- `ENGINEERING_NOTES.md` (changed)
+- `AGENTS.md` (**now changed** — first time since the previous sync)
+- `REPO_STATE.md` (this file, rewritten)
 
-### 1. Fonts
+---
 
-Install `@fontsource-variable/montserrat` and `@fontsource-variable/cabin`, import them in `globals.css`, set `--font-heading`/`--font-sans` to the `* Variable` names with the system fallback, run `pnpm build`, confirm only the two Latin woff2 files ship (~65 KB) and no external request is made.
+## 9. Open questions
 
-### 2. Tag migration — final contract (SPEC §4.2)
+**Rule:** this table is persistent. Answered questions stay here with status **Answered — open for discussion**; they are never deleted. The owner uses this section to argue decisions with Claude.
 
-**Storage.** The fixture database gains `customTags: { coachId: string; tag: string }[]` (implementation detail, not a new SPEC entity). Seeded empty; coach-scoped; reset on reload in v1, Supabase in v2.
+| ID  | Question                  | Options                                                                                                                                                                                                                                                                                              | Answer / decision                                                                                                                                                                                                                                                                                                                                                                                             | Status              | Date       |
+| --- | ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------- | ---------- |
+| Q1  | T1b data contract         | **A.** One `syncCoachNotifications(coachId)` that archives and creates both toast types. **B.** Keep the sweep and add a separate `generatePlanOverdueToasts`.                                                                                                                                       | **A.** One function in the shell, once per app open.                                                                                                                                                                                                                                                                                                                                                          | **Answered — open** | 2026-12-08 |
+| Q2  | Runtime toast dedupe      | **A.** Match type + client + plan type + trigger date (no schema change). **B.** Add `Toast.dedupeKey`.                                                                                                                                                                                              | **A.** `toastIssueKey` helper, no schema change.                                                                                                                                                                                                                                                                                                                                                              | **Answered — open** | 2026-12-08 |
+| Q3  | `lint:tailwind` as a gate | **A.** Keep supplementary. **B.** Make it a sixth gate. **C.** Replace it with a targeted no-arbitrary-values check.                                                                                                                                                                                 | **A + C.** Targeted script in pre-push; `lint:tailwind` stays supplementary; not a sixth gate.                                                                                                                                                                                                                                                                                                                | **Answered — open** | 2026-12-08 |
+| Q4  | Cleanup commit timing     | **A.** Covered = fixed or a roadmap pointer. **B.** Covered = fixed. **C.** Delete now.                                                                                                                                                                                                              | **A.** Checklist moved to `PROJECT_CONTEXT.md` §9; delete `readme-setup.md` at the cleanup commit.                                                                                                                                                                                                                                                                                                            | **Answered — open** | 2026-12-08 |
+| Q5  | T3 parked questions       | The three questions recorded in `PROJECT_CONTEXT.md` §4.                                                                                                                                                                                                                                             | **Closed:** one value or a note; block future/pre-start dates, allow same-day repeats; empty plan selectable, no submit.                                                                                                                                                                                                                                                                                      | **Answered — open** | 2026-12-08 |
+| Q6  | Merged feature branches   | **A.** Keep them. **B.** Delete merged local/remote feature branches after approval.                                                                                                                                                                                                                 | **A.** Keep them. The earlier delete decision is withdrawn; no branch deletion step. `main`, `develop` and tags are untouched.                                                                                                                                                                                                                                                                                | **Answered — open** | 2026-12-09 |
+| Q7  | Accessibility findings    | The read-only audit found three contrast failures (success badge 3.7:1, dark accent links 3.31–3.64:1, dark destructive buttons 3.72:1), `h1 → h3` skips on three pages, and a label-in-name mismatch on the notification cards (WCAG 2.5.3 Level A). Fix now in a small task, or fold into **9.6**? | **Split.** A new **A11y fixes** task (right after T2b) fixes the three contrast tokens, adds an `h2` section heading to Plan Builder, Check-ins and Subscriptions, and fixes the Notifications card label. Lighthouse runs before and after; both numbers are recorded. The structural work — real `ul`/`li` lists for the three card grids and a native button/label for `PhotoDropzone` — stays in **9.6**. | **Answered — open** | 2026-12-09 |
+| Q8  | Measurement tool for 9.4  | `SPEC.md` names `chrome-devtools-mcp`, but it is **not installed** in this environment. The read-only audit used the in-app browser Lighthouse instead. **A.** Measure with Playwright now, on the production build. **B.** Install `chrome-devtools-mcp` before 9.4.                                | **A.** Playwright + CDP against the production build (`pnpm build` then `pnpm preview`). `chrome-devtools-mcp` is installed later only if 9.4 needs interactive traces.                                                                                                                                                                                                                                       | **Answered — open** | 2026-12-09 |
 
-**Functions in `src/data/clients.ts`**
+---
 
-| Function             | Signature                                                                  | Returns                  | Rules                                                       |
-| -------------------- | -------------------------------------------------------------------------- | ------------------------ | ----------------------------------------------------------- |
-| `getCustomTags`      | `(coachId: string) => string[]`                                            | coach's custom tags      | registration order                                          |
-| `getAllTags`         | `(coachId: string) => string[]`                                            | merged list              | see merge order below                                       |
-| `updateClientTags`   | `(clientId: string, tags: string[]) => Result<Client, 'client_not_found'>` | typed result             | normalises the stored tags, then calls `registerCustomTags` |
-| `createClient`       | unchanged signature                                                        | `Client`                 | calls `registerCustomTags` with `data.tags`                 |
-| `registerCustomTags` | `(coachId: string, tags: string[]) => string[]`                            | tags actually registered | **internal, not exported**                                  |
+## 10. Read-only checks (this task)
 
-**`registerCustomTags` validation**
+### A. Lighthouse accessibility — 8 routes × 2 themes
 
-- Trim every tag; drop empty or whitespace-only tags (no error — a save must not fail because of a blank tag).
-- Case-insensitive duplicate check against `PRESET_TAGS` and the coach's existing custom tags; skip silently (already known).
-- Case-insensitive dedupe inside the submitted array; first spelling wins.
-- Register with the trimmed spelling as typed (case preserved).
-- No throw, no error result: registration is a side effect of a save, so "already known" is success.
+**Method.** Vite dev server on `localhost:5173`, Lighthouse run through the in-app browser (Brave), theme set via `localStorage['ares-theme']` and confirmed by the `dark` class. Scores are indicative, not production numbers (dev server, unminified modules). `chrome-devtools-mcp` is not installed here — see Q8.
 
-**`updateClientTags` normalisation.** It stores the trimmed, empty-dropped, case-insensitively deduped list on the client (same rules as registration), then registers the unknown ones.
+| Route         | Light | Dark | Failing audits (weighted)                                                       |
+| ------------- | ----: | ---: | ------------------------------------------------------------------------------- |
+| Home          |  1.00 | 0.95 | Dark: `color-contrast` ×1                                                       |
+| Clients       |  0.96 | 0.96 | `color-contrast` ×6 (light: success badge · dark: accent link)                  |
+| Client Page   |  0.96 | 1.00 | Light: `color-contrast` ×3 (success badge)                                      |
+| Plan Builder  |  0.98 | 0.93 | `heading-order` ×1 both themes · dark: `color-contrast` ×3 (destructive button) |
+| Check-ins     |  0.98 | 0.98 | `heading-order` ×1 both themes                                                  |
+| Notifications |  1.00 | 1.00 | `label-content-name-mismatch` ×11 both themes (weight 0)                        |
+| Subscriptions |  0.98 | 0.93 | `heading-order` ×1 both themes · dark: `color-contrast` ×5 (destructive button) |
+| Settings      |  1.00 | 1.00 | none                                                                            |
 
-**`getAllTags` merge order**
+**Measured failures, with the source of each:**
 
-1. Presets in `PRESET_TAGS` order: Weight Loss, Strength, Nutrition-only, VIP, New Client.
-2. Custom tags in registration order.
-3. Tags in use by the coach's clients that are not already listed, in client insertion order (legacy rows that were never registered).
+| #   | Audit                                                            | Where                                                | Measured value                                                                            | Source                                                                                                                 |
+| --- | ---------------------------------------------------------------- | ---------------------------------------------------- | ----------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| 1   | `color-contrast` (weight 7)                                      | Light, Clients + Client Page                         | **3.7:1** — `#428a60` on `#ecf3ef`, 12 px normal (AA needs 4.5:1)                         | `Badge className="bg-success/10 text-success"` — `ClientRow.tsx:49`, `ClientOverviewSection.tsx:81`, `PlanCard.tsx:52` |
+| 2   | `color-contrast` (weight 7)                                      | Dark, Home + Clients                                 | **3.31:1** (`#5a5ae2` on `#1a1a1a`, 12 px) and **3.64:1** (`#5a5ae2` on `#0f0f0f`, 14 px) | `text-accent` links — `routes/index.tsx:68`, `ClientRow.tsx:29`                                                        |
+| 3   | `color-contrast` (weight 7)                                      | Dark, Plan Builder + Subscriptions                   | **3.72:1** — `#d15147` on `#232323`, 14 px normal                                         | `Button className="text-destructive"` Delete action — `PlanTemplateCard.tsx:85`, `SubscriptionOfferCard.tsx`           |
+| 4   | `heading-order` (weight 3)                                       | Plan Builder, Check-ins, Subscriptions (both themes) | 1 node each: an `h3` follows the page `h1` with no `h2`                                   | Card titles: `PlanTemplateCard.tsx:37`, `CheckInCard.tsx:39`, `SubscriptionOfferCard.tsx:25`                           |
+| 5   | `label-content-name-mismatch` (weight 0, but WCAG 2.5.3 Level A) | Notifications, both themes                           | 11 nodes: visible text is not inside the accessible name                                  | `NotificationItem.tsx:41-45` — `aria-label={'View ' + toast.message}` on a card whose body contains more text          |
 
-Dedupe is case-insensitive across all three steps; the first spelling encountered wins.
+All other accessibility audits pass on all 16 runs. The SEO score (0.6) is missing meta description and `robots.txt`; both are out of scope for an SPA demo.
 
-**Query keys — no new key.** `clientKeys.tags(coachId)` already exists and `useAllTags` uses it. Because `getAllTags` returns presets plus custom tags, invalidating that one key refreshes the picker after a save. A `clientKeys.customTags` key would duplicate the same cache entry and is not added.
+### B. Semantic HTML audit — live DOM, 8 routes, light theme
 
-**`EditClientTagsDialog` — one mutation.** `TagPicker`'s "+" button only stages the typed tag in the dialog's local `tags` state (it already renders `...value` in the available list, so the staged tag appears immediately). Saving calls `useUpdateClientTags` once; the data function registers the unknown tags and the hook invalidates `clientKeys.detail`, `clientKeys.lists()` and `clientKeys.tags(coachId)`. No second mutation, so cancelling the dialog never leaves an abandoned custom tag behind. `NewClientForm` gets the same behavior through `createClient`, whose hook already invalidates `clientKeys.all` (covers tags).
+| Route         | `h1` | Heading sequence       | Landmarks (header / nav / main / aside) | Lists                  | Labelled controls at rest |
+| ------------- | ---: | ---------------------- | --------------------------------------- | ---------------------- | ------------------------- |
+| Home          |    1 | H1                     | 1 + 1 inside `main` / 1 / 1 / 1         | —                      | 0 of 0                    |
+| Clients       |    1 | H1                     | 1 + 1 inside `main` / 2 / 1 / 1         | `ul` 1 (pagination)    | 1 of 1 (search)           |
+| Client Page   |    1 | H1 → H2 → H2 → H2      | 1 + 1 inside `main` / 1 / 1 / 1         | —                      | 0 of 0                    |
+| Plan Builder  |    1 | **H1 → H3 ×3 (no H2)** | 1 + 1 inside `main` / 1 / 1 / 1         | — (card grid is `div`) | 0 of 0                    |
+| Check-ins     |    1 | **H1 → H3 ×5 (no H2)** | 1 + 1 inside `main` / 1 / 1 / 1         | — (card grid is `div`) | 0 of 0                    |
+| Notifications |    1 | H1                     | 1 + 1 inside `main` / 1 / 1 / 1         | `ul` 1, `li` 6         | 0 of 0                    |
+| Subscriptions |    1 | **H1 → H3 ×5 (no H2)** | 1 + 1 inside `main` / 1 / 1 / 1         | — (card grid is `div`) | 0 of 0                    |
+| Settings      |    1 | H1                     | 1 + 1 inside `main` / 1 / 1 / 1         | —                      | 0 of 0                    |
 
-**Files**
+**Clean points:** exactly one `h1` per page (8/8); one `main` and one `aside` per page; every `nav` has an accessible name (Clients has a second, labelled `pagination` nav); the second `header` sits inside `main`, so there is only one banner landmark; the Clients table is a real `<table>` with 6 `th` cells for 7 rows; no unlabelled input, select or textarea on the default views; no `div`/`span` with a click handler; no faux list roles.
 
-- `src/data/clients.ts` — storage read/write, the two read functions and `registerCustomTags`.
-- `src/data/fixtures/seed.ts` — empty `customTags` array.
-- `src/features/clients/components/TagPicker.tsx` — drop `useTagStore`; "+" stages locally.
-- `src/features/clients/components/EditClientTagsDialog.tsx` — unchanged flow, remove the tag-store comment.
-- `src/stores/tagStore.ts` + its unit test — delete.
-- `SPEC.md` §4.2 — already updated in this sync.
+**Findings:**
 
-**Tests.** Data: empty/whitespace tag dropped; preset skipped; case-insensitive duplicate skipped; new tag registered once; `getAllTags` order and dedupe; `updateClientTags` normalises the client's list; `createClient` registers; `client_not_found` still returned. Hook/UI: save invalidates the tags key; the picker shows a newly registered tag after save; no `tagStore` import remains.
+1. Three card pages skip from `h1` to `h3` — a new `h2` section heading (e.g. "Templates", "Clients to review", "Offers") would fix both themes and the automated audit.
+2. Three card grids are `div` stacks, not `ul`/`li` lists (Plan Builder, Check-ins, Subscriptions); Notifications and Clients already use real lists.
+3. `PhotoDropzone.tsx:74` puts `role="button"` on a `div` (with `tabIndex`, Enter/Space handling and an `aria-label`). It is correct but a native `<button>`/`<label>` would be better; it only appears in the Progress tab, so it was not in the audited default views.
+4. The Notifications card `aria-label` replaces the visible text instead of extending it (finding 5 above).
 
-### 3. Barrel
+---
 
-Delete `src/features/check-ins/checkInDiff/index.ts` and import from the specific modules.
+## 11. Plans (not approved, not started)
 
-### 4. Arbitrary values
+### T1d — T1 leftovers
 
-`text-[11px]` ×3 → `text-xs`; `max-h-[85vh]` ×6 → one `.dialog-scroll-body` `@apply` class; `bg-black/30` → `bg-foreground/30` or a named overlay. The 24 values inside `src/components/ui/` stay exempt.
+**Objective.** Close the T1 leftovers: the toast close button dismisses instead of session-hiding; remove the unused `useToastStore`; Home skips invalidation when the expiry sweep archives nothing; add the missing component tests; run E2E in the pre-push hook.
 
-### 5. Casts
+**Files.** `src/features/notifications/components/ToastHost.tsx` (close → `dismissToast`), `src/stores/toastStore.ts` (delete the unused store; move `MAX_VISIBLE_TOASTS` to `src/lib/toast.ts`), `src/features/subscriptions/hooks/useCheckAndArchiveExpiredPackages.ts` (early return on an empty sweep), `.husky/pre-push` (add E2E), plus new unit tests for `ToastHost`, the tag dialog, the progress add dialogs and the plan content forms, and one E2E assertion in `tests/e2e/notifications.spec.ts`.
 
-Remove the 4 `as unknown as` casts by fixing the types.
+**Tests.** Unit: the four new suites. Integration: closing a popup keeps the notification on the page; an empty sweep does not invalidate. E2E: close hides the popup, card stays.
 
-### 6. File size — three groups
+**Review checklist.** Five gates; close button has an accessible name; keyboard reachable; Prettier clean; docs impact (README Testing + Husky line, `ENGINEERING_NOTES` §10 Q5).
 
-**Must split (over ~200 lines or more than one job)**
+**Commits.** `fix(notifications): dismiss the toast when the popup is closed` · `perf(home): skip invalidation when the expiry sweep archives nothing` · `test(clients,progress,plans): cover tag, progress and plan content dialogs` · `chore(husky): run E2E in the pre-push hook`. (`T1d` also adds `chore(husky): block arbitrary Tailwind values` per decision 6.)
 
-- `src/data/fixtures/seed.ts` (1,308 lines) — see the target layout below; its own commit.
-- `AddProgressPhotoDialog.tsx` (273).
-- `AddBodyMeasurementDialog.tsx` (272).
-- `ClientCheckInModal.tsx` (251; extract the grouping/diff assembly).
-- `ClientTable.tsx` (246).
-- `NutritionContentForm.tsx` (217).
-- `WorkoutContentForm.tsx` (210).
-- `AssignOfferDialog.tsx` (203).
+---
 
-**Optional (150–200 lines; split only if a clean seam appears)**
+### T2b — Finish the T2 leftovers
 
-- `MeasurementsSection.tsx` (195).
-- `AssignPlanDialog.tsx` (190).
-- `ProgressPhotosSection.tsx` (162).
+**Objective.** Remove the last `any`, remove the three Recharts `as` casts, extract the three duplicated constants/helpers, and delete the harness-only test. No behaviour change; the suite must stay green.
 
-**Leave as is**
+**RADIO.**
 
-- `src/data/types.ts` (228, declarations only), `src/lib/validation/plan.ts` (172), `routes/clients/index.tsx` (171), `CheckInInbox.tsx` (169), `EditPlanDialog.tsx` (169), `NewPlanDialog.tsx` (165), `PlanMetaFields.tsx` (163), `ClientNotesSection.tsx` (160), `CardioContentForm.tsx` (154).
+- **R:** `SPEC.md` §2 (strict types, no `any`, DRY), §5 (structure), §6 (styling untouched); `AGENTS.md` §2 (gates), §3 (no `any`, explicit typing, DRY, file size), §7; `PROJECT_CONTEXT.md` §9 rows Q2, Q3, Q4, T-8 and §4 item 4.
+- **A:** `CardioContentForm` is the only form still using `useForm<Input, any, Values>`; its two siblings already use `unknown`. `MeasurementsSection` has three `as` casts on Recharts render props (lines 71, 80, 112). `PLAN_TYPE_LABELS` exists identically in three files; `formatSigned` in two; `startOfToday` in two. `tests/unit/setup.test.tsx` renders a dummy component.
+- **D:** swap the generic to `unknown` exactly like `WorkoutContentForm`/`NutritionContentForm`. Replace the casts with **narrowing guards** (no imports of `ActiveDotProps`, because its `payload` is typed `any` inside Recharts 3.10). Put `formatSigned` and `startOfToday` in `src/lib/utils.ts`; put `PLAN_TYPE_LABELS` in `src/lib/planPresets.ts` (static config, already imported by components). Delete `setup.test.tsx`.
+- **I:** files below.
+- **O:** zero `any`, zero non-`as const` casts in `src/`, one copy of each helper, one fewer harness test, identical rendered UI.
 
-**Seed split — target layout**
+**Files.**
 
-```
-src/data/fixtures/
-├── ids.ts                     # unchanged: deterministic UUIDs
-├── index.ts                   # unchanged: singleton, getDatabase(), resetDatabase()
-├── seed.ts                    # aggregator: Database, createId, seedDatabase(), PlanType
-└── seed/
-    ├── helpers.ts             # DAY_MS, now, nowMs, daysAgo, daysFromNow
-    ├── coach.ts               # coach
-    ├── clients.ts             # clients
-    ├── plans.ts               # template contents + plans
-    ├── checkIns.ts            # checkIns
-    ├── progress.ts            # progressPhotos + bodyMeasurements
-    ├── subscriptions.ts       # clientPackages + subscriptionOffers
-    ├── activity.ts            # activityLogs
-    └── toasts.ts              # toasts
-```
+- `src/features/plans/components/CardioContentForm.tsx:44` — `any` → `unknown`.
+- `src/features/progress/components/MeasurementsSection.tsx:70-140` — add two small guards: `isChartPoint(value: unknown): value is { cx?: number; cy?: number; value?: number | null; payload?: unknown }` and `readPointId(value: unknown): string | undefined` (walks `activePayload[0].payload.id` with `Array.isArray`/`typeof` checks). Used by `handleChartClick`, `renderDot` and `renderActiveDot`; no casts.
+- `src/lib/utils.ts` — add `formatSigned(value: number): string` and `startOfToday(): Date` (exact current bodies).
+- `src/lib/planPresets.ts` — add `PLAN_TYPE_LABELS: Record<PlanType, string>`.
+- `src/features/clients/components/ClientOverviewSection.tsx` — import both; delete local copies.
+- `src/features/progress/components/BodyWeightSection.tsx` — import `formatSigned`; delete local copy.
+- `src/features/plans/components/PlanCard.tsx` — import `PLAN_TYPE_LABELS` and `startOfToday`; delete local copies.
+- `src/features/plan-builder/components/PlanTemplateCard.tsx` — import `PLAN_TYPE_LABELS`; delete local copy.
+- `src/lib/validation/plan.ts` — import `startOfToday`; delete local copy.
+- `tests/unit/setup.test.tsx` — delete.
+- `tests/unit/lib/utils.test.ts` — new: `formatSigned` for positive, negative and zero; `startOfToday` returns local midnight and a fresh object per call.
 
-- `seed.ts` stays the single module that imports the arrays and assembles `structuredClone({...})`. It is not a re-export barrel, so AGENTS §3 is respected.
-- `helpers.ts` exports the shared `now`/`nowMs`, so every relative date still derives from one timestamp (splitting must not create several `new Date()` calls at import time).
-- `ids.ts` is untouched; every seed row keeps its deterministic UUID.
-- `fixtures/index.ts` is untouched: `getDatabase()` and `resetDatabase()` keep calling `seedDatabase()`.
-- Commit on its own: `refactor(data): split seed fixtures by entity`.
+**Tests at three levels.**
 
-### 7. Dead files
+- **Unit:** new `utils.test.ts`. Existing component tests (`ClientProgressSection`, `ClientTable`, `ComplianceCard`, `planSchema`, `planMutationInvalidation`) cover the five refactored components; they must pass unchanged.
+- **Integration:** no new test needed — the Client Page and Plan Builder integration suites already render these components with the extracted helpers.
+- **E2E:** unchanged; run the suite to prove no visual regression on Clients, Client Page and Plan Builder.
 
-Delete `src/App.css` and `src/index.css`; delete `REPO_STATE_FOLLOWUP.md` when the task is finished.
+**Review checklist.** `grep` for `, any,` and `as ` in `src/` returns only `as const`; `grep` for `PLAN_TYPE_LABELS|formatSigned|startOfToday` shows one definition each; no new dependency; no arbitrary Tailwind values; five gates; Prettier clean; docs impact — `ENGINEERING_NOTES.md` §5/§6/§15 rows move from T2b to "Done (T2b)", and the "no automation" lines stay accurate.
 
-### 8. Lint scope
+**Commit plan (single-line messages).**
 
-Add `routeTree.gen.ts` to `.oxlintrc.json` ignores.
+1. `refactor(plans): use unknown for the cardio form generic` — `CardioContentForm.tsx`.
+2. `refactor(progress): type the chart render props without casts` — `MeasurementsSection.tsx`.
+3. `refactor(lib): share the plan labels, formatSigned and startOfToday` — `utils.ts`, `planPresets.ts`, the five components and `validation/plan.ts`.
+4. `test(lib): cover the shared formatting and date helpers` — `tests/unit/lib/utils.test.ts`.
+5. `chore(tests): delete the harness setup test` — `tests/unit/setup.test.tsx`.
 
-### 9. Comments
+---
 
-Remove the `ids.ts` JSDoc, the `EditClientTagsDialog.tsx` comment and the tag comment; keep the `checkInStats.ts` decision comment.
+### A11y fixes — Measured accessibility failures
 
-### 10. Design-system folder
+**Objective.** Fix the accessibility failures the 2026-12-08 Lighthouse audit measured: three contrast tokens, the heading order on three pages, and the Notifications card label. No new features, no layout change beyond a section heading. Record a before/after Lighthouse run.
 
-Delete `docs/design-system/.gitkeep`.
+**RADIO.**
 
-### 11. Tests and gate
+- **R:** `SPEC.md` §6 (contrast rule: 4.5:1 normal text, 3:1 large text/UI), §2 (a11y mandatory); `AGENTS.md` §2 (WCAG 2.1 AA), §4 (tokens, no arbitrary values); `PROJECT_CONTEXT.md` §9 rows A11y-1/2/3 and Q7.
+- **A:** Lighthouse measured light-mode success badges at 3.7:1 (`#428a60` on `#ecf3ef`), dark-mode accent links at 3.31:1 and 3.64:1 (`#5a5ae2` on `#1a1a1a` / `#0f0f0f`), and dark-mode destructive text buttons at 3.72:1 (`#d15147` on `#232323`). Plan Builder, Check-ins and Subscriptions jump `h1 → h3`. `NotificationItem.tsx:41-45` replaces the visible text in its `aria-label` instead of extending it.
+- **D:** darken the success badge text token and lighten the dark accent and destructive text tokens until each pair clears 4.5:1, changing only the CSS variables in `src/styles/globals.css`; add one `h2` section heading per page above the card grid; change the Notifications card `aria-label` so it contains the visible text.
+- **I:** `src/styles/globals.css`, `src/routes/plan-builder/index.tsx`, `src/routes/check-ins/index.tsx`, `src/routes/subscriptions/index.tsx`, `src/features/notifications/components/NotificationItem.tsx`, plus tests.
+- **O:** every measured pair clears 4.5:1, heading order is `h1 → h2 → h3` on the three pages, the Notifications card passes `label-content-name-mismatch`, and the before/after Lighthouse table is in `ENGINEERING_NOTES.md`.
 
-Custom-tag data + hook tests; tag UI tests; seed split leaves all data tests green; full five-gate run.
+**Files.** Token values in `src/styles/globals.css` (`:root` and `.dark`); the three route files (one `h2` heading each, e.g. "Templates", "Clients to review", "Offers"); `NotificationItem.tsx` (accessible name contains the visible message); updated integration tests for the three pages and the Notifications card.
 
-**Review checklist:** no `tagStore` import; tags survive a session and reset on reload; no arbitrary values outside `ui/`; no `as unknown as`; only the listed files split; no barrel; seed split keeps UUIDs, `resetDatabase()` and the single `now`; no dead CSS; fonts load from the bundle only; gate clean.
+**Tests.** Unit/integration: each page renders exactly one `h2` above the grid; the Notifications card's accessible name contains its visible text. E2E: unchanged flows still pass. Lighthouse: rerun all 8 routes × 2 themes and record both tables.
 
-**Commit plan:** `feat(clients): store custom tags in the data layer`, `refactor(data): split seed fixtures by entity`, `refactor(styles): remove arbitrary values and load self-hosted fonts`, `refactor(check-ins): remove the diff barrel`, `chore: remove dead files and tighten lint scope`, `test(clients): cover custom tags and the tag picker`.
+**Review checklist.** Contrast measured, not eyeballed; no arbitrary values; heading text is real content, not a hidden label; no visual regression on the cards; five gates; Prettier clean; docs impact — `README` accessibility line and `ENGINEERING_NOTES.md` §15 gaps, plus the before/after table.
 
-## Appendix D — T4 plan (Option 2: editing never changes `isActive`)
+**Commits.** `fix(a11y): raise contrast on the success, accent and destructive tokens` · `fix(a11y): add a section heading to the three card pages` · `fix(a11y): include the visible text in the notification card label` · `docs(a11y): record the before and after Lighthouse scores`.
 
-**Objective:** make `isActive` mean "live plan for this client and type" and nothing else. Editing a plan, template or assigned, never changes it. Only assignment makes a plan live.
+---
 
-**RADIO:** SPEC §3.5 (`isActive` rule), §4.1 (`Plan.isActive`), §4.2 (`updatePlan`, `assignPlanToClient`); PROJECT_CONTEXT §3.3; AGENTS §3 (data layer owns the rule), §7 (typed outcomes), §10 (copy semantics).
+### T1c — Technical errors
 
-**Every place that reads `isActive` on a template — today:**
+**Objective.** Add a top-level Error Boundary (reset on route change), a 404 page, a route `errorComponent`, and a global query/mutation `onError` that shows an action toast. Expected business outcomes stay typed results.
 
-| Place                                                                     | What it does today                                                                                                              |
-| ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| `src/data/plans.ts:34` (`createPlanTemplate`)                             | Already sets `isActive: false`. No change needed.                                                                               |
-| `src/data/fixtures/seed.ts` (three templates: workout, nutrition, cardio) | Already `isActive: false` on all three. No change needed.                                                                       |
-| `src/routes/plan-builder/index.tsx:28,74–76` (Plan Builder list)          | Maps `usePlanTemplates`; never reads `isActive`.                                                                                |
-| `src/features/plan-builder/components/AssignPlanDialog.tsx`               | No `isActive` read; only copy text ("Creates a copy of this template as the client's active plan").                             |
-| `src/data/plans.ts:92–101` (`assignPlanToClient`)                         | Deactivates the other **active** plans of the same client and type. Templates have `clientId: null`, so they are never touched. |
-| `src/features/plans/components/PlanCard.tsx:51`                           | Shows an Active/Inactive badge; used for assigned plans in the Plans tab, not templates.                                        |
-| `src/features/clients/components/ClientOverviewSection.tsx:81`            | Shows an Active badge on assigned plans only.                                                                                   |
-| `src/data/progress.ts:120–122` (`getComplianceRate`)                      | Filters `clientId === clientId`, so templates can never be selected.                                                            |
+**Files.** New `src/components/shared/ErrorBoundary.tsx`, `RouteError.tsx`, `NotFound.tsx`; `src/routes/__root.tsx` (wrap `<Outlet />`, set `notFoundComponent` and `errorComponent`); `src/lib/queryClient.ts` (`QueryCache`/`MutationCache` `onError` → action toast); tests `tests/unit/components/ErrorBoundary.test.tsx`, `tests/unit/lib/queryClient.test.ts`, `tests/integration/app.test.tsx`, `tests/e2e/appShell.spec.ts`.
 
-**Conclusion:** `createPlanTemplate` and the seed already keep templates inactive; **no change is needed there**. The only code change is `updatePlan` (`src/data/plans.ts:59`), which must stop writing `plan.isActive = true`.
+**Tests.** Unit: a child throw renders the fallback, retry resets; one failing query/mutation yields one toast. Integration: unknown path → 404; throwing route → `RouteError`. E2E: `/does-not-exist` shows the 404 heading and the Home link works.
 
-**Files**
+**Review checklist.** `role="alert"` and focus management in the fallback; no stack traces; generic toast text; expected `Result` failures never toasted; five gates; docs impact (`README` limitation removed, `ENGINEERING_NOTES` §13).
 
-- `src/data/plans.ts` — remove the `isActive` write in `updatePlan`.
-- `src/features/plans/hooks/useUpdatePlan.ts` — no change needed; its invalidation already covers the affected keys (T1 adds compliance).
-- `SPEC.md` §3.5/§4.2 and `PROJECT_CONTEXT.md` §3.3 — already updated in the previous sync.
-- Tests: `tests/unit/data/plans.test.ts` (extend), `tests/integration/clientPlans.test.tsx` (extend).
+**Commits.** `feat(errors): add a top-level error boundary` · `feat(errors): add 404 and route error components` · `feat(query): surface unexpected query and mutation errors as action toasts` · `test(errors): cover the boundary, 404 and global error toast`.
 
-**Tests**
+---
 
-1. Editing an **inactive assigned** plan leaves it inactive.
-2. Editing an **active assigned** plan keeps it active.
-3. Editing a **template** leaves `isActive: false`.
-4. `assignPlanToClient` still deactivates siblings (regression guard).
-5. Compliance follows the active plan: editing an inactive plan does not switch the compliance target.
-6. Integration: after editing an inactive plan, Overview and Plans show exactly **one** Active badge per type.
+### T1b — Runtime toasts (shape now decided)
 
-**Compliance effect:** unchanged behavior, now deterministic. Compliance always follows the single plan made active by assignment; editing never silently switches it. Check-ins tied to a deactivated plan stay out of the rate, as today.
+**Objective.** Create `package_expired` when the expiry sweep archives a client and `plan_overdue` from the checkpoint date. One per issue, no duplicates.
 
-**Review checklist:** `updatePlan` performs no `isActive` write; templates stay `false` after edit; assignment still deactivates siblings; the six tests pass; compliance target does not move on edit; five gates clean.
+**RADIO.**
 
-**Commit plan:** `fix(plans): stop changing isActive when editing a plan` (data change) and `test(plans): cover isActive on edit, assignment and compliance` (tests).
+- **R:** `SPEC.md` §3.11 (types, elapsed time computed from `triggerDate`, one per issue, max 5 visible, Notifications always lists), §4.1 (`Toast`), §4.2 (`syncCoachNotifications`); `AGENTS.md` §3 (business logic in `data/*.ts`) and §7; Q1/Q2 answers.
+- **A:** `triggerDate` is the checkpoint or expiry date; `getActiveToasts` returns non-dismissed rows; `getNotifications` returns all rows; the shell calls one sync function once per app open.
+- **D:** `syncCoachNotifications(coachId)` lives in `src/data/toasts.ts`, calls `checkAndArchiveExpiredPackages`, creates one `package_expired` per newly archived client and one `plan_overdue` per active assigned plan whose `checkpointDate` is before today. Duplicates are skipped by `toastIssueKey` — one pure helper in the same module — matching `type + clientId + (planType ?? null) + YYYY-MM-DD(triggerDate)`. No schema change. Dismissed issues never re-fire. Only the coach's own clients and non-archived clients get plan toasts.
+- **I:** `src/data/toasts.ts`, `src/lib/queryKeys.ts` (only if the sync needs a new key — it does not), `src/features/subscriptions/hooks/useCheckAndArchiveExpiredPackages.ts` → `useSyncCoachNotifications`, `src/routes/__root.tsx` (shell call), tests.
+- **O:** the app creates both toast types once, the Notifications page lists them, a second open creates none.
 
-## Appendix E — T3 plan (manual check-in entry, after T2)
+**Files.** `src/data/toasts.ts` (add `toastIssueKey`, `syncCoachNotifications`), `src/data/subscriptions.ts` (keep the sweep; return the archived clients), `src/features/subscriptions/hooks/useSyncCoachNotifications.ts` (replace the old hook; invalidate `clientKeys.all`, `subscriptionKeys.all`, `toastKeys.all` only when something changed), `src/routes/__root.tsx` (call once), tests: `tests/unit/data/toasts.test.ts`, `tests/unit/features/subscriptions/useSyncCoachNotifications.test.ts`, `tests/integration/app.test.tsx`, `tests/e2e/notifications.spec.ts`.
 
-**Objective:** let the coach log a check-in manually from `/check-ins` and the Client Page Check-ins tab, using one plan-driven shared form, writing a `coach_manual` check-in that starts reviewed.
+**Tests.** Unit: one `package_expired` per archived client; one `plan_overdue` per overdue active plan; rerun creates none; a dismissed issue is not recreated; a different trigger date creates a new toast; other coaches' clients are ignored. Integration: both toast types appear and also appear on Notifications; a second mount adds none. E2E: both types visible; dismissing one keeps its card.
 
-**RADIO:** SPEC §3.6 (Option A, `reviewed: true`, notes count as a change), §4.1 (`CheckIn` and log-entry shapes), §4.2 (`logCheckIn`); AGENTS §3 (business logic in `data/`, Zod at the boundary, invalidation), §4, §7, §10.
+**Review checklist.** No duplicates; `triggerDate` is the real checkpoint/expiry; elapsed time at render; 5-toast cap untouched; no toast for inactive clients or plans; typed results; five gates; docs impact (`SPEC` §3.11/§4.2 already updated; `ENGINEERING_NOTES` §10 and `PROJECT_CONTEXT` §3.6 already updated).
 
-### Files
+**Commits.** `feat(notifications): create a toast when a package expires` · `feat(notifications): derive plan-overdue toasts from checkpoint dates` · `refactor(notifications): sync coach notifications in one data function` · `test(notifications): cover runtime generation and dedupe`.
 
-**Create**
+---
 
-- `src/lib/validation/checkIn.ts` — Zod schemas.
-- `src/features/check-ins/components/CheckInForm.tsx` — the shared plan-driven form.
-- `src/features/check-ins/components/CheckInItemRow.tsx` — one item row (status toggle + change fields), extracted to keep the form under ~200 lines.
-- `src/features/check-ins/components/CheckInFormDialog.tsx` — dialog wrapper with client/plan pickers.
-- `src/features/check-ins/hooks/useLogCheckIn.ts` — mutation + invalidation.
-- Tests: `tests/unit/features/check-ins/checkInSchema.test.ts`, `tests/unit/data/checkIns.test.ts` additions, `tests/integration/manualCheckIn.test.tsx`, `tests/e2e/manualCheckIn.spec.ts`.
+## 12. Proposed next actions (waiting for approval)
 
-**Change**
-
-- `CheckInsSection.tsx` — "Log check-in" button + dialog.
-- `CheckInInbox.tsx` — "Log check-in" action on `/check-ins` (client picker when none is preselected).
-- `src/data/checkIns.ts` — `logCheckIn` forces `source: 'coach_manual'` and defaults `reviewed: true` + `reviewedAt: now` when not supplied.
-- `SPEC.md` §4.2 — document the `logCheckIn` defaults.
-
-### Zod schema (shape)
-
-- Top level: `date` required, `YYYY-MM-DD`; `notes` optional, trimmed, empty → `undefined`; `reviewed` fixed `true`.
-- Workout: `exercises[]` of `{ planExerciseId, status: 'as_planned' | 'changed', actualSets?, actualReps?, actualWeight?, notes? }`. Numbers positive.
-- Nutrition: `water` required ≥ 0, `bodyWeight?` positive, `meals[]` of `{ planMealId, status, actualCalories?, actualMacros? { protein, carbs, fat }, notes? }`.
-- Cardio: `exercises[]` of `{ planExerciseId, status, actualReps?, actualDurationSeconds?, actualSets?, actualCaloriesBurned?, notes? }`; `actualReps` and `actualDurationSeconds` mutually exclusive.
-- **Changed-item rule (decision 1):** `status: 'changed'` is valid with **at least one actual value or a non-empty note**. `as_planned` items must carry no actuals and no note. This matches SPEC §3.6 ("notes on an item are treated as a change") and the diff engine.
-- Cross-field: every submitted `planExerciseId`/`planMealId` must belong to the selected plan; unknown ids are rejected.
-
-### Date rules (decision 2)
-
-| Rule                                  | Recommendation | Implementation                                                                              |
-| ------------------------------------- | -------------- | ------------------------------------------------------------------------------------------- |
-| Future date                           | **Block**      | `date <= today` (local date), message "Check-in date cannot be in the future."              |
-| Before the client's start date        | **Block**      | `date >= client.createdAt` date part, message "Check-in date is before the client started." |
-| Second check-in, same plan, same date | **Allow**      | No uniqueness check; last-write-wins per SPEC §3.6                                          |
-
-The schema takes `today` and `clientStartDate` as refinement context from the dialog, so the rule is testable without mocking the clock.
-
-### Plan with no items (decision 3)
-
-- The plan stays selectable in the picker.
-- The form shows "This plan has no items to log. Add items to the plan first."
-- Submit is disabled, with the reason announced via `aria-describedby`.
-- If every plan of the client is empty, the dialog shows that message instead of an empty form.
-
-### Hook invalidation (`useLogCheckIn`)
-
-Input `{ clientId, planId, coachId, data }`; on success invalidate `checkInKeys.forClient(clientId)` (prefix covers the per-plan key), `checkInKeys.inbox(coachId)`, `progressKeys.all` (compliance for every type/period) and `clientKeys.detail(clientId)` (streak and Home counts).
-
-### Behavior
-
-`reviewed: true`, `reviewedAt: now`, `source: 'coach_manual'`; the entry appears in history with the "Coach entered" label and does not raise "Check-ins to review". Success shows the action toast; typed failures map to messages.
-
-### Tests
-
-- Data: `logCheckIn` forces `source`, sets `reviewed`/`reviewedAt`, keeps entries intact.
-- Schema: changed item with an actual passes; changed item with only a note passes; changed item with neither fails; `as_planned` with actuals fails; water required; unknown plan item ids rejected; reps/duration exclusive; future date rejected; pre-start date rejected; same plan/date twice accepted.
-- Integration: one row per plan item; toggling reveals only that type's fields; submit writes and closes; both entry points render the same form; inbox count unchanged; empty plan disables submit with the message.
-- E2E: log from the Client Page, then from `/check-ins`; verify history and the unchanged review count.
-
-**Review checklist:** one shared form, no duplicate; Zod at the boundary; data-layer defaults documented in SPEC; invalidation covers check-ins, compliance and client; `reviewed: true` verified in UI and tests; changed-item rule matches SPEC §3.6; date rules tested; empty plan handled; accessible (labels, keyboard, focus); five gates clean.
-
-**Commit plan:** `feat(check-ins): add manual check-in form and validation`, `feat(check-ins): wire log check-in into inbox and client page`, `test(check-ins): cover manual entry at unit, integration and E2E`.
-
-### Questions (need owner confirmation)
-
-1. **Changed item with only a note** — accept it as a change (recommended, matches SPEC §3.6), or require at least one actual?
-2. **Date rules** — block future dates and pre-start dates, allow duplicates on the same plan/date (recommended), or a different combination?
-3. **Plan with no items** — keep it selectable and disable submit with a message (recommended), or hide it from the picker?
+1. **Create the approved docs commit, merge and push.** Single commit on `docs/sync-after-t2`: `docs: record the second 2026-12-08 decisions` — `AGENTS.md`, `SPEC.md`, `PROJECT_CONTEXT.md`, `README.md`, `ENGINEERING_NOTES.md`, `REPO_STATE.md`. Then `git switch develop`, `git merge --no-ff docs/sync-after-t2`, `git push origin develop`. Nothing is pushed before your go-ahead.
+2. **Approve the task order for implementation:** `T1d` → `T2b` → `A11y fixes` → `T1c` → `T1b`, each on its own `feature/*` branch off `develop`, followed by `T4` → `C2` → `T3` → `T5` and the cleanup commit.
+3. **No branch deletion** (Q6 = keep). Merged feature branches stay locally and remotely; `main`, `develop` and tags are never touched.
+4. **Q7 and Q8 are answered.** The accessibility fixes are a new task after `T2b`; 9.4 measures with Playwright on the production build.

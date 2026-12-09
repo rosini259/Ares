@@ -2,8 +2,8 @@
 
 A candid assessment of the Release 1 codebase: what is strong, what is weak, what was traded away, and what to fix next.
 
-> **Document status** - verified against `21806ec` on 2026-12-04.
-> Gates: lint 0 · format clean · types 0 · unit 280/283 · build ok · E2E 1/4.
+> **Document status** — verified against `bd83ea1` on 2026-12-09.
+> Gates: lint 0 · format clean · types 0 · unit 295/295 · build ok · E2E 8/8.
 > Update this block whenever the repository state changes.
 
 **How to read the evidence tags:** `[Verified]` read directly from the code or a command output · `[Inferred]` follows from verified behaviour but was not observed at runtime · `[Owner-confirmed]` decided by the project owner · `[Unknown]` not established · `[Proposed]` a recommendation, not implemented.
@@ -42,22 +42,22 @@ A candid assessment of the Release 1 codebase: what is strong, what is weak, wha
 
 The strongest part is architectural, not cosmetic: one data seam, typed business outcomes, centralised query keys, and a pure diff engine. Those choices survive the move to a real backend.
 
-The weakest parts are the ones a portfolio reviewer notices first: red test suites (E2E plus three date-dependent unit tests), a 1.196 MB initial bundle, no Error Boundary, and one documented rule (`one active plan per type`) that the code actively violates.
+The weakest parts are the ones a portfolio reviewer notices first: a 1.196 MB initial bundle, no Error Boundary, one documented rule (`one active plan per type`) that the code actively violates, and no CI to keep the now-green suites green.
 
-| Dimension              | Assessment                                                                         |
-| ---------------------- | ---------------------------------------------------------------------------------- |
-| Layering and data seam | Strong                                                                             |
-| TypeScript discipline  | Strong                                                                             |
-| Code organisation      | Good                                                                               |
-| Feature boundaries     | Mixed — cyclic dependencies                                                        |
-| State management       | Mixed — one domain store in Zustand                                                |
-| Error handling         | Partial — predicted failures handled, unexpected ones not                          |
-| Performance            | Acceptable at fixture scale; bundle is a real issue                                |
-| Testing                | Good unit/integration breadth; calendar-dependent tests and the browser layer fail |
-| Security               | Disciplined surface, but no authentication by design                               |
-| Accessibility          | Strong intent and implementation, not yet automated                                |
+| Dimension              | Assessment                                                |
+| ---------------------- | --------------------------------------------------------- |
+| Layering and data seam | Strong                                                    |
+| TypeScript discipline  | Strong                                                    |
+| Code organisation      | Good                                                      |
+| Feature boundaries     | Mixed — cyclic dependencies                               |
+| State management       | Mixed — one domain store in Zustand                       |
+| Error handling         | Partial — predicted failures handled, unexpected ones not |
+| Performance            | Acceptable at fixture scale; bundle is a real issue       |
+| Testing                | Good unit/integration breadth; E2E green; no CI           |
+| Security               | Disciplined surface, but no authentication by design      |
+| Accessibility          | Strong intent and implementation, not yet automated       |
 
-**If only three things were fixed:** restore the E2E suite, add an Error Boundary, and stop `updatePlan` from promoting plans. All three are small.
+**If only three things were fixed:** add an Error Boundary, stop `updatePlan` from promoting plans, and add CI so the green suites stay green. All three are small.
 
 ---
 
@@ -179,20 +179,20 @@ The pattern is consistent across all 42 feature hook files: synchronous data fun
 
 **Naming and structure `[Verified]`.** Consistent, intention-revealing names; feature-local pure modules (`clientFilters`, `clientSort`, `checkInStats`, `checkInCadence`, `checkInDiff/*`); explicit return types on exported functions (TanStack Query hooks excepted by project rule).
 
-**File size `[Verified]`.** Four files exceed the project's 150–200 line guideline:
+**File size `[Verified]`.** Every component file is now inside the project's 150–200 line guideline. The four files that exceeded it in the Milestone 7 audit were split in T2, each along a single responsibility:
 
-| File                           | Lines |
-| ------------------------------ | ----- |
-| `AddProgressPhotoDialog.tsx`   | 273   |
-| `AddBodyMeasurementDialog.tsx` | 272   |
-| `ClientCheckInModal.tsx`       | 251   |
-| `ClientTable.tsx`              | 246   |
+| Before                         | Lines | After                                                                                       |
+| ------------------------------ | ----- | ------------------------------------------------------------------------------------------- |
+| `AddProgressPhotoDialog.tsx`   | 273   | `ProgressPhotoFields` + shared `ConfirmDeleteDialog` / `DialogFormActions` (dialog now 183) |
+| `AddBodyMeasurementDialog.tsx` | 272   | `MeasurementDetailsFields` + shared delete/actions (dialog now 186)                         |
+| `ClientCheckInModal.tsx`       | 251   | `checkInGroups` (pure grouping), `CheckInTypeGroupSection` (accordion body)                 |
+| `ClientTable.tsx`              | 246   | `ClientRow` and `ClientTableHead` (header + skeleton)                                       |
 
-`ClientCheckInModal` is the clearest case for extraction: grouping logic, comparison state, note mutation and review mutation live in one component, while the grouping helper is pure and testable on its own.
+The fixture seed was also split from one 1,287-line file into per-entity modules (`clients`, `plans`, `checkIns`, `progress`, `packages`, `activityLogs`, `offers`, `toasts`, `coach`, `dates`) behind the same `seedDatabase()` entry point. The remaining files above 200 lines are data declarations (`src/data/fixtures/plans.ts`, `checkIns.ts`) and `src/data/types.ts`, not behaviour.
 
-**Duplication `[Verified]`.** `PLAN_TYPE_LABELS` is defined three times, `formatSigned` three times, `startOfToday` twice. Small individually; collectively the kind of drift that produces inconsistent labels over time.
+**Duplication `[Verified]`.** `PLAN_TYPE_LABELS` is defined three times, `formatSigned` twice, `startOfToday` twice. Small individually; collectively the kind of drift that produces inconsistent labels over time. T2b extracts them.
 
-**Convention deviations `[Verified]`.** `src/features/check-ins/checkInDiff/index.ts` is a barrel file, against the project's no-barrel rule. `src/App.css`, `src/index.css` and `src/lib/validation/.gitkeep` are dead.
+**Convention deviations `[Verified]`.** None outstanding: the `checkInDiff` barrel file and the dead `App.css`, `index.css` and `docs/design-system/.gitkeep` were removed in T2, and `src/routeTree.gen.ts` is excluded from lint instead of being edited.
 
 **Debug residue `[Verified]`.** None: no `console.*`, no commented-out code, no `TODO`, no `@ts-ignore`.
 
@@ -204,9 +204,9 @@ The pattern is consistent across all 42 feature hook files: synchronous data fun
 
 **Gap — indexed access is unsound.** `noUncheckedIndexedAccess` is off, so `database.coaches[0].id` is typed as non-optional. In a codebase that treats arrays as tables, this is the highest-value compiler flag still missing. `[Verified]`
 
-**Gap — `any` in three form generics.** `useForm<Input, any, Values>` appears in `WorkoutContentForm`, `NutritionContentForm` and `CardioContentForm`. The `any` is React Hook Form's transformed-values generic, not a domain escape, but it is still an `any`. `[Verified]`
+**Gap — `any` in one form generic.** `useForm<Input, any, Values>` appeared in `WorkoutContentForm`, `NutritionContentForm` and `CardioContentForm`. T2 replaced the middle generic with `unknown` in the workout and nutrition forms; **`CardioContentForm` still uses `any`**, so the claim that no `any` remains in application code was wrong. T2b replaces it the same way. The generic is React Hook Form's transformed-values type, not a domain escape. `[Verified, 2026-12-08]`
 
-**Gap — four casts.** Two in `AddBodyMeasurementDialog` (`as unknown as BodyMeasurementFormInput`) and two in `MeasurementsSection` (`as unknown as boolean` on Recharts `dot`/`activeDot`). The Recharts ones are the real type hole: a render function is being forced through a boolean prop type. `[Verified]`
+**Casts `[Verified, 2026-12-08]`.** T2 removed most of them: the `as unknown as` casts in `AddBodyMeasurementDialog`, the intensity cast in `WorkoutContentForm`, the `watch()` and `FileReader.result` casts in `TimeUnitInput`/`PhotoDropzone`, the object casts in the two subscription hooks, and the `Tabs` value cast in `routes/clients/$clientId.tsx`. **Three Recharts `as` casts remain in `MeasurementsSection.tsx` (lines 71, 80, 112)** — the `data`, `dot` and `activeDot` render props. T2b removes them by typing the render-function props. `normalizeComparable` in `lib/utils.ts` narrows through an `isRecord` predicate.
 
 **Gap — `Plan` is not a discriminated union.** `type` and `content` are independent fields, so the compiler cannot connect `type === 'workout'` to `WorkoutPlanContent`. The code compensates with hand-written guards in `checkInDiff/types.ts`:
 
@@ -218,17 +218,15 @@ export function isWorkoutPlan(plan: Plan): plan is Plan & { content: WorkoutPlan
 
 The guards are well placed, but they assert the relationship rather than prove it, and a stored plan whose `type` and `content` disagree remains representable and type-safe. A discriminated union would make that state impossible. `[Proposed]`
 
-**Positive `[Verified]`.** No `any` in application logic, no `Function()`, no `eval`, no `@ts-expect-error`. The generated route tree is the only file containing `as any`, and it is build output.
+**Positive `[Verified]`.** Apart from the one form generic above, no `any` in application logic, no `Function()`, no `eval`, no `@ts-expect-error`. The generated route tree is the only file containing `as any`, and it is build output.
 
 ---
 
 ## 7. State management
 
-**The split is correct where applied `[Verified]`.** Server state lives in TanStack Query; UI state lives in Zustand; selectors are atomic everywhere (`useUiStore((s) => s.theme)`, never the whole store).
+**The split is correct and complete `[Verified]`.** Server state lives in TanStack Query; UI state lives in Zustand; selectors are atomic everywhere (`useUiStore((s) => s.theme)`, never the whole store).
 
-**One domain store breaks the rule `[Verified]`.** `tagStore` holds custom tags — domain data — while `getAllTags` exists in the data layer. The UI writes to the store, so there are two sources of truth and they can disagree after a reload or a mutation.
-
-The SPEC now defines the correct contract: coach custom tags live in the fixture database, are read with `getCustomTags`/`getAllTags`, and are registered from `createClient` and `updateClientTags` by an internal `registerCustomTags`. The code has not caught up; the migration is T2. `[Owner-confirmed design, Verified code lag]`
+**Custom tags are back in the data layer `[Verified]`.** T2 removed `tagStore`. Coach custom tags live in the fixture database (`customTags: { coachId, tag }[]`), are read with `getCustomTags`/`getAllTags`, and are registered from `createClient` and `updateClientTags` by an internal `registerCustomTags`. The Clients page and `TagPicker` read the merged list through `clientKeys.tags(coachId)`, so one mutation and one invalidation cover both the tag list and the client row.
 
 **One store is effectively dead `[Verified]`.** `useToastStore` is referenced only by tests. `ToastHost` keeps a local `hiddenIds` set instead, while still importing `MAX_VISIBLE_TOASTS` from the same store module. Two visibility mechanisms coexist: the local one works, the store one is untested in production use. Either wire it or delete it — keeping both is the worst option.
 
@@ -248,7 +246,7 @@ The SPEC now defines the correct contract: coach custom tags live in the fixture
 | One segmented control for six pickers | Good; genuine reuse                                    |
 | Query-key factories                   | Excellent; no ad-hoc keys                              |
 | Feature-local pure modules            | Good; matches the intended structure                   |
-| Barrel file in `checkInDiff`          | Minor violation                                        |
+| Barrel files                          | None; the `checkInDiff` barrel was removed in T2       |
 | No Error Boundary                     | Missing, not a pattern                                 |
 
 **The strongest pattern is the typed-result-to-toast mapping.** Components translate a machine-readable `reason` into a message and nothing more. Business logic does not leak into the view, and the view does not guess at business state.
@@ -273,26 +271,27 @@ The SPEC now defines the correct contract: coach custom tags live in the fixture
 
 ## 10. Edge cases
 
-| #   | Case                                | Current behaviour                                                       | Assessment                                      |
-| --- | ----------------------------------- | ----------------------------------------------------------------------- | ----------------------------------------------- |
-| 1   | Archive the last row on page 2      | Page stays 2; table renders empty                                       | Missing clamp                                   |
-| 2   | Streak across a DST fall-back day   | `<= 86_400_000` comparison breaks the streak on a 25-hour day           | Real but rare                                   |
-| 3   | Nutrition sums with decimals        | Schema allows decimals; strict `!==` comparison can reject `0.1 + 0.2`  | Preventable                                     |
-| 4   | Delete a plan that has check-ins    | Check-ins kept with a dangling `planId`; inbox silently skips the group | Intentional data rule, undisclosed UI behaviour |
-| 5   | Compliance with zero check-ins      | `expected = 0`, card renders "—"                                        | Honest                                          |
-| 6   | Latest check-in is old              | Streak counts back from the latest check-in, not from today             | Matches the spec                                |
-| 7   | Empty client list vs filtered-empty | Distinct messages                                                       | Good                                            |
-| 8   | Search scope                        | Also matches `intakeNotes`, wider than the spec list                    | Harmless                                        |
-| 9   | Client id is not a UUID             | Not-found state before any query                                        | Good                                            |
-| 10  | Client belongs to another coach     | Same not-found state; no existence oracle                               | Good                                            |
+| #   | Case                                | Current behaviour                                                                        | Assessment                                           |
+| --- | ----------------------------------- | ---------------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| 1   | Archive the last row on page 2      | Page stays 2; table renders empty                                                        | Missing clamp                                        |
+| 2   | Streak across a DST fall-back day   | `<= 86_400_000` comparison breaks the streak on a 25-hour day                            | Real but rare                                        |
+| 3   | Nutrition sums with decimals        | Schema allows decimals; strict `!==` comparison can reject `0.1 + 0.2`                   | Preventable                                          |
+| 4   | Delete a plan that has check-ins    | Check-ins kept with a dangling `planId`; inbox silently skips the group                  | Intentional data rule, undisclosed UI behaviour      |
+| 5   | Compliance with zero check-ins      | `expected = 0`, card renders "—"                                                         | Honest                                               |
+| 6   | Latest check-in is old              | Streak counts back from the latest check-in, not from today                              | Matches the spec                                     |
+| 7   | Empty client list vs filtered-empty | Distinct messages                                                                        | Good                                                 |
+| 8   | Search scope                        | Clients-list search also matches `intakeNotes`, wider than the agreed list               | Narrows to name/phone/email in the search task (9.2) |
+| 9   | Client id is not a UUID             | Not-found state before any query                                                         | Good                                                 |
+| 10  | Client belongs to another coach     | Same not-found state; no existence oracle                                                | Good                                                 |
+| 11  | Template edited after assignment    | Assigned copies are unchanged (copy-on-assign); the edit and assign dialogs explain this | By design; the dialogs explain it                    |
 
 ---
 
 ## 11. Testing quality
 
-**Breadth `[Verified]`.** 283 tests in 34 files, covering the data layer, feature logic, integration flows, stores and components. **280 pass, 3 fail on 2026-12-04**; a repeat run the same day reported 254 pass, 4 fail, so the failing set varies between runs.
+**Breadth `[Verified]`.** 295 tests in 35 files, covering the data layer, feature logic, integration flows, stores and components. **All 295 pass on 2026-12-08.**
 
-**The failures are date rot, not regressions `[Verified, 2026-12-04]`.** `tests/unit/features/plans/planSchema.test.ts` and `tests/integration/planBuilder.test.tsx` hardcode a checkpoint date of `2026-12-01`. The schema rejects dates before today, so the tests passed until that date became the past and then failed without any code change. The suite is therefore calendar-dependent: it will break again whenever another hardcoded date expires. The fix is relative dates (`addDays(new Date(), 7)`) plus a fake clock where the exact value matters.
+**The date rot is fixed `[Verified, 2026-12-04]`.** `tests/unit/features/plans/planSchema.test.ts`, `tests/integration/planBuilder.test.tsx` and `tests/e2e/planBuilder.spec.ts` previously hardcoded a checkpoint date of `2026-12-01`. They now compute a future date from today, so the suite no longer depends on a calendar date that expires.
 
 **Strengths `[Verified]`.**
 
@@ -303,32 +302,35 @@ The SPEC now defines the correct contract: coach custom tags live in the fixture
 
 **Gaps `[Verified]`.**
 
-- Subscription offers are covered at the data and page level, and the Notifications page has filter, navigation, message and dismiss coverage. Still untested: the tag-editing dialog, the progress add dialogs, and the plan content forms.
-- No E2E coverage for `/subscriptions`, `/notifications` or `/settings`.
-- No coverage tool, so no percentage is available.
-- No automated accessibility tests.
-- `tests/unit/setup.test.tsx` tests the harness rather than the application.
-- One test locks in a bug: "marks the plan active on update" in `tests/unit/data/plans.test.ts`.
+- Subscription offers are covered at the data and page level, and the Notifications page has filter, navigation, message and dismiss coverage. Still untested: the tag-editing dialog, the progress add dialogs, and the plan content forms — component tests land in **T1d**.
+- No E2E coverage for `/settings` yet; the route is a placeholder until **Milestone 8**.
+- No coverage tool, so no percentage is available — **9.7**.
+- Lighthouse accessibility (in-app browser, dev server, 2026-12-08): 8 routes × light/dark. Scores 0.93–1.00. Three real failure classes: light-mode success badges at 3.7:1 (`bg-success/10 text-success`), dark-mode accent links at 3.31–3.64:1, dark-mode destructive text buttons at 3.72:1; plus `h1 → h3` heading skips on Plan Builder, Check-ins and Subscriptions, and a label-in-name mismatch on the Notifications cards (11 nodes, weight 0 in Lighthouse but WCAG 2.5.3 Level A). Full table in `REPO_STATE.md` §10. All of these are fixed in the **A11y fixes** task, right after T2b, with a before/after Lighthouse run recorded. The structural findings go to **9.6**: real `ul`/`li` lists for the three card grids and a native button or label instead of the `PhotoDropzone` `role="button"` div.
+- No automated accessibility tests — **9.6**.
+- `tests/unit/setup.test.tsx` tests the harness rather than the application — delete in **T2b**.
+- One test locks in a bug: "marks the plan active on update" in `tests/unit/data/plans.test.ts` — rewritten in **T4**.
 
-**E2E is red `[Verified, 2026-12-04]`.** 1 passed, 3 failed:
+**E2E is green `[Verified, 2026-12-08]`.** 8 passed, 0 failed. The two Milestone 7 regressions were fixed in T1:
 
-| Test                                    | Cause                                                                                  | Introduced by Milestone 7 |
-| --------------------------------------- | -------------------------------------------------------------------------------------- | ------------------------- |
-| `appShell` navigation                   | Home's "View all clients" link made `getByRole('link', { name: 'Clients' })` ambiguous | Yes                       |
-| `clientsPage` create/archive/reactivate | The toast stack overlays the page header action and intercepts clicks                  | Yes                       |
-| `planBuilder` create/assign/edit        | Same overlay                                                                           | Yes                       |
+| Previous failure                      | Fix                                                                                                            |
+| ------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `appShell` navigation                 | Every shell click is scoped to the `Main navigation` landmark                                                  |
+| `clientsPage` / `planBuilder` actions | The toast stack is capped at `max-h-96` with `overflow-y-auto`, so it cannot grow over the page header actions |
+| `planBuilder` date-dependent calendar | The spec picks the first day of next month instead of a hardcoded past date                                    |
 
-Both causes are real user-facing issues, not test flakiness: a laptop-height viewport with five notifications cannot click the header actions. The fix belongs in T1 and includes scoping navigation locators to the sidebar landmark.
+The new `subscriptions` and `notifications` specs cover offer creation, assignment and deletion (including that deleting an offer leaves the client's package intact), package renewal on the client page, the OR filter chips, card navigation, the Message placeholder, and dismiss-without-navigation.
 
-**Assessment.** The unit and integration layers are genuinely good for a project this size, with two maintenance problems that undermine them: three tests depend on a date that has passed, and the browser layer is thin, broken, and covers none of the most recently built surface — which is precisely where the regressions occurred.
+**Assessment.** The unit and integration layers are genuinely good for a project this size. The maintenance problem is closed: plan tests compute dates relative to today, and a regression test asserts that the three plan mutations invalidate compliance. The browser layer now covers the app shell, clients, plan building, subscriptions and notifications; settings follows with Milestone 8. The remaining risk is process, not coverage: nothing runs the suites automatically until CI lands.
 
 ---
 
 ## 12. Performance
 
-**Build output `[Verified]`.**
+**Build output `[Verified, 2026-12-05]`.**
 
 - One JavaScript chunk: **1.20 MB minified, 353 KB gzip**, with Vite's chunk-size warning.
+- One CSS file: 60 KB minified, 10 KB gzip.
+- Fonts are self-hosted from `@fontsource-variable/montserrat` and `@fontsource-variable/cabin`; the build emits the woff2 files, and the browser fetches only the Latin subset through `unicode-range`. No request leaves the origin.
 - No `lazy()` or `Suspense`; all eight routes are eagerly imported.
 - Recharts, dnd-kit and the Radix primitives are in the initial payload even when a visitor only opens the Home screen.
 
@@ -352,7 +354,7 @@ Both causes are real user-facing issues, not test flakiness: a laptop-height vie
 
 **Authentication `[Owner-confirmed scope]`.** There is none. Every route is accessible and the data layer assumes one coach. The client-page check is defence in depth, not access control. Release 2 replaces it with Supabase Auth and Row-Level Security; the UI check remains as an additional layer.
 
-**Dependencies `[Verified]`.** `framer-motion`, `@supabase/supabase-js` and eight individual `@radix-ui/*` packages (avatar, checkbox, dropdown-menu, label, popover, select, tabs, toast) are installed but unused. The `radix-ui` meta-package is used by nine shadcn primitives, and `@radix-ui/react-dialog` is used directly by `SidebarDrawer`. The unused packages add supply-chain surface with no current benefit.
+**Dependencies `[Verified]`.** No unused packages remain. `@supabase/supabase-js` and eight individual `@radix-ui/*` packages were removed in T2. `tw-animate-css` is retained, not unused: the shadcn dialog, alert-dialog, popover and select primitives rely on its `animate-in` / `fade-in-0` / `zoom-in-95` classes. `framer-motion` is declared for the Milestone 9 animation work. The `radix-ui` meta-package is used by nine shadcn primitives, and `@radix-ui/react-dialog` is used directly by `SidebarDrawer`.
 
 **Reliability `[Verified]`.** No Error Boundary; no mutation error handlers; partial query error states. These are the three concrete reliability holes.
 
@@ -416,34 +418,35 @@ Both causes are real user-facing issues, not test flakiness: a laptop-height vie
 
 **Priority:** **H** correctness or stated-rule violation · **M** maintainability or type safety · **L** hygiene.
 Milestones marked **T1–T4 / M8 / M9** are owner-confirmed; **Cleanup**, **Refactor**, **Proposed** and **v2** are recommendations, not committed work. Every action below is a recommendation unless the milestone says otherwise.
+Rows 3, 7 and 8 were fixed in T1 (2026-12-04) and are kept for traceability. Rows 4, 14, 19, 20 and 21 were fixed in T2 (2026-12-05). **Row 15 was only partly fixed in T2** — three Recharts casts remain — so it moves to **T2b**, together with the duplication (row 18) and `setup.test.tsx`; the remaining `any` in `CardioContentForm` is not a numbered row and is fixed in T2b too. Rows 5, 16, 17 and 22 move to **T1c/T1d**; rows 6, 9, 11 and 13 move to **9.3**; row 10 to **9.4**; rows 23–25 to **T5**.
 
-| #   | Item and evidence                                                                                                                          | Priority | Engineering impact                                                                                              | Recommended action                                                                                  | Depends on            | Milestone     |
-| --- | ------------------------------------------------------------------------------------------------------------------------------------------ | -------- | --------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- | --------------------- | ------------- |
-| 1   | `updatePlan` sets `isActive = true` (`src/data/plans.ts:59`; a test asserts this behaviour)                                                | H        | Several plans of one type can be live; compliance and plan cards read the wrong plan                            | Remove the assignment; rewrite the test to assert `isActive` is unchanged                           | —                     | T4            |
-| 2   | Compliance measures item adherence only (`src/data/progress.ts:114-146`)                                                                   | H        | The reported rate does not reflect check-in cadence; the owner wants both metrics                               | Define the cadence formula, add expected check-in counts, update SPEC §3.8, the card and tests      | #1                    | Post-T4       |
-| 3   | Plan mutations do not invalidate `progressKeys.compliance` (`useUpdatePlan`, `useDeletePlan`, `useAssignPlanToClient`)                     | H        | Compliance cards stay stale after a plan edit, delete or assignment                                             | Add the compliance key to each `onSuccess`                                                          | —                     | T1            |
-| 4   | `tagStore` holds domain data (`TagPicker.tsx`, `routes/clients/index.tsx`) while SPEC §4.2 defines the data-layer contract                 | H        | Two sources of truth; tags diverge after reload or mutation                                                     | Implement `getCustomTags` / `registerCustomTags`, add `customTags` to fixtures, delete the store    | SPEC contract (done)  | T2            |
-| 5   | No Error Boundary and no route `errorComponent` (0 hits in `src/`)                                                                         | H        | A render exception blanks the whole application                                                                 | Add a boundary in `__root.tsx` plus a test                                                          | —                     | T1            |
-| 6   | Store objects are shared with the query cache (`fixtures/index.ts`, `clients.ts:59-63`)                                                    | H        | UI correctness depends on invalidation timing; behaviour will change when a network layer returns fresh objects | Return shallow copies from read functions                                                           | —                     | Proposed      |
-| 7   | E2E suite red: 3 of 4 tests fail (Playwright run 2026-12-04)                                                                               | H        | No browser-level regression safety; M7 regressions shipped undetected                                           | Scope navigation locators to the sidebar; constrain the toast stack so it cannot cover page actions | Toast layout refactor | T1            |
-| 8   | Tests hardcode `2026-12-01` (`planSchema.test.ts`, `planBuilder.test.tsx`); count varies per run                                           | M        | The suite fails as soon as the date passes, with no code change                                                 | Use relative dates or a fake clock                                                                  | —                     | T1            |
-| 9   | Feature dependency cycles (`clients ↔ check-ins ↔ plans`, `plans ↔ plan-builder`, `plans → progress → check-ins`)                          | M        | Features cannot be reasoned about, tested or lazy-loaded in isolation                                           | Extract Client Page composition and shared plan editing into neutral modules                        | —                     | Refactor (M9) |
-| 10  | One 1.20 MB bundle, no code splitting (`pnpm build`)                                                                                       | M        | 353 KB gzip before the first screen                                                                             | Lazy-load `/plan-builder`, `/check-ins`, `/notifications`, `/subscriptions`, `/settings`            | —                     | M9            |
-| 11  | `getDatabase().coaches[0]` hardcoded in `clients.ts` and `coach.ts`                                                                        | M        | Every call site becomes a tenant boundary; a missed one is a cross-tenant read                                  | Centralise identity behind `getCurrentCoach()`                                                      | Supabase Auth         | v2            |
-| 12  | `Plan.type` and `Plan.content` are independent fields (`types.ts`)                                                                         | M        | A plan whose type and content disagree is representable and type-safe                                           | Model `Plan` as a discriminated union                                                               | Schema change         | v2            |
-| 13  | `noUncheckedIndexedAccess` is off (`tsconfig.app.json`)                                                                                    | M        | Indexed access is unsound in a codebase that treats arrays as tables                                            | Enable it and fix the affected sites                                                                | —                     | Cleanup       |
-| 14  | Four files exceed the 150–200 line guideline (273 / 272 / 251 / 246)                                                                       | M        | Harder to review and test; logic and view are mixed                                                             | Extract hooks or subcomponents                                                                      | —                     | Refactor      |
-| 15  | Recharts `as unknown as boolean` casts (`MeasurementsSection.tsx:182-183`)                                                                 | M        | Render props are forced through the wrong type                                                                  | Introduce a typed wrapper for `dot` / `activeDot`                                                   | —                     | Cleanup       |
-| 16  | Untested M7 UI: tag-editing dialog, progress add dialogs and plan content forms (subscriptions and the notifications page are now covered) | M        | Regressions ship unseen in the remaining screens                                                                | Add component tests                                                                                 | —                     | T1 / M9       |
-| 17  | `useToastStore` is unused while `ToastHost` keeps local `hiddenIds`                                                                        | L        | Two visibility mechanisms with different lifetimes                                                              | Wire the store or delete it                                                                         | —                     | Cleanup       |
-| 18  | `PLAN_TYPE_LABELS`, `formatSigned`, `startOfToday` duplicated                                                                              | L        | Labels and formatting drift over time                                                                           | Extract shared constants and helpers                                                                | —                     | Cleanup       |
-| 19  | Barrel file in `checkInDiff` (`index.ts`)                                                                                                  | L        | Defeats tree-shaking, against the project rule                                                                  | Import directly from each module                                                                    | —                     | Cleanup       |
-| 20  | Dead files: `App.css`, `index.css`, `lib/validation/.gitkeep`                                                                              | L        | Noise and confusion                                                                                             | Delete                                                                                              | —                     | T2            |
-| 21  | Unused dependencies: 8 individual `@radix-ui/*`, `framer-motion`, `@supabase/supabase-js`                                                  | L        | Extra supply-chain surface and install time                                                                     | Remove until needed                                                                                 | —                     | T2            |
-| 22  | Home invalidates three query namespaces on every mount (`useCheckAndArchiveExpiredPackages`)                                               | L        | Refetches even when the expiry sweep archived nothing                                                           | Skip invalidation when the result is empty                                                          | —                     | M9            |
-| 23  | Pagination does not clamp after archiving (`clients/index.tsx`)                                                                            | L        | Archiving the last row on page 2 leaves an empty table                                                          | Clamp to the last valid page                                                                        | —                     | Cleanup       |
-| 24  | Streak breaks across a DST fall-back day (`checkInStats.ts`)                                                                               | L        | A 25-hour day ends the streak                                                                                   | Compare calendar dates, not millisecond deltas                                                      | —                     | Cleanup       |
-| 25  | Decimal macro sums compared with strict `!==` (`validation/plan.ts`)                                                                       | L        | Valid decimal targets can be rejected                                                                           | Compare with an epsilon                                                                             | —                     | Cleanup       |
+| #   | Item and evidence                                                                                                                          | Priority | Engineering impact                                                                                              | Recommended action                                                                                  | Depends on            | Milestone |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------ | -------- | --------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- | --------------------- | --------- |
+| 1   | `updatePlan` sets `isActive = true` (`src/data/plans.ts:59`; a test asserts this behaviour)                                                | H        | Several plans of one type can be live; compliance and plan cards read the wrong plan                            | Remove the assignment; rewrite the test to assert `isActive` is unchanged                           | —                     | T4        |
+| 2   | Compliance measures item adherence only (`src/data/progress.ts:114-146`)                                                                   | H        | The reported rate does not reflect check-in cadence; the owner wants both metrics                               | Define the cadence formula, add expected check-in counts, update SPEC §3.8, the card and tests      | #1                    | Post-T4   |
+| 3   | Plan mutations do not invalidate `progressKeys.compliance` (`useUpdatePlan`, `useDeletePlan`, `useAssignPlanToClient`)                     | H        | Compliance cards stay stale after a plan edit, delete or assignment                                             | Add the compliance key to each `onSuccess`                                                          | —                     | Done (T1) |
+| 4   | `tagStore` holds domain data (`TagPicker.tsx`, `routes/clients/index.tsx`) while SPEC §4.2 defines the data-layer contract                 | H        | Two sources of truth; tags diverge after reload or mutation                                                     | Implement `getCustomTags` / `registerCustomTags`, add `customTags` to fixtures, delete the store    | SPEC contract (done)  | Done (T2) |
+| 5   | No Error Boundary and no route `errorComponent` (0 hits in `src/`)                                                                         | H        | A render exception blanks the whole application                                                                 | Add a boundary in `__root.tsx` plus a test                                                          | —                     | T1c       |
+| 6   | Store objects are shared with the query cache (`fixtures/index.ts`, `clients.ts:59-63`)                                                    | H        | UI correctness depends on invalidation timing; behaviour will change when a network layer returns fresh objects | Return shallow copies from read functions                                                           | —                     | 9.3       |
+| 7   | E2E suite red: 3 of 4 tests fail (Playwright run 2026-12-04)                                                                               | H        | No browser-level regression safety; M7 regressions shipped undetected                                           | Scope navigation locators to the sidebar; constrain the toast stack so it cannot cover page actions | Toast layout refactor | Done (T1) |
+| 8   | Tests hardcode `2026-12-01` (`planSchema.test.ts`, `planBuilder.test.tsx`); count varies per run                                           | M        | The suite fails as soon as the date passes, with no code change                                                 | Use relative dates or a fake clock                                                                  | —                     | Done (T1) |
+| 9   | Feature dependency cycles (`clients ↔ check-ins ↔ plans`, `plans ↔ plan-builder`, `plans → progress → check-ins`)                          | M        | Features cannot be reasoned about, tested or lazy-loaded in isolation                                           | Extract Client Page composition and shared plan editing into neutral modules                        | —                     | 9.3       |
+| 10  | One 1.20 MB bundle, no code splitting (`pnpm build`)                                                                                       | M        | 353 KB gzip before the first screen                                                                             | Lazy-load `/plan-builder`, `/check-ins`, `/notifications`, `/subscriptions`, `/settings`            | —                     | 9.4       |
+| 11  | `getDatabase().coaches[0]` hardcoded in `clients.ts` and `coach.ts`                                                                        | M        | Every call site becomes a tenant boundary; a missed one is a cross-tenant read                                  | Centralise identity behind `getCurrentCoach()`                                                      | Supabase Auth         | 9.3 (v2)  |
+| 12  | `Plan.type` and `Plan.content` are independent fields (`types.ts`)                                                                         | M        | A plan whose type and content disagree is representable and type-safe                                           | Model `Plan` as a discriminated union                                                               | Schema change         | v2        |
+| 13  | `noUncheckedIndexedAccess` is off (`tsconfig.app.json`)                                                                                    | M        | Indexed access is unsound in a codebase that treats arrays as tables                                            | Enable it and fix the affected sites                                                                | —                     | 9.3       |
+| 14  | Four files exceeded the 150–200 line guideline (273 / 272 / 251 / 246)                                                                     | M        | Harder to review and test; logic and view are mixed                                                             | Extracted subcomponents and pure modules                                                            | —                     | Done (T2) |
+| 15  | Recharts `as` casts remain in `MeasurementsSection.tsx` (lines 71, 80, 112)                                                                | M        | Render props are forced through the wrong type; T2 removed only part of the set                                 | Remove the three casts; type the render-function props                                              | -                     | T2b       |
+| 16  | Untested M7 UI: tag-editing dialog, progress add dialogs and plan content forms (subscriptions and the notifications page are now covered) | M        | Regressions ship unseen in the remaining screens                                                                | Add component tests                                                                                 | —                     | T1d       |
+| 17  | `useToastStore` is unused while `ToastHost` keeps local `hiddenIds`                                                                        | L        | Two visibility mechanisms with different lifetimes                                                              | Wire the store or delete it                                                                         | —                     | T1d       |
+| 18  | `PLAN_TYPE_LABELS` ×3, `formatSigned` ×2, `startOfToday` ×2 duplicated                                                                     | L        | Labels and formatting drift over time                                                                           | Extract shared constants and helpers                                                                | —                     | T2b       |
+| 19  | Barrel file in `checkInDiff` (`index.ts`)                                                                                                  | L        | Defeats tree-shaking, against the project rule                                                                  | Import directly from each module                                                                    | —                     | Done (T2) |
+| 20  | Dead files: `App.css`, `index.css`, `docs/design-system/.gitkeep`                                                                          | L        | Noise and confusion                                                                                             | Delete                                                                                              | -                     | Done (T2) |
+| 21  | Unused dependencies: 8 individual `@radix-ui/*` and `@supabase/supabase-js` (`framer-motion` retained for M9)                              | L        | Extra supply-chain surface and install time                                                                     | Remove the unused ones                                                                              | -                     | Done (T2) |
+| 22  | Home invalidates three query namespaces on every mount (`useCheckAndArchiveExpiredPackages`)                                               | L        | Refetches even when the expiry sweep archived nothing                                                           | Skip invalidation when the result is empty                                                          | —                     | T1d       |
+| 23  | Pagination does not clamp after archiving (`clients/index.tsx`)                                                                            | L        | Archiving the last row on page 2 leaves an empty table                                                          | Clamp to the last valid page                                                                        | —                     | T5        |
+| 24  | Streak breaks across a DST fall-back day (`checkInStats.ts`)                                                                               | L        | A 25-hour day ends the streak                                                                                   | Compare calendar dates, not millisecond deltas                                                      | —                     | T5        |
+| 25  | Decimal macro sums compared with strict `!==` (`validation/plan.ts`)                                                                       | L        | Valid decimal targets can be rejected                                                                           | Compare with an epsilon                                                                             | —                     | T5        |
 
 Excluded by owner decision: fixture seed size (temporary data, deleted when Supabase lands) and the absence of auth, CI, deployment and the client app (roadmap, not debt).
 
@@ -451,7 +454,7 @@ Excluded by owner decision: fixture seed size (temporary data, deleted when Supa
 
 ## 16. Weaknesses
 
-1. **The test suites do not protect the product.** Three of four E2E tests fail, the newest routes have no browser coverage, and three unit tests fail purely because a hardcoded date expired. Every regression in Milestone 7 was found by a human, not by CI.
+1. **The suites pass but nothing runs them automatically.** Both layers are green, yet CI does not exist until Milestone 9, so a future regression can ship exactly as the Milestone 7 ones did.
 2. **Unexpected failures are silent.** No boundary, no `onError`, partial `isError` coverage.
 3. **Feature boundaries are cyclic.** The architecture reads cleanly on paper and tangles in the import graph.
 4. **The initial bundle is heavy.** 353 KB gzip before the first screen, on an application whose Home page needs almost none of it.
@@ -467,7 +470,6 @@ Excluded by owner decision: fixture seed size (temporary data, deleted when Supa
 **Correctness (small, high value)**
 
 - Fix `updatePlan` and rewrite the test that protects the bug.
-- Invalidate compliance from plan mutations.
 - Add an Error Boundary and a route error component.
 - Clamp pagination after a deletion or archive.
 
@@ -486,14 +488,11 @@ Excluded by owner decision: fixture seed size (temporary data, deleted when Supa
 **Quality (small)**
 
 - Enable `noUncheckedIndexedAccess`.
-- Replace the Recharts casts with a typed wrapper.
 - Extract the duplicated label and formatting helpers.
-- Remove dead files and unused dependencies.
 
 **Testing (medium)**
 
-- Scope E2E locators to the sidebar.
-- Add browser tests for subscriptions, notifications and settings.
+- Add a browser test for settings (Milestone 8).
 - Add component tests for the untested dialogs.
 - Configure coverage so the project can state a real number.
 
@@ -505,18 +504,25 @@ Excluded by owner decision: fixture seed size (temporary data, deleted when Supa
 
 ## 18. Prioritised roadmap
 
-| Order | Item                                                                     | Why first                                                          | Effort | Risk   |
-| ----- | ------------------------------------------------------------------------ | ------------------------------------------------------------------ | ------ | ------ |
-| 1     | **T1 — restore the suite**                                               | Everything after this is blind without a working browser layer     | S      | Low    |
-| 2     | **T2 — rule-compliance cleanup** (tags, fonts, casts, splits, dead code) | The tag contract just changed; migrating now is cheaper than later | M      | Medium |
-| 3     | **T4 — one active plan per type**                                        | Small, high correctness value; also fixes compliance inputs        | S      | Low    |
-| 4     | **Compliance: both metrics**                                             | Requires T4 to be trustworthy; touches spec, data, UI and tests    | M      | Medium |
-| 5     | **T3 — manual check-in entry**                                           | Largest remaining feature; benefits from T1's browser base         | L      | Medium |
-| 6     | **M8 — settings and coach profile**                                      | Low risk, visible completeness                                     | M      | Low    |
-| 7     | **M9 — search UI, activity log, CI, performance, accessibility**         | CI last is fine; lazy routes should not wait if the demo is public | L      | Low    |
-| 8     | **Release 2 — Supabase, auth, client app**                               | Out of scope now                                                   | XL     | High   |
+| Order | Item                                                              | Why first                                                          | Effort | Risk   |
+| ----- | ----------------------------------------------------------------- | ------------------------------------------------------------------ | ------ | ------ |
+| 1     | **T1 — restore the suite**                                        | Everything after this is blind without a working browser layer     | S      | Low    |
+| 2     | **T2 — rule-compliance cleanup** (tags, fonts, splits, dead code) | The tag contract just changed; migrating now is cheaper than later | M      | Medium |
+| 3     | **T1d — toast and test leftovers**                                | Closes the dismiss inconsistency and the remaining component gaps  | S      | Low    |
+| 4     | **T2b — finish the T2 leftovers** (casts, `any`, duplication)     | Small typed-code cleanup before more features land                 | S      | Low    |
+| 5     | **A11y fixes — measured accessibility failures**                  | Real contrast, heading and label failures are known and cheap      | S      | Low    |
+| 6     | **T1c — technical errors** (boundary, 404, `onError`)             | Unexpected failures are silent today                               | S      | Low    |
+| 7     | **T1b — runtime toasts**                                          | Makes the Notifications page reflect real expiries and checkpoints | M      | Medium |
+| 8     | **T4 — one active plan per type**                                 | Small, high correctness value; also fixes compliance inputs        | S      | Low    |
+| 9     | **C2 — compliance: both metrics**                                 | Requires T4 to be trustworthy; touches spec, data, UI and tests    | M      | Medium |
+| 10    | **T3 — manual check-in entry**                                    | Largest remaining feature; benefits from T1's browser base         | L      | Medium |
+| 11    | **T5 — edge cases** (DST, decimals, deleted plan, pagination)     | Small correctness fixes before the UI milestones                   | S      | Low    |
+| 12    | **Cleanup commit** (delete `readme-setup.md`)                     | Its checklist now lives in `PROJECT_CONTEXT.md` §9                 | S      | Low    |
+| 13    | **M8 — settings and coach profile**                               | Low risk, visible completeness                                     | M      | Low    |
+| 14    | **M9 — search UI, activity log, CI, performance, accessibility**  | CI last is fine; lazy routes should not wait if the demo is public | L      | Low    |
+| 15    | **Release 2 — Supabase, auth, client app**                        | Out of scope now                                                   | XL     | High   |
 
-**Two reorderings worth arguing for:** add the Error Boundary with T1 rather than M9 (it is ~40 lines and one test), and lazy-load the heavy routes before the "polish" milestone, because first-load size is the most visible quality signal a reviewer has.
+**Two reorderings worth arguing for:** the Error Boundary moved from M9 to **T1c** (it is ~40 lines and one test), and lazy-loading the heavy routes belongs at the start of **9.4**, because first-load size is the most visible quality signal a reviewer has.
 
 ---
 
@@ -563,7 +569,7 @@ For an honest reading of this repository:
 
 - **Architecture and product decisions are owner-led.** Scope, data shapes and rules were decided and recorded before generation, and remain the source of truth.
 - **Implementation was largely AI-generated and then reviewed.** The layering patterns, consistency and documentation quality reflect the written rules; the gaps in this document (missing boundary, cyclic features, dead store, red E2E) are places where the rules were not enforced or not yet applied.
-- **The code has been type-checked, linted, built and unit-tested.** 280 of 283 tests pass; the three failures come from hardcoded past dates. The browser layer is also failing, and this document says so rather than presenting the suite as green.
+- **The code has been type-checked, linted, built and tested.** 295 of 295 unit/integration tests and 8 of 8 E2E tests pass on 2026-12-08. The browser layer is green and covers every built route except the Settings placeholder.
 - **This assessment was produced by reading the code and running the gates**, not by trusting the project's own descriptions. Where the spec and the implementation disagree, both are reported.
 
 The value of the exercise is not that AI can generate a large React app. It is that a written spec, enforced quality gates and an honest audit make the result reviewable.

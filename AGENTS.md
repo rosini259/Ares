@@ -74,7 +74,7 @@ If any gate fails, fix it before presenting the work as done. Do not present cod
 
 - Follow the feature-based structure defined in `SPEC.md` §5 exactly. Do not introduce a competing organizational pattern (no MVC-style `controllers/`/`models/` folders).
 - **No barrel files** (`index.ts` re-exporting everything from a folder). They silently defeat tree-shaking, which conflicts with this project's explicit small-bundle requirement. Import directly from the specific file.
-- If a component file grows past ~150–200 lines or clearly does more than one job, extract sub-components or hooks rather than letting it grow further.
+- If a component file grows past ~150–200 lines or clearly does more than one job, extract sub-components or hooks rather than letting it grow further. **Exempt:** data-declaration files (`src/data/fixtures/*`, `src/data/types.ts`), which are large by nature and hold no behaviour.
 
 ### State Management
 
@@ -115,7 +115,7 @@ Business logic and UI logic must never mix. The layering is fixed:
 
 ## 4. Tailwind & Styling Rules
 
-- **No arbitrary values** (`h-[432px]`, `bg-[#f3a123]`). Always use theme tokens (`h-64`, `bg-primary-500`) sourced from the CSS root variables defined in `SPEC.md` §6. If an arbitrary value is genuinely unavoidable, state why in your response to the user (not as a code comment). **Exception:** `src/components/ui/` (shadcn primitives) keeps its upstream class strings and is exempt.
+- **No arbitrary values** (`h-[432px]`, `bg-[#f3a123]`). Always use theme tokens (`h-64`, `bg-primary-500`) sourced from the CSS root variables defined in `SPEC.md` §6. If an arbitrary value is genuinely unavoidable, state why in your response to the user (not as a code comment). **Exception:** `src/components/ui/` (shadcn primitives) keeps its upstream class strings and is exempt. A small targeted check in the pre-push hook enforces this rule (no new dependency); `lint:tailwind` stays as a supplementary check and is not a sixth gate.
 - **Logical class ordering** (enforced automatically by `prettier-plugin-tailwindcss`, not manually): Layout/Flex/Grid → Box Model (sizing, margin, padding) → Typography → Background/Borders → Interactivity/Effects (hover, focus) → Responsive modifiers (`sm:`, `md:`, etc.).
 - Match the design system in `SPEC.md` §6 exactly: color roles, spacing scale, typography (Montserrat/Cabin), glassmorphism applied only where specified (modals, toasts, sidebar — never on ordinary cards).
 - **Reusable styles are `@apply` classes, never JS constants.** Shared style fragments used by more than one component (e.g. the focus/`aria-invalid` base shared by `Button`/`Badge`, or a shared destructive variant) are defined as named classes in `src/styles/globals.css` (`@layer components`, e.g. `.interactive-base { @apply focus-visible:ring-2 ... }`) and referenced by class name. Do **not** extract them into exported JS string variables/constants (a `.ts` module of `cva` base strings) — that duplicates the fragments in the bundle and bypasses the component-layer cascade. This applies to every shared fragment regardless of token count.
@@ -129,6 +129,7 @@ Business logic and UI logic must never mix. The layering is fixed:
 - **No placeholders, ever.** Never write `// TODO: implement later`, `... rest of code`, or any stub standing in for real logic. If something is genuinely out of scope for the current task, say so in your response to the user and leave it out entirely — don't leave a marker in the code.
 - **Auto-fix after every edit:** run the linter and formatter automatically after each change, before presenting it as done. Don't wait for the user to notice a lint failure.
 - **Commits:** follow **Conventional Commits** (`feat:`, `fix:`, `chore:`, `refactor:`, `test:`) per `SPEC.md` §1's Gitflow rule. One logical change per commit. Commit messages must be **single-line only** (subject line, e.g., `feat(scope): short description`) — never add a multi-line body or blank-line + paragraph. At the end of every task, propose a commit plan (message + exact files) so a milestone never stays uncommitted; the approval rules below still apply.
+- **Sync docs stay uncommitted between tasks.** `README.md`, `ENGINEERING_NOTES.md`, `REPO_STATE.md` and `readme-setup.md` are refreshed in place as each task lands, but they are **never** committed as a separate `docs:` commit straight after that task. They stay in the working tree and are committed **once**, together with the batch they belong to (for example T1–T4), immediately before that batch is pushed. A document must still be refreshed whenever §6.1 says so — it just is not committed on its own until the batch closes, or until the owner explicitly asks for a docs commit.
 - **Feature branches, always:** Never commit work directly to `develop` (or `main`). Before starting any task that produces commits, create a `feature/<milestone-slug>` (or `hotfix/*` for urgent main-branch fixes) branch off `develop`, make all commits there, push the feature branch to `origin`, and only then merge it into `develop` (with `--no-ff`), then push `develop`. This is not optional — committing straight to `develop` and retroactively converting to a feature branch (as happened with milestone 3) is forbidden because it rewrites pushed history.
 - **Commit approval, always:** Never create a commit without first presenting the user the full list of proposed commits — each commit's message and its exact files — and receiving explicit approval to proceed. Show the grouped plan, wait for the go-ahead, then create the commits exactly as approved. If the user requests a single commit, one commit is fine; the approval requirement applies regardless of how many commits are planned.
 - **Review before push, always:** Never `git push`, merge a branch into `develop`/`main`, or create/merge a PR without first stopping and asking the user for explicit permission to push. After finishing a task locally, present the summary and the commands you intend to run (or the diff/branch), then wait for the user's go-ahead before pushing to any remote. Do not push pre-emptively even if a flow "looks complete."
@@ -136,6 +137,8 @@ Business logic and UI logic must never mix. The layering is fixed:
 ---
 
 ## 6. Reporting
+
+**Clarity.** The owner reads English as a second language. In every report, explain each task, question or finding code (for example `T1b`, `Q2`, `C2`) in plain words the first time it appears, and keep sentences short.
 
 At the end of every task and every audit, **overwrite `REPO_STATE.md`** so it always follows the handover template in `PROJECT_CONTEXT.md` §8:
 
