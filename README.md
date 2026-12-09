@@ -4,7 +4,7 @@ A coach-only workspace for independent fitness and gym coaches. Client records, 
 
 **Release 1 (MVP) · Milestone 7 of 9 complete · coach dashboard only**
 
-> **Document status** — verified against `50f67bc` on 2026-12-08.
+> **Document status** — verified against `bd83ea1` on 2026-12-09.
 > Gates: lint 0 · format clean · types 0 · unit 295/295 · build ok · E2E 8/8.
 > Update this block whenever the repository state changes.
 
@@ -278,7 +278,7 @@ The unit suite covers the data layer, the diff engine, stats, filters, sorting, 
 
 Both suites are green. Checkpoint dates in the plan tests are computed relative to today, so the suite no longer breaks when a hardcoded date expires. E2E navigation is scoped to the sidebar landmark, and the toast stack is height-capped so it cannot cover page actions. The E2E specs cover the app shell, clients, plan building, subscriptions, and notifications.
 
-There is no coverage tool configured, so no coverage percentage is claimed here. Automated accessibility tests are planned for Milestone 9.
+There is no coverage tool configured, so no coverage percentage is claimed here. Automated accessibility testing lands in Milestone 9.6: a semantic HTML audit first, then axe on every route in light and dark mode, with manual keyboard and screen-reader checks kept. The failures the 2026-12-08 Lighthouse check measured are fixed earlier, in the A11y fixes task.
 
 ---
 
@@ -397,7 +397,7 @@ A worked example is `src/data/plans.ts` → `src/features/plans/hooks/useUpdateP
 
 ### Accessibility
 
-Semantic HTML first, ARIA only where semantics cannot express the pattern, full keyboard support, visible focus, and `alt` text on every image. Automated accessibility checks are planned for Milestone 9.
+Semantic HTML first, ARIA only where semantics cannot express the pattern, full keyboard support, visible focus, and `alt` text on every image. The A11y fixes task repairs the contrast, heading-order and notification-label failures measured on 2026-12-08. Milestone 9.6 adds a semantic HTML audit, axe checks on every route in light and dark mode, real list markup for the card grids, a native upload button, and keeps manual keyboard and screen-reader checks.
 
 ---
 
@@ -415,21 +415,23 @@ Semantic HTML first, ARIA only where semantics cannot express the pattern, full 
 
 ### Roadmap
 
-| Milestone   | Scope                                                                                                                                                          |
-| ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| T1          | Restore both test suites (including the date-dependent tests), fix the toast overlay, complete compliance invalidation, add missing tests — **done**           |
-| T2          | Custom tags in the data layer, self-hosted fonts, type casts, file splits, dead code and unused dependencies — **done**                                        |
-| T1d         | Toast dismiss semantics, skip the empty expiry-sweep invalidation, missing component tests, E2E in the pre-push hook                                           |
-| T1c         | Top-level Error Boundary, 404 page and route error component, global query/mutation `onError` action toast                                                     |
-| T1b         | Runtime `package_expired` and `plan_overdue` toasts, one per issue, no duplicates                                                                              |
-| T4          | Enforce one active plan per client and plan type                                                                                                               |
-| C2          | Compliance shows two numbers per plan type: adherence and cadence                                                                                              |
-| T3          | Manual check-in entry (shared plan-driven form)                                                                                                                |
-| T5          | Edge cases: DST streak, nutrition decimal sums, deleted-plan inbox group, pagination clamp, template-edit notice                                               |
-| Cleanup     | Delete `readme-setup.md` and `REPO_STATE_FOLLOWUP.md` once their findings are covered                                                                          |
-| Milestone 8 | Settings and coach profile                                                                                                                                     |
-| Milestone 9 | 9.1 activity log · 9.2 global search · 9.3 architecture · 9.4 performance · 9.5 UI polish · 9.6 accessibility · 9.7 test infrastructure · 9.8 CI · 9.9 release |
-| Release 2   | Supabase backend, authentication, client companion app, external notifications                                                                                 |
+| Milestone   | Scope                                                                                                                                                                     |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| T1          | Restore both test suites (including the date-dependent tests), fix the toast overlay, complete compliance invalidation, add missing tests — **done**                      |
+| T2          | Custom tags in the data layer, self-hosted fonts, arbitrary values, file splits, dead code and unused dependencies — **done**; the remaining type leftovers finish in T2b |
+| T1d         | Toast dismiss semantics, skip the empty expiry-sweep invalidation, missing component tests, E2E and a targeted Tailwind arbitrary-value check in the pre-push hook        |
+| T2b         | Finish the T2 leftovers: the last `any`, the three Recharts casts, the duplicated constants/helpers and `setup.test.tsx`                                                  |
+| A11y fixes  | Fix the measured contrast failures, the heading order on three pages and the Notifications card label; Lighthouse before and after                                        |
+| T1c         | Top-level Error Boundary, 404 page and route error component, global query/mutation `onError` action toast                                                                |
+| T1b         | Runtime `package_expired` and `plan_overdue` toasts, one per issue, no duplicates                                                                                         |
+| T4          | Enforce one active plan per client and plan type                                                                                                                          |
+| C2          | Compliance shows two numbers per plan type: adherence and cadence                                                                                                         |
+| T3          | Manual check-in entry (shared plan-driven form)                                                                                                                           |
+| T5          | Edge cases: DST streak, nutrition decimal sums, deleted-plan inbox group, pagination clamp                                                                                |
+| Cleanup     | Delete `readme-setup.md` and `REPO_STATE_FOLLOWUP.md` once their findings are covered                                                                                     |
+| Milestone 8 | Settings and coach profile                                                                                                                                                |
+| Milestone 9 | 9.1 activity log · 9.2 global search · 9.3 architecture · 9.4 performance · 9.5 UI polish · 9.6 accessibility · 9.7 test infrastructure · 9.8 CI · 9.9 release            |
+| Release 2   | Supabase backend, authentication, client companion app, external notifications                                                                                            |
 
 ---
 

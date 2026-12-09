@@ -74,7 +74,7 @@ If any gate fails, fix it before presenting the work as done. Do not present cod
 
 - Follow the feature-based structure defined in `SPEC.md` §5 exactly. Do not introduce a competing organizational pattern (no MVC-style `controllers/`/`models/` folders).
 - **No barrel files** (`index.ts` re-exporting everything from a folder). They silently defeat tree-shaking, which conflicts with this project's explicit small-bundle requirement. Import directly from the specific file.
-- If a component file grows past ~150–200 lines or clearly does more than one job, extract sub-components or hooks rather than letting it grow further.
+- If a component file grows past ~150–200 lines or clearly does more than one job, extract sub-components or hooks rather than letting it grow further. **Exempt:** data-declaration files (`src/data/fixtures/*`, `src/data/types.ts`), which are large by nature and hold no behaviour.
 
 ### State Management
 
@@ -115,7 +115,7 @@ Business logic and UI logic must never mix. The layering is fixed:
 
 ## 4. Tailwind & Styling Rules
 
-- **No arbitrary values** (`h-[432px]`, `bg-[#f3a123]`). Always use theme tokens (`h-64`, `bg-primary-500`) sourced from the CSS root variables defined in `SPEC.md` §6. If an arbitrary value is genuinely unavoidable, state why in your response to the user (not as a code comment). **Exception:** `src/components/ui/` (shadcn primitives) keeps its upstream class strings and is exempt.
+- **No arbitrary values** (`h-[432px]`, `bg-[#f3a123]`). Always use theme tokens (`h-64`, `bg-primary-500`) sourced from the CSS root variables defined in `SPEC.md` §6. If an arbitrary value is genuinely unavoidable, state why in your response to the user (not as a code comment). **Exception:** `src/components/ui/` (shadcn primitives) keeps its upstream class strings and is exempt. A small targeted check in the pre-push hook enforces this rule (no new dependency); `lint:tailwind` stays as a supplementary check and is not a sixth gate.
 - **Logical class ordering** (enforced automatically by `prettier-plugin-tailwindcss`, not manually): Layout/Flex/Grid → Box Model (sizing, margin, padding) → Typography → Background/Borders → Interactivity/Effects (hover, focus) → Responsive modifiers (`sm:`, `md:`, etc.).
 - Match the design system in `SPEC.md` §6 exactly: color roles, spacing scale, typography (Montserrat/Cabin), glassmorphism applied only where specified (modals, toasts, sidebar — never on ordinary cards).
 - **Reusable styles are `@apply` classes, never JS constants.** Shared style fragments used by more than one component (e.g. the focus/`aria-invalid` base shared by `Button`/`Badge`, or a shared destructive variant) are defined as named classes in `src/styles/globals.css` (`@layer components`, e.g. `.interactive-base { @apply focus-visible:ring-2 ... }`) and referenced by class name. Do **not** extract them into exported JS string variables/constants (a `.ts` module of `cva` base strings) — that duplicates the fragments in the bundle and bypasses the component-layer cascade. This applies to every shared fragment regardless of token count.
@@ -137,6 +137,8 @@ Business logic and UI logic must never mix. The layering is fixed:
 ---
 
 ## 6. Reporting
+
+**Clarity.** The owner reads English as a second language. In every report, explain each task, question or finding code (for example `T1b`, `Q2`, `C2`) in plain words the first time it appears, and keep sentences short.
 
 At the end of every task and every audit, **overwrite `REPO_STATE.md`** so it always follows the handover template in `PROJECT_CONTEXT.md` §8:
 

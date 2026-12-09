@@ -157,6 +157,10 @@
   - **Coach notes:** each change has a private note (`coachNote` on the log entry, §4.1) persisted via `updateCheckInItemCoachNote` and shown on the client's check-in cards; **in v2 they are excerpted into the client's notification summary.**
   - **Client Page Check-ins tab:** that client's history grouped per plan, plus **"Log check-in"** with a plan picker. Both entry points (`/check-ins` and the Client Page tab) share **one form component**.
   - **Manual entry design (T3, Option A):** one **plan-driven shared form** in a modal, rendering one row per plan item with an `as_planned` default and per-item change fields. A `coach_manual` check-in is created with **`reviewed: true` and `reviewedAt: now`** — the coach is its author, so it never inflates the review inbox, while still counting in history and compliance.
+  - **T3 validation rules (owner-confirmed 2026-12-08):**
+    - A `changed` item is valid with **at least one actual value or a non-empty note**.
+    - **Block future dates and dates before the client's start date.** A second check-in for the same plan on the same date is allowed.
+    - A plan with **no items** stays selectable in the plan picker, shows a message, and disables submit.
   - **Concurrency rule:** last-write-wins, no conflict warning needed.
 
 ### 3.7 Progress Tracking
@@ -205,6 +209,8 @@
   - Max **5 toasts visible at once**, overflow queues.
   - Notifications page supports **type filtering via toggle chips** (`Plan overdue` / `Package expired`) with **OR semantics** — selecting no chip shows all, selecting one shows only that type, selecting both shows all. Visual style mirrors the Clients tag chips.
   - Each notification card is **clickable and navigates to the client page** (`/clients/$clientId`); the card also has a **Message** button (chat placeholder — messaging is a v2 feature) that shows a toast without navigating; the dismiss button stops propagation so it does not trigger navigation.
+  - **Runtime generation (T1b, owner-confirmed 2026-12-08):** one function, `syncCoachNotifications(coachId)`, runs in the app shell **once per app open** (not only on Home). It calls the unchanged `checkAndArchiveExpiredPackages` and creates a `package_expired` toast per newly archived client plus a `plan_overdue` toast per assigned plan past its `checkpointDate`.
+  - **Duplicate rule:** a toast is created only when no existing toast matches on **type + client + plan type + trigger date**. There is **no schema change**. The match key lives in one pure helper, `toastIssueKey`, so v2 can map the same tuple to a database unique constraint.
 
 ### 3.12 Home / Dashboard
 
@@ -632,6 +638,12 @@ assignSubscriptionOfferToClient(offerId: string, clientId: string):
 getActiveToasts(coachId: string): Toast[] // dismissed: false — shown as popups
 dismissToast(toastId: string): void // sets dismissed = true (does NOT remove from Notifications page)
 getNotifications(coachId: string): Toast[] // ALL toasts, always, regardless of dismissed state
+syncCoachNotifications(coachId: string): void
+  // T1b: calls checkAndArchiveExpiredPackages, then creates one package_expired toast
+  // per newly archived client and one plan_overdue toast per assigned plan past its
+  // checkpointDate. Runs once per app open in the shell. Skips any toast whose
+  // toastIssueKey (type + clientId + planType + triggerDate) already exists —
+  // no schema change; v2 maps the same tuple to a unique constraint.
 
 // Activity Log
 getActivityLog(clientId: string): ActivityLogEntry[]
@@ -755,20 +767,24 @@ F:\coding\Ares\
 
 Gitflow branch per milestone or task: `feature/<slug>`, merged to `develop` on completion. Cleanup and refactor tasks follow the same workflow.
 
-**Current order (2026-12-08):**
+**Current order (2026-12-09):**
 
 1. **T1 — Finish Milestone 7** — **done 2026-12-04.** E2E fixes (toast stack cap, sidebar-scoped locators), compliance invalidation, missing tests.
-2. **T2 — Rule-compliance cleanup** — **done 2026-12-05.** Custom-tag migration (`tagStore` → data layer), self-hosted fonts, arbitrary values, casts, file splits, dead files.
-3. **T1d — T1 leftovers** — dismiss semantics and the unused `useToastStore`; Home skips the sweep invalidation when nothing was archived; component tests for the tag dialog, the progress add dialogs and the plan content forms; E2E moves into the pre-push hook.
-4. **T1c — Technical errors** — top-level Error Boundary, 404 page and route `errorComponent`, and a global Query `onError` that shows an action toast. Business outcomes stay typed results.
-5. **T1b — Runtime toasts** — create `package_expired` when the sweep archives a client and `plan_overdue` from the checkpoint date, one per issue, no duplicates.
-6. **T4 — One active plan per client and type** — rule and implementation, own branch.
-7. **C2 — Compliance, two numbers** — adherence plus cadence-based expectation per plan type (§3.8).
-8. **T3 — Manual check-in entry** — plan-driven shared form (Option A), own feature branch off `develop`.
-9. **T5 — Edge cases** — DST streak, nutrition decimal sums, "Deleted plan" inbox group, pagination clamp after archiving, template-edit notice.
-10. **Cleanup commit** — delete `readme-setup.md` and `REPO_STATE_FOLLOWUP.md` once every finding in them is covered.
-11. **Milestone 8 — Settings & Coach Profile.** Starts only after T1d, T1c, T1b, T4, C2, T3 and T5 are done.
-12. **Milestone 9 — split into 9.1–9.9** (below).
+2. **T2 — Rule-compliance cleanup** — **done 2026-12-05.** Custom-tag migration (`tagStore` → data layer), self-hosted fonts, arbitrary values, file splits, dead files. **Not fully clean** — see T2b.
+3. **T1d — T1 leftovers** — dismiss semantics and the unused `useToastStore`; Home skips the sweep invalidation when nothing was archived; component tests for the tag dialog, the progress add dialogs and the plan content forms; E2E moves into the pre-push hook. The `/settings` E2E spec waits for Milestone 8.
+4. **T2b — Finish the T2 leftovers** — replace the remaining `any` in `CardioContentForm` with `unknown` (like the other two content forms), remove the three Recharts `as` casts in `MeasurementsSection`, move the duplicated `PLAN_TYPE_LABELS` (×3), `formatSigned` (×2) and `startOfToday` (×2) into shared modules, and delete `tests/unit/setup.test.tsx`.
+5. **A11y fixes — Measured accessibility failures** — fix the three contrast tokens (light `bg-success/10 text-success` badge at 3.7:1; dark `text-accent` links at 3.31–3.64:1; dark `text-destructive` buttons at 3.72:1), add an `h2` section heading to Plan Builder, Check-ins and Subscriptions so heading order is `h1 → h2 → h3`, and fix the Notifications card `aria-label` so it contains the visible text (WCAG 2.5.3). Run Lighthouse on all 8 routes in light and dark mode **before and after**, and record both numbers in `ENGINEERING_NOTES.md`.
+6. **T1c — Technical errors** — top-level Error Boundary (reset when the route changes), 404 page and route `errorComponent`, and a global Query `onError` that shows an action toast. Business outcomes stay typed results.
+7. **T1b — Runtime toasts** — `syncCoachNotifications` creates `package_expired` when the sweep archives a client and `plan_overdue` from the checkpoint date, one per issue, duplicates skipped by `toastIssueKey` (§3.11).
+8. **T4 — One active plan per client and type** — rule and implementation, own branch.
+9. **C2 — Compliance, two numbers** — adherence plus cadence-based expectation per plan type (§3.8).
+10. **T3 — Manual check-in entry** — plan-driven shared form (Option A), own feature branch off `develop` (§3.6 validation rules).
+11. **T5 — Edge cases** — DST streak, nutrition decimal sums, "Deleted plan" inbox group, pagination clamp after archiving. (The template-edit notice already exists in `EditPlanDialog` and `AssignPlanDialog`, so it is not a T5 item.)
+12. **Cleanup commit** — delete `readme-setup.md` once every finding in it is fixed or has a roadmap pointer. The findings checklist is copied into `PROJECT_CONTEXT.md` first. (`REPO_STATE_FOLLOWUP.md` does not exist.)
+13. **Milestone 8 — Settings & Coach Profile.** Starts only after T1d, T2b, A11y fixes, T1c, T1b, T4, C2, T3 and T5 are done.
+14. **Milestone 9 — split into 9.1–9.9** (below).
+
+**Measurement rule (owner-confirmed 2026-12-08).** Every task that claims an improvement records a measured **before and after** in `ENGINEERING_NOTES.md` — a table row with what changed, the number, the tool, the date and the commit. Never estimate.
 
 **Milestone 0 — Project Setup**
 Scaffold Vite+React+TS+pnpm project; Tailwind config with design tokens; install all core dependencies (§1 stack); set up `main`/`develop` branches; empty feature folders per §5; Vitest + Playwright skeleton configured (no real tests yet).
@@ -795,19 +811,19 @@ Progress photos, body measurements + Recharts visualization, per-plan-type compl
 Mocked subscription tiers/packages, auto-archive/reactivate on expiry/renewal, toast computation (dynamic elapsed time, 5-toast cap), Notifications page. **Done 2026-12-04** (T1 closed). Runtime toast generation and the remaining leftovers are tracked as T1b and T1d.
 
 **Milestone 8 — Settings & Coach Profile**
-Coach profile (photo, bio), settings page (profile edit, toast preferences, mocked tier display). Does not start until T1d, T1c, T1b, T4, C2, T3 and T5 are done.
+Coach profile (photo, bio), settings page (profile edit, toast preferences, mocked tier display). Does not start until T1d, T2b, A11y fixes, T1c, T1b, T4, C2, T3 and T5 are done.
 
 **Milestone 9 — Polish, Performance & Accessibility Pass (9.1–9.9)**
 Each sub-task gets its own RADIO, plan and approval; they are worked in order.
 
 - **9.1 Activity log.** Entries written inside the `data/*.ts` mutations (the event list is fixed in §3.14), plus the activity-log section in the Client Page Overview tab.
 - **9.2 Global search on Home.** Needs 9.1 so activity text is available. Entities, fields and result groups are defined in §3.9 and `SearchResults` in §4.1.
-- **9.3 Architecture.** Break the three feature cycles (a Client Page composition layer and a shared plan-editing module), return copies from read functions instead of store objects, centralise the coach lookup in one function, and enable `noUncheckedIndexedAccess`.
-- **9.4 Performance.** Route-level code splitting and bundle-size reduction first, then **resource hints** — `preload` scoped to the two Latin woff2 files only (with `crossorigin`), `modulepreload` for the route chunks on the critical path, and **no third-party `preconnect`** because the app makes no third-party requests — followed by **measured budgets** for initial JS/CSS/font bytes and LCP/CLS/INP on Home and Clients. Measurement uses **both** tools, by decision: `chrome-devtools-mcp` for interactive traces and Lighthouse inspection, and a **Playwright + CDP check** in `tests/perf/` that reproduces the numbers in CI. A hint that shows no measurable gain is removed; every number is recorded in `ENGINEERING_NOTES.md`. Memoize only where a cost is proven.
-- **9.5 UI polish.** Consistent empty and loading states, class strings over 20 tokens extracted to `@apply`, a DRY re-audit, and the styling/animation/UX-practices pass (Framer Motion `LazyMotion` entrances for route and list changes, hover/press/focus polish against §6, glassmorphism kept to modals/toasts/sidebar, spacing and typography consistency, plus a written checklist of the UX practices applied).
-- **9.6 Accessibility.** Manual WCAG 2.1 AA pass plus automated accessibility checks.
-- **9.7 Test infrastructure.** A coverage tool, and extra E2E for search and the activity log.
-- **9.8 CI.** Lint, types, unit, build and E2E on every push.
+- **9.3 Architecture.** Break the three feature cycles (a Client Page composition layer and a shared plan-editing module), return copies from read functions instead of store objects, centralise the coach lookup in one function, and enable `noUncheckedIndexedAccess`. **Measurement:** the number of import cycles must be 0. Proposed tool: enable oxlint's `import/no-cycle` rule if it exists in the installed oxlint version; otherwise add `madge` (or a small script over the import graph) as a dev-only tool. Record the cycle count before and after.
+- **9.4 Performance.** Route-level code splitting and bundle-size reduction first, then **resource hints** — `preload` scoped to the two Latin woff2 files only (with `crossorigin`), `modulepreload` for the route chunks on the critical path, and **no third-party `preconnect`** because the app makes no third-party requests — followed by **measured budgets** for initial JS/CSS/font bytes and LCP/CLS/INP on Home and Clients. Measurement is **Playwright-based now** (a Playwright + CDP check in `tests/perf/`), run against the **production build** (`pnpm build` then `pnpm preview`), because dev-server numbers are not shippable. `chrome-devtools-mcp` is installed later, only if 9.4 needs interactive traces. A hint that shows no measurable gain is removed; every number is recorded in `ENGINEERING_NOTES.md`. Memoize only where a cost is proven. **Measurement:** JS, CSS and font bytes per route after splitting; LCP, CLS and INP on Home and Clients.
+- **9.5 UI polish.** Consistent empty and loading states, class strings over 20 tokens extracted to `@apply`, a DRY re-audit, and the styling/animation/UX-practices pass (Framer Motion `LazyMotion` entrances for route and list changes, hover/press/focus polish against §6, glassmorphism kept to modals/toasts/sidebar, spacing and typography consistency, plus a written checklist of the UX practices applied). Includes the **partial query error states** finding (query `isError` coverage across screens). **Measurement:** number of class strings over 20 tokens, before and after.
+- **9.6 Accessibility.** (a) A **semantic HTML audit first** (one `h1` per page, no skipped heading levels, landmarks, real `ul`/`li` lists, labelled form controls, tables with `th`). (b) Add the dev dependency `@axe-core/playwright` and **one E2E spec that runs axe on every route in light and dark mode**, failing on serious or critical violations. (c) Manual keyboard and screen-reader checks stay, because automated tools find only part of the issues. (d) Use **real `ul`/`li` lists** for the three card grids that are `div` stacks today (Plan Builder, Check-ins, Subscriptions), and replace the `role="button"` `div` in `PhotoDropzone` with a native `<button>` or `<label>`. **Measurement:** axe violations per route and per theme; contrast failures; keyboard-test pass/fail list per route.
+- **9.7 Test infrastructure.** A coverage tool, and extra E2E for search and the activity log. **Measurement:** coverage percentages and test counts.
+- **9.8 CI.** Lint, types, unit, build and E2E on every push. **Measurement:** pipeline duration.
 - **9.9 Release.** Re-audit `README.md` and `ENGINEERING_NOTES.md`, cut a `release/*` branch, tag the version.
 
 Note: C2 (compliance) and the DST streak fix (T5) are good candidates for strict TDD; flag it at their kickoff (§1, Experimental Techniques).
