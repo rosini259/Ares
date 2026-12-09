@@ -1,5 +1,7 @@
 pnpm lint
 pnpm lint:tailwind
+pnpm lint:arbitrary
 pnpm typecheck
 pnpm format:check
 pnpm test
+pnpm test:e2e

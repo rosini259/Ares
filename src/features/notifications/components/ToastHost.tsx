@@ -2,11 +2,12 @@ import type { ReactElement } from 'react'
 import { useState } from 'react'
 import { X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { MAX_VISIBLE_TOASTS } from '@/stores/toastStore'
 import { useCoach } from '@/features/settings/hooks/useCoach'
 import { useActiveToasts } from '@/features/notifications/hooks/useActiveToasts'
 import { useDismissToast } from '@/features/notifications/hooks/useDismissToast'
 import { formatElapsed } from '@/lib/utils'
+
+const MAX_VISIBLE_TOASTS = 5
 
 export function ToastHost(): ReactElement {
   const { data: coach } = useCoach()

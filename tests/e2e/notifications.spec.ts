@@ -37,3 +37,34 @@ test('coach messages and dismisses without leaving the page', async ({ page }) =
   await expect(first.getByText('Dismissed')).toBeVisible()
   await expect(page).toHaveURL(/\/notifications\/?$/)
 })
+
+test('coach closes a popup without dismissing the notification', async ({ page }) => {
+  await page.goto('/notifications')
+  await expect(page.getByRole('heading', { name: 'Notifications' })).toBeVisible()
+
+  const list = page.getByRole('list', { name: 'Notifications' })
+  await expect(list.getByRole('listitem')).toHaveCount(6)
+  const expiredCard = list.locator('li', { hasText: "Karim Nour's package expired" })
+
+  const expiredPopup = page.getByRole('status').filter({ hasText: "Karim Nour's package expired" })
+  await expiredPopup.getByRole('button', { name: 'Close notification' }).click()
+
+  await expect(expiredPopup).toHaveCount(0)
+  await expect(list.getByRole('listitem')).toHaveCount(6)
+  await expect(expiredCard.getByText('Waiting')).toBeVisible()
+})
+
+test('coach dismisses from the popup and the card updates immediately', async ({ page }) => {
+  await page.goto('/notifications')
+  const list = page.getByRole('list', { name: 'Notifications' })
+  const expiredCard = list.locator('li', { hasText: "Karim Nour's package expired" })
+  await expect(expiredCard.getByText('Waiting')).toBeVisible()
+
+  const expiredPopup = page.getByRole('status').filter({ hasText: "Karim Nour's package expired" })
+  await expiredPopup
+    .getByRole('button', { name: "Don't show again for Karim Nour's package expired" })
+    .click()
+
+  await expect(expiredPopup).toHaveCount(0)
+  await expect(expiredCard.getByText('Dismissed')).toBeVisible()
+})
