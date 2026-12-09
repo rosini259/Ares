@@ -6,7 +6,8 @@ export function useCheckAndArchiveExpiredPackages() {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (coachId: string) => Promise.resolve(checkAndArchiveExpiredPackages(coachId)),
-    onSuccess: () => {
+    onSuccess: (archivedClients) => {
+      if (archivedClients.length === 0) return
       queryClient.invalidateQueries({ queryKey: clientKeys.all })
       queryClient.invalidateQueries({ queryKey: subscriptionKeys.all })
       queryClient.invalidateQueries({ queryKey: toastKeys.all })
