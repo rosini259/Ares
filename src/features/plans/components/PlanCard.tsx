@@ -1,15 +1,10 @@
 import type { ReactElement } from 'react'
 import { CalendarClock, PenLine, Trash2 } from 'lucide-react'
-import type { Plan, PlanType } from '@/data/types'
+import type { Plan } from '@/data/types'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { formatDate } from '@/lib/utils'
-
-const PLAN_TYPE_LABELS: Record<PlanType, string> = {
-  workout: 'Workout',
-  nutrition: 'Nutrition',
-  cardio: 'Cardio',
-}
+import { PLAN_TYPE_LABELS } from '@/lib/planPresets'
+import { formatDate, startOfToday } from '@/lib/utils'
 
 const FREQUENCY_LABELS: Record<NonNullable<Plan['checkInFrequency']>, string> = {
   daily: 'Daily',
@@ -86,10 +81,4 @@ export function PlanCard({ plan, onEdit, onDelete }: PlanCardProps): ReactElemen
       </div>
     </div>
   )
-}
-
-function startOfToday(): Date {
-  const today = new Date()
-  today.setHours(0, 0, 0, 0)
-  return today
 }

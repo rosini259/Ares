@@ -41,7 +41,7 @@ export function CardioContentForm({
   onDirtyChange,
 }: CardioContentFormProps): ReactElement {
   const parsedInitial = cardioContentSchema.safeParse(initialContent)
-  const form = useForm<CardioFormInput, any, CardioFormValues>({
+  const form = useForm<CardioFormInput, unknown, CardioFormValues>({
     resolver: zodResolver(cardioContentSchema),
     defaultValues: {
       exercises: parsedInitial.success ? parsedInitial.data.exercises : defaultExercises,

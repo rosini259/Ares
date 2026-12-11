@@ -2,6 +2,12 @@ import type { PlanType } from '@/data/types'
 
 export const OTHER_OPTION = 'other'
 
+export const PLAN_TYPE_LABELS: Record<PlanType, string> = {
+  workout: 'Workout',
+  nutrition: 'Nutrition',
+  cardio: 'Cardio',
+}
+
 export const PLAN_SUBTYPE_PRESETS: Record<PlanType, string[]> = {
   workout: ['full body', 'upper & lower', 'ppl', 'ulppl', 'arnold', 'pro split'],
   nutrition: ['deficit', 'maintain', 'surplus'],

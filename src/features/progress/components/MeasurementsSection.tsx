@@ -13,7 +13,7 @@ import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import type { BodyMeasurement } from '@/data/types'
 import { useBodyMeasurements } from '@/features/progress/hooks/useBodyMeasurements'
-import { formatDate } from '@/lib/utils'
+import { formatDate, isRecord } from '@/lib/utils'
 
 const MEASUREMENT_KEYS = ['waist', 'chest', 'hips', 'arms', 'thighs'] as const
 
@@ -47,6 +47,25 @@ function measurementKeysPresent(
   )
 }
 
+function getClickedMeasurementId(data: unknown): string | undefined {
+  if (!isRecord(data)) return undefined
+  const activePayload = data.activePayload
+  if (!Array.isArray(activePayload)) return undefined
+  const first: unknown = activePayload[0]
+  if (!isRecord(first)) return undefined
+  const payload = first.payload
+  if (!isRecord(payload)) return undefined
+  return typeof payload.id === 'string' ? payload.id : undefined
+}
+
+function getDotGeometry(props: unknown): { cx: number; cy: number; id?: string } | null {
+  if (!isRecord(props)) return null
+  const { cx, cy, value, payload } = props
+  if (typeof cx !== 'number' || typeof cy !== 'number' || value == null) return null
+  const id = isRecord(payload) && typeof payload.id === 'string' ? payload.id : undefined
+  return { cx, cy, id }
+}
+
 interface MeasurementsSectionProps {
   clientId: string
   onAdd: () => void
@@ -68,40 +87,23 @@ export function MeasurementsSection({
   const presentKeys = measurementKeysPresent(measurements ?? [])
 
   function handleChartClick(data: unknown): void {
-    const payload = data as { activePayload?: { payload: { id: string } }[] } | null
-    const id = payload?.activePayload?.[0]?.payload?.id
-    if (!id) return
-    const found = (measurements ?? []).find((m) => m.id === id)
-    if (found) onEdit(found)
+    handleEditId(getClickedMeasurementId(data))
   }
 
   function renderDot(color: string) {
     return (props: unknown): ReactElement | null => {
-      const dotProps = props as {
-        cx?: number
-        cy?: number
-        payload?: BodyMeasurement & { label: string }
-        value?: number | null
-      }
-      if (dotProps.value == null || dotProps.cx == null || dotProps.cy == null) {
-        return null
-      }
-      const payload = dotProps.payload
+      const dot = getDotGeometry(props)
+      if (!dot) return null
       return (
         <circle
-          cx={dotProps.cx}
-          cy={dotProps.cy}
+          cx={dot.cx}
+          cy={dot.cy}
           r={4}
           fill={color}
           stroke="hsl(var(--card))"
           strokeWidth={1}
           style={{ cursor: 'pointer' }}
-          onClick={() => {
-            if (payload?.id) {
-              const found = (measurements ?? []).find((m) => m.id === payload.id)
-              if (found) onEdit(found)
-            }
-          }}
+          onClick={() => handleEditId(dot.id)}
         />
       )
     }
@@ -109,34 +111,27 @@ export function MeasurementsSection({
 
   function renderActiveDot(color: string) {
     return (props: unknown): ReactElement | null => {
-      const dotProps = props as {
-        cx?: number
-        cy?: number
-        payload?: BodyMeasurement & { label: string }
-        value?: number | null
-      }
-      if (dotProps.value == null || dotProps.cx == null || dotProps.cy == null) {
-        return null
-      }
-      const payload = dotProps.payload
+      const dot = getDotGeometry(props)
+      if (!dot) return null
       return (
         <circle
-          cx={dotProps.cx}
-          cy={dotProps.cy}
+          cx={dot.cx}
+          cy={dot.cy}
           r={6}
           fill={color}
           stroke="hsl(var(--card))"
           strokeWidth={2}
           style={{ cursor: 'pointer' }}
-          onClick={() => {
-            if (payload?.id) {
-              const found = (measurements ?? []).find((m) => m.id === payload.id)
-              if (found) onEdit(found)
-            }
-          }}
+          onClick={() => handleEditId(dot.id)}
         />
       )
     }
+  }
+
+  function handleEditId(id: string | undefined): void {
+    if (!id) return
+    const found = (measurements ?? []).find((m) => m.id === id)
+    if (found) onEdit(found)
   }
 
   return (

@@ -1,5 +1,7 @@
 import { z } from 'zod'
 
+import { startOfToday } from '@/lib/utils'
+
 const optionalPositiveInt = z
   .union([z.string(), z.number(), z.null()])
   .transform((value) => (value === '' || value === null ? undefined : Number(value)))
@@ -163,11 +165,5 @@ export const assignPlanSchema = z.object({
     message: 'Select a check-in frequency',
   }),
 })
-
-function startOfToday(): Date {
-  const today = new Date()
-  today.setHours(0, 0, 0, 0)
-  return today
-}
 
 export type AssignPlanValues = z.infer<typeof assignPlanSchema>
