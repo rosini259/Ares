@@ -1,24 +1,14 @@
 import type { ReactElement } from 'react'
 import { Badge } from '@/components/ui/badge'
 import { Skeleton } from '@/components/ui/skeleton'
-import type { PlanType } from '@/data/types'
 import { useCheckIns } from '@/features/check-ins/hooks/useCheckIns'
 import { getWeightChange } from '@/features/check-ins/checkInStats'
 import { usePlansForClient } from '@/features/plans/hooks/usePlansForClient'
-import { formatDate } from '@/lib/utils'
-
-const PLAN_TYPE_LABELS: Record<PlanType, string> = {
-  workout: 'Workout',
-  nutrition: 'Nutrition',
-  cardio: 'Cardio',
-}
+import { PLAN_TYPE_LABELS } from '@/lib/planPresets'
+import { formatDate, formatSigned } from '@/lib/utils'
 
 interface ClientOverviewSectionProps {
   clientId: string
-}
-
-function formatSigned(value: number): string {
-  return `${value >= 0 ? '+' : '-'}${Math.abs(value)}`
 }
 
 export function ClientOverviewSection({ clientId }: ClientOverviewSectionProps): ReactElement {

@@ -1,16 +1,11 @@
 import type { ReactElement } from 'react'
 import { CalendarClock, PenLine, Trash2, UserPlus } from 'lucide-react'
-import type { Plan, PlanType } from '@/data/types'
+import type { Plan } from '@/data/types'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { PlanContentSummary } from '@/features/plans/components/PlanContentSummary'
+import { PLAN_TYPE_LABELS } from '@/lib/planPresets'
 import { formatDate } from '@/lib/utils'
-
-const PLAN_TYPE_LABELS: Record<PlanType, string> = {
-  workout: 'Workout',
-  nutrition: 'Nutrition',
-  cardio: 'Cardio',
-}
 
 interface PlanTemplateCardProps {
   template: Plan

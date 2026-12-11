@@ -18,7 +18,7 @@ import {
   getWeightChange,
 } from '@/features/check-ins/checkInStats'
 import { useCheckIns } from '@/features/check-ins/hooks/useCheckIns'
-import { formatDate } from '@/lib/utils'
+import { formatDate, formatSigned } from '@/lib/utils'
 
 const TOOLTIP_STYLE = {
   backgroundColor: 'hsl(var(--card))',
@@ -26,10 +26,6 @@ const TOOLTIP_STYLE = {
   color: 'hsl(var(--foreground))',
   borderRadius: '6px',
 } as const
-
-function formatSigned(value: number): string {
-  return `${value >= 0 ? '+' : '-'}${Math.abs(value)}`
-}
 
 interface BodyWeightSectionProps {
   clientId: string

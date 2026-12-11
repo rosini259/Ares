@@ -5,6 +5,16 @@ export function cn(...inputs: ClassValue[]): string {
   return twMerge(clsx(inputs))
 }
 
+export function formatSigned(value: number): string {
+  return `${value >= 0 ? '+' : '-'}${Math.abs(value)}`
+}
+
+export function startOfToday(): Date {
+  const today = new Date()
+  today.setHours(0, 0, 0, 0)
+  return today
+}
+
 export function formatDate(iso: string): string {
   const date = new Date(iso)
   if (Number.isNaN(date.getTime())) {
@@ -49,7 +59,7 @@ export function normalizeOptionalString(value: string | null | undefined): strin
   return value == null || value === '' ? null : value
 }
 
-function isRecord(value: unknown): value is Record<string, unknown> {
+export function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value)
 }
 
