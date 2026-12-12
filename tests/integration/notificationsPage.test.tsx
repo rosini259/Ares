@@ -73,13 +73,27 @@ describe('Notifications page', () => {
     ).toBeInTheDocument()
   })
 
+  it('gives the notification card an accessible name that contains its visible text', async () => {
+    const list = await openNotificationsPage()
+    const message = "Karim Nour's package expired"
+
+    const card = within(list).getByText(message).closest('button')
+    if (!card) {
+      throw new Error('Notification card not found')
+    }
+    expect(card).not.toHaveAttribute('aria-label')
+    expect(card.textContent).toContain(message)
+  })
+
   it('navigates to the related client page when a notification is clicked', async () => {
     const user = userEvent.setup()
     const list = await openNotificationsPage()
 
-    await user.click(
-      within(list).getByRole('button', { name: "View Karim Nour's package expired" }),
-    )
+    const card = within(list).getByText("Karim Nour's package expired").closest('button')
+    if (!card) {
+      throw new Error('Notification card not found')
+    }
+    await user.click(card)
 
     expect(await screen.findByRole('heading', { name: 'Karim Nour' })).toBeInTheDocument()
   })
@@ -145,7 +159,7 @@ describe('Notifications page', () => {
     const list = await openNotificationsPage()
 
     await user.click(
-      within(list).getByRole('button', { name: "Dismiss Karim Nour's package expired" }),
+      within(list).getByRole('button', { name: "Don't show again: Karim Nour's package expired" }),
     )
 
     await waitFor(() => {
