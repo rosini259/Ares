@@ -4,8 +4,8 @@ A coach-only workspace for independent fitness and gym coaches. Client records, 
 
 **Release 1 (MVP) · Milestone 7 of 9 complete · coach dashboard only**
 
-> **Document status** — verified against `bd83ea1` on 2026-12-09.
-> Gates: lint 0 · format clean · types 0 · unit 295/295 · build ok · E2E 8/8.
+> **Document status** - verified against `f42aff9` on 2026-12-11.
+> Gates: lint 0 · format clean · types 0 · unit 316/316 · build ok · E2E 10/10.
 > Update this block whenever the repository state changes.
 
 ---
@@ -271,14 +271,14 @@ What is **not** covered yet: there is no top-level Error Boundary and no route e
 
 | Level                | Tool                           | Current state                            |
 | -------------------- | ------------------------------ | ---------------------------------------- |
-| Unit and integration | Vitest + React Testing Library | **295 of 295 tests passing** in 35 files |
-| End-to-end           | Playwright (Chromium)          | **8 of 8 tests passing**                 |
+| Unit and integration | Vitest + React Testing Library | **316 of 316 tests passing** in 39 files |
+| End-to-end           | Playwright (Chromium)          | **10 of 10 tests passing**               |
 
 The unit suite covers the data layer, the diff engine, stats, filters, sorting, validation schemas, and the stores. Integration tests render the real router with `createMemoryHistory`, a fresh `QueryClient`, and a reseeded database, so they exercise the same wiring as the app.
 
 Both suites are green. Checkpoint dates in the plan tests are computed relative to today, so the suite no longer breaks when a hardcoded date expires. E2E navigation is scoped to the sidebar landmark, and the toast stack is height-capped so it cannot cover page actions. The E2E specs cover the app shell, clients, plan building, subscriptions, and notifications.
 
-There is no coverage tool configured, so no coverage percentage is claimed here. Automated accessibility testing lands in Milestone 9.6: a semantic HTML audit first, then axe on every route in light and dark mode, with manual keyboard and screen-reader checks kept. The failures the 2026-12-08 Lighthouse check measured are fixed earlier, in the A11y fixes task.
+There is no coverage tool configured, so no coverage percentage is claimed here. Automated accessibility testing lands in Milestone 9.6: a semantic HTML audit first, then axe on every route in light and dark mode, with manual keyboard and screen-reader checks kept. The failures the 2026-12-08 Lighthouse check measured were fixed in the A11y fixes task: all 16 route and theme runs scored 1.00 on 2026-12-11.
 
 ---
 
@@ -302,20 +302,21 @@ There are **no environment variables** in Release 1 and no external services to 
 
 ### Scripts
 
-| Command              | What it does                                    |
-| -------------------- | ----------------------------------------------- |
-| `pnpm dev`           | Start the Vite dev server                       |
-| `pnpm build`         | Type-check the project and build for production |
-| `pnpm preview`       | Serve the production build locally              |
-| `pnpm lint`          | Run oxlint                                      |
-| `pnpm lint:tailwind` | Lint Tailwind classes against the design tokens |
-| `pnpm format`        | Format with Prettier                            |
-| `pnpm format:check`  | Verify formatting                               |
-| `pnpm typecheck`     | Run the project-references type check           |
-| `pnpm test`          | Run unit and integration tests                  |
-| `pnpm test:e2e`      | Run Playwright (starts the dev server)          |
+| Command               | What it does                                                |
+| --------------------- | ----------------------------------------------------------- |
+| `pnpm dev`            | Start the Vite dev server                                   |
+| `pnpm build`          | Type-check the project and build for production             |
+| `pnpm preview`        | Serve the production build locally                          |
+| `pnpm lint`           | Run oxlint                                                  |
+| `pnpm lint:tailwind`  | Lint Tailwind classes against the design tokens             |
+| `pnpm lint:arbitrary` | Block arbitrary Tailwind values outside `src/components/ui` |
+| `pnpm format`         | Format with Prettier                                        |
+| `pnpm format:check`   | Verify formatting                                           |
+| `pnpm typecheck`      | Run the project-references type check                       |
+| `pnpm test`           | Run unit and integration tests                              |
+| `pnpm test:e2e`       | Run Playwright (starts the dev server)                      |
 
-A Husky `pre-push` hook runs lint, Tailwind lint, type-check, format check, and the unit suite. E2E is run manually today; CI is planned for Milestone 9.
+A Husky `pre-push` hook runs lint, Tailwind lint, the arbitrary-value check, type-check, format check, the unit suite and the E2E suite. CI is planned for Milestone 9.
 
 ---
 
@@ -397,7 +398,7 @@ A worked example is `src/data/plans.ts` → `src/features/plans/hooks/useUpdateP
 
 ### Accessibility
 
-Semantic HTML first, ARIA only where semantics cannot express the pattern, full keyboard support, visible focus, and `alt` text on every image. The A11y fixes task repairs the contrast, heading-order and notification-label failures measured on 2026-12-08. Milestone 9.6 adds a semantic HTML audit, axe checks on every route in light and dark mode, real list markup for the card grids, a native upload button, and keeps manual keyboard and screen-reader checks.
+Semantic HTML first, ARIA only where semantics cannot express the pattern, full keyboard support, visible focus, and `alt` text on every image. The A11y fixes task fixed the contrast, heading-order and notification-label failures measured on 2026-12-08: all 8 routes in both themes now score 1.00 in Lighthouse accessibility. Milestone 9.6 adds a semantic HTML audit, axe checks on every route in light and dark mode, real list markup for the card grids, a native upload button, and keeps manual keyboard and screen-reader checks.
 
 ---
 
@@ -415,23 +416,23 @@ Semantic HTML first, ARIA only where semantics cannot express the pattern, full 
 
 ### Roadmap
 
-| Milestone   | Scope                                                                                                                                                                     |
-| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| T1          | Restore both test suites (including the date-dependent tests), fix the toast overlay, complete compliance invalidation, add missing tests — **done**                      |
-| T2          | Custom tags in the data layer, self-hosted fonts, arbitrary values, file splits, dead code and unused dependencies — **done**; the remaining type leftovers finish in T2b |
-| T1d         | Toast dismiss semantics, skip the empty expiry-sweep invalidation, missing component tests, E2E and a targeted Tailwind arbitrary-value check in the pre-push hook        |
-| T2b         | Finish the T2 leftovers: the last `any`, the three Recharts casts, the duplicated constants/helpers and `setup.test.tsx`                                                  |
-| A11y fixes  | Fix the measured contrast failures, the heading order on three pages and the Notifications card label; Lighthouse before and after                                        |
-| T1c         | Top-level Error Boundary, 404 page and route error component, global query/mutation `onError` action toast                                                                |
-| T1b         | Runtime `package_expired` and `plan_overdue` toasts, one per issue, no duplicates                                                                                         |
-| T4          | Enforce one active plan per client and plan type                                                                                                                          |
-| C2          | Compliance shows two numbers per plan type: adherence and cadence                                                                                                         |
-| T3          | Manual check-in entry (shared plan-driven form)                                                                                                                           |
-| T5          | Edge cases: DST streak, nutrition decimal sums, deleted-plan inbox group, pagination clamp                                                                                |
-| Cleanup     | Delete `readme-setup.md` and `REPO_STATE_FOLLOWUP.md` once their findings are covered                                                                                     |
-| Milestone 8 | Settings and coach profile                                                                                                                                                |
-| Milestone 9 | 9.1 activity log · 9.2 global search · 9.3 architecture · 9.4 performance · 9.5 UI polish · 9.6 accessibility · 9.7 test infrastructure · 9.8 CI · 9.9 release            |
-| Release 2   | Supabase backend, authentication, client companion app, external notifications                                                                                            |
+| Milestone   | Scope                                                                                                                                                                                        |
+| ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| T1          | Restore both test suites (including the date-dependent tests), fix the toast overlay, complete compliance invalidation, add missing tests — **done**                                         |
+| T2          | Custom tags in the data layer, self-hosted fonts, arbitrary values, file splits, dead code and unused dependencies — **done**; the remaining type leftovers finish in T2b                    |
+| T1d         | Toast dismiss semantics, the empty expiry-sweep invalidation, component tests for the tag, progress and plan dialogs, and E2E plus the arbitrary-value check in the pre-push hook — **done** |
+| T2b         | Finish the T2 leftovers: the last `any`, the three Recharts casts, the duplicated constants/helpers and `setup.test.tsx` — **done**                                                          |
+| A11y fixes  | Fix the measured contrast failures, the heading order on three pages and the Notifications card label; Lighthouse before and after — **done**                                                |
+| T1c         | Top-level Error Boundary, 404 page and route error component, global query/mutation `onError` action toast                                                                                   |
+| T1b         | Runtime `package_expired` and `plan_overdue` toasts, one per issue, no duplicates                                                                                                            |
+| T4          | Enforce one active plan per client and plan type                                                                                                                                             |
+| C2          | Compliance shows two numbers per plan type: adherence and cadence                                                                                                                            |
+| T3          | Manual check-in entry (shared plan-driven form)                                                                                                                                              |
+| T5          | Edge cases: DST streak, nutrition decimal sums, deleted-plan inbox group, pagination clamp                                                                                                   |
+| Cleanup     | Delete `readme-setup.md` and `REPO_STATE_FOLLOWUP.md` once their findings are covered                                                                                                        |
+| Milestone 8 | Settings and coach profile                                                                                                                                                                   |
+| Milestone 9 | 9.1 activity log · 9.2 global search · 9.3 architecture · 9.4 performance · 9.5 UI polish · 9.6 accessibility · 9.7 test infrastructure · 9.8 CI · 9.9 release                               |
+| Release 2   | Supabase backend, authentication, client companion app, external notifications                                                                                                               |
 
 ---
 
