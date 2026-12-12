@@ -95,7 +95,7 @@ export function PhotoDropzone({ previewUrl, onFile, onError }: PhotoDropzoneProp
         <>
           <div className="bg-muted mb-2 grid h-10 w-10 place-items-center rounded-full">
             {dragActive ? (
-              <Upload className="text-accent h-5 w-5" aria-hidden="true" strokeWidth={1.5} />
+              <Upload className="text-accent-text h-5 w-5" aria-hidden="true" strokeWidth={1.5} />
             ) : (
               <ImageIcon
                 className="text-muted-foreground h-5 w-5"

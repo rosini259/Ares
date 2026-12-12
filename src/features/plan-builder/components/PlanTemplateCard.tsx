@@ -78,7 +78,7 @@ export function PlanTemplateCard({
           type="button"
           variant="outline"
           size="sm"
-          className="text-destructive ml-auto"
+          className="text-destructive-text ml-auto"
           onClick={() => onDelete(template)}
           aria-label={`Delete ${template.title}`}
         >

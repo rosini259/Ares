@@ -94,7 +94,7 @@ export function RenewPackageDialog({
             minDate={new Date().toISOString().slice(0, 10)}
           />
           {error ? (
-            <p id="renew-expiry-error" className="text-destructive text-xs">
+            <p id="renew-expiry-error" className="text-destructive-text text-xs">
               {error}
             </p>
           ) : null}

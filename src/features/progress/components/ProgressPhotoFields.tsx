@@ -34,7 +34,7 @@ export function ProgressPhotoFields({
         <PhotoDropzone previewUrl={previewUrl} onFile={onFile} onError={onFileError} />
         <input type="hidden" {...register('imageUrl')} />
         {(errors.imageUrl || fileError) && (
-          <p id="progress-photo-url-error" role="alert" className="text-destructive text-xs">
+          <p id="progress-photo-url-error" role="alert" className="text-destructive-text text-xs">
             {fileError ?? errors.imageUrl?.message}
           </p>
         )}
@@ -55,7 +55,7 @@ export function ProgressPhotoFields({
           )}
         />
         {errors.date && (
-          <p id="progress-photo-date-error" role="alert" className="text-destructive text-xs">
+          <p id="progress-photo-date-error" role="alert" className="text-destructive-text text-xs">
             {errors.date.message}
           </p>
         )}

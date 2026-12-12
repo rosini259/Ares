@@ -158,7 +158,7 @@ export function AddBodyMeasurementDialog({
             <MeasurementDetailsFields register={register} control={control} errors={errors} />
             <MeasurementFields register={register} errors={errors} />
             {isError && (
-              <p role="alert" className="text-destructive text-sm">
+              <p role="alert" className="text-destructive-text text-sm">
                 Something went wrong saving the measurement. Please try again.
               </p>
             )}

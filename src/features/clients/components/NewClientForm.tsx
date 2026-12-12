@@ -44,7 +44,7 @@ export function NewClientForm({
           {...register('name')}
         />
         {errors.name && (
-          <p id="client-name-error" role="alert" className="text-destructive text-xs">
+          <p id="client-name-error" role="alert" className="text-destructive-text text-xs">
             {errors.name.message}
           </p>
         )}
@@ -63,7 +63,7 @@ export function NewClientForm({
             {...register('phone')}
           />
           {errors.phone && (
-            <p id="client-phone-error" role="alert" className="text-destructive text-xs">
+            <p id="client-phone-error" role="alert" className="text-destructive-text text-xs">
               {errors.phone.message}
             </p>
           )}
@@ -80,7 +80,7 @@ export function NewClientForm({
             {...register('email')}
           />
           {errors.email && (
-            <p id="client-email-error" role="alert" className="text-destructive text-xs">
+            <p id="client-email-error" role="alert" className="text-destructive-text text-xs">
               {errors.email.message}
             </p>
           )}
@@ -108,7 +108,7 @@ export function NewClientForm({
       </div>
 
       {error && (
-        <p role="alert" className="text-destructive text-sm">
+        <p role="alert" className="text-destructive-text text-sm">
           {error}
         </p>
       )}

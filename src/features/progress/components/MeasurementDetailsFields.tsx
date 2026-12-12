@@ -36,7 +36,7 @@ export function MeasurementDetailsFields({
           )}
         />
         {errors.date && (
-          <p id="measurement-date-error" role="alert" className="text-destructive text-xs">
+          <p id="measurement-date-error" role="alert" className="text-destructive-text text-xs">
             {errors.date.message}
           </p>
         )}

@@ -132,7 +132,11 @@ export function EditPlanDialog({ plan, open, onClose, mode }: EditPlanDialogProp
                 {...register('title')}
               />
               {errors.title && (
-                <p id="edit-plan-title-error" role="alert" className="text-destructive text-xs">
+                <p
+                  id="edit-plan-title-error"
+                  role="alert"
+                  className="text-destructive-text text-xs"
+                >
                   {errors.title.message}
                 </p>
               )}

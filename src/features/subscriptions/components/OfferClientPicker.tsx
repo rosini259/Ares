@@ -106,7 +106,7 @@ export function OfferClientPicker({
         )}
       </div>
       {error ? (
-        <p id="assign-offer-client-error" role="alert" className="text-destructive text-xs">
+        <p id="assign-offer-client-error" role="alert" className="text-destructive-text text-xs">
           {error}
         </p>
       ) : null}

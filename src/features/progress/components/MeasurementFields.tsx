@@ -35,7 +35,7 @@ export function MeasurementFields({ register, errors }: MeasurementFieldsProps):
               {...register(field.key)}
             />
             {error && (
-              <p id={`${field.id}-error`} role="alert" className="text-destructive text-xs">
+              <p id={`${field.id}-error`} role="alert" className="text-destructive-text text-xs">
                 {error.message}
               </p>
             )}

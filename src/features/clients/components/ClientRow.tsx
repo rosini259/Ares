@@ -26,7 +26,7 @@ export function ClientRow({
         <Link
           to="/clients/$clientId"
           params={{ clientId: client.id }}
-          className="text-accent focus-ring rounded-sm font-medium hover:underline"
+          className="text-accent-text focus-ring rounded-sm font-medium hover:underline"
         >
           {client.name}
         </Link>
