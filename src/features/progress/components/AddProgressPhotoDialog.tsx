@@ -155,7 +155,7 @@ export function AddProgressPhotoDialog({
               onFileError={setFileError}
             />
             {isError && (
-              <p role="alert" className="text-destructive text-sm">
+              <p role="alert" className="text-destructive-text text-sm">
                 Something went wrong saving the photo. Please try again.
               </p>
             )}

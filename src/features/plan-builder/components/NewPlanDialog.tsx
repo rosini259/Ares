@@ -123,7 +123,7 @@ export function NewPlanDialog(): ReactElement {
                 {...register('title')}
               />
               {errors.title && (
-                <p id="plan-title-error" role="alert" className="text-destructive text-xs">
+                <p id="plan-title-error" role="alert" className="text-destructive-text text-xs">
                   {errors.title.message}
                 </p>
               )}

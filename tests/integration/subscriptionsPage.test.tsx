@@ -36,6 +36,7 @@ describe('Subscriptions page', () => {
     renderAt('/subscriptions')
 
     expect(await screen.findByRole('heading', { name: 'Subscriptions' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 2, name: 'Your offers' })).toBeInTheDocument()
     expect(await screen.findByText('Elite Annual')).toBeInTheDocument()
     expect(screen.getByText('Weekly Kickstart')).toBeInTheDocument()
   })

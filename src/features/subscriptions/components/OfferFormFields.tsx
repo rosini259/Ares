@@ -33,7 +33,7 @@ export function OfferFormFields({
           {...register('title')}
         />
         {errors.title ? (
-          <p id={`${titleId}-error`} role="alert" className="text-destructive text-xs">
+          <p id={`${titleId}-error`} role="alert" className="text-destructive-text text-xs">
             {errors.title.message}
           </p>
         ) : null}
@@ -49,7 +49,7 @@ export function OfferFormFields({
           {...register('durationDays', { valueAsNumber: true })}
         />
         {errors.durationDays ? (
-          <p id={`${durationId}-error`} role="alert" className="text-destructive text-xs">
+          <p id={`${durationId}-error`} role="alert" className="text-destructive-text text-xs">
             {errors.durationDays.message}
           </p>
         ) : null}
@@ -66,7 +66,7 @@ export function OfferFormFields({
           {...register('price', { valueAsNumber: true })}
         />
         {errors.price ? (
-          <p id={`${priceId}-error`} role="alert" className="text-destructive text-xs">
+          <p id={`${priceId}-error`} role="alert" className="text-destructive-text text-xs">
             {errors.price.message}
           </p>
         ) : null}
@@ -81,7 +81,7 @@ export function OfferFormFields({
           {...register('description')}
         />
         {errors.description ? (
-          <p id={`${descriptionId}-error`} role="alert" className="text-destructive text-xs">
+          <p id={`${descriptionId}-error`} role="alert" className="text-destructive-text text-xs">
             {errors.description.message}
           </p>
         ) : null}

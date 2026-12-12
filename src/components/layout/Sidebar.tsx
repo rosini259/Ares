@@ -49,7 +49,7 @@ function NavList(): ReactElement {
           className={cn(
             'nav-link',
             isActive(to)
-              ? 'bg-accent/10 text-accent'
+              ? 'bg-accent/10 text-accent-text'
               : 'text-muted-foreground hover:bg-muted hover:text-foreground',
           )}
         >

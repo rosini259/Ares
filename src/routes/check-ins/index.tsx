@@ -11,6 +11,7 @@ function CheckInsPage() {
       title="check-ins"
       description="Review client-submitted check-ins. Open a client to see what changed and mark their submissions as reviewed."
     >
+      <h2 className="font-heading mb-4 text-lg font-semibold">Clients</h2>
       {isPending ? null : coach ? <CheckInInbox coachId={coach.id} /> : null}
     </PageContainer>
   )

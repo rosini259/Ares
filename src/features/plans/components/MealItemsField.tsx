@@ -59,7 +59,7 @@ export function MealItemsField({ mealIndex }: MealItemsFieldProps): ReactElement
                 <p
                   id={`nutrition-meal-${mealIndex}-item-${itemIndex}-error`}
                   role="alert"
-                  className="text-destructive text-xs"
+                  className="text-destructive-text text-xs"
                 >
                   {itemError}
                 </p>

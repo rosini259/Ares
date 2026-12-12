@@ -18,9 +18,12 @@
   --color-muted-foreground: hsl(var(--muted-foreground));
   --color-accent: hsl(var(--accent));
   --color-accent-foreground: hsl(var(--accent-foreground));
+  --color-accent-text: hsl(var(--accent-text));
   --color-success: hsl(var(--success));
   --color-warning: hsl(var(--warning));
   --color-destructive: hsl(var(--destructive));
+  --color-destructive-foreground: hsl(var(--destructive-foreground));
+  --color-destructive-text: hsl(var(--destructive-text));
   --color-primary: hsl(var(--primary));
   --color-primary-foreground: hsl(var(--primary-foreground));
   --color-secondary: hsl(var(--secondary));
@@ -57,10 +60,13 @@
 
   --accent: 240 70% 52%;
   --accent-foreground: 0 0% 100%;
+  --accent-text: 240 70% 52%;
 
-  --success: 145 35% 40%;
+  --success: 145 45% 32%;
   --warning: 38 55% 45%;
   --destructive: 4 60% 45%;
+  --destructive-foreground: 0 0% 100%;
+  --destructive-text: 4 60% 45%;
 
   --primary: var(--accent);
   --primary-foreground: var(--accent-foreground);
@@ -87,10 +93,13 @@
 
   --accent: 240 70% 62%;
   --accent-foreground: 0 0% 100%;
+  --accent-text: 240 70% 70%;
 
   --success: 145 35% 55%;
   --warning: 38 55% 55%;
-  --destructive: 4 60% 55%;
+  --destructive: 4 60% 50%;
+  --destructive-foreground: 0 0% 100%;
+  --destructive-text: 4 60% 64%;
 
   --primary: var(--accent);
   --primary-foreground: var(--accent-foreground);
@@ -196,7 +205,7 @@
 
   .destructive-base {
     background-color: hsl(var(--destructive));
-    color: #fff;
+    color: hsl(var(--destructive-foreground));
   }
 
   .destructive-base:focus-visible {

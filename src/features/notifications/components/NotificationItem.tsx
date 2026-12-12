@@ -42,7 +42,6 @@ export function NotificationItem({
         type="button"
         onClick={handleNavigate}
         className="flex w-full flex-wrap items-start justify-between gap-2 text-left"
-        aria-label={`View ${toast.message}`}
       >
         <span className="grid gap-1">
           <span className="text-sm font-medium">{toast.message}</span>
@@ -75,7 +74,7 @@ export function NotificationItem({
             size="sm"
             onClick={handleDismiss}
             disabled={isDismissing}
-            aria-label={`Dismiss ${toast.message}`}
+            aria-label={`Don't show again: ${toast.message}`}
           >
             Don&apos;t show again
           </Button>

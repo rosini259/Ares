@@ -18,7 +18,7 @@ export function PlanContentSubmit({
   return (
     <>
       {error && (
-        <p role="alert" className="text-destructive text-sm">
+        <p role="alert" className="text-destructive-text text-sm">
           {error}
         </p>
       )}

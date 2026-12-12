@@ -101,7 +101,7 @@ export function CheckInChangesList({
         return (
           <li key={change.key} className="grid gap-1 px-3 py-2 text-sm">
             <span className="flex items-center gap-2 font-medium">
-              <span aria-hidden="true" className="text-accent">
+              <span aria-hidden="true" className="text-accent-text">
                 •
               </span>
               <span className={change.existsInPlan ? '' : 'text-muted-foreground italic'}>

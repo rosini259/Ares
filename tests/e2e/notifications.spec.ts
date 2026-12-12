@@ -20,7 +20,7 @@ test('coach opens a client from a notification', async ({ page }) => {
   const list = page.getByRole('list', { name: 'Notifications' })
   await expect(list.getByRole('listitem')).toHaveCount(6)
 
-  await page.getByRole('button', { name: "View Karim Nour's package expired" }).click()
+  await list.getByText("Karim Nour's package expired").click()
   await expect(page).toHaveURL(/\/clients\/[0-9a-f-]{36}$/)
   await expect(page.getByRole('heading', { name: 'Karim Nour' })).toBeVisible()
 })
@@ -33,7 +33,9 @@ test('coach messages and dismisses without leaving the page', async ({ page }) =
   await expect(page.getByText('Messaging client is coming in Release 2')).toBeVisible()
   await expect(page).toHaveURL(/\/notifications\/?$/)
 
-  await first.getByRole('button', { name: "Dismiss Karim Nour's package expired" }).click()
+  await first
+    .getByRole('button', { name: "Don't show again: Karim Nour's package expired" })
+    .click()
   await expect(first.getByText('Dismissed')).toBeVisible()
   await expect(page).toHaveURL(/\/notifications\/?$/)
 })

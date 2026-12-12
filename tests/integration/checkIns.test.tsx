@@ -69,6 +69,7 @@ describe('Check-ins', () => {
   it('shows client cards with status and changed-item counts on the inbox page', async () => {
     renderAt('/check-ins')
     expect(await screen.findByText('Aya Mansour')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 2, name: 'Clients' })).toBeInTheDocument()
     expect(screen.getAllByText('Submitted').length).toBeGreaterThan(0)
     expect(screen.getAllByText('6 items changed')).toHaveLength(2)
     expect(screen.getByText('Omar Haddad')).toBeInTheDocument()

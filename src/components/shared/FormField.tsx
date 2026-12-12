@@ -36,7 +36,7 @@ export function FormField({
         'aria-describedby': error ? `${id}-error` : undefined,
       })}
       {error && (
-        <p id={`${id}-error`} role="alert" className="text-destructive text-xs">
+        <p id={`${id}-error`} role="alert" className="text-destructive-text text-xs">
           {error}
         </p>
       )}

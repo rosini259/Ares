@@ -35,6 +35,7 @@ describe('Plan Builder page', () => {
   it('lists the seeded templates', async () => {
     renderAt('/plan-builder')
     expect(await screen.findByRole('heading', { name: 'Plan Builder' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 2, name: 'Your plans' })).toBeInTheDocument()
     expect(await screen.findByText('Full Body Foundation')).toBeInTheDocument()
     expect(screen.getByText('Balanced Nutrition Base')).toBeInTheDocument()
     expect(screen.getByText('Cardio Base')).toBeInTheDocument()

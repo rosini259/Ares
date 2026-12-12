@@ -71,7 +71,7 @@ export function PlanCard({ plan, onEdit, onDelete }: PlanCardProps): ReactElemen
           type="button"
           variant="outline"
           size="sm"
-          className="text-destructive ml-auto"
+          className="text-destructive-text ml-auto"
           onClick={() => onDelete(plan)}
           aria-label={`Delete ${plan.title}`}
         >

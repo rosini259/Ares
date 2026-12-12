@@ -65,7 +65,7 @@ function HomePage() {
             <p className="text-2xl font-semibold">{activeClients}</p>
           )}
           <p className="text-muted-foreground text-xs">
-            <Link to="/clients" className="text-accent hover:underline">
+            <Link to="/clients" className="text-accent-text hover:underline">
               View all clients
             </Link>
           </p>

@@ -135,7 +135,7 @@ export function AssignPlanDialog({ template, onClose }: AssignPlanDialogProps): 
                 )}
               />
               {errors.clientId && (
-                <p id="assign-client-error" role="alert" className="text-destructive text-xs">
+                <p id="assign-client-error" role="alert" className="text-destructive-text text-xs">
                   {errors.clientId.message}
                 </p>
               )}
@@ -158,7 +158,11 @@ export function AssignPlanDialog({ template, onClose }: AssignPlanDialogProps): 
                 )}
               />
               {errors.checkpointDate && (
-                <p id="assign-checkpoint-error" role="alert" className="text-destructive text-xs">
+                <p
+                  id="assign-checkpoint-error"
+                  role="alert"
+                  className="text-destructive-text text-xs"
+                >
                   {errors.checkpointDate.message}
                 </p>
               )}
@@ -173,7 +177,7 @@ export function AssignPlanDialog({ template, onClose }: AssignPlanDialogProps): 
                 label="Check-in frequency"
               />
               {errors.checkInFrequency && (
-                <p role="alert" className="text-destructive text-xs">
+                <p role="alert" className="text-destructive-text text-xs">
                   {errors.checkInFrequency.message}
                 </p>
               )}

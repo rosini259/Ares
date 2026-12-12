@@ -56,6 +56,7 @@ function SubscriptionsPage() {
       description="Create and manage your own subscription plans and assign them to clients."
       actions={<CreateOfferDialog />}
     >
+      <h2 className="font-heading mb-4 text-lg font-semibold">Your offers</h2>
       {isPending ? (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <Skeleton className="h-40" />

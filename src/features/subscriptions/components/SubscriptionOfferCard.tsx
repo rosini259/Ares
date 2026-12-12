@@ -72,7 +72,7 @@ export function SubscriptionOfferCard({
           type="button"
           variant="outline"
           size="sm"
-          className="text-destructive ml-auto"
+          className="text-destructive-text ml-auto"
           onClick={() => onDelete(offer)}
           aria-label={`Delete ${offer.title}`}
         >

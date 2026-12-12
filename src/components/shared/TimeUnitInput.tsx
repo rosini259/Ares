@@ -59,7 +59,7 @@ export function TimeUnitInput({ name, id, label, error }: TimeUnitInputProps): R
         />
       </div>
       {error && (
-        <p id={`${id}-error`} role="alert" className="text-destructive text-xs">
+        <p id={`${id}-error`} role="alert" className="text-destructive-text text-xs">
           {error}
         </p>
       )}
