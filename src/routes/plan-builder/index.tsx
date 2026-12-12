@@ -58,6 +58,7 @@ function PlanBuilderPage() {
       description="Build reusable workout, nutrition, and cardio plans, then assign them to clients."
       actions={<NewPlanDialog />}
     >
+      <h2 className="font-heading mb-4 text-lg font-semibold">Your plans</h2>
       {isPending ? (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <Skeleton className="h-40" />
