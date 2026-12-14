@@ -1,5 +1,4 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
-import { useEffect } from 'react'
 import { PageContainer } from '@/components/layout/PageContainer'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -7,7 +6,6 @@ import { Badge } from '@/components/ui/badge'
 import { useCoach } from '@/features/settings/hooks/useCoach'
 import { useAllCheckIns } from '@/features/check-ins/hooks/useAllCheckIns'
 import { useCoachSubscription } from '@/features/subscriptions/hooks/useCoachSubscription'
-import { useCheckAndArchiveExpiredPackages } from '@/features/subscriptions/hooks/useCheckAndArchiveExpiredPackages'
 import { useClients } from '@/features/clients/hooks/useClients'
 
 const REVENUE_PER_ACTIVE_CLIENT = 149
@@ -17,19 +15,12 @@ function HomePage() {
   const coachId = coach?.id ?? ''
   const { data: subscription } = useCoachSubscription(coachId)
   const { data: checkIns, isPending: checkInsPending } = useAllCheckIns(coachId)
-  const { mutate: archiveExpired } = useCheckAndArchiveExpiredPackages()
 
   const { data: clientsData, isPending: clientsPending } = useClients({
     status: 'active',
     page: 1,
     pageSize: 100,
   })
-
-  useEffect(() => {
-    if (coachId) {
-      archiveExpired(coachId)
-    }
-  }, [coachId, archiveExpired])
 
   if (coachPending) {
     return (
