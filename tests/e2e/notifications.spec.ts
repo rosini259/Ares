@@ -70,3 +70,13 @@ test('coach dismisses from the popup and the card updates immediately', async ({
   await expect(expiredPopup).toHaveCount(0)
   await expect(expiredCard.getByText('Dismissed')).toBeVisible()
 })
+
+test('opening the app again does not duplicate notifications', async ({ page }) => {
+  await page.goto('/notifications')
+  const list = page.getByRole('list', { name: 'Notifications' })
+  await expect(list.getByRole('listitem')).toHaveCount(6)
+
+  await page.reload()
+  await expect(page.getByRole('heading', { name: 'Notifications' })).toBeVisible()
+  await expect(list.getByRole('listitem')).toHaveCount(6)
+})

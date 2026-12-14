@@ -1,6 +1,18 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { ids, resetDatabase } from '@/data/fixtures'
-import { dismissToast, getActiveToasts, getNotifications } from '@/data/toasts'
+import { getDatabase, ids, resetDatabase } from '@/data/fixtures'
+import {
+  dismissToast,
+  getActiveToasts,
+  getNotifications,
+  syncCoachNotifications,
+  toastIssueKey,
+} from '@/data/toasts'
+
+const TWO_DAYS_MS = 2 * 86_400_000
+
+function twoDaysAgo(): string {
+  return new Date(Date.now() - TWO_DAYS_MS).toISOString()
+}
 
 describe('getActiveToasts', () => {
   beforeEach(() => {
@@ -37,5 +49,111 @@ describe('getNotifications', () => {
     const notifications = getNotifications(ids['coach-1'])
     expect(notifications.some((t) => t.dismissed)).toBe(true)
     expect(notifications).toHaveLength(6)
+  })
+})
+
+describe('toastIssueKey', () => {
+  it('keeps the same key for the same issue and separates plan types', () => {
+    const base = {
+      type: 'plan_overdue' as const,
+      clientId: ids['client-1'],
+      triggerDate: '2026-12-01T00:00:00.000Z',
+    }
+    expect(toastIssueKey({ ...base, planType: 'workout' })).toBe(
+      toastIssueKey({ ...base, planType: 'workout' }),
+    )
+    expect(toastIssueKey({ ...base, planType: 'workout' })).not.toBe(
+      toastIssueKey({ ...base, planType: 'nutrition' }),
+    )
+    expect(toastIssueKey({ ...base, planType: 'workout' })).not.toBe(toastIssueKey(base))
+  })
+})
+
+describe('syncCoachNotifications', () => {
+  beforeEach(() => {
+    resetDatabase()
+  })
+
+  it('creates nothing when every seeded issue already has a toast', () => {
+    syncCoachNotifications(ids['coach-1'])
+    expect(getDatabase().toasts).toHaveLength(6)
+  })
+
+  it('creates one package_expired toast when an expired package is archived', () => {
+    const expiryDate = twoDaysAgo()
+    const database = getDatabase()
+    const clientPackage = database.clientPackages.find((item) => item.id === ids['package-1'])
+    if (!clientPackage) {
+      throw new Error('Seed package-1 is missing')
+    }
+    clientPackage.expiryDate = expiryDate
+
+    syncCoachNotifications(ids['coach-1'])
+
+    const created = database.toasts.filter((toast) => toast.clientId === ids['client-1'])
+    expect(created).toHaveLength(1)
+    expect(created[0]).toMatchObject({
+      type: 'package_expired',
+      message: "Aya Mansour's package expired",
+      triggerDate: expiryDate,
+      dismissed: false,
+    })
+    expect(database.clients.find((client) => client.id === ids['client-1'])?.isActive).toBe(false)
+  })
+
+  it('creates one plan_overdue toast for an overdue active plan', () => {
+    const checkpointDate = twoDaysAgo()
+    const database = getDatabase()
+    const plan = database.plans.find((item) => item.id === ids['plan-1'])
+    if (!plan) {
+      throw new Error('Seed plan-1 is missing')
+    }
+    plan.checkpointDate = checkpointDate
+
+    syncCoachNotifications(ids['coach-1'])
+
+    const created = database.toasts.filter((toast) => toast.clientId === ids['client-1'])
+    expect(created).toHaveLength(1)
+    expect(created[0]).toMatchObject({
+      type: 'plan_overdue',
+      planType: 'workout',
+      message: "Aya Mansour's workout plan checkpoint is overdue",
+      triggerDate: checkpointDate,
+      dismissed: false,
+    })
+  })
+
+  it('skips future checkpoints, templates and inactive plans', () => {
+    const database = getDatabase()
+    const template = database.plans.find((item) => item.id === ids['template-workout'])
+    if (!template) {
+      throw new Error('Seed template-workout is missing')
+    }
+    template.checkpointDate = twoDaysAgo()
+
+    syncCoachNotifications(ids['coach-1'])
+
+    const created = database.toasts.filter((toast) => toast.clientId === ids['client-1'])
+    expect(created).toHaveLength(0)
+  })
+
+  it('adds nothing on a second run', () => {
+    const database = getDatabase()
+    const expiryDate = twoDaysAgo()
+    const clientPackage = database.clientPackages.find((item) => item.id === ids['package-1'])
+    if (!clientPackage) {
+      throw new Error('Seed package-1 is missing')
+    }
+    clientPackage.expiryDate = expiryDate
+    const plan = database.plans.find((item) => item.id === ids['plan-1'])
+    if (!plan) {
+      throw new Error('Seed plan-1 is missing')
+    }
+    plan.checkpointDate = expiryDate
+
+    syncCoachNotifications(ids['coach-1'])
+    syncCoachNotifications(ids['coach-1'])
+
+    expect(database.toasts).toHaveLength(8)
   })
 })

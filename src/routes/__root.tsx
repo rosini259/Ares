@@ -7,16 +7,27 @@ import { ErrorBoundary } from '@/components/shared/ErrorBoundary'
 import { NotFound } from '@/components/shared/NotFound'
 import { RouteError } from '@/components/shared/RouteError'
 import { ToastHost } from '@/features/notifications/components/ToastHost'
+import { useSyncCoachNotifications } from '@/features/notifications/hooks/useSyncCoachNotifications'
+import { useCoach } from '@/features/settings/hooks/useCoach'
 import { ActionToastHost } from '@/components/ui/ActionToastHost'
 import { useUiStore } from '@/stores/uiStore'
 
 function RootLayout(): ReactElement {
   const theme = useUiStore((s) => s.theme)
   const pathname = useRouterState({ select: (state) => state.location.pathname })
+  const { data: coach } = useCoach()
+  const coachId = coach?.id ?? ''
+  const { mutate: syncNotifications } = useSyncCoachNotifications()
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', theme === 'dark')
   }, [theme])
+
+  useEffect(() => {
+    if (coachId) {
+      syncNotifications(coachId)
+    }
+  }, [coachId, syncNotifications])
 
   return (
     <ErrorBoundary
