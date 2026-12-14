@@ -65,3 +65,58 @@ test('coach creates a plan, assigns it to a client, and edits it', async ({ page
   const reopenedDialog = page.getByRole('dialog', { name: 'Edit E2E Strength Program' })
   await expect(reopenedDialog.getByLabel('Exercise name').first()).toHaveValue('E2E Squat Heavy')
 })
+
+test('coach sees a visible focus ring on plan card actions', async ({ page }) => {
+  await page.goto('/plan-builder')
+  await expect(page.getByRole('heading', { name: 'Plan Builder' })).toBeVisible()
+
+  let focusedLabel: string | null = null
+  for (let press = 0; press < 40; press += 1) {
+    await page.keyboard.press('Tab')
+    focusedLabel = await page.evaluate(() =>
+      document.activeElement instanceof HTMLElement
+        ? document.activeElement.getAttribute('aria-label')
+        : null,
+    )
+    if (focusedLabel?.startsWith('Edit ')) {
+      break
+    }
+  }
+
+  expect(focusedLabel).toMatch(/^Edit /)
+
+  // The button animates `outline` through `transition-all`, so wait for the end state.
+  await page.waitForFunction(() => {
+    if (!(document.activeElement instanceof HTMLElement)) {
+      return false
+    }
+    const style = window.getComputedStyle(document.activeElement)
+    return (
+      style.outlineStyle === 'solid' &&
+      style.outlineWidth === '2px' &&
+      style.outlineOffset === '2px'
+    )
+  })
+
+  const ring = await page.evaluate(() => {
+    const element = document.activeElement
+    if (!(element instanceof HTMLElement)) {
+      return null
+    }
+    const style = window.getComputedStyle(element)
+    const probe = document.createElement('span')
+    probe.style.color = 'hsl(var(--accent))'
+    document.body.append(probe)
+    const accent = window.getComputedStyle(probe).color
+    probe.remove()
+    return {
+      outlineColor: style.outlineColor,
+      borderColor: style.borderColor,
+      accent,
+    }
+  })
+
+  expect(ring).not.toBeNull()
+  expect(ring?.outlineColor).toBe(ring?.accent)
+  expect(ring?.outlineColor).not.toBe(ring?.borderColor)
+})

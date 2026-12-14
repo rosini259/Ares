@@ -35,6 +35,11 @@ describe('Client page', () => {
     expect(await screen.findByRole('heading', { name: 'Aya Mansour' })).toBeInTheDocument()
   })
 
+  it('keeps the tab panel out of the tab order', async () => {
+    renderAt(`/clients/${ids['client-1']}`)
+    expect(await screen.findByRole('tabpanel')).toHaveAttribute('tabindex', '-1')
+  })
+
   it('shows a not-found state for a non-UUID id', async () => {
     renderAt('/clients/not-a-uuid')
     expect(await screen.findByText('Client not found.')).toBeInTheDocument()

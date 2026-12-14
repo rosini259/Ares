@@ -187,8 +187,8 @@
   }
 
   .interactive-base:focus-visible {
-    border-color: hsl(var(--ring));
-    box-shadow: 0 0 0 2px hsl(var(--ring) / 0.5);
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 2px;
   }
 
   .interactive-base[aria-invalid='true'] {
@@ -196,11 +196,7 @@
   }
 
   .interactive-base[aria-invalid='true']:focus-visible {
-    box-shadow: 0 0 0 2px hsl(var(--destructive) / 0.2);
-  }
-
-  .dark .interactive-base[aria-invalid='true']:focus-visible {
-    box-shadow: 0 0 0 2px hsl(var(--destructive) / 0.4);
+    outline-color: hsl(var(--destructive-text));
   }
 
   .destructive-base {
@@ -209,15 +205,12 @@
   }
 
   .destructive-base:focus-visible {
-    box-shadow: 0 0 0 2px hsl(var(--destructive) / 0.2);
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 2px;
   }
 
   .dark .destructive-base {
     background-color: hsl(var(--destructive) / 0.6);
-  }
-
-  .dark .destructive-base:focus-visible {
-    box-shadow: 0 0 0 2px hsl(var(--destructive) / 0.4);
   }
 
   .segmented-option {
