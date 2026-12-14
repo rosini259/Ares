@@ -56,7 +56,6 @@ export function updatePlan(
   plan.subSubType = normalizeOptionalString(subSubType)
   plan.tags = tags
   plan.content = structuredClone(content)
-  plan.isActive = true
   return { success: true, data: plan }
 }
 
