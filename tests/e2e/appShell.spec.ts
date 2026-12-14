@@ -16,6 +16,15 @@ test('coach opens the app and navigates through the shell', async ({ page }) => 
   await expect(page.getByRole('heading', { name: 'Plan Builder' })).toBeVisible()
 })
 
+test('coach lands on the not found page for an unknown URL', async ({ page }) => {
+  await page.goto('/does-not-exist')
+
+  await expect(page.getByRole('heading', { name: 'Page not found' })).toBeVisible()
+
+  await page.getByRole('link', { name: 'Go to Home' }).click()
+  await expect(page.getByRole('heading', { name: 'Home' })).toBeVisible()
+})
+
 test('coach toggles dark mode from the top bar', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('button', { name: 'Switch to dark mode' }).click()

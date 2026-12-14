@@ -6,10 +6,10 @@ import userEvent from '@testing-library/user-event'
 import { routeTree } from '@/routeTree.gen'
 import { useUiStore } from '@/stores/uiStore'
 
-function renderApp() {
+function renderApp(initialEntries: string[] = ['/']) {
   const router = createRouter({
     routeTree,
-    history: createMemoryHistory({ initialEntries: ['/'] }),
+    history: createMemoryHistory({ initialEntries }),
   })
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false } },
@@ -64,5 +64,13 @@ describe('App shell', () => {
     expect(document.documentElement.classList.contains('dark')).toBe(true)
     expect(window.localStorage.getItem('ares-theme')).toBe('dark')
     expect(await screen.findByRole('button', { name: 'Switch to light mode' })).toBeInTheDocument()
+  })
+
+  it('renders the not found screen for an unknown path', async () => {
+    renderApp(['/does-not-exist'])
+    const heading = await screen.findByRole('heading', { name: 'Page not found' })
+    expect(heading).toBeInTheDocument()
+    expect(heading).toHaveFocus()
+    expect(screen.getByRole('link', { name: 'Go to Home' })).toBeInTheDocument()
   })
 })

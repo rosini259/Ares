@@ -6,11 +6,17 @@ describe('useActionToastStore', () => {
     useActionToastStore.getState().clear()
   })
 
-  it('pushes a toast with a message', () => {
+  it('pushes a success toast by default', () => {
     useActionToastStore.getState().push('Client created')
     const { toasts } = useActionToastStore.getState()
     expect(toasts).toHaveLength(1)
     expect(toasts[0]?.message).toBe('Client created')
+    expect(toasts[0]?.variant).toBe('success')
+  })
+
+  it('pushes an error toast when asked', () => {
+    useActionToastStore.getState().push('Something went wrong.', 'error')
+    expect(useActionToastStore.getState().toasts[0]?.variant).toBe('error')
   })
 
   it('dismisses a toast by id', () => {
