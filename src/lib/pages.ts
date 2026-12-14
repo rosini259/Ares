@@ -7,6 +7,8 @@ export type PageKey =
   | 'subscriptions'
   | 'settings'
   | 'client-detail'
+  | 'not-found'
+  | 'error'
 
 export const PAGE_TITLES: Record<PageKey, string> = {
   home: 'Home',
@@ -17,4 +19,6 @@ export const PAGE_TITLES: Record<PageKey, string> = {
   subscriptions: 'Subscriptions',
   settings: 'Settings',
   'client-detail': 'Client',
+  'not-found': 'Page not found',
+  error: 'Something went wrong',
 }
