@@ -49,6 +49,22 @@ describe('getCheckInStreak', () => {
     expect(getCheckInStreak(checkIns)).toBe(2)
   })
 
+  it('counts consecutive calendar days even when the day is 25 hours long', () => {
+    const checkIns = [
+      checkIn('a', new Date(2026, 9, 29, 0, 30).toISOString()),
+      checkIn('b', new Date(2026, 9, 30, 1, 30).toISOString()),
+    ]
+    expect(getCheckInStreak(checkIns)).toBe(2)
+  })
+
+  it('breaks the streak on a skipped calendar day even when the timestamps are close', () => {
+    const checkIns = [
+      checkIn('a', new Date(2026, 8, 1, 23, 30).toISOString()),
+      checkIn('b', new Date(2026, 8, 3, 0, 30).toISOString()),
+    ]
+    expect(getCheckInStreak(checkIns)).toBe(1)
+  })
+
   it('returns 0 when there are no check-ins', () => {
     expect(getCheckInStreak([])).toBe(0)
   })
