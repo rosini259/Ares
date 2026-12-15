@@ -6,6 +6,7 @@ import userEvent from '@testing-library/user-event'
 import { routeTree } from '@/routeTree.gen'
 import { getDatabase, ids, resetDatabase } from '@/data/fixtures'
 import { markCheckInReviewed } from '@/data/checkIns'
+import { deletePlan } from '@/data/plans'
 import { useActionToastStore } from '@/stores/actionToastStore'
 import { useUiStore } from '@/stores/uiStore'
 
@@ -45,6 +46,30 @@ describe('Check-ins', () => {
     const cards = screen.getAllByText('Full Body Foundation')
     expect(cards.length).toBeGreaterThan(0)
     expect(screen.getAllByText('Cutting Nutrition').length).toBeGreaterThan(0)
+  })
+
+  it('keeps the check-ins of a deleted plan on the client Check-ins tab', async () => {
+    deletePlan(ids['plan-1'])
+    await openClientTab('Check-ins')
+    expect(await screen.findByText('Deleted plan')).toBeInTheDocument()
+    expect(screen.getAllByText('(deleted)').length).toBeGreaterThan(0)
+    expect(screen.queryByText('Full Body Foundation')).not.toBeInTheDocument()
+    expect(screen.getAllByText('Cutting Nutrition').length).toBeGreaterThan(0)
+  })
+
+  it('keeps a client card in the inbox when its plans were deleted', async () => {
+    deletePlan(ids['plan-1'])
+    deletePlan(ids['plan-2'])
+    const user = userEvent.setup()
+    renderAt('/check-ins')
+    const card = (await screen.findByText('Aya Mansour')).closest('button')
+    expect(card).not.toBeNull()
+    await user.click(card!)
+    const dialog = await screen.findByRole('dialog')
+    expect(within(dialog).getByText(/4 check-ins/)).toBeInTheDocument()
+    await user.click(within(dialog).getByRole('button', { name: /^Workout/ }))
+    await user.click(within(dialog).getByRole('button', { name: /^Nutrition/ }))
+    expect(within(dialog).getAllByText('(deleted)')).toHaveLength(4)
   })
 
   it('reviews a client check-in from the client Check-ins tab via the modal', async () => {

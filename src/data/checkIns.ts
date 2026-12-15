@@ -11,11 +11,11 @@ export function getCheckIns(clientId: string, planId?: string): CheckIn[] {
 
 export function getAllCheckIns(coachId: string): CheckIn[] {
   const database = getDatabase()
-  const coachPlanIds = new Set(
-    database.plans.filter((plan) => plan.coachId === coachId).map((plan) => plan.id),
+  const coachClientIds = new Set(
+    database.clients.filter((client) => client.coachId === coachId).map((client) => client.id),
   )
   return database.checkIns
-    .filter((checkIn) => coachPlanIds.has(checkIn.planId))
+    .filter((checkIn) => coachClientIds.has(checkIn.clientId))
     .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
 }
 

@@ -9,6 +9,7 @@ import { useAllCheckIns } from '@/features/check-ins/hooks/useAllCheckIns'
 import { useClients } from '@/features/clients/hooks/useClients'
 import { usePlansForCoach } from '@/features/plans/hooks/usePlansForCoach'
 import { getChangedCount } from '../checkInDiff/builders'
+import { getLoggedChangedCount } from '../checkInGroups'
 import { ClientCheckInModal } from './ClientCheckInModal'
 
 const ALL_CLIENTS_PAGE_SIZE = Number.MAX_SAFE_INTEGER
@@ -36,10 +37,6 @@ function buildClientSummaries(
 ): ClientSummary[] {
   const checkInsByClient = new Map<string, CheckIn[]>()
   for (const checkIn of checkIns) {
-    const plan = plansById.get(checkIn.planId)
-    if (!plan) {
-      continue
-    }
     const list = checkInsByClient.get(checkIn.clientId) ?? []
     list.push(checkIn)
     checkInsByClient.set(checkIn.clientId, list)
@@ -58,10 +55,10 @@ function buildClientSummaries(
       client,
       checkIns: ordered,
       latestDate: ordered[0]?.date ?? client.createdAt,
-      changedCount: clientCheckIns.reduce(
-        (sum, checkIn) => sum + getChangedCount(plansById.get(checkIn.planId)!, checkIn),
-        0,
-      ),
+      changedCount: clientCheckIns.reduce((sum, checkIn) => {
+        const plan = plansById.get(checkIn.planId)
+        return sum + (plan ? getChangedCount(plan, checkIn) : getLoggedChangedCount(checkIn))
+      }, 0),
       hasUnreviewed: clientCheckIns.some((checkIn) => !checkIn.reviewed),
     })
   }

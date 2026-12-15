@@ -6,14 +6,14 @@ const DAY_MS = 86_400_000
 // check-in (workout/nutrition/cardio) counts for that day. This is
 // intentionally different from compliance which is per-plan-type.
 export function getCheckInStreak(checkIns: CheckIn[]): number {
-  const dayStarts = new Set(checkIns.map((checkIn) => dayStart(checkIn.date)))
-  const days = [...dayStarts].sort((a, b) => b - a)
+  const dayNumbers = new Set(checkIns.map((checkIn) => localDayNumber(checkIn.date)))
+  const days = [...dayNumbers].sort((a, b) => b - a)
   if (days.length === 0) {
     return 0
   }
   let streak = 1
   for (let i = 1; i < days.length; i++) {
-    if (days[i - 1] - days[i] <= DAY_MS) {
+    if (days[i - 1] - days[i] === 1) {
       streak += 1
     } else {
       break
@@ -66,8 +66,9 @@ export function getWeightChange(checkIns: CheckIn[]): number | null {
   return points[points.length - 1].weight - points[0].weight
 }
 
-function dayStart(iso: string): number {
+// Local calendar days, not elapsed milliseconds: a daylight-saving day is 23 or
+// 25 hours long, so subtracting timestamps would break a correct streak.
+function localDayNumber(iso: string): number {
   const date = new Date(iso)
-  date.setHours(0, 0, 0, 0)
-  return date.getTime()
+  return Math.floor(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / DAY_MS)
 }

@@ -117,6 +117,51 @@ describe('nutritionContentSchema', () => {
     })
     expect(result.success).toBe(false)
   })
+
+  it('rejects decimal plan targets and keeps water decimal', () => {
+    const result = nutritionContentSchema.safeParse({
+      targetCalories: 2000,
+      targetMacros: { protein: 150.5, carbs: 200, fat: 70 },
+      targetWater: 3.5,
+      meals: [
+        {
+          id: 'meal-5',
+          name: 'Breakfast',
+          items: ['2 eggs'],
+          targetCalories: 2000,
+          targetMacros: { protein: 150.5, carbs: 200, fat: 70 },
+        },
+      ],
+    })
+    expect(result.success).toBe(false)
+    if (!result.success) {
+      const messages = result.error.issues.map((issue) => issue.message)
+      expect(messages).toContain('Protein must be a whole number')
+      expect(messages).not.toContain('Water must be 0 or more')
+    }
+  })
+
+  it('rejects decimal meal macros and calories', () => {
+    const result = nutritionContentSchema.safeParse({
+      targetCalories: 2000,
+      targetMacros: { protein: 150, carbs: 200, fat: 70 },
+      targetWater: 3,
+      meals: [
+        {
+          id: 'meal-6',
+          name: 'Breakfast',
+          items: ['2 eggs'],
+          targetCalories: 2000.5,
+          targetMacros: { protein: 150, carbs: 200, fat: 70 },
+        },
+      ],
+    })
+    expect(result.success).toBe(false)
+    if (!result.success) {
+      const messages = result.error.issues.map((issue) => issue.message)
+      expect(messages).toContain('Calories must be a whole number')
+    }
+  })
 })
 
 describe('cardioContentSchema', () => {
