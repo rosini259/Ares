@@ -1,5 +1,6 @@
+import { getDuePeriodKeys, periodKeyForDate } from './compliancePeriods'
 import { createId, getDatabase } from './fixtures'
-import type { BodyMeasurement, CheckIn, PlanType, ProgressPhoto } from './types'
+import type { BodyMeasurement, CheckIn, Plan, PlanType, ProgressPhoto } from './types'
 
 export function getProgressPhotos(clientId: string): ProgressPhoto[] {
   return getDatabase()
@@ -105,42 +106,97 @@ const PERIOD_DAYS = { week: 7, month: 30, '90day': 90 } as const
 
 export type CompliancePeriod = keyof typeof PERIOD_DAYS
 
+export interface ComplianceMetric {
+  completed: number
+  expected: number
+  rate: number
+}
+
+export interface ComplianceResult {
+  adherence: ComplianceMetric
+  cadence: ComplianceMetric
+}
+
 function collectLogItems(checkIn: CheckIn, planType: PlanType) {
   if (planType === 'workout') return checkIn.workoutLog?.exercises ?? []
   if (planType === 'nutrition') return checkIn.nutritionLog?.meals ?? []
   return checkIn.cardioLog?.exercises ?? []
 }
 
-export function getComplianceRate(
-  clientId: string,
-  planType: PlanType,
-  period: CompliancePeriod,
-): { completed: number; expected: number; rate: number } {
-  const database = getDatabase()
-  const plan = database.plans.find(
-    (p) => p.clientId === clientId && p.type === planType && p.isActive,
-  )
-  if (!plan) {
-    return { completed: 0, expected: 0, rate: 0 }
-  }
+function createMetric(completed: number, expected: number): ComplianceMetric {
+  return { completed, expected, rate: expected > 0 ? completed / expected : 0 }
+}
 
-  const windowMs = PERIOD_DAYS[period] * 86_400_000
-  const windowStart = new Date(Date.now() - windowMs).getTime()
+function getWindowStart(period: CompliancePeriod, now: Date): Date {
+  const start = new Date(now.getFullYear(), now.getMonth(), now.getDate())
+  start.setDate(start.getDate() - (PERIOD_DAYS[period] - 1))
+  return start
+}
 
+function getCheckInsInWindow(plan: Plan, windowStart: Date, now: Date): CheckIn[] {
+  const startMs = windowStart.getTime()
+  const endMs = now.getTime()
+  return getDatabase().checkIns.filter((checkIn) => {
+    if (checkIn.planId !== plan.id) {
+      return false
+    }
+    const time = new Date(checkIn.date).getTime()
+    return time >= startMs && time <= endMs
+  })
+}
+
+function getAdherenceMetric(checkIns: CheckIn[], planType: PlanType): ComplianceMetric {
   let totalItems = 0
   let asPlannedItems = 0
-  for (const checkIn of database.checkIns) {
-    if (checkIn.planId !== plan.id) {
-      continue
-    }
-    if (new Date(checkIn.date).getTime() < windowStart) {
-      continue
-    }
+  for (const checkIn of checkIns) {
     const items = collectLogItems(checkIn, planType)
     totalItems += items.length
     asPlannedItems += items.filter((item) => item.status === 'as_planned').length
   }
+  return createMetric(asPlannedItems, totalItems)
+}
 
-  const rate = totalItems > 0 ? asPlannedItems / totalItems : 0
-  return { completed: asPlannedItems, expected: totalItems, rate }
+function getCadenceMetric(
+  plan: Plan,
+  checkIns: CheckIn[],
+  windowStart: Date,
+  now: Date,
+): ComplianceMetric {
+  const frequency = plan.checkInFrequency
+  if (!frequency) {
+    return createMetric(0, 0)
+  }
+  const planStart = new Date(plan.createdAt)
+  const dueStart = planStart.getTime() > windowStart.getTime() ? planStart : windowStart
+  const dueKeys = new Set(getDuePeriodKeys(dueStart, now, frequency))
+  const metKeys = new Set<string>()
+  for (const checkIn of checkIns) {
+    const key = periodKeyForDate(new Date(checkIn.date), frequency)
+    if (dueKeys.has(key)) {
+      metKeys.add(key)
+    }
+  }
+  return createMetric(metKeys.size, dueKeys.size)
+}
+
+export function getComplianceRate(
+  clientId: string,
+  planType: PlanType,
+  period: CompliancePeriod,
+): ComplianceResult {
+  const plan = getDatabase().plans.find(
+    (candidate) =>
+      candidate.clientId === clientId && candidate.type === planType && candidate.isActive,
+  )
+  if (!plan) {
+    return { adherence: createMetric(0, 0), cadence: createMetric(0, 0) }
+  }
+
+  const now = new Date()
+  const windowStart = getWindowStart(period, now)
+  const checkIns = getCheckInsInWindow(plan, windowStart, now)
+  return {
+    adherence: getAdherenceMetric(checkIns, planType),
+    cadence: getCadenceMetric(plan, checkIns, windowStart, now),
+  }
 }

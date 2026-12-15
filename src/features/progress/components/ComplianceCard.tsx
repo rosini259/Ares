@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { SegmentedControl } from '@/components/ui/segmented'
 import { Skeleton } from '@/components/ui/skeleton'
 import type { PlanType } from '@/data/types'
-import type { CompliancePeriod } from '@/data/progress'
+import type { ComplianceMetric, CompliancePeriod } from '@/data/progress'
 import { useComplianceRate } from '@/features/progress/hooks/useComplianceRate'
 
 const PERIODS: { value: CompliancePeriod; label: string }[] = [
@@ -16,6 +16,10 @@ interface ComplianceCardProps {
   clientId: string
   planType: PlanType
   label: string
+}
+
+function formatRate(metric: ComplianceMetric): string {
+  return metric.expected > 0 ? `${Math.round(metric.rate * 100)}%` : '—'
 }
 
 export function ComplianceCard({ clientId, planType, label }: ComplianceCardProps): ReactElement {
@@ -39,14 +43,26 @@ export function ComplianceCard({ clientId, planType, label }: ComplianceCardProp
         )}
       </div>
       {!isPending && data && (
-        <div className="flex flex-wrap items-baseline gap-3">
-          <p className="font-heading text-2xl font-semibold">
-            {data.expected > 0 ? `${Math.round(data.rate * 100)}%` : '—'}
-          </p>
-          <p className="text-muted-foreground text-sm">
-            {data.completed} of {data.expected} items on plan
-          </p>
-        </div>
+        <dl className="grid gap-3 sm:grid-cols-2">
+          <div className="grid gap-1">
+            <dt className="text-muted-foreground text-xs font-medium">Adherence</dt>
+            <dd className="font-heading text-2xl font-semibold">{formatRate(data.adherence)}</dd>
+            <dd className="text-muted-foreground text-sm">
+              {data.adherence.expected > 0
+                ? `${data.adherence.completed} of ${data.adherence.expected} items on plan`
+                : 'No items logged'}
+            </dd>
+          </div>
+          <div className="grid gap-1">
+            <dt className="text-muted-foreground text-xs font-medium">Cadence</dt>
+            <dd className="font-heading text-2xl font-semibold">{formatRate(data.cadence)}</dd>
+            <dd className="text-muted-foreground text-sm">
+              {data.cadence.expected > 0
+                ? `${data.cadence.completed} of ${data.cadence.expected} periods checked in`
+                : 'No periods due'}
+            </dd>
+          </div>
+        </dl>
       )}
     </div>
   )
