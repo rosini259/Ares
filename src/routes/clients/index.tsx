@@ -79,6 +79,12 @@ function ClientsPage() {
   const total = data?.total ?? 0
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE))
 
+  useEffect(() => {
+    if (!isPending && page > totalPages) {
+      setPage(totalPages)
+    }
+  }, [isPending, page, totalPages])
+
   return (
     <PageContainer
       title="clients"

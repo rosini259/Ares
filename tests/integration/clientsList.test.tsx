@@ -217,4 +217,32 @@ describe('Clients page', () => {
     expect(await screen.findByText('Paged Client 5')).toBeInTheDocument()
     expect(screen.getByText('Page 2 of 2')).toBeInTheDocument()
   })
+
+  it('clamps the page when archiving empties the last page', async () => {
+    const user = userEvent.setup()
+    const database = getDatabase()
+    for (let index = 0; index < 6; index += 1) {
+      database.clients.push({
+        id: crypto.randomUUID(),
+        coachId: ids['coach-1'],
+        name: `Paged Client ${index}`,
+        phone: '+201000000011',
+        email: `clamp${index}@example.test`,
+        isActive: true,
+        tags: [],
+        createdAt: new Date().toISOString(),
+      })
+    }
+    renderAt('/clients')
+    expect(await screen.findByText('Page 1 of 2')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Next page' }))
+    expect(await screen.findByText('Page 2 of 2')).toBeInTheDocument()
+
+    await user.click(await screen.findByRole('button', { name: 'Archive Paged Client 5' }))
+    const dialog = await screen.findByRole('dialog')
+    await user.click(within(dialog).getByRole('button', { name: 'Archive' }))
+
+    expect(await screen.findByText('Page 1 of 1')).toBeInTheDocument()
+    expect(screen.getByText('Aya Mansour')).toBeInTheDocument()
+  })
 })
