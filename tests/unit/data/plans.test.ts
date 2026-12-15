@@ -82,13 +82,38 @@ describe('updatePlan', () => {
     }
   })
 
-  it('marks the plan active on update', () => {
+  it('keeps an active plan active when it is edited', () => {
     const result = updatePlan(ids['plan-1'], 'Full Body Foundation', null, null, [], {
       exercises: [{ id: 'test-ex-4', name: 'Squat', targetSets: 5, targetReps: 5 }],
     })
     expect(result.success).toBe(true)
     if (result.success) {
       expect(result.data.isActive).toBe(true)
+    }
+  })
+
+  it('keeps an inactive plan inactive when it is edited', () => {
+    const result = updatePlan(ids['plan-10'], 'Old Strength Plan', null, null, [], {
+      exercises: [{ id: 'test-ex-6', name: 'Squat', targetSets: 4, targetReps: 8 }],
+    })
+    expect(result.success).toBe(true)
+    if (result.success) {
+      expect(result.data.isActive).toBe(false)
+      const workoutPlans = getPlansForClient(ids['client-1']).filter(
+        (plan) => plan.type === 'workout',
+      )
+      expect(workoutPlans.filter((plan) => plan.isActive)).toHaveLength(1)
+    }
+  })
+
+  it('keeps a template inactive when it is edited', () => {
+    const template = getPlanTemplates(ids['coach-1'])[0]
+    const result = updatePlan(template!.id, 'New title', null, null, [], {
+      exercises: [{ id: 'test-ex-7', name: 'Squat', targetSets: 4, targetReps: 8 }],
+    })
+    expect(result.success).toBe(true)
+    if (result.success) {
+      expect(result.data.isActive).toBe(false)
     }
   })
 

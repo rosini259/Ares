@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { getDatabase, ids, resetDatabase } from '@/data/fixtures'
+import { updatePlan } from '@/data/plans'
 import {
   dismissToast,
   getActiveToasts,
@@ -135,6 +136,30 @@ describe('syncCoachNotifications', () => {
 
     const created = database.toasts.filter((toast) => toast.clientId === ids['client-1'])
     expect(created).toHaveLength(0)
+  })
+
+  it('creates no plan_overdue toast for an overdue inactive plan edited by the coach', () => {
+    const database = getDatabase()
+    const inactivePlan = database.plans.find((item) => item.id === ids['plan-10'])
+    if (!inactivePlan) {
+      throw new Error('Seed plan-10 is missing')
+    }
+    const before = database.toasts.length
+
+    updatePlan(
+      inactivePlan.id,
+      inactivePlan.title,
+      inactivePlan.subType,
+      inactivePlan.subSubType,
+      inactivePlan.tags,
+      inactivePlan.content,
+    )
+    syncCoachNotifications(ids['coach-1'])
+
+    expect(database.plans.find((item) => item.id === ids['plan-10'])?.isActive).toBe(false)
+    const client1Toasts = database.toasts.filter((toast) => toast.clientId === ids['client-1'])
+    expect(client1Toasts).toHaveLength(0)
+    expect(database.toasts.length).toBe(before)
   })
 
   it('adds nothing on a second run', () => {
