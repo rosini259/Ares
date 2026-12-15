@@ -10,15 +10,35 @@ export const TYPE_LABELS: Record<PlanType, string> = {
   cardio: 'Cardio',
 }
 
+export const DELETED_PLAN_LABEL = '(deleted)'
+
 export interface CheckInEntry {
   checkIn: CheckIn
-  plan: Plan
+  plan: Plan | null
   changes: CheckInChange[]
 }
 
 export interface CheckInTypeGroup {
   type: PlanType
   entries: CheckInEntry[]
+}
+
+// A deleted plan leaves its check-ins behind, so the plan type comes from the
+// log the check-in carries instead of from the missing plan record.
+function loggedType(checkIn: CheckIn): PlanType | null {
+  if (checkIn.workoutLog) return 'workout'
+  if (checkIn.nutritionLog) return 'nutrition'
+  if (checkIn.cardioLog) return 'cardio'
+  return null
+}
+
+export function getLoggedChangedCount(checkIn: CheckIn): number {
+  const entries = [
+    ...(checkIn.workoutLog?.exercises ?? []),
+    ...(checkIn.nutritionLog?.meals ?? []),
+    ...(checkIn.cardioLog?.exercises ?? []),
+  ]
+  return entries.filter((entry) => entry.status === 'changed').length
 }
 
 export function buildCheckInGroups(
@@ -32,18 +52,19 @@ export function buildCheckInGroups(
   )
   for (let i = 0; i < ordered.length; i++) {
     const checkIn = ordered[i]
-    const plan = plansById.get(checkIn.planId)
-    if (!plan) {
+    const plan = plansById.get(checkIn.planId) ?? null
+    const type = plan?.type ?? loggedType(checkIn)
+    if (!type) {
       continue
     }
     const previousCheckIn = ordered[i + 1]
-    const entries = groupsByType.get(plan.type) ?? []
+    const entries = groupsByType.get(type) ?? []
     entries.push({
       checkIn,
       plan,
-      changes: buildCheckInChanges(plan, checkIn, previousCheckIn, comparisonMode),
+      changes: plan ? buildCheckInChanges(plan, checkIn, previousCheckIn, comparisonMode) : [],
     })
-    groupsByType.set(plan.type, entries)
+    groupsByType.set(type, entries)
   }
   return TYPE_ORDER.filter((type) => groupsByType.has(type)).map((type) => ({
     type,

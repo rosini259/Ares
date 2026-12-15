@@ -13,7 +13,7 @@ import {
 import { SegmentedControl } from '@/components/ui/segmented'
 import type { CheckIn, Client, Plan } from '@/data/types'
 import { useActionToastStore } from '@/stores/actionToastStore'
-import { buildCheckInGroups } from '../checkInGroups'
+import { buildCheckInGroups, getLoggedChangedCount } from '../checkInGroups'
 import type { ComparisonMode } from '../checkInDiff/types'
 import { useMarkClientCheckInsReviewed } from '../hooks/useMarkClientCheckInsReviewed'
 import { useUpdateCheckInItemCoachNote } from '../hooks/useUpdateCheckInItemCoachNote'
@@ -59,7 +59,12 @@ export function ClientCheckInModal({
   const hasUnreviewed = checkIns.some((checkIn) => !checkIn.reviewed)
   const totalChanges = groups.reduce(
     (sum, group) =>
-      sum + group.entries.reduce((entrySum, entry) => entrySum + entry.changes.length, 0),
+      sum +
+      group.entries.reduce(
+        (entrySum, entry) =>
+          entrySum + (entry.plan ? entry.changes.length : getLoggedChangedCount(entry.checkIn)),
+        0,
+      ),
     0,
   )
 

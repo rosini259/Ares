@@ -3,7 +3,7 @@ import { ChevronDown } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { cn, formatDate } from '@/lib/utils'
 import type { CheckInTypeGroup } from '../checkInGroups'
-import { TYPE_LABELS } from '../checkInGroups'
+import { DELETED_PLAN_LABEL, getLoggedChangedCount, TYPE_LABELS } from '../checkInGroups'
 import type { UpdateCheckInItemCoachNoteInput } from '../hooks/useUpdateCheckInItemCoachNote'
 import { CheckInChangesList } from './CheckInChangesList'
 
@@ -22,7 +22,11 @@ export function CheckInTypeGroupSection({
   isNoteSaving,
   onCoachNoteChange,
 }: CheckInTypeGroupSectionProps): ReactElement {
-  const groupChanges = group.entries.reduce((sum, entry) => sum + entry.changes.length, 0)
+  const groupChanges = group.entries.reduce(
+    (sum, entry) =>
+      sum + (entry.plan ? entry.changes.length : getLoggedChangedCount(entry.checkIn)),
+    0,
+  )
 
   return (
     <div className="rounded-md border">
@@ -56,28 +60,38 @@ export function CheckInTypeGroupSection({
             <div key={entry.checkIn.id} className="grid gap-2">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <p className="text-sm font-medium">{formatDate(entry.checkIn.date)}</p>
-                {entry.checkIn.reviewed ? (
-                  <Badge className="bg-success/10 text-success">Reviewed</Badge>
-                ) : (
-                  <Badge variant="secondary">Needs review</Badge>
-                )}
+                <div className="flex flex-wrap items-center gap-2">
+                  {!entry.plan && <Badge variant="outline">{DELETED_PLAN_LABEL}</Badge>}
+                  {entry.checkIn.reviewed ? (
+                    <Badge className="bg-success/10 text-success">Reviewed</Badge>
+                  ) : (
+                    <Badge variant="secondary">Needs review</Badge>
+                  )}
+                </div>
               </div>
-              <CheckInChangesList
-                changes={entry.changes}
-                checkInId={entry.checkIn.id}
-                isNoteSaving={isNoteSaving}
-                onCoachNoteChange={onCoachNoteChange}
-              />
-              {entry.plan.type === 'nutrition' &&
-                (entry.checkIn.nutritionLog?.water !== undefined ||
-                  entry.checkIn.nutritionLog?.bodyWeight !== undefined) && (
+              {entry.plan ? (
+                <CheckInChangesList
+                  changes={entry.changes}
+                  checkInId={entry.checkIn.id}
+                  isNoteSaving={isNoteSaving}
+                  onCoachNoteChange={onCoachNoteChange}
+                />
+              ) : (
+                <p className="text-muted-foreground text-sm">
+                  This plan was deleted. The check-in is kept, but there is no plan content to
+                  compare against.
+                </p>
+              )}
+              {entry.checkIn.nutritionLog &&
+                (entry.checkIn.nutritionLog.water !== undefined ||
+                  entry.checkIn.nutritionLog.bodyWeight !== undefined) && (
                   <p className="text-muted-foreground text-sm">
-                    {entry.checkIn.nutritionLog?.water !== undefined &&
+                    {entry.checkIn.nutritionLog.water !== undefined &&
                       `Water: ${entry.checkIn.nutritionLog.water} L`}
-                    {entry.checkIn.nutritionLog?.water !== undefined &&
-                      entry.checkIn.nutritionLog?.bodyWeight !== undefined &&
+                    {entry.checkIn.nutritionLog.water !== undefined &&
+                      entry.checkIn.nutritionLog.bodyWeight !== undefined &&
                       ' · '}
-                    {entry.checkIn.nutritionLog?.bodyWeight !== undefined &&
+                    {entry.checkIn.nutritionLog.bodyWeight !== undefined &&
                       `Body weight: ${entry.checkIn.nutritionLog.bodyWeight} kg`}
                   </p>
                 )}

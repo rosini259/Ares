@@ -32,6 +32,8 @@ export function CheckInsSection({ client }: CheckInsSectionProps): ReactElement 
     )
   }
 
+  const plansById = new Map((plans ?? []).map((plan) => [plan.id, plan]))
+
   const checkInsByPlan = new Map<string, typeof checkIns>()
   for (const checkIn of checkIns ?? []) {
     const grouped = checkInsByPlan.get(checkIn.planId) ?? []
@@ -39,8 +41,8 @@ export function CheckInsSection({ client }: CheckInsSectionProps): ReactElement 
     checkInsByPlan.set(checkIn.planId, grouped)
   }
 
-  const hasCheckIns = (plans ?? []).some((plan) => (checkInsByPlan.get(plan.id)?.length ?? 0) > 0)
-  const plansById = new Map((plans ?? []).map((plan) => [plan.id, plan]))
+  const orphanCheckIns = (checkIns ?? []).filter((checkIn) => !plansById.has(checkIn.planId))
+  const hasCheckIns = (checkIns ?? []).length > 0
 
   return (
     <section aria-labelledby="client-checkins-heading">
@@ -80,6 +82,23 @@ export function CheckInsSection({ client }: CheckInsSectionProps): ReactElement 
               </div>
             )
           })}
+          {orphanCheckIns.length > 0 && (
+            <div className="grid gap-3">
+              <h3 className="text-muted-foreground text-sm font-medium">Deleted plan</h3>
+              <div className="grid gap-3">
+                {orphanCheckIns.map((checkIn) => (
+                  <CheckInCard
+                    key={checkIn.id}
+                    plan={null}
+                    checkIn={checkIn}
+                    clientName={client.name}
+                    showReviewActions={false}
+                    onOpenReview={() => setReviewOpen(true)}
+                  />
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       ) : (
         <p className="text-muted-foreground text-sm">No check-ins logged for this client yet.</p>
