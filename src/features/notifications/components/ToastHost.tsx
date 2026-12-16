@@ -9,7 +9,7 @@ import { formatElapsed } from '@/lib/utils'
 
 const MAX_VISIBLE_TOASTS = 5
 
-export function ToastHost(): ReactElement {
+export function ToastHost(): ReactElement | null {
   const { data: coach } = useCoach()
   const coachId = coach?.id ?? ''
   const { data: toasts } = useActiveToasts(coachId)
@@ -22,6 +22,10 @@ export function ToastHost(): ReactElement {
 
   function handleClose(id: string): void {
     setHiddenIds((previous) => new Set(previous).add(id))
+  }
+
+  if (coach?.toastPopupsEnabled === false) {
+    return null
   }
 
   if (visible.length === 0) {

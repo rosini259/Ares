@@ -215,6 +215,7 @@
   - Notifications page supports **type filtering via toggle chips** (`Plan overdue` / `Package expired`) with **OR semantics** — selecting no chip shows all, selecting one shows only that type, selecting both shows all. Visual style mirrors the Clients tag chips.
   - Each notification card is **clickable and navigates to the client page** (`/clients/$clientId`); the card also has a **Message** button (chat placeholder — messaging is a v2 feature) that shows a toast without navigating; the dismiss button stops propagation so it does not trigger navigation.
   - **Runtime generation (T1b, owner-confirmed 2026-12-08):** one function, `syncCoachNotifications(coachId)`, runs in the app shell **once per app open** (not only on Home). It calls the unchanged `checkAndArchiveExpiredPackages` and creates a `package_expired` toast per newly archived client plus a `plan_overdue` toast per **active** assigned plan (`isActive: true`, `clientId !== null`) past its `checkpointDate`. A replaced/inactive plan never raises a toast, so the coach can always clear the issue by acting on the plan itself (owner decision, 2026-12-14).
+- **Popup preference (Milestone 8):** the coach-wide `Coach.toastPopupsEnabled` switch hides popups only. Toasts are still generated and the Notifications page is unaffected.
   - **Duplicate rule:** a toast is created only when no existing toast matches on **type + client + plan type + trigger date**. There is **no schema change**. The match key lives in one pure helper, `toastIssueKey`, so v2 can map the same tuple to a database unique constraint.
 
 ### 3.12 Home / Dashboard
@@ -238,7 +239,13 @@
 
 ### 3.13 Coach Profile & Settings
 
-- **Description:** Coach profile (photo, bio/experience) — in scope for v1. Settings page: profile editing, toast preferences, mocked subscription tier management.
+- **Description:** Coach profile (photo, bio/experience) — in scope for v1. Settings page: profile editing, toast preferences, mocked subscription tier display.
+- **Acceptance Criteria:**
+  - The profile form edits **name, email and bio** (bio capped at 500 characters, with a live counter) and the **profile photo** with **Add photo** (when empty) or **Change photo** (when a photo exists) plus **Delete photo** controls. The native file input stays hidden; the button opens the file picker. Clicking an existing photo opens a modal viewer, like progress photos. In v1 the photo is stored as a data URL, like progress photos; v2 replaces it with a Supabase Storage URL.
+  - Saving validates at the boundary with Zod and shows an action toast; a cleared bio or photo removes the field.
+  - **Toast preferences** are one coach-wide **"Show toast popups"** switch (`Coach.toastPopupsEnabled`). Turning it off hides the popups only — `syncCoachNotifications` still creates them and the Notifications page still lists every notification. Per-toast "Don't show again" is unchanged. **Audio cues are deferred** (see `PROJECT_CONTEXT.md` §3.12).
+  - The **subscription tier is displayed as a badge only**. Changing the coach's own tier is **deferred** until the business model is final, so no tier control is built in v1.
+  - The page has `h1` → `h2` section headings, a loading skeleton and a query error state with a retry action.
 
 ### 3.14 Activity Log
 
@@ -295,6 +302,7 @@ interface Coach {
   photoUrl?: string
   bio?: string
   subscriptionTier: 'starter' | 'pro' | 'elite' // mocked
+  toastPopupsEnabled: boolean // coach-wide "Show toast popups" preference — hides popups only, never the Notifications page
   createdAt: string
 }
 
@@ -541,6 +549,18 @@ type ActionResult<E extends string = string> = { success: true } | { success: fa
 ```typescript
 // Auth
 getCurrentCoach(): Coach
+  // returns a shallow copy of the mocked coach so cached query data never aliases the
+  // store. Coach has only primitive fields today; if a nested field is added, this must
+  // become a deep copy (e.g. structuredClone).
+updateCoachProfile(coachId: string, profile: Pick<Coach, 'name' | 'email' | 'bio' | 'photoUrl'>):
+  Result<Coach, 'coach_not_found'>
+  // overwrites the coach's editable profile fields (name, email, bio, photo).
+  // An empty bio or an empty photoUrl removes the field. The photo is a data URL
+  // chosen via the Add photo / Change photo button in v1; v2 replaces it with a Supabase Storage URL.
+setToastPopupsEnabled(coachId: string, enabled: boolean): Result<Coach, 'coach_not_found'>
+  // toggles the coach-wide "Show toast popups" preference. When false the toast
+  // host renders no popups; toasts are still generated and the Notifications
+  // page still lists every one of them.
 
 // Clients
 getClients(query?: string, page?: number, pageSize?: number): { clients: Client[]; total: number }
@@ -791,7 +811,7 @@ Gitflow branch per milestone or task: `feature/<slug>`, merged to `develop` on c
 
 1. **T1 — Finish Milestone 7** — **done 2026-12-04.** E2E fixes (toast stack cap, sidebar-scoped locators), compliance invalidation, missing tests.
 2. **T2 — Rule-compliance cleanup** — **done 2026-12-05.** Custom-tag migration (`tagStore` → data layer), self-hosted fonts, arbitrary values, file splits, dead files. **Not fully clean** — see T2b.
-3. **T1d — T1 leftovers** — dismiss semantics and the unused `useToastStore`; Home skips the sweep invalidation when nothing was archived; component tests for the tag dialog, the progress add dialogs and the plan content forms; E2E moves into the pre-push hook. The `/settings` E2E spec waits for Milestone 8.
+3. **T1d — T1 leftovers** — dismiss semantics and the unused `useToastStore`; Home skips the sweep invalidation when nothing was archived; component tests for the tag dialog, the progress add dialogs and the plan content forms; E2E moves into the pre-push hook. The `/settings` E2E spec landed with Milestone 8 (2026-12-16).
 4. **T2b — Finish the T2 leftovers** — replace the remaining `any` in `CardioContentForm` with `unknown` (like the other two content forms), remove the three Recharts `as` casts in `MeasurementsSection`, move the duplicated `PLAN_TYPE_LABELS` (×3), `formatSigned` (×2) and `startOfToday` (×2) into shared modules, and delete `tests/unit/setup.test.tsx`.
 5. **A11y fixes — Measured accessibility failures** — fix the three contrast tokens (light `bg-success/10 text-success` badge at 3.7:1; dark `text-accent` links at 3.31–3.64:1; dark `text-destructive` buttons at 3.72:1), add an `h2` section heading to Plan Builder, Check-ins and Subscriptions so heading order is `h1 → h2 → h3`, and fix the Notifications card `aria-label` so it contains the visible text (WCAG 2.5.3). Run Lighthouse on all 8 routes in light and dark mode **before and after**, and record both numbers in `ENGINEERING_NOTES.md`.
 6. **T1c — Technical errors** — **done 2026-12-14.** Top-level Error Boundary (reset when the route changes), 404 page and route `errorComponent`, and a global Query/Mutation `onError` that shows one deduplicated error action toast. Business outcomes stay typed results.
@@ -801,8 +821,8 @@ Gitflow branch per milestone or task: `feature/<slug>`, merged to `develop` on c
 10. **T3 — Manual check-in entry** — **deferred 2026-12-15 (owner).** It only helps a client who refuses the client app, which is a Release 2 concern. The Option A design and validation rules stay in §3.6 as reference.
 11. **T5 — Edge cases** — **done 2026-12-15.** (a) The clients list clamps to the last existing page after archiving; (b) the check-in streak counts local calendar days, so a daylight-saving day no longer breaks it (strict TDD: the test failed before the fix); (c) nutrition calories and macros are whole numbers, so the meal-sum check is exact instead of tripping on floating point; (d) deleting a plan no longer hides its check-ins — they stay in the inbox and the Client Page tab, marked `(deleted)`, with the changed count read from the log entries (§3.6). The template-edit notice already existed, so it was not part of T5.
 12. **Cleanup commit** — **done 2026-12-16.** `readme-setup.md` deleted; every finding was fixed or carried a roadmap pointer, and the findings checklist lives in `PROJECT_CONTEXT.md` §9. (`REPO_STATE_FOLLOWUP.md` never existed.) By owner decision, the commit went **directly to `develop`** as a one-off exception to the feature-branch rule (AGENTS.md §5) — the owner explicitly requested it.
-13. **Milestone 8 — Settings & Coach Profile.** **Next task.** The cleanup commit is done; T5 is done and T3 is deferred.
-14. **Milestone 9 — split into 9.1–9.9** (below).
+13. **Milestone 8 — Settings & Coach Profile** — **done 2026-12-16, refined 2026-12-17.** Coach profile editing (name, email, bio up to 500 characters with live counter, photo upload/delete stored as a data URL), the coach-wide **Show toast popups** switch (`ToastHost` hides popups only; Notifications page unaffected), and a display-only subscription tier badge. The refinements hide the native file input behind an **Add photo / Change photo** button and open a modal viewer when the existing photo is clicked; the popup switch now updates immediately because `getCurrentCoach` returns a copy and `useCoach` no longer disables structural sharing. Changing the coach's own tier and audio cues are deferred. **PhotoDropzone assessment:** it remains a `div` with `role="button"`, `tabIndex={0}` and manual Enter/Space handling; it is keyboard-operable but a native `<button>`/`<label>` is preferred, and replacing it is planned for 9.6.
+14. **Milestone 9 — split into 9.1–9.9** — **next.**
 
 **Measurement rule (owner-confirmed 2026-12-08).** Every task that claims an improvement records a measured **before and after** in `ENGINEERING_NOTES.md` — a table row with what changed, the number, the tool, the date and the commit. Never estimate.
 
@@ -831,7 +851,7 @@ Progress photos, body measurements + Recharts visualization, per-plan-type compl
 Mocked subscription tiers/packages, auto-archive/reactivate on expiry/renewal, toast computation (dynamic elapsed time, 5-toast cap), Notifications page. **Done 2026-12-04** (T1 closed). Runtime toast generation and the remaining leftovers are tracked as T1b and T1d.
 
 **Milestone 8 — Settings & Coach Profile**
-Coach profile (photo, bio), settings page (profile edit, toast preferences, mocked tier display). Does not start until T5 is done; T3 is deferred (T1d, T2b, A11y fixes, T1c, T1b, T4 and C2 are done).
+Coach profile (photo, bio), settings page (profile edit, toast preferences, mocked tier display). **Done 2026-12-16:** name/email/bio editing with boundary Zod validation and a live 500-character bio counter, profile photo change/delete stored as a data URL in v1, one global "Show toast popups" switch that hides popups only, and a display-only tier badge. Changing the coach's own tier and audio cues are deferred.
 
 **Milestone 9 — Polish, Performance & Accessibility Pass (9.1–9.9)**
 Each sub-task gets its own RADIO, plan and approval; they are worked in order.

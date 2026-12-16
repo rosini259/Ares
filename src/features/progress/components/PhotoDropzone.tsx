@@ -1,22 +1,7 @@
 import type { ReactElement } from 'react'
 import { useRef, useState } from 'react'
 import { ImageIcon, Upload } from 'lucide-react'
-
-function readFileAsDataUrl(file: File): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader()
-    reader.onload = () => {
-      const result = reader.result
-      if (typeof result === 'string') {
-        resolve(result)
-        return
-      }
-      reject(new Error('Failed to read file'))
-    }
-    reader.onerror = () => reject(new Error('Failed to read file'))
-    reader.readAsDataURL(file)
-  })
-}
+import { MAX_IMAGE_FILE_BYTES, readFileAsDataUrl } from '@/lib/imageFile'
 
 interface PhotoDropzoneProps {
   previewUrl: string | null
@@ -34,7 +19,7 @@ export function PhotoDropzone({ previewUrl, onFile, onError }: PhotoDropzoneProp
       onError('Please select an image file.')
       return
     }
-    if (file.size > 8 * 1024 * 1024) {
+    if (file.size > MAX_IMAGE_FILE_BYTES) {
       onError('Image must be smaller than 8MB.')
       return
     }
