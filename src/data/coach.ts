@@ -1,6 +1,51 @@
 import { getDatabase } from './fixtures'
-import type { Coach } from './types'
+import type { Coach, Result } from './types'
+
+function findCoach(coachId: string): Coach | undefined {
+  return getDatabase().coaches.find((coach) => coach.id === coachId)
+}
 
 export function getCurrentCoach(): Coach {
-  return getDatabase().coaches[0]
+  return { ...getDatabase().coaches[0] }
+}
+
+export function updateCoachProfile(
+  coachId: string,
+  profile: Pick<Coach, 'name' | 'email' | 'bio' | 'photoUrl'>,
+): Result<Coach, 'coach_not_found'> {
+  const coach = findCoach(coachId)
+  if (!coach) {
+    return { success: false, reason: 'coach_not_found' }
+  }
+
+  coach.name = profile.name
+  coach.email = profile.email
+
+  if (profile.bio) {
+    coach.bio = profile.bio
+  } else {
+    delete coach.bio
+  }
+
+  if (profile.photoUrl) {
+    coach.photoUrl = profile.photoUrl
+  } else {
+    delete coach.photoUrl
+  }
+
+  return { success: true, data: coach }
+}
+
+export function setToastPopupsEnabled(
+  coachId: string,
+  enabled: boolean,
+): Result<Coach, 'coach_not_found'> {
+  const coach = findCoach(coachId)
+  if (!coach) {
+    return { success: false, reason: 'coach_not_found' }
+  }
+
+  coach.toastPopupsEnabled = enabled
+
+  return { success: true, data: coach }
 }

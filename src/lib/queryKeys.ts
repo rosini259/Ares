@@ -74,7 +74,7 @@ export const searchKeys = {
   results: (coachId: string, query: string) => [...searchKeys.all, coachId, query] as const,
 }
 
-export const coachKeys = {
-  all: ['coach'] as const,
-  current: () => [...coachKeys.all, 'current'] as const,
+export const settingsKeys = {
+  all: ['settings'] as const,
+  coach: () => [...settingsKeys.all, 'coach'] as const,
 }

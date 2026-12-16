@@ -9,5 +9,6 @@ export const coach: Coach = {
   photoUrl: undefined,
   bio: 'Strength and conditioning specialist with 8 years of experience.',
   subscriptionTier: 'pro',
+  toastPopupsEnabled: true,
   createdAt: daysAgo(400),
 }

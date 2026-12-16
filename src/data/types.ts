@@ -5,6 +5,7 @@ export interface Coach {
   photoUrl?: string
   bio?: string
   subscriptionTier: 'starter' | 'pro' | 'elite'
+  toastPopupsEnabled: boolean
   createdAt: string
 }
 
