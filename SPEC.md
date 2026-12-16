@@ -89,6 +89,7 @@
   - Client list supports search (name, phone, email only) plus tag filtering via toggle chips. Tags are matched through the chips, not the text query; plan titles, activity log text, intake notes and coach notes move to global search (§3.9).
   - Tag filtering is **AND semantics**: selecting multiple tags shows only clients carrying all selected tags. Tag chips include preset tags, tags in use by existing clients, and the coach's custom tags. Custom tags are a **coach-level list in the data layer**, merged into `getAllTags(coachId)`; the Zustand `tagStore` is removed. Like all mock data, custom tags reset on reload in v1; in v2 they are stored in Supabase.
   - Client list sorts by **name** or **created date**, ascending/descending via column-header toggles (3-state cycle: asc → desc → off). Sorting applies client-side after filtering; the `getClients()` contract (§4.2) is unchanged.
+  - The list **clamps to the last existing page** when archiving or filtering shrinks the result set, so the coach never lands on an empty page that no longer exists.
   - **Future (deferred from v1):** manual drag-and-drop client ordering (coach-controlled order). It requires a `sortOrder: number` field on `Client` (SPEC §4.1) plus a `reorderClients(orderedIds)` data-access function (SPEC §4.2) with an invalidating `useMutation`. v1 ships column sorting only.
   - Archiving (`isActive: false`) hides from active list but retains all data — happens either manually or automatically when a client's package expires.
   - Reactivating (manual or via package renewal) restores `isActive: true`.
@@ -99,7 +100,7 @@
 - **Description:** The primary screen per client — not a generic dashboard. The page opens with a **Back to clients** link, then a **client info card** (name, tags, Start date, Check-in streak, Message button) followed by **tabbed sections** — Overview, Progress, Check-ins, Plans, Notes — all scoped to that one client.
 - **Acceptance Criteria:**
   - A **Back to clients** link returns the coach to the Clients list (`/clients`) from anywhere on the page.
-  - The info card shows the client's **name**, their **tags**, a **Message** button (chat placeholder — messaging is a v2 feature), **Start date** (creation date), and **Check-in streak** (consecutive days with a submitted check-in, counted back from the most recent one).
+  - The info card shows the client's **name**, their **tags**, a **Message** button (chat placeholder — messaging is a v2 feature), **Start date** (creation date), and **Check-in streak** (consecutive calendar days with a submitted check-in, counted back from the most recent one; days are compared by local calendar date, so a daylight-saving change neither breaks nor extends a streak).
   - **Overview tab:** Weight change (first vs. latest recorded body weight; shows the single latest weight if only one is recorded) plus the client's assigned plans — each with title, type, tags, and assignment timestamp.
   - **Progress tab:** Body weight over time and body measurements (waist/chest/hips/arms/thighs) rendered as Recharts line charts, plus a **Change per check-in** bar chart showing the weight delta at each reading vs. the previous one (first reading shows no bar), plus the progress photos gallery as a photo grid. The **Body weight** section shows a signed change summary (first → latest weight) beside the charts. **`alt` text is mandatory on every progress photo image** (WCAG).
   - **Check-ins tab:** check-in history grouped per plan, showing changed items as deltas plus coach notes. Each item acts as a button that opens the **same review modal** as the Check-in page (with per-change coach-note editing and weight-vs-last comparisons, §3.6).
@@ -126,7 +127,7 @@
     - `subType: string | null` (single pick, labeled "Plan type" for workout/cardio and "Goal" for nutrition) + `subSubType: string | null` (workout-only) + `tags: string[]` (multi) live on `Plan` (§4.1) and are copied to the client's plan on assignment.
   - Workout exercises carry detailed prescription fields: **rest interval (seconds), intensity (all of RPE / RIR / % of 1RM may be set simultaneously, each optional), and rep tempo**, in addition to name/sets/reps/notes (§4.1).
   - Exercise (and meal) ordering is **coach-controlled via accessible drag-and-drop** (@dnd-kit, keyboard supported); order is preserved as authored.
-  - Nutrition plans are **meal-based**: the coach splits targets into meals, each with its own food items and per-meal macros (protein/carbs/fat/kcal). The form **blocks saving when the sum of all meals' calories/macros does not match the plan targets** (per-macro mismatch messages) — it does not auto-adjust targets.
+  - Nutrition plans are **meal-based**: the coach splits targets into meals, each with its own food items and per-meal macros (protein/carbs/fat/kcal). Plan and meal **calories and macros are whole numbers** — the inputs reject decimals, so the sum check is exact — and the form **blocks saving when the sum of all meals' calories/macros does not match the plan targets** (per-macro mismatch messages) — it does not auto-adjust targets.
 
 ### 3.5 Plans (Assigned) & Editing
 
@@ -144,7 +145,7 @@
 
 ### 3.6 Check-ins
 
-- **Description:** v1 mocks fixture data **as if a client app exists** — the coach reviews what the client did against what was assigned. Coach manual entry is the **fallback path** and lives on the same screens, not a separate flow. It is **planned, not built** — task T3, its own feature branch off `develop` after the rule-compliance cleanup; until it ships, `logCheckIn` stays in the §4.2 contract and is unused by the UI.
+- **Description:** v1 mocks fixture data **as if a client app exists** — the coach reviews what the client did against what was assigned. Coach manual entry is the **fallback path** and lives on the same screens, not a separate flow. It is **deferred (owner decision 2026-12-15)**: it only matters for a client who refuses to use the client app, which is a Release 2 concern, so v1 ships without it. `logCheckIn` stays in the §4.2 contract and is unused by the UI. The design decisions below are kept as the reference for the future task — nothing in them is built in v1.
 - **Acceptance Criteria:**
   - Frequency configurable per client/plan: daily, weekly, or monthly.
   - **Cadence meaning (must be reflected in UI copy/logic):**
@@ -152,12 +153,13 @@
     - **Weekly** = coach confirms the client did everything right over the past 7 days, ready for next week.
     - **Monthly** = coach confirms the client hit the estimated progress goal set for that period.
   - Each plan defines **named items** (exercises or meals). A check-in reports **per item** `as_planned` or `changed`, with actual values and a timestamp for changed items. `CheckIn` carries `source: 'client_submitted' | 'coach_manual'`, `reviewed`, and `reviewedAt?` (§4.1).
-  - **`/check-ins` page (review inbox):** **client cards** with status filter (**All / Submitted / Reviewed**), changed-item count, submission timestamp, and a review modal. The modal has two actions: **Mark as reviewed** (marks all of that client's unreviewed check-ins as reviewed at once) and **Message client** (chat placeholder — messaging is a v2 feature). Manual **"Log check-in"** lives here as the fallback.
+  - **`/check-ins` page (review inbox):** **client cards** with status filter (**All / Submitted / Reviewed**), changed-item count, submission timestamp, and a review modal. The modal has two actions: **Mark as reviewed** (marks all of that client's unreviewed check-ins as reviewed at once) and **Message client** (chat placeholder — messaging is a v2 feature). Manual **"Log check-in"** is deferred (not built in v1); see the deferred design below.
   - **Review modal:** diff view **grouped by plan type** (Workout / Nutrition / Cardio), shown **collapsed** and expanded on click; a **"vs plan / vs previous"** toggle; and a **coach-note textarea per changed item**. The diff is **computed, not stored**. Items are shown as **deltas only** (e.g. `+150 kcal · -5 P · +15 C`), never as target vs. actual pairs, and items done as planned carry no line. Notes on an item are treated as a change.
   - **Coach notes:** each change has a private note (`coachNote` on the log entry, §4.1) persisted via `updateCheckInItemCoachNote` and shown on the client's check-in cards; **in v2 they are excerpted into the client's notification summary.**
-  - **Client Page Check-ins tab:** that client's history grouped per plan, plus **"Log check-in"** with a plan picker. Both entry points (`/check-ins` and the Client Page tab) share **one form component**.
-  - **Manual entry design (T3, Option A):** one **plan-driven shared form** in a modal, rendering one row per plan item with an `as_planned` default and per-item change fields. A `coach_manual` check-in is created with **`reviewed: true` and `reviewedAt: now`** — the coach is its author, so it never inflates the review inbox, while still counting in history and compliance.
-  - **T3 validation rules (owner-confirmed 2026-12-08):**
+  - **Client Page Check-ins tab:** that client's history grouped per plan. The **"Log check-in"** action and its plan picker are deferred with the manual entry design below.
+  - **Deleted plans:** deleting an assigned plan keeps its check-ins, and they stay visible in both the inbox client cards and the Client Page Check-ins tab. They are marked `(deleted)`, grouped by the plan type taken from the log the check-in carries, and show no deltas because the plan content is gone; their changed-item count comes from the entries the client marked `changed`. `getAllCheckIns` is scoped by the coach's clients, never by plan ids, so a deleted plan cannot hide a check-in.
+  - **Manual entry design (deferred, T3, Option A):** one **plan-driven shared form** in a modal, rendering one row per plan item with an `as_planned` default and per-item change fields. A `coach_manual` check-in is created with **`reviewed: true` and `reviewedAt: now`** — the coach is its author, so it never inflates the review inbox, while still counting in history and compliance. Nothing in this bullet ships in v1.
+  - **T3 validation rules (owner-confirmed 2026-12-08, kept for the future task):**
     - A `changed` item is valid with **at least one actual value or a non-empty note**.
     - **Block future dates and dates before the client's start date.** A second check-in for the same plan on the same date is allowed.
     - A plan with **no items** stays selectable in the plan picker, shows a message, and disables submit.
@@ -171,9 +173,12 @@
 ### 3.8 Compliance / Adherence Rate
 
 - **Description:** Computed (not stored) view with **two numbers per plan type** (C2).
-- **Adherence:** `as_planned` items ÷ logged items in the window (the current v1 number).
-- **Cadence:** distinct due periods with at least one check-in ÷ periods due in the window. Due periods come from the plan's check-in frequency and its assignment/start date: days for `daily`, ISO weeks for `weekly`, calendar months for `monthly`.
-- **Acceptance Criteria:** Shown **per plan type** (Workout / Nutrition / Cardio separately) — never as one blended client-level number. Supports week / month / 90-day windows. One compliance card per plan type inside the client page's **Plans tab**, each with its own period selector showing both numbers and their labels. A window with no logged items (adherence) or no due periods (cadence) renders `—`, never a misleading 0% or 100%.
+- **Adherence:** `as_planned` items ÷ logged items in the window (the current v1 number). Changes are counted as `changed` for now; see the deferred positive-change rule below.
+- **Cadence:** distinct due periods with at least one check-in ÷ periods due in the window. Due periods come from the plan's check-in frequency and its assignment/start date (`Plan.createdAt`): days for `daily`, ISO weeks for `weekly`, calendar months for `monthly`. Period keys use local calendar time and are clipped to the selected window and the plan start date; the current in-progress period counts as due once it has started.
+- **Acceptance Criteria:** Shown **per plan type** (Workout / Nutrition / Cardio separately) — never as one blended client-level number. Supports week / month / 90-day windows (local calendar days, including today: 7 / 30 / 90). One compliance card per plan type inside the client page's **Plans tab**, each with its own period selector showing both numbers and their labels. A window with no logged items (adherence) or no due periods (cadence) renders `—`, never a misleading 0% or 100%.
+- **Deferred rules (owner decision 2026-12-15):**
+  - **Positive changes in adherence:** a changed item whose change is an improvement over the plan should count as adherent, and a non-positive change should stay non-adherent. This is deferred to a future version because "positive" depends on the plan type and goal (for example, more protein is good, but more calories is bad on a `deficit` plan), and workout logs carry no target weight to compare against. C2 counts only `as_planned` items for adherence.
+  - **Rest days and free days in cadence:** a day off (workout rest days; cardio or nutrition plans may later allow one or two free days) must not count as a missed cadence period. This is deferred to a future version; v1 cadence treats every due period as expected.
 
 ### 3.9 Global Search
 
@@ -209,7 +214,7 @@
   - Max **5 toasts visible at once**, overflow queues.
   - Notifications page supports **type filtering via toggle chips** (`Plan overdue` / `Package expired`) with **OR semantics** — selecting no chip shows all, selecting one shows only that type, selecting both shows all. Visual style mirrors the Clients tag chips.
   - Each notification card is **clickable and navigates to the client page** (`/clients/$clientId`); the card also has a **Message** button (chat placeholder — messaging is a v2 feature) that shows a toast without navigating; the dismiss button stops propagation so it does not trigger navigation.
-  - **Runtime generation (T1b, owner-confirmed 2026-12-08):** one function, `syncCoachNotifications(coachId)`, runs in the app shell **once per app open** (not only on Home). It calls the unchanged `checkAndArchiveExpiredPackages` and creates a `package_expired` toast per newly archived client plus a `plan_overdue` toast per assigned plan past its `checkpointDate`.
+  - **Runtime generation (T1b, owner-confirmed 2026-12-08):** one function, `syncCoachNotifications(coachId)`, runs in the app shell **once per app open** (not only on Home). It calls the unchanged `checkAndArchiveExpiredPackages` and creates a `package_expired` toast per newly archived client plus a `plan_overdue` toast per **active** assigned plan (`isActive: true`, `clientId !== null`) past its `checkpointDate`. A replaced/inactive plan never raises a toast, so the coach can always clear the issue by acting on the plan itself (owner decision, 2026-12-14).
   - **Duplicate rule:** a toast is created only when no existing toast matches on **type + client + plan type + trigger date**. There is **no schema change**. The match key lives in one pure helper, `toastIssueKey`, so v2 can map the same tuple to a database unique constraint.
 
 ### 3.12 Home / Dashboard
@@ -256,6 +261,9 @@
 - **`noteVisibleToClient` in use** (client-visible notes) — Release 2.
 - **CI pipeline** (lint, types, unit, E2E on every push) — Milestone 9.
 - **Automated accessibility tests** — Milestone 9.
+- **Positive changes counted as adherence** — after v1; a changed check-in item counts as adherent only when the change is an improvement for its plan type/goal (see §3.8).
+- **Rest/free days excluded from cadence** — after v1; workout rest days and optional cardio/nutrition free days are not missed check-in periods (see §3.8).
+- **Manual coach check-in entry (`logCheckIn` UI)** — deferred 2026-12-15: it only helps a client who refuses the client app, which is a Release 2 concern. The Option A design and the three validation rules stay in §3.6 as the reference for the future task.
 
 **Not in v1, undecided for later:** plan version history, the 3-version cap, `PlanVersion`, and the `version_cap_reached` toast (see §3.5).
 
@@ -583,12 +591,14 @@ getPlansForClient(clientId: string): Plan[]
 getPlansForCoach(coachId: string): Plan[] // every plan (templates + assigned) owned by the coach
 deletePlan(planId: string): ActionResult<'plan_not_found'>
   // Deletes a plan. For a template (clientId null) this deletes only the template —
-  // assigned plans are copies and are unaffected. For an assigned plan, its check-ins are kept.
+  // assigned plans are copies and are unaffected. For an assigned plan, its check-ins are kept
+  // and stay visible, marked (deleted) and without deltas (§3.6).
   // Plan content lives in place on the Plan — no versions to delete.
 
 // Check-ins
 getCheckIns(clientId: string, planId?: string): CheckIn[]
 getAllCheckIns(coachId: string): CheckIn[] // coach's whole review inbox, newest first
+  // Scoped by the coach's clients, not by plan ids, so a deleted plan never hides a check-in.
 markCheckInReviewed(checkInId: string): Result<CheckIn, 'checkin_not_found'>
 markClientCheckInsReviewed(clientId: string): number
   // marks ALL of the client's unreviewed check-ins reviewed at once; returns how many were marked.
@@ -600,8 +610,8 @@ updateCheckInItemCoachNote(checkInId: string, logType: 'workout' | 'nutrition' |
   // string clears it. In v2 these notes are excerpted into the client's
   // notification summary.
 logCheckIn(clientId: string, planId: string, data: Omit<CheckIn, 'id' | 'clientId' | 'planId'>): CheckIn
-  // Manual coach entry is planned, not built — its own feature task after Milestone 7.
-  // It shares one form component with `/check-ins` and the Client Page Check-ins tab.
+  // Manual coach entry is deferred (owner decision 2026-12-15) and has no UI in v1.
+  // When it is built, a `coach_manual` check-in is created reviewed with reviewedAt set.
 
 // Progress
 getProgressPhotos(clientId: string): ProgressPhoto[]
@@ -615,7 +625,14 @@ updateBodyMeasurement(id: string, data: Omit<BodyMeasurement, 'id' | 'clientId'>
   Result<BodyMeasurement, 'measurement_not_found'>
 deleteBodyMeasurement(id: string): ActionResult<'measurement_not_found'>
 getComplianceRate(clientId: string, planType: 'workout' | 'nutrition' | 'cardio', period: 'week' | 'month' | '90day'):
-  { completed: number; expected: number; rate: number }
+  {
+    adherence: { completed: number; expected: number; rate: number }
+    cadence: { completed: number; expected: number; rate: number }
+  }
+  // adherence: as_planned logged items / all logged items in the local calendar-day window.
+  // cadence: distinct due periods with at least one check-in / due periods, using the plan's
+  // checkInFrequency and createdAt (Plan.createdAt is the assignment/start date).
+  // rate is 0 when expected is 0; the UI renders "—" whenever expected is 0.
 
 // Subscriptions (mocked)
 getCoachSubscription(coachId: string): Result<Coach['subscriptionTier'], 'coach_not_found'>
@@ -640,10 +657,13 @@ dismissToast(toastId: string): void // sets dismissed = true (does NOT remove fr
 getNotifications(coachId: string): Toast[] // ALL toasts, always, regardless of dismissed state
 syncCoachNotifications(coachId: string): void
   // T1b: calls checkAndArchiveExpiredPackages, then creates one package_expired toast
-  // per newly archived client and one plan_overdue toast per assigned plan past its
-  // checkpointDate. Runs once per app open in the shell. Skips any toast whose
-  // toastIssueKey (type + clientId + planType + triggerDate) already exists —
-  // no schema change; v2 maps the same tuple to a unique constraint.
+  // per newly archived client and one plan_overdue toast per active assigned plan
+  // (isActive: true) past its checkpointDate. Runs once per app open in the shell.
+  // Skips any toast whose toastIssueKey (type + clientId + planType + triggerDate)
+  // already exists — no schema change; v2 maps the same tuple to a unique constraint.
+toastIssueKey(issue: { type: Toast['type']; clientId: string; planType?: PlanType; triggerDate: string }): string
+  // The one pure duplicate-detection helper: joins the four issue parts, with an
+  // empty planType for package_expired, so the tuple can become a UNIQUE constraint in v2.
 
 // Activity Log
 getActivityLog(clientId: string): ActivityLogEntry[]
@@ -686,7 +706,7 @@ F:\coding\Ares\
 │   │   ├── shared/                  # DialogFormActions, FilterChipGroup, FormField, SortableItem, TimeUnitInput
 │   │   └── ui/                      # shadcn/ui primitives plus ActionToastHost, carousel, date-picker, pagination, segmented, tabs
 │   ├── data/
-│   │   ├── activityLog.ts, checkIns.ts, clients.ts, coach.ts, plans.ts,
+│   │   ├── activityLog.ts, checkIns.ts, clients.ts, coach.ts, compliancePeriods.ts, plans.ts,
 │   │   │   progress.ts, search.ts, subscriptions.ts, toasts.ts, types.ts
 │   │   └── fixtures/                # ids.ts, dates.ts, coach.ts, clients.ts, plans.ts, checkIns.ts, progress.ts, packages.ts, activityLogs.ts, offers.ts, toasts.ts, index.ts, seed.ts
 │   ├── features/
@@ -774,14 +794,14 @@ Gitflow branch per milestone or task: `feature/<slug>`, merged to `develop` on c
 3. **T1d — T1 leftovers** — dismiss semantics and the unused `useToastStore`; Home skips the sweep invalidation when nothing was archived; component tests for the tag dialog, the progress add dialogs and the plan content forms; E2E moves into the pre-push hook. The `/settings` E2E spec waits for Milestone 8.
 4. **T2b — Finish the T2 leftovers** — replace the remaining `any` in `CardioContentForm` with `unknown` (like the other two content forms), remove the three Recharts `as` casts in `MeasurementsSection`, move the duplicated `PLAN_TYPE_LABELS` (×3), `formatSigned` (×2) and `startOfToday` (×2) into shared modules, and delete `tests/unit/setup.test.tsx`.
 5. **A11y fixes — Measured accessibility failures** — fix the three contrast tokens (light `bg-success/10 text-success` badge at 3.7:1; dark `text-accent` links at 3.31–3.64:1; dark `text-destructive` buttons at 3.72:1), add an `h2` section heading to Plan Builder, Check-ins and Subscriptions so heading order is `h1 → h2 → h3`, and fix the Notifications card `aria-label` so it contains the visible text (WCAG 2.5.3). Run Lighthouse on all 8 routes in light and dark mode **before and after**, and record both numbers in `ENGINEERING_NOTES.md`.
-6. **T1c — Technical errors** — top-level Error Boundary (reset when the route changes), 404 page and route `errorComponent`, and a global Query `onError` that shows an action toast. Business outcomes stay typed results.
-7. **T1b — Runtime toasts** — `syncCoachNotifications` creates `package_expired` when the sweep archives a client and `plan_overdue` from the checkpoint date, one per issue, duplicates skipped by `toastIssueKey` (§3.11).
-8. **T4 — One active plan per client and type** — rule and implementation, own branch.
-9. **C2 — Compliance, two numbers** — adherence plus cadence-based expectation per plan type (§3.8).
-10. **T3 — Manual check-in entry** — plan-driven shared form (Option A), own feature branch off `develop` (§3.6 validation rules).
-11. **T5 — Edge cases** — DST streak, nutrition decimal sums, "Deleted plan" inbox group, pagination clamp after archiving. (The template-edit notice already exists in `EditPlanDialog` and `AssignPlanDialog`, so it is not a T5 item.)
-12. **Cleanup commit** — delete `readme-setup.md` once every finding in it is fixed or has a roadmap pointer. The findings checklist is copied into `PROJECT_CONTEXT.md` first. (`REPO_STATE_FOLLOWUP.md` does not exist.)
-13. **Milestone 8 — Settings & Coach Profile.** Starts only after T1d, T2b, A11y fixes, T1c, T1b, T4, C2, T3 and T5 are done.
+6. **T1c — Technical errors** — **done 2026-12-14.** Top-level Error Boundary (reset when the route changes), 404 page and route `errorComponent`, and a global Query/Mutation `onError` that shows one deduplicated error action toast. Business outcomes stay typed results.
+7. **T1b — Runtime toasts** — **done 2026-12-14.** `syncCoachNotifications` runs in the app shell once per app open, creates `package_expired` when the sweep archives a client and `plan_overdue` for an active assigned plan past its checkpoint date, one per issue, duplicates skipped by `toastIssueKey` (§3.11). Home no longer runs the sweep.
+8. **T4 — One active plan per client and type** — **done 2026-12-15.** `updatePlan` no longer sets `isActive = true`; editing a plan (template or assigned) never changes `isActive`, only `assignPlanToClient` makes a plan live (deactivating siblings of the same client and type), templates stay inactive, and deleting the active plan leaves no active plan for that type. This also closed the temporary T1b risk of one `plan_overdue` toast per live plan when a replaced plan was edited.
+9. **C2 — Compliance, two numbers** — **done 2026-12-15.** `getComplianceRate` returns `{ adherence, cadence }` per plan type (§3.8); local calendar-day windows (7/30/90 days including today), due periods clipped to the plan start (`createdAt`) and the window, cadence rendered on the same compliance card. Strict TDD: tests were written and failed before the implementation. The positive-change adherence rule and rest/free-day cadence rule are deferred and recorded in §3.8 and the Deferred list.
+10. **T3 — Manual check-in entry** — **deferred 2026-12-15 (owner).** It only helps a client who refuses the client app, which is a Release 2 concern. The Option A design and validation rules stay in §3.6 as reference.
+11. **T5 — Edge cases** — **done 2026-12-15.** (a) The clients list clamps to the last existing page after archiving; (b) the check-in streak counts local calendar days, so a daylight-saving day no longer breaks it (strict TDD: the test failed before the fix); (c) nutrition calories and macros are whole numbers, so the meal-sum check is exact instead of tripping on floating point; (d) deleting a plan no longer hides its check-ins — they stay in the inbox and the Client Page tab, marked `(deleted)`, with the changed count read from the log entries (§3.6). The template-edit notice already existed, so it was not part of T5.
+12. **Cleanup commit** — **done 2026-12-16.** `readme-setup.md` deleted; every finding was fixed or carried a roadmap pointer, and the findings checklist lives in `PROJECT_CONTEXT.md` §9. (`REPO_STATE_FOLLOWUP.md` never existed.) By owner decision, the commit went **directly to `develop`** as a one-off exception to the feature-branch rule (AGENTS.md §5) — the owner explicitly requested it.
+13. **Milestone 8 — Settings & Coach Profile.** **Next task.** The cleanup commit is done; T5 is done and T3 is deferred.
 14. **Milestone 9 — split into 9.1–9.9** (below).
 
 **Measurement rule (owner-confirmed 2026-12-08).** Every task that claims an improvement records a measured **before and after** in `ENGINEERING_NOTES.md` — a table row with what changed, the number, the tool, the date and the commit. Never estimate.
@@ -811,7 +831,7 @@ Progress photos, body measurements + Recharts visualization, per-plan-type compl
 Mocked subscription tiers/packages, auto-archive/reactivate on expiry/renewal, toast computation (dynamic elapsed time, 5-toast cap), Notifications page. **Done 2026-12-04** (T1 closed). Runtime toast generation and the remaining leftovers are tracked as T1b and T1d.
 
 **Milestone 8 — Settings & Coach Profile**
-Coach profile (photo, bio), settings page (profile edit, toast preferences, mocked tier display). Does not start until T1d, T2b, A11y fixes, T1c, T1b, T4, C2, T3 and T5 are done.
+Coach profile (photo, bio), settings page (profile edit, toast preferences, mocked tier display). Does not start until T5 is done; T3 is deferred (T1d, T2b, A11y fixes, T1c, T1b, T4 and C2 are done).
 
 **Milestone 9 — Polish, Performance & Accessibility Pass (9.1–9.9)**
 Each sub-task gets its own RADIO, plan and approval; they are worked in order.
