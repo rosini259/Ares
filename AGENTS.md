@@ -120,6 +120,7 @@ Business logic and UI logic must never mix. The layering is fixed:
 - Match the design system in `SPEC.md` §6 exactly: color roles, spacing scale, typography (Montserrat/Cabin), glassmorphism applied only where specified (modals, toasts, sidebar — never on ordinary cards).
 - **Reusable styles are `@apply` classes, never JS constants.** Shared style fragments used by more than one component (e.g. the focus/`aria-invalid` base shared by `Button`/`Badge`, or a shared destructive variant) are defined as named classes in `src/styles/globals.css` (`@layer components`, e.g. `.interactive-base { @apply focus-visible:ring-2 ... }`) and referenced by class name. Do **not** extract them into exported JS string variables/constants (a `.ts` module of `cva` base strings) — that duplicates the fragments in the bundle and bypasses the component-layer cascade. This applies to every shared fragment regardless of token count.
 - **Long inline `className`s:** any `className` string with **more than ~20 utility tokens** must not be left inline — extract it into a named `@apply` component class in `src/styles/globals.css` (inside `@layer components`, e.g. `.nav-link { @apply ... }`) and reference it by name. This complements the smaller-string rule in §3 (12–20 tokens → `clsx` named variant; ≤12 tokens → inline is fine).
+- **Logical direction utilities only (owner decision 2026-12-17):** new code uses logical Tailwind utilities (`ms-`, `me-`, `ps-`, `pe-`, `start-`, `end-`, `text-start`, `text-end`) instead of physical left/right ones, so the Arabic and RTL task (Milestone 9.9) can mirror layouts without a rewrite. Existing physical utilities are migrated during that task.
 
 ---
 
@@ -129,7 +130,7 @@ Business logic and UI logic must never mix. The layering is fixed:
 - **No placeholders, ever.** Never write `// TODO: implement later`, `... rest of code`, or any stub standing in for real logic. If something is genuinely out of scope for the current task, say so in your response to the user and leave it out entirely — don't leave a marker in the code.
 - **Auto-fix after every edit:** run the linter and formatter automatically after each change, before presenting it as done. Don't wait for the user to notice a lint failure.
 - **Commits:** follow **Conventional Commits** (`feat:`, `fix:`, `chore:`, `refactor:`, `test:`) per `SPEC.md` §1's Gitflow rule. One logical change per commit. Commit messages must be **single-line only** (subject line, e.g., `feat(scope): short description`) — never add a multi-line body or blank-line + paragraph. At the end of every task, propose a commit plan (message + exact files) so a milestone never stays uncommitted; the approval rules below still apply.
-- **Sync docs stay uncommitted between tasks.** `README.md`, `ENGINEERING_NOTES.md` and `REPO_STATE.md` are refreshed in place as each task lands, but they are **never** committed as a separate `docs:` commit straight after that task. They stay in the working tree and are committed **once**, together with the batch they belong to (for example T1–T4), immediately before that batch is pushed. A document must still be refreshed whenever §6.1 says so — it just is not committed on its own until the batch closes, or until the owner explicitly asks for a docs commit.
+- **Docs are committed per task.** At the end of every task, commit the docs that task changed in **one** `docs:` commit on the same task branch, before the merge. Never commit on `develop`; the owner still approves commits, merges and pushes. This keeps `git log -p` able to show how each document changed task by task. A document must still be refreshed whenever §6.1 says so.
 - **Feature branches, always:** Never commit work directly to `develop` (or `main`). Before starting any task that produces commits, create a `feature/<milestone-slug>` (or `hotfix/*` for urgent main-branch fixes) branch off `develop`, make all commits there, push the feature branch to `origin`, and only then merge it into `develop` (with `--no-ff`), then push `develop`. This is not optional — committing straight to `develop` and retroactively converting to a feature branch (as happened with milestone 3) is forbidden because it rewrites pushed history.
 - **Push before merge, always (hard gate):** A feature branch must exist on `origin` with an upstream link **before** it is merged into `develop` or `main`. Never merge a branch that exists only on your machine. The required order is: commit on the feature branch → `git push -u origin feature/<slug>` → merge with `--no-ff` → `git push origin develop`. Before any merge, verify with `git for-each-ref --format='%(upstream:short)' refs/heads/<branch>` that the upstream is not empty. An unpushed branch leaves no trace on GitHub and can be lost with the local working copy — this happened to `feature/milestone-7-subscriptions-notifications` and `feature/t1-finish-milestone-7`, which were merged into `develop` but only pushed on 2026-12-09. If a merge happened without the push, push the feature branch immediately and name it in the task report.
 - **Commit approval, always:** Never create a commit without first presenting the user the full list of proposed commits — each commit's message and its exact files — and receiving explicit approval to proceed. Show the grouped plan, wait for the go-ahead, then create the commits exactly as approved. If the user requests a single commit, one commit is fine; the approval requirement applies regardless of how many commits are planned.
@@ -141,17 +142,18 @@ Business logic and UI logic must never mix. The layering is fixed:
 
 **Clarity.** The owner reads English as a second language. In every report, explain each task, question or finding code (for example `T1b`, `Q2`, `C2`) in plain words the first time it appears, and keep sentences short.
 
-At the end of every task and every audit, **overwrite `REPO_STATE.md`** so it always follows the handover template in `PROJECT_CONTEXT.md` §8:
+At the end of every task and every audit, **update `REPO_STATE.md`** in the cumulative format in §6.2, following the handover template in `PROJECT_CONTEXT.md` §8:
 
 1. **Header:** generated date, HEAD hash and subject, branch, baseline `claude-sync-*` tag with its hash and date.
 2. **Working tree:** `git status --short`, grouped, with a one-line reason per group.
-3. **Commits since baseline:** `git log --oneline <tag>..HEAD`, or "none".
-4. **Files changed since baseline:** `git diff --stat <tag>..HEAD`, plus the uncommitted stat.
-5. **Doc changes since baseline:** `SPEC.md`, `AGENTS.md` and `PROJECT_CONTEXT.md`, by section, old → new, one sentence each.
-6. **Decisions recorded since baseline** (the owner's answers).
-7. **Quality gate table:** all five gates with counts, even when everything passes.
-8. **Project copies to refresh:** the docs that changed since baseline, or "none".
-9. **Open questions.**
+3. **Task log:** one block per finished task since the newest `claude-sync-*` tag (never overwrite an earlier block).
+4. **Commits since baseline:** `git log --oneline <tag>..HEAD`, or "none".
+5. **Files changed since baseline:** `git diff --stat <tag>..HEAD`, plus the uncommitted stat.
+6. **Doc changes since baseline:** `SPEC.md`, `AGENTS.md`, `PROJECT_CONTEXT.md`, `README.md` and `ENGINEERING_NOTES.md`, by section, old → new, one sentence each.
+7. **Decisions recorded since baseline** (the owner's answers).
+8. **Quality gate table:** all five gates with counts, even when everything passes.
+9. **Project copies to refresh:** the docs that changed since baseline, or "none".
+10. **Open questions.**
 
 Also report the same content in chat. Do not paste a full file when only a diff is needed, and never skip the quality gate table.
 
@@ -189,6 +191,12 @@ Also report the same content in chat. Do not paste a full file when only a diff 
 - `README.md` shows the current state only — no planned architecture, no dashed future boundaries.
 - The item-by-item "add when" queue lives in `PROJECT_CONTEXT.md`; check it when a milestone closes.
 - A full re-audit is **not** required every task. Update the affected sections and the status block; reserve re-audits for milestone boundaries.
+
+### 6.2 Cumulative handover
+
+`REPO_STATE.md` keeps a **Task log** section with one block per finished task since the newest `claude-sync-*` tag. **Never overwrite or delete an earlier block.** A block is removed only after the owner says Claude has read it, which happens when a prompt written by Claude creates a new `claude-sync-*` tag.
+
+Each block holds: the task name in plain words, its commits, files changed, doc changes by section (old → new), decisions, tests added, deviations from the plan, the five-gate table with counts, and open questions. If a block was rebuilt from commits instead of a first-hand handover, mark it **reconstructed** and say where information is missing.
 
 ---
 

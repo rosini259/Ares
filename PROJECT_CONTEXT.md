@@ -262,7 +262,7 @@ Black-and-white minimal (shadcn/Vercel style) through CSS variables (`--backgrou
 | 8   | Settings and coach profile             | Done (2026-12-16, refined 2026-12-17; tier change + audio cues deferred) |
 | 9   | Polish, accessibility, performance, CI | Not started                                                              |
 
-**Current order (2026-12-09):**
+**Current order (2026-12-17):**
 
 1. **T1 - Finish Milestone 7** - **Done 2026-12-04.** E2E 8/8, compliance invalidation in the three plan mutations, relative checkpoint dates, subscriptions and notifications covered at the browser level.
 2. **T2 - Rule-compliance cleanup** - **Done 2026-12-05, not fully clean.** Custom tags moved into the data layer (`tagStore` deleted), self-hosted Montserrat/Cabin, arbitrary values replaced with tokens and component classes, most unsafe casts removed, the fixture seed and eight oversized files split, dead files and unused dependencies removed. One `any` and three Recharts casts remain — fixed in T2b.
@@ -277,13 +277,28 @@ Black-and-white minimal (shadcn/Vercel style) through CSS variables (`--backgrou
 11. **T5 — Edge cases** — **Done 2026-12-15.** The clients list clamps to the last existing page after archiving; the check-in streak compares local calendar days, so a daylight-saving day no longer breaks it (strict TDD: the test failed first); nutrition calories and macros are whole numbers, so the meal-sum check is exact; a deleted plan no longer hides its check-ins — they stay in the inbox and the Client Page tab, marked `(deleted)`, with the changed count read from the log entries. The template-edit notice already existed and was not part of T5.
 12. **Cleanup commit** — **done 2026-12-16.** `readme-setup.md` deleted; every finding was fixed or carried a roadmap pointer, and the findings checklist lives in section 9 of this file. (`REPO_STATE_FOLLOWUP.md` never existed.) By owner decision, the commit went **directly to `develop`** as a one-off exception to the feature-branch rule (AGENTS.md §5) — the owner explicitly requested it; the feature-branch rule itself is unchanged.
 13. **Milestone 8** — Settings and coach profile — **done 2026-12-16, refined 2026-12-17.** Profile editing (name, email, bio max 500 with live counter, hidden file input behind Add photo / Change photo, click photo for modal viewer, delete, stored as a data URL), one global "Show toast popups" switch that hides popups only and updates immediately, and a display-only subscription tier badge. `getCurrentCoach` returns a copy; `settingsKeys` isolates the settings query; `findCoach` centralises the coach lookup. Tier changing is deferred until the business model is final; audio cues remain unscheduled. Boundary validation is Zod; the shared image helper serves both the coach photo and `PhotoDropzone`.
-14. **Milestone 9** — split into 9.1–9.9 (activity log → search → architecture → performance → UI polish → accessibility → test infra → CI → release). **Next task.**
+14. **Milestone 9** — split into 9.1–9.10: activity log → global search → architecture → performance → UI polish → accessibility → test infrastructure → CI → Arabic and RTL support → release. **Next task.**
+    - **9.4 Performance:** route code splitting with a React Suspense fallback or the router's pending component with a skeleton, so a slow chunk never shows a blank screen.
+    - **9.5 UI polish:** a measured bundle budget for every animation; Framer Motion and CSS come first; Lottie only if it stays lazy-loaded and small; sound effects are an optional Settings preference and never the only feedback; reduced-motion support; the toast panel can hide off-screen and return through a bell icon, is hidden by default on mobile, hidden content cannot take focus, and new toasts still announce through a live region.
+    - **9.7 Test infrastructure:** a user-journey stories document with a coverage matrix (which journey has an E2E test); E2E specs for the gaps; Playwright projects for Chromium, Firefox and WebKit (Firefox and WebKit in CI, Chromium in the pre-push hook); direct tests for `checkInCadence.ts` and `checkInGroups.ts`.
+    - **9.8 CI:** a workflow status badge in the README; a clean-clone check; a pre-commit hook with lint-staged (format and lint on staged files only; type-check, unit and E2E stay in pre-push); a pull request per task with branch protection once CI exists.
+    - **9.9 Arabic and RTL support:** add an i18n library, an Arabic font, mirrored layouts and icons, chart behaviour and tests. New code uses logical Tailwind utilities (`ms-`, `me-`, `ps-`, `pe-`, `start-`, `end-`, `text-start`, `text-end`) from now on; 9.9 migrates existing physical utilities.
+    - **9.10 Release:** re-audit `README.md` and `ENGINEERING_NOTES.md`, cut a `release/*` branch and tag the version. Always the last task.
 
-**Milestone 8 is done; Milestone 9 is next.** Sync docs stay in the working tree and the whole batch is committed and pushed together.
+**Milestone 9 is next.** At the end of each task, commit the docs that task changed in one `docs:` commit on the task branch before the merge (owner-confirmed 2026-12-17). The handover `REPO_STATE.md` is cumulative (see §8).
 
 **Measurement rule (owner-confirmed 2026-12-08).** Every task that claims an improvement records a measured before/after in `ENGINEERING_NOTES.md`: what, number, tool, date, commit. Never estimate. Per task: A11y fixes runs Lighthouse on all 8 routes in light and dark mode before and after; 9.3 import cycles (target 0); 9.4 JS/CSS/font bytes per route and LCP/CLS/INP on Home and Clients; 9.5 class strings over 20 tokens; 9.6 axe violations per route and theme, contrast failures, keyboard pass/fail; 9.7 coverage percentages and test counts; 9.8 pipeline duration.
 
 Milestone 9 also holds: CI (lint, types, unit, E2E on every push), performance work (route code-splitting, **resource hints** — `preload` scoped to the two Latin woff2 files with `crossorigin`, `modulepreload` for critical route chunks, no third-party `preconnect`; measured budgets for initial JS/CSS/font bytes and LCP/CLS/INP on Home and Clients, measured with **Playwright + CDP** against the **production build**; `chrome-devtools-mcp` is installed later only if interactive traces are needed), the **9.6 accessibility plan** (semantic HTML audit first, then `@axe-core/playwright` running axe on every route in light and dark mode and failing on serious/critical violations; real `ul`/`li` lists for the three card grids; a native `<button>`/`<label>` instead of the `PhotoDropzone` `role="button"` `div`; manual keyboard and screen-reader checks stay), consistent empty states (text only), **a styling/animation/UX-practices improvement pass** (Framer Motion `LazyMotion` entrances, hover/press/focus polish, glassmorphism only where specified, spacing and typography consistency, plus a documented checklist of the UX practices applied), WebAssembly or strict-TDD experiments if a task has a real case.
+
+**After Milestone 9 (backlog, owner-confirmed 2026-12-17):**
+
+- **Home page widgets** — a "needs attention" list, a check-ins per week chart, a client growth chart, compliance per plan type, and an activity feed. Deferred until after Milestone 9 and the merge to `main`.
+- **Known issue under review after Milestone 9** — the compliance cadence may count the current in-progress period as due. The 2026-12-17 review records the behaviour and numeric examples in `REPO_STATE.md`; no code change is approved. Current status: today, this week and this month all count as due as soon as they start; weekly and monthly plans also widen the first period in a window outward to the whole week or month. Example on 2026-12-17: Aya Mansour's weekly workout plan shows cadence 0/2 (0%) in the 7-day window and 3/5 (60%) in the 30-day window.
+- **README evidence section** after 9.4 and 9.7 — Lighthouse (mobile and desktop on the live URL), the coverage percentage and cross-browser results, with screenshots.
+- **Small docs tasks** — update the README deployment section (live demo link, "deployed from `develop` for now, until the merge to `main`"); add a "Code style and quality principles" section to `ENGINEERING_NOTES.md` listing the `AGENTS.md` rules with a file example for each and marking where the code breaks them.
+- **Chores to propose, not do** — replace the demo photos once the owner has the placeholder files. (`e2e-run.log` is not tracked and `*.log` is already in `.gitignore`, checked 2026-12-17 — nothing to do there.)
+- **Later or deferred** — error monitoring (Sentry) in Release 2; Docker is not needed in v1, revisit when Supabase local development needs it; try Modern Web Guidance in 9.5 and 9.6 as advisory only (`AGENTS.md` wins when they disagree); in v2, expiry archiving and toast creation move to a scheduled server job and "expired" is derived from the date when the UI reads.
 
 ## 5. Quality gate (every task)
 
@@ -293,7 +308,7 @@ Baseline on 2026-12-08 (after T2, before T1d): oxlint 0 warnings; Prettier clean
 
 **Documentation sync (added 2026-12-02).** Every task also runs the impact check in `AGENTS.md` §6.1 and updates `README.md` / `ENGINEERING_NOTES.md` when the change is listed there, including the "Document status" block in both files. If nothing documented changed, the report says "no docs impact". A task is not complete while either document contains a claim that is no longer true. This exists because the first documentation audit went stale: Phase 5 findings were never written to the working file, and the status table kept saying "in progress" after the phase closed.
 
-**Sync-doc commit timing (added 2026-12-04).** `README.md`, `ENGINEERING_NOTES.md` and `REPO_STATE.md` are refreshed in place but stay **uncommitted in the working tree** across tasks; they are committed once, with the batch they belong to, right before that batch is pushed. No separate `docs:` commit after each task.
+**Docs are committed per task (owner-confirmed 2026-12-17).** At the end of each task, commit the docs the task changed in **one** `docs:` commit on the same task branch, **before** the merge. Never commit on `develop`; the owner still approves commits, merges and pushes. This replaces the earlier rule that kept sync docs uncommitted until a batch closed, so `git log -p` shows how every document changed task by task.
 
 **Tailwind arbitrary-value check (owner-confirmed 2026-12-08).** Add a small targeted script (no new dependency) to the pre-push hook that fails when a `className` contains an arbitrary value (`[...]`). `src/components/ui/` is exempt because shadcn keeps its upstream classes. `pnpm lint:tailwind` stays as a supplementary check. This is **not** a sixth gate. The 2 `cssConflict` warnings at `src/styles/globals.css:256` are false positives; proposal: document them and give the script a small allow-list rather than disabling the rule.
 
@@ -303,7 +318,7 @@ Test gaps from the audit: Auth (deferred), Home page (partial), Client Page Over
 
 - `SPEC.md`, `AGENTS.md` and `PROJECT_CONTEXT.md` (this file) live in the **repo root**. They are the three living documents; update them in the same change as the code.
 - `README.md` and `ENGINEERING_NOTES.md` live in the **repo root** too. They describe the current repository state and are kept in sync by `AGENTS.md` §6.1; both open with a "Document status" block.
-- `REPO_STATE.md`: overwritten by every task and audit report, following the handover template in section 8.
+- `REPO_STATE.md`: updated cumulatively by every task and audit report, following the handover template in section 8; earlier Task-log blocks are never overwritten or deleted.
 - `OPENCODE_FOLLOWUP.md`: **obsolete**, do not use.
 - Six skills under `.opencode/skill/` (singular).
 - `docs/design-system/`: **dropped**. Design tokens live in `src/styles/globals.css`; `SPEC.md` §6 is the design reference.
@@ -351,18 +366,19 @@ One scope note from T1: `ENGINEERING_NOTES.md` had listed the missing Error Boun
 ## 8. Handover protocol
 
 1. **Baseline.** The newest annotated tag `claude-sync-YYYY-MM-DD` marks the last state Claude has read. Never move or delete old tags. If a tag with that date already exists, add `-2`, `-3` and so on.
-2. **Handover file.** `REPO_STATE.md` is the handover. Overwrite it for every audit or task. It must contain these sections, in this order:
+2. **Handover file (cumulative).** `REPO_STATE.md` is the handover. Update it for every audit or task, but **never overwrite or delete an earlier Task-log block**. It must contain these sections, in this order:
    1. **Header:** generated date, HEAD hash and subject, branch, baseline tag with its hash and date.
    2. **Working tree:** `git status --short`, grouped, with a one-line reason per group.
-   3. **Commits since baseline:** `git log --oneline <tag>..HEAD`, or "none".
-   4. **Files changed since baseline:** `git diff --stat <tag>..HEAD`, plus the uncommitted stat.
-   5. **Doc changes since baseline:** `SPEC.md`, `AGENTS.md`, `PROJECT_CONTEXT.md`, by section, old → new, one sentence each.
-   6. **Decisions recorded since baseline** (the owner's answers).
-   7. **Quality gate table:** `oxlint`, `prettier --check .`, `tsc -b --noEmit`, `vitest run`, `playwright test`, each with counts, even when all pass.
-   8. **Project copies to refresh:** the docs that changed since baseline, or "none". The Claude Project holds static copies of the docs, so the owner replaces those files there.
-   9. **Open questions.**
-3. **Owner flow.** The owner sends Claude only `REPO_STATE.md`. Claude patches its picture from sections 3 to 8 and asks about section 9.
-4. **Marker flow.** Every prompt Claude writes starts with a `SYNC MARKER` line (commit hash and date of the handover Claude read). OpenCode's first action is to create the annotated tag `claude-sync-<date>` on that commit. The tag does not contain uncommitted files, so section 2 of the handover must list them.
+   3. **Task log:** one block per finished task since the newest `claude-sync-*` tag. Each block holds: the task name in plain words, its commits, files changed, doc changes by section (old → new), decisions, tests added, deviations from the plan, the five-gate table with counts, and open questions. Mark a block **reconstructed** when it was rebuilt from commits instead of a first-hand record, and say what is missing.
+   4. **Commits since baseline:** `git log --oneline <tag>..HEAD`, or "none".
+   5. **Files changed since baseline:** `git diff --stat <tag>..HEAD`, plus the uncommitted stat.
+   6. **Doc changes since baseline:** `SPEC.md`, `AGENTS.md`, `PROJECT_CONTEXT.md`, `README.md` and `ENGINEERING_NOTES.md`, by section, old → new, one sentence each.
+   7. **Decisions recorded since baseline** (the owner's answers).
+   8. **Quality gate table:** `oxlint`, `prettier --check .`, `tsc -b --noEmit`, `vitest run`, `playwright test`, each with counts, even when all pass.
+   9. **Project copies to refresh:** the docs that changed since baseline, or "none".
+   10. **Open questions.**
+3. **Owner flow.** The owner sends Claude only `REPO_STATE.md`. Claude patches its picture from the Task log and the sections after it, and asks about the open questions.
+4. **Marker flow (changed 2026-12-17).** A Task-log block stays until the owner says Claude has read it. Claude creates the annotated tag `claude-sync-<date>` on the commit it read, after reading the catch-up report; **OpenCode does not create the tag in the task**. Once the tag exists, the blocks it covers may be removed. The tag does not contain uncommitted files, so the Working tree section must list them.
 
 ## 9. `readme-setup.md` findings checklist (moved 2026-12-08)
 

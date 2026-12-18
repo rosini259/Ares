@@ -271,6 +271,11 @@
 - **Positive changes counted as adherence** — after v1; a changed check-in item counts as adherent only when the change is an improvement for its plan type/goal (see §3.8).
 - **Rest/free days excluded from cadence** — after v1; workout rest days and optional cardio/nutrition free days are not missed check-in periods (see §3.8).
 - **Manual coach check-in entry (`logCheckIn` UI)** — deferred 2026-12-15: it only helps a client who refuses the client app, which is a Release 2 concern. The Option A design and the three validation rules stay in §3.6 as the reference for the future task.
+- **Home page widgets** (a "needs attention" list, check-ins per week chart, client growth chart, compliance per plan type, activity feed) — deferred until after Milestone 9 and the merge to `main`.
+- **Error monitoring (Sentry)** — Release 2.
+- **Docker** — not needed in v1; revisit when Supabase local development needs it.
+- **Modern Web Guidance** — tried in 9.5 and 9.6 as advisory only; `AGENTS.md` wins when they disagree.
+- **Scheduled server-side expiry and toasts (v2)** — expiry archiving and toast creation move to a scheduled server job, and "expired" is derived from the date when the UI reads.
 
 **Not in v1, undecided for later:** plan version history, the 3-version cap, `PlanVersion`, and the `version_cap_reached` toast (see §3.5).
 
@@ -279,7 +284,7 @@
 - Client login / Client App (Release 2)
 - External notifications — push, WhatsApp, email (Release 2)
 - Real payments/billing
-- Multi-language / RTL (English/Arabic — v2/v3)
+- Languages other than English and Arabic (Arabic and RTL support is Milestone 9.9; other languages wait for v2/v3)
 - Team/agency multi-user roles
 - Data export (CSV/PDF) — possible v3 idea instead: auto-import spreadsheets on new coach signup
 - Calendar/Zoom/Google Calendar integrations
@@ -807,7 +812,7 @@ F:\coding\Ares\
 
 Gitflow branch per milestone or task: `feature/<slug>`, merged to `develop` on completion. Cleanup and refactor tasks follow the same workflow.
 
-**Current order (2026-12-09):**
+**Current order (2026-12-17):**
 
 1. **T1 — Finish Milestone 7** — **done 2026-12-04.** E2E fixes (toast stack cap, sidebar-scoped locators), compliance invalidation, missing tests.
 2. **T2 — Rule-compliance cleanup** — **done 2026-12-05.** Custom-tag migration (`tagStore` → data layer), self-hosted fonts, arbitrary values, file splits, dead files. **Not fully clean** — see T2b.
@@ -822,7 +827,7 @@ Gitflow branch per milestone or task: `feature/<slug>`, merged to `develop` on c
 11. **T5 — Edge cases** — **done 2026-12-15.** (a) The clients list clamps to the last existing page after archiving; (b) the check-in streak counts local calendar days, so a daylight-saving day no longer breaks it (strict TDD: the test failed before the fix); (c) nutrition calories and macros are whole numbers, so the meal-sum check is exact instead of tripping on floating point; (d) deleting a plan no longer hides its check-ins — they stay in the inbox and the Client Page tab, marked `(deleted)`, with the changed count read from the log entries (§3.6). The template-edit notice already existed, so it was not part of T5.
 12. **Cleanup commit** — **done 2026-12-16.** `readme-setup.md` deleted; every finding was fixed or carried a roadmap pointer, and the findings checklist lives in `PROJECT_CONTEXT.md` §9. (`REPO_STATE_FOLLOWUP.md` never existed.) By owner decision, the commit went **directly to `develop`** as a one-off exception to the feature-branch rule (AGENTS.md §5) — the owner explicitly requested it.
 13. **Milestone 8 — Settings & Coach Profile** — **done 2026-12-16, refined 2026-12-17.** Coach profile editing (name, email, bio up to 500 characters with live counter, photo upload/delete stored as a data URL), the coach-wide **Show toast popups** switch (`ToastHost` hides popups only; Notifications page unaffected), and a display-only subscription tier badge. The refinements hide the native file input behind an **Add photo / Change photo** button and open a modal viewer when the existing photo is clicked; the popup switch now updates immediately because `getCurrentCoach` returns a copy and `useCoach` no longer disables structural sharing. Changing the coach's own tier and audio cues are deferred. **PhotoDropzone assessment:** it remains a `div` with `role="button"`, `tabIndex={0}` and manual Enter/Space handling; it is keyboard-operable but a native `<button>`/`<label>` is preferred, and replacing it is planned for 9.6.
-14. **Milestone 9 — split into 9.1–9.9** — **next.**
+14. **Milestone 9 — split into 9.1–9.10** — **next.**
 
 **Measurement rule (owner-confirmed 2026-12-08).** Every task that claims an improvement records a measured **before and after** in `ENGINEERING_NOTES.md` — a table row with what changed, the number, the tool, the date and the commit. Never estimate.
 
@@ -853,18 +858,27 @@ Mocked subscription tiers/packages, auto-archive/reactivate on expiry/renewal, t
 **Milestone 8 — Settings & Coach Profile**
 Coach profile (photo, bio), settings page (profile edit, toast preferences, mocked tier display). **Done 2026-12-16:** name/email/bio editing with boundary Zod validation and a live 500-character bio counter, profile photo change/delete stored as a data URL in v1, one global "Show toast popups" switch that hides popups only, and a display-only tier badge. Changing the coach's own tier and audio cues are deferred.
 
-**Milestone 9 — Polish, Performance & Accessibility Pass (9.1–9.9)**
+**Milestone 9 — Polish, Performance & Accessibility Pass (9.1–9.10)**
 Each sub-task gets its own RADIO, plan and approval; they are worked in order.
 
 - **9.1 Activity log.** Entries written inside the `data/*.ts` mutations (the event list is fixed in §3.14), plus the activity-log section in the Client Page Overview tab.
 - **9.2 Global search on Home.** Needs 9.1 so activity text is available. Entities, fields and result groups are defined in §3.9 and `SearchResults` in §4.1.
 - **9.3 Architecture.** Break the three feature cycles (a Client Page composition layer and a shared plan-editing module), return copies from read functions instead of store objects, centralise the coach lookup in one function, and enable `noUncheckedIndexedAccess`. **Measurement:** the number of import cycles must be 0. Proposed tool: enable oxlint's `import/no-cycle` rule if it exists in the installed oxlint version; otherwise add `madge` (or a small script over the import graph) as a dev-only tool. Record the cycle count before and after.
-- **9.4 Performance.** Route-level code splitting and bundle-size reduction first, then **resource hints** — `preload` scoped to the two Latin woff2 files only (with `crossorigin`), `modulepreload` for the route chunks on the critical path, and **no third-party `preconnect`** because the app makes no third-party requests — followed by **measured budgets** for initial JS/CSS/font bytes and LCP/CLS/INP on Home and Clients. Measurement is **Playwright-based now** (a Playwright + CDP check in `tests/perf/`), run against the **production build** (`pnpm build` then `pnpm preview`), because dev-server numbers are not shippable. `chrome-devtools-mcp` is installed later, only if 9.4 needs interactive traces. A hint that shows no measurable gain is removed; every number is recorded in `ENGINEERING_NOTES.md`. Memoize only where a cost is proven. **Measurement:** JS, CSS and font bytes per route after splitting; LCP, CLS and INP on Home and Clients.
-- **9.5 UI polish.** Consistent empty and loading states, class strings over 20 tokens extracted to `@apply`, a DRY re-audit, and the styling/animation/UX-practices pass (Framer Motion `LazyMotion` entrances for route and list changes, hover/press/focus polish against §6, glassmorphism kept to modals/toasts/sidebar, spacing and typography consistency, plus a written checklist of the UX practices applied). Includes the **partial query error states** finding (query `isError` coverage across screens). **Measurement:** number of class strings over 20 tokens, before and after.
+- **9.4 Performance.** Route-level code splitting and bundle-size reduction first, then **resource hints** — `preload` scoped to the two Latin woff2 files only (with `crossorigin`), `modulepreload` for the route chunks on the critical path, and **no third-party `preconnect`** because the app makes no third-party requests — followed by **measured budgets** for initial JS/CSS/font bytes and LCP/CLS/INP on Home and Clients. Route chunks get a **Suspense fallback or the router's pending component with a skeleton**, so a slow chunk never shows a blank screen. Measurement is **Playwright-based now** (a Playwright + CDP check in `tests/perf/`), run against the **production build** (`pnpm build` then `pnpm preview`), because dev-server numbers are not shippable. `chrome-devtools-mcp` is installed later, only if 9.4 needs interactive traces. A hint that shows no measurable gain is removed; every number is recorded in `ENGINEERING_NOTES.md`. Memoize only where a cost is proven. **Measurement:** JS, CSS and font bytes per route after splitting; LCP, CLS and INP on Home and Clients.
+- **9.5 UI polish.** Consistent empty and loading states, class strings over 20 tokens extracted to `@apply`, a DRY re-audit, and the styling/animation/UX-practices pass (Framer Motion `LazyMotion` entrances for route and list changes, hover/press/focus polish against §6, glassmorphism kept to modals/toasts/sidebar, spacing and typography consistency, plus a written checklist of the UX practices applied). Includes the **partial query error states** finding (query `isError` coverage across screens). **Animation budget (measured):** every animation gets a measured bundle budget; Framer Motion and CSS come first; Lottie is allowed only if it stays lazy-loaded and small. **Sound effects** are an optional Settings preference, never the only feedback. **Reduced motion** is supported. **Toast panel:** it can hide off-screen and return through a bell icon; it is hidden by default on mobile; hidden content cannot take focus; new toasts still announce through a live region. **Measurement:** number of class strings over 20 tokens, before and after; animation bytes.
 - **9.6 Accessibility.** (a) A **semantic HTML audit first** (one `h1` per page, no skipped heading levels, landmarks, real `ul`/`li` lists, labelled form controls, tables with `th`). (b) Add the dev dependency `@axe-core/playwright` and **one E2E spec that runs axe on every route in light and dark mode**, failing on serious or critical violations. (c) Manual keyboard and screen-reader checks stay, because automated tools find only part of the issues. (d) Use **real `ul`/`li` lists** for the three card grids that are `div` stacks today (Plan Builder, Check-ins, Subscriptions), and replace the `role="button"` `div` in `PhotoDropzone` with a native `<button>` or `<label>`. **Measurement:** axe violations per route and per theme; contrast failures; keyboard-test pass/fail list per route.
-- **9.7 Test infrastructure.** A coverage tool, and extra E2E for search and the activity log. **Measurement:** coverage percentages and test counts.
-- **9.8 CI.** Lint, types, unit, build and E2E on every push. **Measurement:** pipeline duration.
-- **9.9 Release.** Re-audit `README.md` and `ENGINEERING_NOTES.md`, cut a `release/*` branch, tag the version.
+- **9.7 Test infrastructure.** A coverage tool, and extra E2E for search and the activity log. A **user-journey stories document** with a coverage matrix (which journey has an E2E test), E2E specs for the gaps, **Playwright projects for Chromium, Firefox and WebKit** (Firefox and WebKit in CI, Chromium in the pre-push hook), and direct tests for `checkInCadence.ts` and `checkInGroups.ts`. **Measurement:** coverage percentages, test counts and cross-browser results.
+- **9.8 CI.** Lint, types, unit, build and E2E on every push. A **workflow status badge** in the README, a **clean-clone check**, a **pre-commit hook with lint-staged** (format and lint on staged files only; type-check, unit and E2E stay in pre-push), and a **pull request per task with branch protection** once CI exists. **Measurement:** pipeline duration.
+- **9.9 Arabic and RTL support.** Add an i18n library, an Arabic font, mirrored layouts and icons, chart behaviour, and tests. New code already uses logical Tailwind utilities (`ms-`, `me-`, `ps-`, `pe-`, `start-`, `end-`); this task migrates the existing physical utilities and checks every screen in both directions.
+- **9.10 Release.** Re-audit `README.md` and `ENGINEERING_NOTES.md`, cut a `release/*` branch, tag the version. This is the last task.
+
+**After Milestone 9 (backlog).**
+
+- **Home page widgets** — a "needs attention" list, a check-ins per week chart, a client growth chart, compliance per plan type, and an activity feed. Deferred until after Milestone 9 and the merge to `main`.
+- **Known issue under review after Milestone 9:** the compliance cadence may count the current in-progress period as due. The 2026-12-17 review records the behaviour and the numeric examples in `REPO_STATE.md`; no code change is approved yet. Current status: today (daily), this week (weekly) and this month (monthly) all count as due as soon as they start. For weekly and monthly plans the first period in a window is also widened outward to the whole week or month, even when its earlier days sit outside the window. A fixture example on 2026-12-17: Aya Mansour's weekly workout plan shows cadence 0 of 2 (0%) in the 7-day window because the current week and the previous week count, while her 10 December check-in falls outside the window; her 30-day month view shows 3 of 5 (60%).
+- **README evidence section** after 9.4 and 9.7: Lighthouse (mobile and desktop on the live URL), the coverage percentage and cross-browser results, with screenshots.
+- **Small docs tasks:** update the README deployment section (live demo link, "deployed from `develop` for now, until the merge to `main`"); add a "Code style and quality principles" section to `ENGINEERING_NOTES.md` listing the `AGENTS.md` rules with a file example for each and marking where the code breaks them.
+- **Chores to propose, not do:** replace the demo photos once the owner has the placeholder files. (`e2e-run.log` is not tracked and `*.log` is already in `.gitignore`, checked 2026-12-17 — nothing to do there.)
 
 Note: C2 (compliance) and the DST streak fix (T5) are good candidates for strict TDD; flag it at their kickoff (§1, Experimental Techniques).
 
