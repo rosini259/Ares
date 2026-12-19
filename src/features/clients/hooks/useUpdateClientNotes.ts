@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { updateClientNotes } from '@/data/clients'
-import { clientKeys } from '@/lib/queryKeys'
+import { activityLogKeys, clientKeys } from '@/lib/queryKeys'
 
 export interface UpdateClientNotesInput {
   clientId: string
@@ -12,9 +12,12 @@ export function useUpdateClientNotes() {
   return useMutation({
     mutationFn: ({ clientId, notes }: UpdateClientNotesInput) =>
       Promise.resolve(updateClientNotes(clientId, notes)),
-    onSuccess: (_result, { clientId }) => {
+    onSuccess: (result, { clientId }) => {
       queryClient.invalidateQueries({ queryKey: clientKeys.details() })
       queryClient.invalidateQueries({ queryKey: clientKeys.detail(clientId) })
+      if (result.success) {
+        queryClient.invalidateQueries({ queryKey: activityLogKeys.forClient(clientId) })
+      }
     },
   })
 }

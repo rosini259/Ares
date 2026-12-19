@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { deleteProgressPhoto } from '@/data/progress'
-import { progressKeys } from '@/lib/queryKeys'
+import { activityLogKeys, progressKeys } from '@/lib/queryKeys'
 
 export function useDeleteProgressPhoto() {
   const queryClient = useQueryClient()
@@ -10,6 +10,7 @@ export function useDeleteProgressPhoto() {
     onSuccess: (result, { clientId }) => {
       if (!result.success) return
       queryClient.invalidateQueries({ queryKey: progressKeys.photos(clientId) })
+      queryClient.invalidateQueries({ queryKey: activityLogKeys.forClient(clientId) })
     },
   })
 }

@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { updatePlan } from '@/data/plans'
 import type { PlanContent } from '@/data/types'
-import { planKeys, progressKeys } from '@/lib/queryKeys'
+import { activityLogKeys, planKeys, progressKeys } from '@/lib/queryKeys'
 
 export interface UpdatePlanInput {
   planId: string
@@ -28,6 +28,9 @@ export function useUpdatePlan() {
       queryClient.invalidateQueries({ queryKey: planKeys.forClient(clientId ?? '') })
       queryClient.invalidateQueries({ queryKey: planKeys.forCoach(coachId) })
       queryClient.invalidateQueries({ queryKey: progressKeys.all })
+      if (clientId) {
+        queryClient.invalidateQueries({ queryKey: activityLogKeys.forClient(clientId) })
+      }
     },
   })
 }

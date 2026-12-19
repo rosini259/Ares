@@ -1,6 +1,7 @@
 import type { ReactElement } from 'react'
 import { Badge } from '@/components/ui/badge'
 import { Skeleton } from '@/components/ui/skeleton'
+import { ClientActivitySection } from '@/features/clients/components/ClientActivitySection'
 import { useCheckIns } from '@/features/check-ins/hooks/useCheckIns'
 import { getWeightChange } from '@/features/check-ins/checkInStats'
 import { usePlansForClient } from '@/features/plans/hooks/usePlansForClient'
@@ -89,6 +90,8 @@ export function ClientOverviewSection({ clientId }: ClientOverviewSectionProps):
           <p className="text-muted-foreground text-sm">No assigned plans yet.</p>
         )}
       </section>
+
+      <ClientActivitySection clientId={clientId} />
     </div>
   )
 }

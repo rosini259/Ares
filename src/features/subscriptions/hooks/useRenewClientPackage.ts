@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { renewClientPackage } from '@/data/subscriptions'
-import { clientKeys, subscriptionKeys, toastKeys } from '@/lib/queryKeys'
+import { activityLogKeys, clientKeys, subscriptionKeys, toastKeys } from '@/lib/queryKeys'
 
 export interface RenewClientPackageInput {
   clientId: string
@@ -18,6 +18,7 @@ export function useRenewClientPackage() {
       queryClient.invalidateQueries({ queryKey: clientKeys.detail(clientId) })
       queryClient.invalidateQueries({ queryKey: clientKeys.lists() })
       queryClient.invalidateQueries({ queryKey: toastKeys.all })
+      queryClient.invalidateQueries({ queryKey: activityLogKeys.forClient(clientId) })
     },
   })
 }

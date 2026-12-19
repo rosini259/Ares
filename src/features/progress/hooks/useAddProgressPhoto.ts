@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { addProgressPhoto } from '@/data/progress'
-import { progressKeys } from '@/lib/queryKeys'
+import { activityLogKeys, progressKeys } from '@/lib/queryKeys'
 
 export interface AddProgressPhotoInput {
   clientId: string
@@ -17,6 +17,7 @@ export function useAddProgressPhoto() {
       Promise.resolve(addProgressPhoto(clientId, imageUrl, date, notes, noteVisibleToClient)),
     onSuccess: (_data, { clientId }) => {
       queryClient.invalidateQueries({ queryKey: progressKeys.photos(clientId) })
+      queryClient.invalidateQueries({ queryKey: activityLogKeys.forClient(clientId) })
     },
   })
 }

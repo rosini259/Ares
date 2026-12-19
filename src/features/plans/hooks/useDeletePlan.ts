@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { deletePlan } from '@/data/plans'
-import { planKeys, progressKeys } from '@/lib/queryKeys'
+import { activityLogKeys, planKeys, progressKeys } from '@/lib/queryKeys'
 
 export interface DeletePlanInput {
   planId: string
@@ -21,6 +21,9 @@ export function useDeletePlan() {
       queryClient.invalidateQueries({ queryKey: planKeys.forCoach(coachId) })
       queryClient.invalidateQueries({ queryKey: planKeys.detail(planId) })
       queryClient.invalidateQueries({ queryKey: progressKeys.all })
+      if (clientId) {
+        queryClient.invalidateQueries({ queryKey: activityLogKeys.forClient(clientId) })
+      }
     },
   })
 }

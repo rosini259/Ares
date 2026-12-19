@@ -1,3 +1,4 @@
+import { recordActivity } from './activityLog'
 import { getDuePeriodKeys, periodKeyForDate } from './compliancePeriods'
 import { createId, getDatabase } from './fixtures'
 import type { BodyMeasurement, CheckIn, Plan, PlanType, ProgressPhoto } from './types'
@@ -24,6 +25,7 @@ export function addProgressPhoto(
     noteVisibleToClient,
   }
   getDatabase().progressPhotos.push(photo)
+  recordActivity(clientId, 'Progress photo added')
   return photo
 }
 
@@ -43,6 +45,7 @@ export function addBodyMeasurement(
     clientId,
   }
   getDatabase().bodyMeasurements.push(measurement)
+  recordActivity(clientId, 'Body measurement added')
   return measurement
 }
 
@@ -56,6 +59,7 @@ export function updateBodyMeasurement(
     return { success: false, reason: 'measurement_not_found' }
   }
   Object.assign(measurement, data)
+  recordActivity(measurement.clientId, 'Body measurement updated')
   return { success: true, data: measurement }
 }
 
@@ -75,6 +79,7 @@ export function updateProgressPhoto(
   photo.date = data.date
   photo.notes = data.notes
   photo.noteVisibleToClient = data.noteVisibleToClient
+  recordActivity(photo.clientId, 'Progress photo updated')
   return { success: true, data: photo }
 }
 
@@ -86,7 +91,10 @@ export function deleteProgressPhoto(
   if (index === -1) {
     return { success: false, reason: 'photo_not_found' }
   }
-  database.progressPhotos.splice(index, 1)
+  const [photo] = database.progressPhotos.splice(index, 1)
+  if (photo) {
+    recordActivity(photo.clientId, 'Progress photo deleted')
+  }
   return { success: true }
 }
 
@@ -98,7 +106,10 @@ export function deleteBodyMeasurement(
   if (index === -1) {
     return { success: false, reason: 'measurement_not_found' }
   }
-  database.bodyMeasurements.splice(index, 1)
+  const [measurement] = database.bodyMeasurements.splice(index, 1)
+  if (measurement) {
+    recordActivity(measurement.clientId, 'Body measurement deleted')
+  }
   return { success: true }
 }
 

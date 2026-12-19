@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { markCheckInReviewed } from '@/data/checkIns'
-import { checkInKeys } from '@/lib/queryKeys'
+import { activityLogKeys, checkInKeys } from '@/lib/queryKeys'
 
 export interface MarkCheckInReviewedInput {
   checkInId: string
@@ -18,6 +18,7 @@ export function useMarkCheckInReviewed() {
       }
       queryClient.invalidateQueries({ queryKey: checkInKeys.forClient(clientId) })
       queryClient.invalidateQueries({ queryKey: checkInKeys.all })
+      queryClient.invalidateQueries({ queryKey: activityLogKeys.forClient(clientId) })
     },
   })
 }
