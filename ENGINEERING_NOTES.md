@@ -2,8 +2,8 @@
 
 A candid assessment of the Release 1 codebase: what is strong, what is weak, what was traded away, and what to fix next.
 
-> **Document status** - verified against `96a76de` on 2026-12-17.
-> Gates: lint 0 · format clean · types 0 · unit 380/380 · build ok · E2E 16/16.
+> **Document status** - verified against `dd77fe6` on 2026-12-19 (with 9.1 uncommitted working tree).
+> Gates: lint 0 · format clean · types 0 · unit 428/428 · build ok · E2E 15/17 (2 known failures deferred to 9.2).
 > Update this block whenever the repository state changes.
 
 **How to read the evidence tags:** `[Verified]` read directly from the code or a command output · `[Inferred]` follows from verified behaviour but was not observed at runtime · `[Owner-confirmed]` decided by the project owner · `[Unknown]` not established · `[Proposed]` a recommendation, not implemented.
@@ -44,18 +44,18 @@ The strongest part is architectural, not cosmetic: one data seam, typed business
 
 The weakest parts are the ones a portfolio reviewer notices first: a 1.22 MB initial bundle, no CI to keep the now-green suites green, and per-screen query error states that are still partial. The `one active plan per type` rule violation was fixed in **T4** (2026-12-15). Compliance now reports both **adherence** and **cadence** per plan type after **C2** (2026-12-15). **Milestone 8** (2026-12-16, refined 2026-12-17) replaced the Settings placeholder with profile editing, the coach-wide toast-popup switch and a display-only tier badge; changing the tier and audio cues are deferred.
 
-| Dimension              | Assessment                                                |
-| ---------------------- | --------------------------------------------------------- |
-| Layering and data seam | Strong                                                    |
-| TypeScript discipline  | Strong                                                    |
-| Code organisation      | Good                                                      |
-| Feature boundaries     | Mixed — cyclic dependencies                               |
-| State management       | Correct — TanStack Query for server state, Zustand for UI |
-| Error handling         | Good — typed results plus a boundary, 404 and error toast |
-| Performance            | Acceptable at fixture scale; bundle is a real issue       |
-| Testing                | Good unit/integration breadth; E2E green; no CI           |
-| Security               | Disciplined surface, but no authentication by design      |
-| Accessibility          | Strong intent and implementation, not yet automated       |
+| Dimension              | Assessment                                                                       |
+| ---------------------- | -------------------------------------------------------------------------------- |
+| Layering and data seam | Strong                                                                           |
+| TypeScript discipline  | Strong                                                                           |
+| Code organisation      | Good                                                                             |
+| Feature boundaries     | Mixed — cyclic dependencies                                                      |
+| State management       | Correct — TanStack Query for server state, Zustand for UI                        |
+| Error handling         | Good — typed results plus a boundary, 404 and error toast                        |
+| Performance            | Acceptable at fixture scale; bundle is a real issue                              |
+| Testing                | Good unit/integration breadth; 2 known E2E failures until 9.2's toast fix; no CI |
+| Security               | Disciplined surface, but no authentication by design                             |
+| Accessibility          | Strong intent and implementation, not yet automated                              |
 
 **If only two things were fixed next:** add CI so the green suites stay green, and finish the per-screen query error states. Both are small. (The third former item — `updatePlan` promoting plans — was fixed in T4.)
 
@@ -69,7 +69,7 @@ The weakest parts are the ones a portfolio reviewer notices first: a 1.22 MB ini
 - Ran the quality gates — oxlint, Prettier, `tsc -b --noEmit`, Vitest and Playwright — plus a production build.
 - Counted files, exports, hooks, components, tests and test cases rather than estimating them.
 
-No production, staging or deployed environment was assessed — none exists. No profiling beyond build output was performed.
+A Vercel demo is deployed from `develop` at <https://ares-coaching-dashboard.vercel.app/> (static site, in-memory fixtures). It was not assessed here, and no staging or production environment from `main` exists. No profiling beyond build output was performed.
 
 ---
 
@@ -77,7 +77,7 @@ No production, staging or deployed environment was assessed — none exists. No 
 
 ### 3.1 The seam is the real asset `[Verified]`
 
-The data layer is nine modules exposing 48 functions. `getDatabase()` and `seedDatabase()` are imported only inside `src/data/`; a scan of every other `.ts`/`.tsx` file finds zero references. No component calls a data function, and no query key is written inline.
+The data layer is ten modules exposing 53 functions. `getDatabase()` and `seedDatabase()` are imported only inside `src/data/`; a scan of every other `.ts`/`.tsx` file finds zero references. No component calls a data function, and no query key is written inline.
 
 That means the boundary is not aspirational. It is the actual dependency direction:
 
@@ -85,7 +85,7 @@ That means the boundary is not aspirational. It is the actual dependency directi
 component → feature hook → data function → in-memory store
 ```
 
-The benefit is concrete: replacing fixtures with Supabase touches nine modules and the `queryFn` bodies, not the UI. The cost is also concrete, and it is covered in §3.4 and §14.
+The benefit is concrete: replacing fixtures with Supabase touches ten modules and the `queryFn` bodies, not the UI. The cost is also concrete, and it is covered in §3.4 and §14.
 
 ### 3.2 Feature boundaries are cyclic `[Verified]`
 
@@ -163,7 +163,7 @@ The pattern is consistent across all 44 feature hook files: synchronous data fun
 ## 4. Strengths
 
 1. **Layering is real, not decorative.** Zero leakage of the store outside `src/data/`; zero inline query keys. `[Verified]`
-2. **Typed outcomes instead of exceptions** for every expected business failure, applied across 48 functions. `[Verified]`
+2. **Typed outcomes instead of exceptions** for every expected business failure, applied across 53 functions. `[Verified]`
 3. **Copy-on-assign enforced at all three write sites** with `structuredClone` (`createPlanTemplate`, `updatePlan`, `assignPlanToClient`). `[Verified]`
 4. **A genuinely pure subsystem.** `checkInDiff/` has nine files, two comparison modes, three plan types, and no runtime React or data-layer import (domain types only). It has 13 focused tests. `[Verified]`
 5. **A centralised query-key factory with the right namespaces** — templates and assigned plans are invalidatable independently. `[Verified]`
@@ -177,7 +177,7 @@ The pattern is consistent across all 44 feature hook files: synchronous data fun
 
 ## 5. Code quality
 
-**Naming and structure `[Verified]`.** Consistent, intention-revealing names; feature-local pure modules (`clientFilters`, `clientSort`, `checkInStats`, `checkInCadence`, `checkInDiff/*`); explicit return types on exported functions (TanStack Query hooks excepted by project rule).
+**Naming and structure `[Verified]`.** Consistent, intention-revealing names; feature-local pure modules (`clientFilters`, `clientSort`, `checkInStats`, `checkInGroups`, `checkInDiff/*`); explicit return types on exported functions (TanStack Query hooks excepted by project rule). `src/features/check-ins/checkInCadence.ts` is an unused copy (no imports and no direct test); the cadence meaning copy lands in 9.5.
 
 **File size `[Verified]`.** Every component file is now inside the project's 150–200 line guideline. The four files that exceeded it in the Milestone 7 audit were split in T2, each along a single responsibility:
 
@@ -277,30 +277,33 @@ The guards are well placed, but they assert the relationship rather than prove i
 
 ## 10. Edge cases
 
-| #   | Case                                     | Current behaviour                                                                              | Assessment                                           |
-| --- | ---------------------------------------- | ---------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
-| 1   | Archive the last row on page 2           | The list clamps to the last existing page instead of rendering an empty table                  | Fixed in T5                                          |
-| 2   | Streak across a DST fall-back day        | The streak compares local calendar day numbers, so a 25-hour day neither breaks nor extends it | Fixed in T5; strict TDD                              |
-| 3   | Nutrition sums with decimals             | Calories and macros are whole numbers, so the strict sum check is exact                        | Fixed in T5                                          |
-| 4   | Delete a plan that has check-ins         | Check-ins kept and shown in both inbox and client tab, marked `(deleted)`, without deltas      | Fixed in T5                                          |
-| 5   | Compliance with zero denominators        | Each metric with `expected = 0` renders "—" independently (no logged items / no due periods)   | Honest; kept in C2                                   |
-| 6   | Latest check-in is old                   | Streak counts back from the latest check-in, not from today                                    | Matches the spec                                     |
-| 7   | Empty client list vs filtered-empty      | Distinct messages                                                                              | Good                                                 |
-| 8   | Search scope                             | Clients-list search also matches `intakeNotes`, wider than the agreed list                     | Narrows to name/phone/email in the search task (9.2) |
-| 9   | Client id is not a UUID                  | Not-found state before any query                                                               | Good                                                 |
-| 10  | Client belongs to another coach          | Same not-found state; no existence oracle                                                      | Good                                                 |
-| 11  | Template edited after assignment         | Assigned copies are unchanged (copy-on-assign); the edit and assign dialogs explain this       | By design; the dialogs explain it                    |
-| 12  | Positive change in a check-in item       | Counted as `changed`, so it lowers adherence                                                   | Deferred future rule (owner, 2026-12-15); documented |
-| 13  | Workout rest / cardio-nutrition free day | Counts as a missed cadence period when due                                                     | Deferred future rule (owner, 2026-12-15); documented |
-| 14  | Coach clears bio or profile photo        | The field is removed from the stored coach on save                                             | Matches SPEC §3.13                                   |
-| 15  | Profile photo is not an image or >8MB    | Rejected before save with an inline alert                                                      | Shared check with PhotoDropzone                      |
-| 16  | Coach turns toast popups off             | Popups stop rendering; notifications are still generated and listed on Notifications           | Coach-wide preference (Milestone 8)                  |
+| #   | Case                                                      | Current behaviour                                                                                                                                                                    | Assessment                                                                                                   |
+| --- | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------ |
+| 1   | Archive the last row on page 2                            | The list clamps to the last existing page instead of rendering an empty table                                                                                                        | Fixed in T5                                                                                                  |
+| 2   | Streak across a DST fall-back day                         | The streak compares local calendar day numbers, so a 25-hour day neither breaks nor extends it                                                                                       | Fixed in T5; strict TDD                                                                                      |
+| 3   | Nutrition sums with decimals                              | Calories and macros are whole numbers, so the strict sum check is exact                                                                                                              | Fixed in T5                                                                                                  |
+| 4   | Delete a plan that has check-ins                          | Check-ins kept and shown in inbox and client tab, marked `(deleted)`, without deltas; Client Page tab uses one `Deleted plan` heading                                                | Fixed in T5; grouping accepted 2026-12-19                                                                    |
+| 5   | Compliance with zero denominators                         | Each metric with `expected = 0` renders "—" independently (no logged items / no due periods)                                                                                         | Honest; kept in C2                                                                                           |
+| 6   | Latest check-in is old                                    | Streak counts back from the latest check-in, not from today                                                                                                                          | Matches the spec                                                                                             |
+| 7   | Empty client list vs filtered-empty                       | Distinct messages                                                                                                                                                                    | Good                                                                                                         |
+| 8   | Search scope                                              | Clients-list search also matches `intakeNotes`, wider than the agreed list                                                                                                           | Narrowing to name/phone/email is pending 9.2                                                                 |
+| 9   | Client id is not a UUID                                   | Not-found state before any query                                                                                                                                                     | Good                                                                                                         |
+| 10  | Client belongs to another coach                           | Same not-found state; no existence oracle                                                                                                                                            | Good                                                                                                         |
+| 11  | Template edited after assignment                          | Assigned copies are unchanged (copy-on-assign); the edit and assign dialogs explain this                                                                                             | By design; the dialogs explain it                                                                            |
+| 12  | Positive change in a check-in item                        | Counted as `changed`, so it lowers adherence                                                                                                                                         | Deferred future rule (owner, 2026-12-15); documented                                                         |
+| 13  | Workout rest / cardio-nutrition free day                  | Counts as a missed cadence period when due                                                                                                                                           | Deferred future rule (owner, 2026-12-15); documented                                                         |
+| 14  | Coach clears bio or profile photo                         | The field is removed from the stored coach on save                                                                                                                                   | Matches SPEC §3.13                                                                                           |
+| 15  | Profile photo is not an image or >8MB                     | Rejected before save with an inline alert                                                                                                                                            | Shared check with PhotoDropzone                                                                              |
+| 16  | Coach turns toast popups off                              | Popups stop rendering; notifications are still generated and listed on Notifications                                                                                                 | Coach-wide preference (Milestone 8)                                                                          |
+| 17  | Reactivate a client whose package expired                 | Manual Reactivate sets only `Client.isActive = true`; the package stays inactive/expired, so the package card still says Expired / Renew package                                     | Edge case verified 2026-12-19; proposed Client renewal flow before 9.1 (not built)                           |
+| 18  | Archive/Reactivate look like "do nothing" on Clients page | Every button opens a confirmation dialog and works once confirmed, but at 1280×720 the five-toast stack overlaps the Actions column and intercepts clicks on lower rows              | Under investigation; no fix approved (2026-12-19); 9.2 hides the toast stack behind a bell button by default |
+| 19  | 9.1 activity-log E2E at 1280×720                          | The same always-visible toast stack overlaps the right-hand Client Page tabs; the new activity test fails on tab clicks, and the existing `planBuilder` test also fails on `dd77fe6` | Accepted by owner 2026-12-19; fixed in 9.2 with the bell button + hidden-by-default stack                    |
 
 ---
 
 ## 11. Testing quality
 
-**Breadth `[Verified]`.** 380 tests in 46 files, covering the data layer, feature logic, integration flows, stores and components. **All 380 pass on 2026-12-17** (364 before Milestone 8; Milestone 8 added coach data tests, Settings integration tests and three settings E2E flows, including the copy-return regression and photo-viewer coverage).
+**Breadth `[Verified]`.** 428 tests in 47 files, covering the data layer, feature logic, integration flows, stores and components. **All 428 pass on 2026-12-19** (380 before 9.1; 9.1 added activity-log data tests for every logged event and its no-op guards, hook invalidation tests, and Client Page Overview integration tests for the latest-5 toggle and empty state).
 
 **The date rot is fixed `[Verified, 2026-12-04]`.** `tests/unit/features/plans/planSchema.test.ts`, `tests/integration/planBuilder.test.tsx` and `tests/e2e/planBuilder.spec.ts` previously hardcoded a checkpoint date of `2026-12-01`. They now compute a future date from today, so the suite no longer depends on a calendar date that expires.
 
@@ -314,7 +317,7 @@ The guards are well placed, but they assert the relationship rather than prove i
 **Gaps `[Verified]`.**
 
 - Subscription offers are covered at the data and page level, and the Notifications page has filter, navigation, message, dismiss, close-popup and immediate-card-update coverage. The tag-editing dialog, the two progress add dialogs and the three plan content forms gained component tests in **T1d**.
-- Settings is covered at the data level (`updateCoachProfile`, `setToastPopupsEnabled`), the integration page level (profile save, bio max 500, photo upload/delete, popup switch, hidden popups, notifications preserved) and the browser level (two `/settings` E2E flows added in Milestone 8, 2026-12-16).
+- Settings is covered at the data level (`updateCoachProfile`, `setToastPopupsEnabled`), the integration page level (profile save, bio max 500, photo upload/delete, popup switch, hidden popups, notifications preserved) and the browser level (three `/settings` E2E flows added in Milestone 8, 2026-12-16: profile editing, turn popups off/on, profile photo upload/viewer).
 - No coverage tool, so no percentage is available — **9.7**.
 - Lighthouse accessibility (Playwright Chromium + CDP, Vite dev server, 1350×940 desktop viewport): 8 routes × light/dark. **Before the A11y fixes**: four real failure classes — light success badges at 3.70:1, dark accent text (links and the active sidebar item) at 3.13–3.65:1, dark destructive text buttons at 3.72:1, and the notification badge at 1.07:1 because `--destructive-foreground` was never defined — plus `h1 → h3` heading skips on Plan Builder, Check-ins and Subscriptions and 11 label-in-name nodes on Notifications (WCAG 2.5.3 Level A). **After the A11y fixes** (2026-12-11): all 16 runs score 1.00 with zero failing audits. Method and table below.
 - No automated accessibility tests — **9.6**.
@@ -338,7 +341,7 @@ Method: Playwright's Chromium attached over CDP to Lighthouse 13.8.0, Vite dev s
 
 Fixes: light `--success` changed from `145 35% 40%` to `145 45% 32%` (badge 3.70 → 4.81 on its own 10% tint); new `--accent-text` (dark `240 70% 70%`; links 4.95 on the card and 5.45 on the background, active sidebar item 4.5+ on its 10% tint); new `--destructive-text` (dark `4 60% 64%`; delete buttons 4.98 on the button surface and 5.51 on the card); new `--destructive-foreground` (`0 0% 100%` in both themes) so the sidebar notification badge renders white instead of inheriting the muted grey (1.07 → 5.68 light, 4.90 dark), which also required dark `--destructive` to move from `4 60% 55%` to `4 60% 50%` so white on the badge and on filled destructive buttons clears 4.5:1. `--accent` itself is unchanged in both themes, so white text on filled accent surfaces keeps its ratio. One `h2` was added above each of the three card grids, and the Notifications card now uses its visible text as its accessible name, with the dismiss control reading "Don't show again: {message}". Gates on the same commit: lint 0, format clean, types 0, unit 316/316, build ok, E2E 10/10.
 
-**E2E is green `[Verified, 2026-12-09]`.** 10 passed, 0 failed. The two Milestone 7 regressions were fixed in T1:
+**E2E history `[Verified, 2026-12-09; updated 2026-12-19]`.** 10 passed, 0 failed on 2026-12-09. The two Milestone 7 regressions were fixed in T1:
 
 | Previous failure                      | Fix                                                                                                            |
 | ------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
@@ -346,9 +349,9 @@ Fixes: light `--success` changed from `145 35% 40%` to `145 45% 32%` (badge 3.70
 | `clientsPage` / `planBuilder` actions | The toast stack is capped at `max-h-96` with `overflow-y-auto`, so it cannot grow over the page header actions |
 | `planBuilder` date-dependent calendar | The spec picks the first day of next month instead of a hardcoded past date                                    |
 
-The new `subscriptions` and `notifications` specs cover offer creation, assignment and deletion (including that deleting an offer leaves the client's package intact), package renewal on the client page, the OR filter chips, card navigation, the Message placeholder, dismiss-without-navigation, closing a popup without changing the notification, and dismissing from a popup while the Notifications page is open. **Milestone 8 (2026-12-16)** added two settings flows: profile editing (name, email, bio, save feedback) and turning toast popups off and back on while the Notifications page keeps every item. Current E2E total: **15 passed, 0 failed**.
+The new `subscriptions` and `notifications` specs cover offer creation, assignment and deletion (including that deleting an offer leaves the client's package intact), package renewal on the client page, the OR filter chips, card navigation, the Message placeholder, dismiss-without-navigation, closing a popup without changing the notification, and dismissing from a popup while the Notifications page is open. **Milestone 8 (2026-12-16)** added three settings flows: profile editing (name, email, bio, save feedback), turning toast popups off and back on while the Notifications page keeps every item, and uploading a profile photo and opening the viewer. **9.1 (2026-12-19)** added a client activity-log flow in `clientsPage.spec.ts`. Current E2E total: **15 passed, 2 failed of 17** — both failures are the always-visible toast stack overlapping the Client Page tabs at 1280×720 (`planBuilder.spec.ts` pre-existing on `dd77fe6`, plus the new activity test); accepted by the owner until **9.2** moves the stack behind a header bell, hidden by default.
 
-**Assessment.** The unit and integration layers are genuinely good for a project this size. The maintenance problem is closed: plan tests compute dates relative to today, and a regression test asserts that the three plan mutations invalidate compliance. The browser layer now covers the app shell, clients, plan building, subscriptions, notifications and settings. The remaining risk is process, not coverage: the pre-push hook runs every gate including E2E on the developer machine, but CI still lands in Milestone 9.
+**Assessment.** The unit and integration layers are genuinely good for a project this size. The maintenance problem is closed: plan tests compute dates relative to today, and a regression test asserts that the three plan mutations invalidate compliance. The browser layer covers the app shell, clients, plan building, subscriptions, notifications and settings, with two known failures deferred to 9.2. The remaining risk is process, not coverage: the pre-push hook runs every gate including E2E on the developer machine, but CI still lands in Milestone 9.
 
 ---
 
@@ -520,7 +523,7 @@ Excluded by owner decision: fixture seed size (temporary data, deleted when Supa
 
 **Testing (medium)**
 
-- Add extra E2E flows for global search and the activity log (9.7).
+- Add extra E2E flows for global search (9.7); the activity-log flow added in 9.1 stays red until the 9.2 toast-stack bell lands.
 - Configure coverage so the project can state a real number.
 
 **Process (already started)**
@@ -531,23 +534,23 @@ Excluded by owner decision: fixture seed size (temporary data, deleted when Supa
 
 ## 18. Prioritised roadmap
 
-| Order | Item                                                                                 | Why first                                                          | Effort | Risk   |
-| ----- | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------ | ------ | ------ |
-| 1     | **T1 — restore the suite**                                                           | Everything after this is blind without a working browser layer     | S      | Low    |
-| 2     | **T2 — rule-compliance cleanup** (tags, fonts, splits, dead code)                    | The tag contract just changed; migrating now is cheaper than later | M      | Medium |
-| 3     | **T1d — toast and test leftovers**                                                   | Closes the dismiss inconsistency and the remaining component gaps  | S      | Low    |
-| 4     | **T2b — finish the T2 leftovers** (casts, `any`, duplication)                        | Small typed-code cleanup before more features land                 | S      | Low    |
-| 5     | **A11y fixes — measured accessibility failures**                                     | Real contrast, heading and label failures are known and cheap      | S      | Low    |
-| 6     | **T1c — technical errors** (boundary, 404, `onError`) — **done**                     | Unexpected failures were silent before T1c                         | S      | Low    |
-| 7     | **T1b — runtime toasts** — **done**                                                  | Makes the Notifications page reflect real expiries and checkpoints | M      | Medium |
-| 8     | **T4 — one active plan per type** — **done**                                         | Small, high correctness value; also fixes compliance inputs        | S      | Low    |
-| 9     | **C2 — compliance: both metrics** — **done**                                         | Requires T4 to be trustworthy; touches spec, data, UI and tests    | M      | Medium |
-| 10    | **T3 — manual check-in entry** — **deferred 2026-12-15**                             | Only helps a client who refuses the client app (Release 2)         | L      | Medium |
-| 11    | **T5 — edge cases** (DST, whole-number targets, deleted plan, pagination) — **done** | Small correctness fixes before the UI milestones                   | S      | Low    |
-| 12    | **Cleanup commit** (delete `readme-setup.md`) — **done 2026-12-16**                  | Its checklist lives in `PROJECT_CONTEXT.md` §9                     | S      | Low    |
-| 13    | **M8 — settings and coach profile** — **done 2026-12-16**                            | Low risk, visible completeness                                     | M      | Low    |
-| 14    | **M9 — search UI, activity log, CI, performance, accessibility** — **next**          | CI last is fine; lazy routes should not wait if the demo is public | L      | Low    |
-| 15    | **Release 2 — Supabase, auth, client app**                                           | Out of scope now                                                   | XL     | High   |
+| Order | Item                                                                                      | Why first                                                          | Effort | Risk   |
+| ----- | ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------ | ------ | ------ |
+| 1     | **T1 — restore the suite**                                                                | Everything after this is blind without a working browser layer     | S      | Low    |
+| 2     | **T2 — rule-compliance cleanup** (tags, fonts, splits, dead code)                         | The tag contract just changed; migrating now is cheaper than later | M      | Medium |
+| 3     | **T1d — toast and test leftovers**                                                        | Closes the dismiss inconsistency and the remaining component gaps  | S      | Low    |
+| 4     | **T2b — finish the T2 leftovers** (casts, `any`, duplication)                             | Small typed-code cleanup before more features land                 | S      | Low    |
+| 5     | **A11y fixes — measured accessibility failures**                                          | Real contrast, heading and label failures are known and cheap      | S      | Low    |
+| 6     | **T1c — technical errors** (boundary, 404, `onError`) — **done**                          | Unexpected failures were silent before T1c                         | S      | Low    |
+| 7     | **T1b — runtime toasts** — **done**                                                       | Makes the Notifications page reflect real expiries and checkpoints | M      | Medium |
+| 8     | **T4 — one active plan per type** — **done**                                              | Small, high correctness value; also fixes compliance inputs        | S      | Low    |
+| 9     | **C2 — compliance: both metrics** — **done**                                              | Requires T4 to be trustworthy; touches spec, data, UI and tests    | M      | Medium |
+| 10    | **T3 — manual check-in entry** — **deferred 2026-12-15**                                  | Only helps a client who refuses the client app (Release 2)         | L      | Medium |
+| 11    | **T5 — edge cases** (DST, whole-number targets, deleted plan, pagination) — **done**      | Small correctness fixes before the UI milestones                   | S      | Low    |
+| 12    | **Cleanup commit** (delete `readme-setup.md`) — **done 2026-12-16**                       | Its checklist lives in `PROJECT_CONTEXT.md` §9                     | S      | Low    |
+| 13    | **M8 — settings and coach profile** — **done 2026-12-16**                                 | Low risk, visible completeness                                     | M      | Low    |
+| 14    | **M9 — search UI, CI, performance, accessibility** — **in progress (9.1 done; 9.2 next)** | CI last is fine; lazy routes should not wait if the demo is public | L      | Low    |
+| 15    | **Release 2 — Supabase, auth, client app**                                                | Out of scope now                                                   | XL     | High   |
 
 **Two reorderings worth arguing for:** the Error Boundary moved from M9 to **T1c** and shipped on 2026-12-14, and lazy-loading the heavy routes belongs at the start of **9.4**, because first-load size is the most visible quality signal a reviewer has.
 
@@ -568,25 +571,25 @@ Excluded by owner decision: fixture seed size (temporary data, deleted when Supa
 
 ## 20. Code references
 
-| Concern                            | Location                                                                                      |
-| ---------------------------------- | --------------------------------------------------------------------------------------------- |
-| Domain types and result wrappers   | `src/data/types.ts`                                                                           |
-| In-memory store and seeding        | `src/data/fixtures/index.ts`, `src/data/fixtures/seed.ts`                                     |
-| Data-access contract               | `src/data/{clients,plans,checkIns,progress,subscriptions,toasts,activityLog,search,coach}.ts` |
-| Query-key factories                | `src/lib/queryKeys.ts`                                                                        |
-| Validation schemas                 | `src/lib/validation/{client,plan,progress,coach}.ts`                                          |
-| Shared image reading               | `src/lib/imageFile.ts` (coach photo, `PhotoDropzone`)                                         |
-| App shell and providers            | `src/App.tsx`, `src/routes/__root.tsx`                                                        |
-| Client page composition            | `src/routes/clients/$clientId.tsx`, `src/features/clients/components/Client*Section.tsx`      |
-| Diff engine                        | `src/features/check-ins/checkInDiff/`                                                         |
-| Review modal                       | `src/features/check-ins/components/ClientCheckInModal.tsx`                                    |
-| Copy-on-assign                     | `src/data/plans.ts` (`assignPlanToClient`)                                                    |
-| Compliance calculation             | `src/data/progress.ts` (`getComplianceRate`) and `src/data/compliancePeriods.ts`              |
-| Toast host and queue cap           | `src/features/notifications/components/ToastHost.tsx`                                         |
-| Plan activation rule               | `src/data/plans.ts` (`updatePlan` never changes `isActive`; fixed in T4)                      |
-| Coach profile and popup preference | `src/data/coach.ts`, `src/features/settings/`, `src/lib/validation/coach.ts`                  |
-| Test suites                        | `tests/unit/`, `tests/integration/`, `tests/e2e/`                                             |
-| Gates and process                  | `AGENTS.md` §2 and §6.1                                                                       |
+| Concern                            | Location                                                                                                        |
+| ---------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| Domain types and result wrappers   | `src/data/types.ts`                                                                                             |
+| In-memory store and seeding        | `src/data/fixtures/index.ts`, `src/data/fixtures/seed.ts`                                                       |
+| Data-access contract               | `src/data/{clients,plans,checkIns,progress,compliancePeriods,subscriptions,toasts,activityLog,search,coach}.ts` |
+| Query-key factories                | `src/lib/queryKeys.ts`                                                                                          |
+| Validation schemas                 | `src/lib/validation/{client,plan,progress,coach}.ts`                                                            |
+| Shared image reading               | `src/lib/imageFile.ts` (coach photo, `PhotoDropzone`)                                                           |
+| App shell and providers            | `src/App.tsx`, `src/routes/__root.tsx`                                                                          |
+| Client page composition            | `src/routes/clients/$clientId.tsx`, `src/features/clients/components/Client*Section.tsx`                        |
+| Diff engine                        | `src/features/check-ins/checkInDiff/`                                                                           |
+| Review modal                       | `src/features/check-ins/components/ClientCheckInModal.tsx`                                                      |
+| Copy-on-assign                     | `src/data/plans.ts` (`assignPlanToClient`)                                                                      |
+| Compliance calculation             | `src/data/progress.ts` (`getComplianceRate`) and `src/data/compliancePeriods.ts`                                |
+| Toast host and queue cap           | `src/features/notifications/components/ToastHost.tsx`                                                           |
+| Plan activation rule               | `src/data/plans.ts` (`updatePlan` never changes `isActive`; fixed in T4)                                        |
+| Coach profile and popup preference | `src/data/coach.ts`, `src/features/settings/`, `src/lib/validation/coach.ts`                                    |
+| Test suites                        | `tests/unit/`, `tests/integration/`, `tests/e2e/`                                                               |
+| Gates and process                  | `AGENTS.md` §2 and §6.1                                                                                         |
 
 ---
 
@@ -598,7 +601,7 @@ For an honest reading of this repository:
 
 - **Architecture and product decisions are owner-led.** Scope, data shapes and rules were decided and recorded before generation, and remain the source of truth.
 - **Implementation was largely AI-generated and then reviewed.** The layering patterns, consistency and documentation quality reflect the written rules; the gaps in this document (missing boundary, cyclic features, dead store, red E2E) are places where the rules were not enforced or not yet applied.
-- **The code has been type-checked, linted, built and tested.** 380 of 380 unit/integration tests and 16 of 16 E2E tests pass on 2026-12-17. The browser layer is green and covers every built route, including Settings, plus the 404 screen.
+- **The code has been type-checked, linted, built and tested.** 428 of 428 unit/integration tests and 15 of 17 E2E tests pass on 2026-12-19 (the two E2E failures are the toast-overlay issue accepted until 9.2). The browser layer covers every built route, including Settings, plus the 404 screen.
 - **This assessment was produced by reading the code and running the gates**, not by trusting the project's own descriptions. Where the spec and the implementation disagree, both are reported.
 
 The value of the exercise is not that AI can generate a large React app. It is that a written spec, enforced quality gates and an honest audit make the result reviewable.

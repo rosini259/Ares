@@ -1,4 +1,6 @@
+import { recordActivity } from './activityLog'
 import { createId, getDatabase } from './fixtures'
+import { PLAN_TYPE_LABELS } from '@/lib/planPresets'
 import { normalizeOptionalString } from '@/lib/utils'
 import type { ActionResult, CheckInFrequency, Plan, PlanContent, PlanType, Result } from './types'
 
@@ -56,6 +58,9 @@ export function updatePlan(
   plan.subSubType = normalizeOptionalString(subSubType)
   plan.tags = tags
   plan.content = structuredClone(content)
+  if (plan.clientId) {
+    recordActivity(plan.clientId, `${PLAN_TYPE_LABELS[plan.type]} plan "${plan.title}" updated`)
+  }
   return { success: true, data: plan }
 }
 
@@ -99,6 +104,10 @@ export function assignPlanToClient(
     }
   }
 
+  recordActivity(
+    clientId,
+    `${PLAN_TYPE_LABELS[assignedPlan.type]} plan "${assignedPlan.title}" assigned`,
+  )
   return { success: true, data: assignedPlan }
 }
 
@@ -117,5 +126,8 @@ export function deletePlan(planId: string): ActionResult<'plan_not_found'> {
     return { success: false, reason: 'plan_not_found' }
   }
   database.plans = database.plans.filter((existing) => existing.id !== planId)
+  if (plan.clientId) {
+    recordActivity(plan.clientId, `${PLAN_TYPE_LABELS[plan.type]} plan "${plan.title}" deleted`)
+  }
   return { success: true }
 }

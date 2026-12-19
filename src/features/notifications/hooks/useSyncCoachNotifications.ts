@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { syncCoachNotifications } from '@/data/toasts'
-import { clientKeys, subscriptionKeys, toastKeys } from '@/lib/queryKeys'
+import { activityLogKeys, clientKeys, subscriptionKeys, toastKeys } from '@/lib/queryKeys'
 
 export function useSyncCoachNotifications() {
   const queryClient = useQueryClient()
@@ -10,6 +10,7 @@ export function useSyncCoachNotifications() {
       queryClient.invalidateQueries({ queryKey: toastKeys.all })
       queryClient.invalidateQueries({ queryKey: clientKeys.all })
       queryClient.invalidateQueries({ queryKey: subscriptionKeys.all })
+      queryClient.invalidateQueries({ queryKey: activityLogKeys.all })
     },
   })
 }

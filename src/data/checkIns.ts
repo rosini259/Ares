@@ -1,5 +1,36 @@
+import { recordActivity } from './activityLog'
 import { createId, getDatabase } from './fixtures'
-import type { CheckIn, Result } from './types'
+import { PLAN_TYPE_LABELS } from '@/lib/planPresets'
+import type { CheckIn, Plan, Result } from './types'
+
+interface LogEntryLike {
+  name?: string
+  planExerciseId?: string
+  planMealId?: string
+}
+
+function getEntryItemName(
+  plan: Plan | undefined,
+  logType: 'workout' | 'nutrition' | 'cardio',
+  entry: LogEntryLike,
+): string | undefined {
+  if (entry.name) {
+    return entry.name
+  }
+  if (!plan) {
+    return
+  }
+  if (logType === 'nutrition') {
+    if (!('meals' in plan.content)) {
+      return
+    }
+    return plan.content.meals.find((meal) => meal.id === entry.planMealId)?.name
+  }
+  if (!('exercises' in plan.content)) {
+    return
+  }
+  return plan.content.exercises.find((exercise) => exercise.id === entry.planExerciseId)?.name
+}
 
 export function getCheckIns(clientId: string, planId?: string): CheckIn[] {
   return getDatabase()
@@ -41,6 +72,7 @@ export function markCheckInReviewed(checkInId: string): Result<CheckIn, 'checkin
   }
   checkIn.reviewed = true
   checkIn.reviewedAt = new Date().toISOString()
+  recordActivity(checkIn.clientId, 'Check-in reviewed')
   return { success: true, data: checkIn }
 }
 
@@ -54,6 +86,9 @@ export function markClientCheckInsReviewed(clientId: string): number {
       marked += 1
     }
   }
+  if (marked > 0) {
+    recordActivity(clientId, marked === 1 ? '1 check-in reviewed' : `${marked} check-ins reviewed`)
+  }
   return marked
 }
 
@@ -63,26 +98,31 @@ export function updateCheckInItemCoachNote(
   entryIndex: number,
   coachNote: string,
 ): Result<CheckIn, 'checkin_not_found'> {
-  const checkIn = getDatabase().checkIns.find((existing) => existing.id === checkInId)
+  const database = getDatabase()
+  const checkIn = database.checkIns.find((existing) => existing.id === checkInId)
   if (!checkIn) {
     return { success: false, reason: 'checkin_not_found' }
   }
-  const note = coachNote.trim() === '' ? undefined : coachNote.trim()
-  if (logType === 'workout') {
-    const entry = checkIn.workoutLog?.exercises[entryIndex]
-    if (entry) {
-      entry.coachNote = note
-    }
-  } else if (logType === 'nutrition') {
-    const entry = checkIn.nutritionLog?.meals[entryIndex]
-    if (entry) {
-      entry.coachNote = note
-    }
-  } else {
-    const entry = checkIn.cardioLog?.exercises[entryIndex]
-    if (entry) {
-      entry.coachNote = note
-    }
+  const entry =
+    logType === 'workout'
+      ? checkIn.workoutLog?.exercises[entryIndex]
+      : logType === 'nutrition'
+        ? checkIn.nutritionLog?.meals[entryIndex]
+        : checkIn.cardioLog?.exercises[entryIndex]
+  if (!entry) {
+    return { success: true, data: checkIn }
   }
+  const note = coachNote.trim() === '' ? undefined : coachNote.trim()
+  const previous = entry.coachNote
+  if (previous === note) {
+    return { success: true, data: checkIn }
+  }
+  entry.coachNote = note
+  const plan = database.plans.find((candidate) => candidate.id === checkIn.planId)
+  const itemName = getEntryItemName(plan, logType, entry)
+  const action = note === undefined ? 'cleared' : previous === undefined ? 'added' : 'updated'
+  const subject = itemName ? `"${itemName}"` : 'a check-in item'
+  const context = plan ? `in ${PLAN_TYPE_LABELS[plan.type]} plan "${plan.title}"` : 'on a check-in'
+  recordActivity(checkIn.clientId, `Coach note ${action} for ${subject} ${context}`)
   return { success: true, data: checkIn }
 }

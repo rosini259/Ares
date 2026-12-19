@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { assignSubscriptionOfferToClient } from '@/data/subscriptions'
-import { clientKeys, subscriptionKeys, toastKeys } from '@/lib/queryKeys'
+import { activityLogKeys, clientKeys, subscriptionKeys, toastKeys } from '@/lib/queryKeys'
 
 export interface AssignSubscriptionOfferInput {
   offerId: string
@@ -20,6 +20,7 @@ export function useAssignSubscriptionOffer() {
       queryClient.invalidateQueries({ queryKey: clientKeys.detail(clientId) })
       queryClient.invalidateQueries({ queryKey: clientKeys.lists() })
       queryClient.invalidateQueries({ queryKey: toastKeys.all })
+      queryClient.invalidateQueries({ queryKey: activityLogKeys.forClient(clientId) })
     },
   })
 }

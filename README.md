@@ -2,10 +2,10 @@
 
 A coach-only workspace for independent fitness and gym coaches. Client records, training plans, check-ins, progress and subscriptions live in one place instead of a spreadsheet, a chat thread, and a notes app.
 
-**Release 1 (MVP) · Milestone 8 of 9 complete · coach dashboard only**
+**Release 1 (MVP) · Milestone 8 of 9 complete · 9.1 done · coach dashboard only**
 
-> **Document status** - verified against `96a76de` on 2026-12-17.
-> Gates: lint 0 · format clean · types 0 · unit 380/380 · build ok · E2E 16/16.
+> **Document status** - verified against `dd77fe6` on 2026-12-19 (with 9.1 uncommitted working tree).
+> Gates: lint 0 · format clean · types 0 · unit 428/428 · build ok · E2E 15/17 (2 known failures deferred to 9.2).
 > Update this block whenever the repository state changes.
 
 ---
@@ -32,8 +32,8 @@ All features below are implemented and working against local fixture data.
 
 | Area               | Capability                                                                                                                                                                                                                                                                                                                                                                                       |
 | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Clients**        | Create, search (name, phone, email, tags, plan titles, activity text), filter by status, filter by multiple tags with AND semantics, sort by name or creation date, paginate, archive, reactivate, edit tags                                                                                                                                                                                     |
-| **Client page**    | Anchor screen with an info card, check-in streak, package status, and five sections: Overview, Progress, Check-ins, Plans, Notes                                                                                                                                                                                                                                                                 |
+| **Clients**        | Create, search (currently tags/notes/plan titles/activity text; narrowing to name, phone, email only is pending 9.2), filter by status, filter by multiple tags with AND semantics, sort by name or creation date, paginate, archive, reactivate, edit tags                                                                                                                                      |
+| **Client page**    | Anchor screen with an info card, check-in streak, package status, and five sections: Overview, Progress, Check-ins, Plans, Notes. The Overview tab ends with the newest-first **Activity log** (latest 5 visible, Show all / Show latest 5 toggle, empty state `No activity yet.`)                                                                                                               |
 | **Plan Builder**   | Create and edit reusable templates for three plan types, with per-type presets (workout splits, nutrition goals and styles, cardio types), exercise/meal ordering by drag and drop, and assign-to-client with a checkpoint date and check-in frequency                                                                                                                                           |
 | **Assigned plans** | Copy-on-assign, in-place editing of title, plan type, sub-type, tags and content, delete, overdue checkpoint indicator; one active plan per client and type — assignment activates the new plan and deactivates its siblings, editing never changes activation                                                                                                                                   |
 | **Check-ins**      | Review inbox with status filter and changed-item counts, review modal with a diff grouped by plan type, "vs plan / vs previous" comparison, per-change coach notes, and a single "mark as reviewed" action per client                                                                                                                                                                            |
@@ -97,7 +97,7 @@ flowchart TB
         FEAT["Feature modules (8)<br/>components + TanStack Query hooks"]
         CACHE["TanStack Query cache<br/>server state"]
         ZUST["Zustand stores<br/>UI state only"]
-        DATA["Data-access layer<br/>9 modules · 48 typed functions"]
+        DATA["Data-access layer<br/>10 modules · 53 typed functions"]
         MEM[("In-memory database<br/>seeded fixtures")]
         LIB["Cross-cutting lib<br/>query keys · Zod schemas · presets · utils"]
 
@@ -142,18 +142,18 @@ flowchart LR
     f8 --> d9["data/coach"]
 ```
 
-| Module          | Responsibility                                                                           |
-| --------------- | ---------------------------------------------------------------------------------------- |
-| `clients`       | Client list, filters, sorting, tags, create/archive/reactivate, notes, overview sections |
-| `plans`         | Assigned plan cards, edit dialog, content forms and summaries                            |
-| `plan-builder`  | Template list, create/edit, assign-to-client                                             |
-| `check-ins`     | Inbox, review modal, diff engine, cadence copy, stats                                    |
-| `progress`      | Charts, photos, measurements, compliance cards                                           |
-| `subscriptions` | Offers CRUD, assign offer, client package card                                           |
-| `notifications` | Toast host, notification list, dismiss actions                                           |
-| `settings`      | Coach profile editing, toast popup preference, tier badge, shared `useCoach` hook        |
+| Module          | Responsibility                                                                                                      |
+| --------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `clients`       | Client list, filters, sorting, tags, create/archive/reactivate, notes, overview sections                            |
+| `plans`         | Assigned plan cards, edit dialog, content forms and summaries                                                       |
+| `plan-builder`  | Template list, create/edit, assign-to-client                                                                        |
+| `check-ins`     | Inbox, review modal, diff engine, check-in groups, stats (`checkInCadence.ts` is unused; cadence copy lands in 9.5) |
+| `progress`      | Charts, photos, measurements, compliance cards                                                                      |
+| `subscriptions` | Offers CRUD, assign offer, client package card                                                                      |
+| `notifications` | Toast host, notification list, dismiss actions                                                                      |
+| `settings`      | Coach profile editing, toast popup preference, tier badge, shared `useCoach` hook                                   |
 
-`activityLog` and `search` exist in the data layer but have no UI yet; they are scheduled for Milestone 9 (9.1–9.2). `logCheckIn` stays in the contract, but manual check-in entry is deferred (2026-12-15) and has no UI in Release 1.
+`activityLog` is surfaced on the Client Page Overview tab (9.1): every data-layer mutation that changes a client-facing record writes a readable entry, except Plan Builder templates and no-op or failed mutations. `search` exists in the data layer but has no UI yet (9.2). `logCheckIn` stays in the contract, but manual check-in entry is deferred (2026-12-15) and has no UI in Release 1.
 
 ---
 
@@ -279,14 +279,14 @@ Per-screen query error states are still partial. That is tracked in **9.5**, not
 
 ## Testing
 
-| Level                | Tool                           | Current state                            |
-| -------------------- | ------------------------------ | ---------------------------------------- |
-| Unit and integration | Vitest + React Testing Library | **380 of 380 tests passing** in 46 files |
-| End-to-end           | Playwright (Chromium)          | **16 of 16 tests passing**               |
+| Level                | Tool                           | Current state                                                 |
+| -------------------- | ------------------------------ | ------------------------------------------------------------- |
+| Unit and integration | Vitest + React Testing Library | **428 of 428 tests passing** in 47 files                      |
+| End-to-end           | Playwright (Chromium)          | **15 of 17 tests passing** (2 known failures deferred to 9.2) |
 
-The unit suite covers the data layer, the diff engine, stats, filters, sorting, validation schemas, and the stores. Integration tests render the real router with `createMemoryHistory`, a fresh `QueryClient`, and a reseeded database, so they exercise the same wiring as the app.
+The unit suite covers the data layer, the diff engine, stats, filters, sorting, validation schemas, and the stores. Integration tests render the real router with `createMemoryHistory`, a fresh `QueryClient`, and a reseeded database, so they exercise the same wiring as the app. The 9.1 activity-log change added data tests for every logged event and its no-op guards, hook invalidation tests, and Client Page Overview integration tests for the latest-5 toggle and empty state.
 
-Both suites are green. Checkpoint dates in the plan tests are computed relative to today, so the suite no longer breaks when a hardcoded date expires. E2E navigation is scoped to the sidebar landmark, and the toast stack is height-capped so it cannot cover page actions. The E2E specs cover the app shell, the 404 screen, clients, plan building, subscriptions, notifications (including a reload check that the runtime sync creates no duplicate notification), and settings (profile photo add and viewer, profile editing, and turning popups off and on while notifications remain on the Notifications page).
+The unit suite is green. Checkpoint dates in the plan tests are computed relative to today, so the suite no longer breaks when a hardcoded date expires. E2E navigation is scoped to the sidebar landmark. The toast stack is height-capped and scrolls, but at 1280×720 it still overlaps the right-hand Client Page tabs and the Clients table Actions column; that causes **two known E2E failures**, accepted by the owner until **9.2**: `planBuilder.spec.ts` (pre-existing on `dd77fe6`) and the new client activity test in `clientsPage.spec.ts`. The 9.2 fix moves the toast stack behind a header bell button and hides it by default. The E2E specs cover the app shell, the 404 screen, clients, plan building, subscriptions, notifications (including a reload check that the runtime sync creates no duplicate notification), and settings (profile photo add and viewer, profile editing, and turning popups off and on while notifications remain on the Notifications page).
 
 There is no coverage tool configured, so no coverage percentage is claimed here. Automated accessibility testing lands in Milestone 9.6: a semantic HTML audit first, then axe on every route in light and dark mode, with manual keyboard and screen-reader checks kept. The failures the 2026-12-08 Lighthouse check measured were fixed in the A11y fixes task: all 16 route and theme runs scored 1.00 on 2026-12-11.
 
@@ -309,6 +309,13 @@ pnpm dev
 Open <http://localhost:5173>. The app starts with seed data: one mocked coach, several clients with plans, check-ins, progress records, packages and notifications.
 
 There are **no environment variables** in Release 1 and no external services to configure. Data lives in memory; reloading the page resets everything to the fixtures.
+
+### Live demo
+
+- **URL:** <https://ares-coaching-dashboard.vercel.app/>
+- **Hosting:** Vercel, as a static site.
+- **Branch:** deployed from `develop` for now, until the merge into `main` (this will change).
+- **Data:** still the in-memory fixtures; reloading resets everything. There is no backend, no login and no real payment processing.
 
 ### Scripts
 
@@ -421,31 +428,34 @@ Semantic HTML first, ARIA only where semantics cannot express the pattern, full 
 - **No authentication.** Release 1 runs as a single mocked coach. Every route is accessible; the client-page ownership check is defence in depth, not access control.
 - **Mocked data.** Everything resets on reload. There is no persistence and no backend.
 - **Coach-only.** There is no client app, no client login, and no self-submitted check-ins.
-- **No deployment or CI.** The project runs locally; gates run on a pre-push hook. CI is planned for Milestone 9.
+- **No CI.** Gates run on a pre-push hook locally; CI is planned for Milestone 9.8. A live demo is deployed from `develop` (see [Live demo](#live-demo)).
+- **Open issues under investigation (2026-12-19).** On the Clients page each Archive/Reactivate button opens a confirmation dialog and works once confirmed, but at 1280×720 the five-toast stack overlaps the Actions column and can intercept clicks on lower rows; the same overlap causes two known E2E failures until the **9.2** header bell (hidden toast stack by default). Manual Reactivate restores only the client: a client whose package expired becomes Active while the package card still shows Expired / Renew package. A proposed **Client renewal flow** (confirmation with the last offer, or choosing an offer / manual date from Renew package) is pending approval before 9.1.
 - **Settings limitations.** The coach's own subscription tier is a display-only badge; changing it and billing are deferred until the business model is final. Toast/notification audio cues are not scheduled. The profile photo is stored as a data URL in v1, like progress photos. `PhotoDropzone` is still a `role="button"` `div` (keyboard-operable, but a native control is preferred) until the 9.6 accessibility pass.
-- **Data functions without UI.** Global search and the activity log are implemented in the data layer but not surfaced yet. **Manual check-in entry is deferred** (2026-12-15): it only matters for a client who refuses the client app. `logCheckIn` stays in the contract for the future task.
-- **Compliance rules deferred.** Adherence counts only `as_planned` items today; a future version will also count a changed item whose change is an improvement. Cadence expects every due period today; a future version will exclude workout rest days and optional cardio/nutrition free days. Both rules are documented in `SPEC.md` §3.8.
+- **Data functions without UI.** Global search is implemented in the data layer but not surfaced yet (9.2). **Manual check-in entry is deferred** (2026-12-15): it only matters for a client who refuses the client app. `logCheckIn` stays in the contract for the future task. The activity log shows its latest 5 entries with a Show all / Show latest 5 toggle; a scrollable box with infinite loading is deferred, and the seeded fixture activity text keeps its original wording until a later docs/cleanup task normalises it to the runtime style.
+- **Compliance rules deferred.** Adherence counts only `as_planned` items today; a future version will also count a changed item whose change is an improvement. Cadence expects every due period today; a future version will exclude workout rest days and optional cardio/nutrition free days. Both rules are documented in `SPEC.md` §3.8. A known compliance cadence issue is under review after Milestone 9; no code change is approved. In-progress periods count as due; weekly/monthly windows widen the first period outward and the timestamp filter drops check-ins before period matching (a weekly plan in the 7-day window can show 0 of 2 even with a check-in six days ago); the card appears for inactive plans while the rates use only the active plan.
 - **Single bundle.** All routes load eagerly; the production build is one 1.22 MB chunk (357 KB gzip).
 
 ### Roadmap
 
-| Milestone   | Scope                                                                                                                                                                                        |
-| ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| T1          | Restore both test suites (including the date-dependent tests), fix the toast overlay, complete compliance invalidation, add missing tests — **done**                                         |
-| T2          | Custom tags in the data layer, self-hosted fonts, arbitrary values, file splits, dead code and unused dependencies — **done**; the remaining type leftovers finish in T2b                    |
-| T1d         | Toast dismiss semantics, the empty expiry-sweep invalidation, component tests for the tag, progress and plan dialogs, and E2E plus the arbitrary-value check in the pre-push hook — **done** |
-| T2b         | Finish the T2 leftovers: the last `any`, the three Recharts casts, the duplicated constants/helpers and `setup.test.tsx` — **done**                                                          |
-| A11y fixes  | Fix the measured contrast failures, the heading order on three pages and the Notifications card label; Lighthouse before and after — **done**                                                |
-| T1c         | Top-level Error Boundary, 404 page and route error component, global query/mutation `onError` action toast — **done**                                                                        |
-| T1b         | Runtime `package_expired` and `plan_overdue` toasts, one per issue, no duplicates — **done**                                                                                                 |
-| T4          | Enforce one active plan per client and plan type: editing a plan never changes `isActive`; only assignment makes a plan live — **done**                                                      |
-| C2          | Compliance shows two numbers per plan type: adherence and cadence — **done** (positive-change and rest-day rules deferred)                                                                   |
-| T3          | Manual check-in entry — **deferred 2026-12-15**; only needed when a client refuses the client app (Release 2)                                                                                |
-| T5          | Edge cases: DST streak, whole-number nutrition targets, deleted-plan check-ins, pagination clamp — **done**                                                                                  |
-| Cleanup     | Delete `readme-setup.md` once its findings are covered — **done** (2026-12-16; the checklist lives in `PROJECT_CONTEXT.md` §9)                                                               |
-| Milestone 8 | Coach profile editing, toast popup switch, display-only tier badge — **done** (2026-12-16; tier change + audio cues deferred)                                                                |
-| Milestone 9 | 9.1 activity log · 9.2 global search · 9.3 architecture · 9.4 performance · 9.5 UI polish · 9.6 accessibility · 9.7 test infrastructure · 9.8 CI · 9.9 release                               |
-| Release 2   | Supabase backend, authentication, client companion app, external notifications                                                                                                               |
+| Milestone   | Scope                                                                                                                                                                                                                                                     |
+| ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| T1          | Restore both test suites (including the date-dependent tests), fix the toast overlay, complete compliance invalidation, add missing tests — **done**                                                                                                      |
+| T2          | Custom tags in the data layer, self-hosted fonts, arbitrary values, file splits, dead code and unused dependencies — **done**; the remaining type leftovers finish in T2b                                                                                 |
+| T1d         | Toast dismiss semantics, the empty expiry-sweep invalidation, component tests for the tag, progress and plan dialogs, and E2E plus the arbitrary-value check in the pre-push hook — **done**                                                              |
+| T2b         | Finish the T2 leftovers: the last `any`, the three Recharts casts, the duplicated constants/helpers and `setup.test.tsx` — **done**                                                                                                                       |
+| A11y fixes  | Fix the measured contrast failures, the heading order on three pages and the Notifications card label; Lighthouse before and after — **done**                                                                                                             |
+| T1c         | Top-level Error Boundary, 404 page and route error component, global query/mutation `onError` action toast — **done**                                                                                                                                     |
+| T1b         | Runtime `package_expired` and `plan_overdue` toasts, one per issue, no duplicates — **done**                                                                                                                                                              |
+| T4          | Enforce one active plan per client and plan type: editing a plan never changes `isActive`; only assignment makes a plan live — **done**                                                                                                                   |
+| C2          | Compliance shows two numbers per plan type: adherence and cadence — **done** (positive-change and rest-day rules deferred)                                                                                                                                |
+| T3          | Manual check-in entry — **deferred 2026-12-15**; only needed when a client refuses the client app (Release 2)                                                                                                                                             |
+| T5          | Edge cases: DST streak, whole-number nutrition targets, deleted-plan check-ins, pagination clamp — **done**                                                                                                                                               |
+| Cleanup     | Delete `readme-setup.md` once its findings are covered — **done** (2026-12-16; the checklist lives in `PROJECT_CONTEXT.md` §9)                                                                                                                            |
+| Milestone 8 | Coach profile editing, toast popup switch, display-only tier badge — **done** (2026-12-16; tier change + audio cues deferred)                                                                                                                             |
+| Milestone 9 | **9.1 activity log done** → 9.2 global search (next; adds the toast-stack bell hidden by default) → 9.3 architecture → 9.4 performance → 9.5 UI polish → 9.6 accessibility → 9.7 test infrastructure → 9.8 CI → 9.9 Arabic and RTL support → 9.10 release |
+| Release 2   | Supabase backend, authentication, client companion app, external notifications                                                                                                                                                                            |
+
+**Proposed before 9.1 (not yet approved):** the **Client renewal flow** — expired-package Reactivate confirmation with the last offer, hand-archived Reactivate without renewal, and a Renew package modal listing offers plus a Renew manually option. See `SPEC.md` §3.12b.
 
 ---
 

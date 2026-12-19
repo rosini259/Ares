@@ -53,9 +53,15 @@ If any gate fails, fix it before presenting the work as done. Do not present cod
 - **Interface Segregation:** don't force a component to accept props it doesn't use — split large prop interfaces into focused ones.
 - **Dependency Inversion:** components/hooks depend on the typed interfaces defined in `SPEC.md` §4 (`Client`, `Plan`, `CheckIn`, etc.) and on the data-access function signatures — never on a concrete fixture/Supabase implementation detail directly.
 
+### KISS and refactoring
+
+- **KISS:** choose the simplest solution that meets `SPEC.md`. Do not add abstractions, props, options or configuration for needs that do not exist yet. Three similar lines are better than a premature abstraction; extract only on the second real duplication.
+- **When KISS and DRY conflict:** they sometimes disagree. Ask the owner first. When they conflict, prefer the version a new reader understands fastest.
+- **Refactor rule:** when touching a file or function that is clearly not simple or is duplicated, refactor it in a **separate commit with no behaviour change**. The quality gates must pass before and after. Never mix a refactor with a feature or a fix.
+
 ### DRY & Reusability
 
-- Before writing new logic, check whether a shared component, hook, or utility already covers it. Extract instead of duplicating.
+- Before writing new logic, check whether a shared component, hook, or utility already covers it. Extract on the second real duplication (see KISS above).
 - If a Tailwind utility string exceeds ~12 classes or spans multiple lines, extract it via `clsx` into a named variant, not repeated inline.
 
 ### Naming & Readability

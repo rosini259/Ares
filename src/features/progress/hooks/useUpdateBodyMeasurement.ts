@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { updateBodyMeasurement } from '@/data/progress'
-import { progressKeys } from '@/lib/queryKeys'
+import { activityLogKeys, progressKeys } from '@/lib/queryKeys'
 import type { BodyMeasurement } from '@/data/types'
 
 export interface UpdateBodyMeasurementInput {
@@ -17,6 +17,7 @@ export function useUpdateBodyMeasurement() {
     onSuccess: (result, { clientId }) => {
       if (!result.success) return
       queryClient.invalidateQueries({ queryKey: progressKeys.measurements(clientId) })
+      queryClient.invalidateQueries({ queryKey: activityLogKeys.forClient(clientId) })
     },
   })
 }

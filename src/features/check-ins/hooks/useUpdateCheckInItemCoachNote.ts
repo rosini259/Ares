@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { updateCheckInItemCoachNote } from '@/data/checkIns'
-import { checkInKeys } from '@/lib/queryKeys'
+import { activityLogKeys, checkInKeys } from '@/lib/queryKeys'
 
 export interface UpdateCheckInItemCoachNoteInput {
   checkInId: string
@@ -14,8 +14,11 @@ export function useUpdateCheckInItemCoachNote() {
   return useMutation({
     mutationFn: ({ checkInId, logType, entryIndex, coachNote }: UpdateCheckInItemCoachNoteInput) =>
       Promise.resolve(updateCheckInItemCoachNote(checkInId, logType, entryIndex, coachNote)),
-    onSuccess: () => {
+    onSuccess: (result) => {
       queryClient.invalidateQueries({ queryKey: checkInKeys.all })
+      if (result.success) {
+        queryClient.invalidateQueries({ queryKey: activityLogKeys.forClient(result.data.clientId) })
+      }
     },
   })
 }

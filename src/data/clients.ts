@@ -1,3 +1,4 @@
+import { recordActivity } from './activityLog'
 import { createId, getDatabase } from './fixtures'
 import type { Client, Result } from './types'
 
@@ -118,21 +119,26 @@ export function createClient(
     createdAt: new Date().toISOString(),
   }
   database.clients.push(client)
+  recordActivity(client.id, 'Client created')
   return client
 }
 
 export function archiveClient(id: string): void {
   const client = getClientById(id)
-  if (client) {
-    client.isActive = false
+  if (!client || !client.isActive) {
+    return
   }
+  client.isActive = false
+  recordActivity(id, 'Client archived')
 }
 
 export function reactivateClient(id: string): void {
   const client = getClientById(id)
-  if (client) {
-    client.isActive = true
+  if (!client || client.isActive) {
+    return
   }
+  client.isActive = true
+  recordActivity(id, 'Client reactivated')
 }
 
 export function updateClientTags(
@@ -145,7 +151,17 @@ export function updateClientTags(
   }
   const normalized = normalizeTags(tags)
   registerCustomTags(client.coachId, normalized)
+  const changed =
+    normalized.length !== client.tags.length ||
+    normalized.some((tag, index) => tag !== client.tags[index])
   client.tags = normalized
+  if (changed) {
+    const description =
+      normalized.length > 0
+        ? `Client tags updated: ${normalized.join(', ')}`
+        : 'Client tags cleared'
+    recordActivity(client.id, description)
+  }
   return { success: true, data: client }
 }
 
@@ -158,6 +174,10 @@ export function updateClientNotes(
     return { success: false, reason: 'client_not_found' }
   }
   const trimmed = notes.trim()
-  client.coachNotes = trimmed === '' ? undefined : trimmed
+  const nextNotes = trimmed === '' ? undefined : trimmed
+  if (client.coachNotes !== nextNotes) {
+    client.coachNotes = nextNotes
+    recordActivity(client.id, nextNotes ? 'Coach notes updated' : 'Coach notes cleared')
+  }
   return { success: true, data: client }
 }

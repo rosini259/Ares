@@ -1,4 +1,6 @@
+import { recordActivity } from './activityLog'
 import { createId, getDatabase } from './fixtures'
+import { formatDate } from '@/lib/utils'
 import type { ActionResult, Client, ClientPackage, Coach, Result, SubscriptionOffer } from './types'
 
 export function getCoachSubscription(
@@ -32,6 +34,7 @@ export function renewClientPackage(
   pkg.expiryDate = newExpiryDate
   pkg.isActive = true
   client.isActive = true
+  recordActivity(clientId, `Package renewed until ${formatDate(newExpiryDate)}`)
 
   return { success: true, data: { client, package: pkg } }
 }
@@ -48,6 +51,7 @@ export function checkAndArchiveExpiredPackages(coachId: string): Client[] {
 
     pkg.isActive = false
     client.isActive = false
+    recordActivity(client.id, 'Client archived')
     archived.push(client)
   }
 
@@ -126,5 +130,6 @@ export function assignSubscriptionOfferToClient(
   pkg.startDate = new Date().toISOString()
   pkg.subscriptionOfferId = offer.id
   pkg.subscriptionOfferTitle = offer.title
+  recordActivity(clientId, `Offer "${offer.title}" assigned`)
   return { success: true, data: { client, package: pkg } }
 }
