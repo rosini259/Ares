@@ -32,3 +32,28 @@ test('coach creates a client, archives it, and reactivates it', async ({ page })
   await page.getByRole('button', { name: 'Active' }).click()
   await expect(page.getByText('E2E Client', { exact: true })).toBeVisible()
 })
+
+test('coach sees new client activity on the Client Page Overview', async ({ page }) => {
+  await page.goto('/clients')
+  await page.getByRole('button', { name: 'Add client' }).click()
+  const dialog = page.getByRole('dialog')
+  await dialog.getByLabel('Name').fill('Activity Client')
+  await dialog.getByLabel('Phone').fill('+201000000010')
+  await dialog.getByLabel('Email').fill('activity@example.test')
+  await dialog.getByRole('button', { name: 'Create client' }).click()
+  await expect(page.getByText('Client created')).toBeVisible()
+
+  await page.getByRole('link', { name: 'Activity Client' }).click()
+  await expect(page.getByRole('heading', { name: 'Activity Client' })).toBeVisible()
+  const activitySection = page.getByRole('region', { name: 'Activity' })
+  await expect(activitySection.getByText('Client created')).toBeVisible()
+
+  await page.getByRole('button', { name: 'Notes' }).click()
+  const noteTextarea = page.getByRole('textbox', { name: /Private note about Activity Client/ })
+  await noteTextarea.fill('Prefers morning check-ins.')
+  await page.getByRole('button', { name: 'Save note' }).click()
+  await expect(page.getByText('Note saved')).toBeVisible()
+
+  await page.getByRole('button', { name: 'Overview' }).click()
+  await expect(activitySection.getByText('Coach notes updated')).toBeVisible()
+})
