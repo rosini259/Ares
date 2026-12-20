@@ -1,17 +1,10 @@
-import { Buffer } from 'node:buffer'
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test } from '@playwright/test'
 
-async function closeVisiblePopups(page: Page): Promise<void> {
-  const closeButtons = page.getByRole('button', { name: 'Close notification' })
-  while ((await closeButtons.count()) > 0) {
-    await closeButtons.first().click()
-  }
-}
+import { Buffer } from 'node:buffer'
 
 test('coach edits the profile and sees the tier badge', async ({ page }) => {
   await page.goto('/settings')
   await expect(page.getByRole('heading', { name: 'Settings' })).toBeVisible()
-  await closeVisiblePopups(page)
 
   await expect(page.getByRole('heading', { level: 2, name: 'Profile' })).toBeVisible()
   await expect(page.getByRole('heading', { level: 2, name: 'Subscription' })).toBeVisible()
@@ -33,7 +26,6 @@ test('coach edits the profile and sees the tier badge', async ({ page }) => {
 test('coach adds a profile photo and opens the photo viewer', async ({ page }) => {
   await page.goto('/settings')
   await expect(page.getByRole('heading', { name: 'Settings' })).toBeVisible()
-  await closeVisiblePopups(page)
 
   await expect(page.getByRole('button', { name: 'Add photo' })).toBeVisible()
   const fileChooserPromise = page.waitForEvent('filechooser')
@@ -75,7 +67,7 @@ test('coach turns toast popups off and back on without losing notifications', as
 
   await sidebar.getByRole('link', { name: 'Notifications' }).click()
   await expect(page.getByRole('heading', { name: 'Notifications' })).toBeVisible()
-  const list = page.getByRole('list', { name: 'Notifications' })
+  const list = page.getByRole('list', { name: 'Notifications', exact: true })
   await expect(list.getByText("Karim Nour's package expired")).toBeVisible()
 
   await sidebar.getByRole('link', { name: 'Settings' }).click()
@@ -84,5 +76,10 @@ test('coach turns toast popups off and back on without losing notifications', as
 
   await sidebar.getByRole('link', { name: 'Home' }).click()
   await expect(page.getByRole('heading', { name: 'Home' })).toBeVisible()
-  await expect(page.getByText("Karim Nour's package expired")).toBeVisible()
+  await page
+    .getByRole('banner')
+    .getByRole('button', { name: /^Notifications/ })
+    .click()
+  const panel = page.getByRole('region', { name: 'Toast notifications' })
+  await expect(panel.getByText("Karim Nour's package expired")).toBeVisible()
 })

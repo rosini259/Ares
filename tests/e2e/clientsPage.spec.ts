@@ -29,7 +29,7 @@ test('coach creates a client, archives it, and reactivates it', async ({ page })
   const reactivate = page.getByRole('dialog')
   await reactivate.getByRole('button', { name: 'Reactivate' }).click()
   await expect(page.getByText('E2E Client reactivated')).toBeVisible()
-  await page.getByRole('button', { name: 'Active' }).click()
+  await page.getByRole('button', { name: 'Active', exact: true }).click()
   await expect(page.getByText('E2E Client', { exact: true })).toBeVisible()
 })
 
