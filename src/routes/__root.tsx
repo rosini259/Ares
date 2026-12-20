@@ -6,7 +6,6 @@ import { TopBar } from '@/components/layout/TopBar'
 import { ErrorBoundary } from '@/components/shared/ErrorBoundary'
 import { NotFound } from '@/components/shared/NotFound'
 import { RouteError } from '@/components/shared/RouteError'
-import { ToastHost } from '@/features/notifications/components/ToastHost'
 import { useSyncCoachNotifications } from '@/features/notifications/hooks/useSyncCoachNotifications'
 import { useCoach } from '@/features/settings/hooks/useCoach'
 import { ActionToastHost } from '@/components/ui/ActionToastHost'
@@ -42,7 +41,6 @@ function RootLayout(): ReactElement {
             <Outlet />
           </main>
         </div>
-        <ToastHost />
         <ActionToastHost />
       </div>
     </ErrorBoundary>

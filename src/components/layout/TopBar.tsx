@@ -1,6 +1,7 @@
 import type { ReactElement } from 'react'
 import { Menu, Moon, Sun } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { ToastHost } from '@/features/notifications/components/ToastHost'
 import { useUiStore } from '@/stores/uiStore'
 
 export function TopBar(): ReactElement {
@@ -20,19 +21,22 @@ export function TopBar(): ReactElement {
       >
         <Menu className="h-5 w-5" aria-hidden="true" strokeWidth={1.5} />
       </Button>
-      <Button
-        type="button"
-        variant="ghost"
-        size="icon"
-        onClick={toggleTheme}
-        aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-      >
-        {theme === 'dark' ? (
-          <Sun className="h-5 w-5" aria-hidden="true" strokeWidth={1.5} />
-        ) : (
-          <Moon className="h-5 w-5" aria-hidden="true" strokeWidth={1.5} />
-        )}
-      </Button>
+      <div className="flex items-center gap-1">
+        <ToastHost />
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          onClick={toggleTheme}
+          aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+        >
+          {theme === 'dark' ? (
+            <Sun className="h-5 w-5" aria-hidden="true" strokeWidth={1.5} />
+          ) : (
+            <Moon className="h-5 w-5" aria-hidden="true" strokeWidth={1.5} />
+          )}
+        </Button>
+      </div>
     </header>
   )
 }
