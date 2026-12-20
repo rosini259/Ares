@@ -56,6 +56,7 @@ If any gate fails, fix it before presenting the work as done. Do not present cod
 ### KISS and refactoring
 
 - **KISS:** choose the simplest solution that meets `SPEC.md`. Do not add abstractions, props, options or configuration for needs that do not exist yet. Three similar lines are better than a premature abstraction; extract only on the second real duplication.
+- **Extracting shared code needs the owner first:** when the second real duplication appears, extract the shared code — but ask the owner before doing it, so the owner can watch the behaviour before and after and confirm nothing changed.
 - **When KISS and DRY conflict:** they sometimes disagree. Ask the owner first. When they conflict, prefer the version a new reader understands fastest.
 - **Refactor rule:** when touching a file or function that is clearly not simple or is duplicated, refactor it in a **separate commit with no behaviour change**. The quality gates must pass before and after. Never mix a refactor with a feature or a fix.
 
