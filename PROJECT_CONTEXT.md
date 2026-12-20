@@ -1,6 +1,6 @@
 # PROJECT_CONTEXT.md — Ares (Coach SaaS)
 
-> Handoff file. Updated 2026-12-19 for **Milestone 9.1 activity log (done)** and the prompt-7 docs sync / read-only bug reproduction; synced with `REPO_STATE.md` (baseline tag `claude-sync-2026-12-17` → `dd77fe6` (commit dated 2026-12-18)), the owner's decisions, and a full read of `SPEC.md`, `AGENTS.md` and the code.
+> Handoff file. Updated 2026-12-20 for the **handover-hash fix**; synced with `REPO_STATE.md` (baseline tag `claude-sync-2026-12-20` → `cf73cf6`, the 9.1 docs commit already read by Claude), the owner's decisions, and a full read of `SPEC.md`, `AGENTS.md` and the code.
 > **Authority order:** (1) the actual repo state, (2) `SPEC.md` for features, data shapes and architecture (it was kept current during implementation, so it is newer than the first version of this file), (3) this file for roadmap status, the sync log and the "Deferred" list, (4) `AGENTS.md` for code rules. If two of them disagree, ask the owner. Do not pick silently.
 > To avoid drift, this file now keeps **decisions and deltas only**. Field-level definitions live in `SPEC.md`.
 > **Rule for gaps:** an item that is missing in the code is _not cancelled_. It is either built later (see section 4) or listed as deferred (section 3.12). Nothing is removed from the product without the owner saying so.
@@ -327,7 +327,7 @@ Test gaps from the audit: Auth (deferred), Home page (partial), Client Page Over
 
 - `SPEC.md`, `AGENTS.md` and `PROJECT_CONTEXT.md` (this file) live in the **repo root**. They are the three living documents; update them in the same change as the code.
 - `README.md` and `ENGINEERING_NOTES.md` live in the **repo root** too. They describe the current repository state and are kept in sync by `AGENTS.md` §6.1; both open with a "Document status" block.
-- `REPO_STATE.md`: updated cumulatively by every task and audit report, following the handover template in section 8; earlier Task-log blocks are never overwritten or deleted.
+- `REPO_STATE.md`: the **transfer file**, updated cumulatively by every task and audit report, following the handover template in section 8; earlier Task-log blocks are never overwritten or deleted. It is **not committed**: it is listed in `.gitignore`, removed from the Git index, and written last so every hash in it is real (owner decision 2026-12-20).
 - `OPENCODE_FOLLOWUP.md`: **obsolete**, do not use.
 - Six skills under `.opencode/skill/` (singular).
 - `docs/design-system/`: **dropped**. Design tokens live in `src/styles/globals.css`; `SPEC.md` §6 is the design reference.
@@ -377,7 +377,7 @@ Decisions (2026-12-19 — 9.1 activity log): **Owner answers to Q1–Q4:** (Q1) 
 ## 8. Handover protocol
 
 1. **Baseline.** The newest annotated tag `claude-sync-YYYY-MM-DD` marks the last state Claude has read. Never move or delete old tags. If a tag with that date already exists, add `-2`, `-3` and so on.
-2. **Handover file (cumulative).** `REPO_STATE.md` is the handover. Update it for every audit or task, but **never overwrite or delete an earlier Task-log block**. It must contain these sections, in this order:
+2. **Handover file (cumulative).** `REPO_STATE.md` is the handover. It is a **transfer file, not a committed document**: `.gitignore` lists it, it is removed from the Git index (`git rm --cached REPO_STATE.md`), and the file stays on disk. Write it **last**, after every code and docs commit of the task exists, so every hash in it is real; its header names the last commit it describes. The "Document status" block in `README.md` and `ENGINEERING_NOTES.md` names the last **code** commit, never the docs commit that contains it. Update the handover for every audit or task, but **never overwrite or delete an earlier Task-log block**. It must contain these sections, in this order:
    1. **Header:** generated date, HEAD hash and subject, branch, baseline tag with its hash and date.
    2. **Working tree:** `git status --short`, grouped, with a one-line reason per group.
    3. **Task log:** one block per finished task since the newest `claude-sync-*` tag. Each block holds: the task name in plain words, its commits, files changed, doc changes by section (old → new), decisions, tests added, deviations from the plan, the five-gate table with counts, and open questions. Mark a block **reconstructed** when it was rebuilt from commits instead of a first-hand record, and say what is missing.
@@ -389,7 +389,7 @@ Decisions (2026-12-19 — 9.1 activity log): **Owner answers to Q1–Q4:** (Q1) 
    9. **Project copies to refresh:** the docs that changed since baseline, or "none".
    10. **Open questions.**
 3. **Owner flow.** The owner sends Claude only `REPO_STATE.md`. Claude patches its picture from the Task log and the sections after it, and asks about the open questions.
-4. **Marker flow (changed 2026-12-17).** A Task-log block stays until the owner says Claude has read it. Claude creates the annotated tag `claude-sync-<date>` on the commit it read, after reading the catch-up report; **OpenCode does not create the tag in the task**. Once the tag exists, the blocks it covers may be removed. The tag does not contain uncommitted files, so the Working tree section must list them.
+4. **Marker flow (changed 2026-12-17, extended 2026-12-20).** A Task-log block stays until the owner says Claude has read it. Claude normally creates the annotated tag `claude-sync-<date>` on the commit it read, after reading the catch-up report. When the owner's prompt explicitly asks for it, OpenCode creates that tag in the task (as happened for `claude-sync-2026-12-20` on the 9.1 docs commit). Once the tag exists, the blocks it covers may be removed. The tag does not contain uncommitted files, so the Working tree section must list them.
 
 ## 9. `readme-setup.md` findings checklist (moved 2026-12-08)
 

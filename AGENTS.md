@@ -136,7 +136,8 @@ Business logic and UI logic must never mix. The layering is fixed:
 - **No placeholders, ever.** Never write `// TODO: implement later`, `... rest of code`, or any stub standing in for real logic. If something is genuinely out of scope for the current task, say so in your response to the user and leave it out entirely — don't leave a marker in the code.
 - **Auto-fix after every edit:** run the linter and formatter automatically after each change, before presenting it as done. Don't wait for the user to notice a lint failure.
 - **Commits:** follow **Conventional Commits** (`feat:`, `fix:`, `chore:`, `refactor:`, `test:`) per `SPEC.md` §1's Gitflow rule. One logical change per commit. Commit messages must be **single-line only** (subject line, e.g., `feat(scope): short description`) — never add a multi-line body or blank-line + paragraph. At the end of every task, propose a commit plan (message + exact files) so a milestone never stays uncommitted; the approval rules below still apply.
-- **Docs are committed per task.** At the end of every task, commit the docs that task changed in **one** `docs:` commit on the same task branch, before the merge. Never commit on `develop`; the owner still approves commits, merges and pushes. This keeps `git log -p` able to show how each document changed task by task. A document must still be refreshed whenever §6.1 says so.
+- **Docs are committed per task.** At the end of every task, commit the docs that task changed in **one** `docs:` commit on the same task branch, before the merge. Never commit source code on `develop`; the owner still approves commits, merges and pushes. This keeps `git log -p` able to show how each document changed task by task. A document must still be refreshed whenever §6.1 says so.
+- **Docs-only commits may go on `develop` (owner exception, 2026-12-20).** A commit that changes only documentation, `.gitignore` or other non-source files may be made directly on `develop` without a feature branch. Source code, tests and configuration that the app runs still follow the feature-branch rule above.
 - **Feature branches, always:** Never commit work directly to `develop` (or `main`). Before starting any task that produces commits, create a `feature/<milestone-slug>` (or `hotfix/*` for urgent main-branch fixes) branch off `develop`, make all commits there, push the feature branch to `origin`, and only then merge it into `develop` (with `--no-ff`), then push `develop`. This is not optional — committing straight to `develop` and retroactively converting to a feature branch (as happened with milestone 3) is forbidden because it rewrites pushed history.
 - **Push before merge, always (hard gate):** A feature branch must exist on `origin` with an upstream link **before** it is merged into `develop` or `main`. Never merge a branch that exists only on your machine. The required order is: commit on the feature branch → `git push -u origin feature/<slug>` → merge with `--no-ff` → `git push origin develop`. Before any merge, verify with `git for-each-ref --format='%(upstream:short)' refs/heads/<branch>` that the upstream is not empty. An unpushed branch leaves no trace on GitHub and can be lost with the local working copy — this happened to `feature/milestone-7-subscriptions-notifications` and `feature/t1-finish-milestone-7`, which were merged into `develop` but only pushed on 2026-12-09. If a merge happened without the push, push the feature branch immediately and name it in the task report.
 - **Commit approval, always:** Never create a commit without first presenting the user the full list of proposed commits — each commit's message and its exact files — and receiving explicit approval to proceed. Show the grouped plan, wait for the go-ahead, then create the commits exactly as approved. If the user requests a single commit, one commit is fine; the approval requirement applies regardless of how many commits are planned.
@@ -150,7 +151,7 @@ Business logic and UI logic must never mix. The layering is fixed:
 
 At the end of every task and every audit, **update `REPO_STATE.md`** in the cumulative format in §6.2, following the handover template in `PROJECT_CONTEXT.md` §8:
 
-1. **Header:** generated date, HEAD hash and subject, branch, baseline `claude-sync-*` tag with its hash and date.
+1. **Header:** generated date, HEAD hash and subject, branch, baseline `claude-sync-*` tag with its hash and date. The hash must be the last commit the file describes, so the file is written **after** every code and docs commit of the task.
 2. **Working tree:** `git status --short`, grouped, with a one-line reason per group.
 3. **Task log:** one block per finished task since the newest `claude-sync-*` tag (never overwrite an earlier block).
 4. **Commits since baseline:** `git log --oneline <tag>..HEAD`, or "none".
@@ -162,6 +163,13 @@ At the end of every task and every audit, **update `REPO_STATE.md`** in the cumu
 10. **Open questions.**
 
 Also report the same content in chat. Do not paste a full file when only a diff is needed, and never skip the quality gate table.
+
+**Handover file rules (owner decision 2026-12-20).**
+
+- `REPO_STATE.md` is a **transfer file, not a committed document**. It is listed in `.gitignore` and removed from the Git index (`git rm --cached REPO_STATE.md`); the file stays on disk.
+- Write `REPO_STATE.md` **last**, after every code and docs commit of the task exists, so every hash in it is real. Its header names the last commit it describes.
+- The "Document status" block in `README.md` and `ENGINEERING_NOTES.md` names the last **code** commit. The docs commit comes after that code commit, so the status block can never name the docs commit that contains it.
+- Baseline tags (`claude-sync-*`) stay the durable markers. The cumulative Task log in `REPO_STATE.md` stays the buffer until Claude reads it.
 
 ### 6.1 Documentation sync (README + ENGINEERING_NOTES)
 
@@ -184,10 +192,12 @@ Also report the same content in chat. Do not paste a full file when only a diff 
 **Document status block.** Both files open with it. Update it whenever the repository state changes; it is a three-line edit, and it is what makes staleness visible instead of silent.
 
 ```
-> **Document status** — verified against `<HEAD short hash>` on `<YYYY-MM-DD>`.
+> **Document status** — verified against `<last code commit short hash>` on `<YYYY-MM-DD>`.
 > Gates: lint `<n>` · types `<n>` · unit `<n>` · build `<ok|fail>` · E2E `<n passed>/<n total>`.
 > Update this block whenever the repository state changes.
 ```
+
+The hash is the last **code** commit, never the docs commit that contains this block (a commit cannot contain its own hash).
 
 **Rules:**
 

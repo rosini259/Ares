@@ -17,6 +17,9 @@ playwright-report
 # TanStack Router plugin cache
 .tanstack
 
+# Transfer file: written last, never committed (AGENTS.md §6)
+REPO_STATE.md
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

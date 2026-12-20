@@ -2,7 +2,7 @@
 
 A candid assessment of the Release 1 codebase: what is strong, what is weak, what was traded away, and what to fix next.
 
-> **Document status** - verified against `dd77fe6` on 2026-12-19 (with 9.1 uncommitted working tree).
+> **Document status** - verified against `45bed58` (last code commit; merged into `develop` in `3e6aadb`) on 2026-12-20.
 > Gates: lint 0 · format clean · types 0 · unit 428/428 · build ok · E2E 15/17 (2 known failures deferred to 9.2).
 > Update this block whenever the repository state changes.
 
