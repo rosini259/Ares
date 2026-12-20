@@ -148,8 +148,11 @@ describe('Settings page', () => {
   it('hides visible popups immediately when they are turned off', async () => {
     const user = userEvent.setup()
     renderAt('/settings')
+    await screen.findByRole('heading', { name: 'Settings' })
+    await user.click(screen.getByRole('button', { name: /^Notifications/ }))
 
-    expect(await screen.findByText(SEEDED_POPUP_TEXT)).toBeInTheDocument()
+    const panel = screen.getByRole('region', { name: 'Toast notifications' })
+    expect(await within(panel).findByText(SEEDED_POPUP_TEXT)).toBeInTheDocument()
     await user.click(screen.getByRole('switch', { name: 'Show toast popups' }))
 
     await waitFor(() => {
@@ -168,10 +171,13 @@ describe('Settings page', () => {
   })
 
   it('shows popups when the preference is on', async () => {
+    const user = userEvent.setup()
     renderAt('/')
 
     expect(await screen.findByRole('heading', { name: 'Home' })).toBeInTheDocument()
-    expect(await screen.findByText(SEEDED_POPUP_TEXT)).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: /^Notifications/ }))
+    const panel = screen.getByRole('region', { name: 'Toast notifications' })
+    expect(await within(panel).findByText(SEEDED_POPUP_TEXT)).toBeInTheDocument()
   })
 
   it('keeps every notification on the Notifications page when popups are off', async () => {

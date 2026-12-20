@@ -118,9 +118,12 @@ describe('Notifications page', () => {
   it('hides a popup without dismissing the notification', async () => {
     const user = userEvent.setup()
     const list = await openNotificationsPage()
+    await user.click(screen.getByRole('button', { name: /^Notifications/ }))
 
-    const popups = await screen.findAllByRole('status')
-    const target = popups.find((popup) => within(popup).queryByText("Karim Nour's package expired"))
+    const panel = screen.getByRole('region', { name: 'Toast notifications' })
+    const target = within(panel)
+      .getAllByRole('listitem')
+      .find((item) => within(item).queryByText("Karim Nour's package expired"))
     if (!target) {
       throw new Error('Expected popup for the expired package was not found')
     }
@@ -134,9 +137,12 @@ describe('Notifications page', () => {
   it('marks the notification dismissed immediately when its popup is dismissed', async () => {
     const user = userEvent.setup()
     const list = await openNotificationsPage()
+    await user.click(screen.getByRole('button', { name: /^Notifications/ }))
 
-    const popups = await screen.findAllByRole('status')
-    const target = popups.find((popup) => within(popup).queryByText("Karim Nour's package expired"))
+    const panel = screen.getByRole('region', { name: 'Toast notifications' })
+    const target = within(panel)
+      .getAllByRole('listitem')
+      .find((item) => within(item).queryByText("Karim Nour's package expired"))
     if (!target) {
       throw new Error('Expected popup for the expired package was not found')
     }
