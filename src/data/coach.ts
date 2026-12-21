@@ -5,8 +5,16 @@ function findCoach(coachId: string): Coach | undefined {
   return getDatabase().coaches.find((coach) => coach.id === coachId)
 }
 
+function requireCurrentCoach(): Coach {
+  const coach = getDatabase().coaches[0]
+  if (!coach) {
+    throw new Error('Mocked coach is missing from the fixture database')
+  }
+  return coach
+}
+
 export function getCurrentCoach(): Coach {
-  return { ...getDatabase().coaches[0] }
+  return { ...requireCurrentCoach() }
 }
 
 export function updateCoachProfile(

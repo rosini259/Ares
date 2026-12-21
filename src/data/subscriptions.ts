@@ -1,4 +1,5 @@
 import { recordActivity } from './activityLog'
+import { getCurrentCoach } from './coach'
 import { createId, getDatabase } from './fixtures'
 import { formatDate } from '@/lib/utils'
 import type { ActionResult, Client, ClientPackage, Coach, Result, SubscriptionOffer } from './types'
@@ -6,8 +7,8 @@ import type { ActionResult, Client, ClientPackage, Coach, Result, SubscriptionOf
 export function getCoachSubscription(
   coachId: string,
 ): Result<Coach['subscriptionTier'], 'coach_not_found'> {
-  const coach = getDatabase().coaches.find((c) => c.id === coachId)
-  if (!coach) {
+  const coach = getCurrentCoach()
+  if (coach.id !== coachId) {
     return { success: false, reason: 'coach_not_found' }
   }
   return { success: true, data: coach.subscriptionTier }

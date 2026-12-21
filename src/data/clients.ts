@@ -1,4 +1,5 @@
 import { recordActivity } from './activityLog'
+import { getCurrentCoach } from './coach'
 import { createId, getDatabase } from './fixtures'
 import type { Client, Result } from './types'
 
@@ -85,7 +86,7 @@ export function getClients(
   pageSize = 10,
 ): { clients: Client[]; total: number } {
   const { clients } = getDatabase()
-  const coachId = getDatabase().coaches[0].id
+  const coachId = getCurrentCoach().id
   const normalizedQuery = query?.trim() ?? ''
   const filtered = normalizedQuery
     ? clients.filter((client) => clientMatchesQuery(client, coachId, normalizedQuery))
@@ -99,7 +100,7 @@ export function getClients(
 
 export function getClientById(id: string): Client | null {
   const database = getDatabase()
-  const coachId = database.coaches[0].id
+  const coachId = getCurrentCoach().id
   return database.clients.find((client) => client.id === id && client.coachId === coachId) ?? null
 }
 
@@ -107,7 +108,7 @@ export function createClient(
   data: Omit<Client, 'id' | 'coachId' | 'isActive' | 'createdAt'>,
 ): Client {
   const database = getDatabase()
-  const coachId = database.coaches[0].id
+  const coachId = getCurrentCoach().id
   const tags = normalizeTags(data.tags)
   registerCustomTags(coachId, tags)
   const client: Client = {
