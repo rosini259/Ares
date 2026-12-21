@@ -6,7 +6,7 @@ import { getDatabase, resetDatabase } from '@/data/fixtures'
 import { useAssignPlanToClient } from '@/features/plan-builder/hooks/useAssignPlanToClient'
 import { useDeletePlan } from '@/features/plans/hooks/useDeletePlan'
 import { useUpdatePlan } from '@/features/plans/hooks/useUpdatePlan'
-import { progressKeys } from '@/lib/queryKeys'
+import { checkInKeys, progressKeys } from '@/lib/queryKeys'
 
 function createHarness() {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
@@ -69,6 +69,44 @@ describe('plan mutation invalidation', () => {
     })
 
     await waitFor(() => expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: progressKeys.all }))
+  })
+
+  it('invalidates check-in queries when an assigned plan is deleted', async () => {
+    const { invalidateSpy, wrapper } = createHarness()
+    const { result } = renderHook(() => useDeletePlan(), { wrapper })
+    const plan = findAssignedPlan()
+    const clientId = plan.clientId
+    if (!clientId) {
+      throw new Error('Expected an assigned plan')
+    }
+
+    act(() => {
+      result.current.mutate({ planId: plan.id, clientId, coachId: plan.coachId })
+    })
+
+    await waitFor(() => {
+      expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: checkInKeys.forClient(clientId) })
+      expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: checkInKeys.inbox(plan.coachId) })
+    })
+  })
+
+  it('does not invalidate check-in queries when a template is deleted', async () => {
+    const { invalidateSpy, wrapper } = createHarness()
+    const { result } = renderHook(() => useDeletePlan(), { wrapper })
+    const template = findTemplate()
+
+    act(() => {
+      result.current.mutate({
+        planId: template.id,
+        clientId: template.clientId,
+        coachId: template.coachId,
+      })
+    })
+
+    await waitFor(() => expect(result.current.isSuccess).toBe(true))
+    expect(invalidateSpy).not.toHaveBeenCalledWith({
+      queryKey: checkInKeys.inbox(template.coachId),
+    })
   })
 
   it('invalidates compliance when a plan is assigned', async () => {
