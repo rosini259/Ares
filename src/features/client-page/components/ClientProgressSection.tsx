@@ -1,11 +1,11 @@
 import type { ReactElement } from 'react'
 import { useState } from 'react'
 import type { BodyMeasurement, ProgressPhoto } from '@/data/types'
-import { AddBodyMeasurementDialog } from './AddBodyMeasurementDialog'
-import { AddProgressPhotoDialog } from './AddProgressPhotoDialog'
-import { BodyWeightSection } from './BodyWeightSection'
-import { MeasurementsSection } from './MeasurementsSection'
-import { ProgressPhotosSection } from './ProgressPhotosSection'
+import { AddBodyMeasurementDialog } from '@/features/progress/components/AddBodyMeasurementDialog'
+import { AddProgressPhotoDialog } from '@/features/progress/components/AddProgressPhotoDialog'
+import { BodyWeightSection } from '@/features/progress/components/BodyWeightSection'
+import { MeasurementsSection } from '@/features/progress/components/MeasurementsSection'
+import { ProgressPhotosSection } from '@/features/progress/components/ProgressPhotosSection'
 
 interface ClientProgressSectionProps {
   clientId: string

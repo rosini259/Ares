@@ -9,7 +9,7 @@ import { getCheckInStreak } from '@/features/check-ins/checkInStats'
 import { useCheckIns } from '@/features/check-ins/hooks/useCheckIns'
 import { useActionToastStore } from '@/stores/actionToastStore'
 import { formatDate } from '@/lib/utils'
-import { EditClientTagsDialog } from './EditClientTagsDialog'
+import { EditClientTagsDialog } from '@/features/clients/components/EditClientTagsDialog'
 
 interface ClientInfoCardProps {
   client: Client

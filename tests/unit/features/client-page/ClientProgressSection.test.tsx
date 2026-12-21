@@ -3,7 +3,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { ids, resetDatabase } from '@/data/fixtures'
-import { ClientProgressSection } from '@/features/progress/components/ClientProgressSection'
+import { ClientProgressSection } from '@/features/client-page/components/ClientProgressSection'
 
 function renderSection(clientId: string) {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })

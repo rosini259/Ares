@@ -17,8 +17,8 @@ import { ComplianceCard } from '@/features/progress/components/ComplianceCard'
 import { useDeletePlan } from '@/features/plans/hooks/useDeletePlan'
 import { usePlansForClient } from '@/features/plans/hooks/usePlansForClient'
 import { useActionToastStore } from '@/stores/actionToastStore'
-import { EditPlanDialog } from './EditPlanDialog'
-import { PlanCard } from './PlanCard'
+import { EditPlanDialog } from '@/features/plans/components/EditPlanDialog'
+import { PlanCard } from '@/features/plans/components/PlanCard'
 
 const TYPE_ORDER: PlanType[] = ['workout', 'nutrition', 'cardio']
 

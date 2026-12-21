@@ -6,8 +6,8 @@ import { Skeleton } from '@/components/ui/skeleton'
 import type { Client } from '@/data/types'
 import { useCheckIns } from '@/features/check-ins/hooks/useCheckIns'
 import { usePlansForClient } from '@/features/plans/hooks/usePlansForClient'
-import { CheckInCard } from './CheckInCard'
-import { ClientCheckInModal } from './ClientCheckInModal'
+import { CheckInCard } from '@/features/check-ins/components/CheckInCard'
+import { ClientCheckInModal } from '@/features/check-ins/components/ClientCheckInModal'
 
 interface CheckInsSectionProps {
   client: Client

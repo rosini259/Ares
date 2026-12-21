@@ -1,7 +1,7 @@
 import type { ReactElement } from 'react'
 import { Badge } from '@/components/ui/badge'
 import { Skeleton } from '@/components/ui/skeleton'
-import { ClientActivitySection } from '@/features/clients/components/ClientActivitySection'
+import { ClientActivitySection } from '@/features/client-page/components/ClientActivitySection'
 import { useCheckIns } from '@/features/check-ins/hooks/useCheckIns'
 import { getWeightChange } from '@/features/check-ins/checkInStats'
 import { usePlansForClient } from '@/features/plans/hooks/usePlansForClient'
