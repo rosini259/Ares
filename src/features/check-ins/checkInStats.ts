@@ -13,7 +13,12 @@ export function getCheckInStreak(checkIns: CheckIn[]): number {
   }
   let streak = 1
   for (let i = 1; i < days.length; i++) {
-    if (days[i - 1] - days[i] === 1) {
+    const current = days[i]
+    const previous = days[i - 1]
+    if (current === undefined || previous === undefined) {
+      break
+    }
+    if (previous - current === 1) {
       streak += 1
     } else {
       break
@@ -39,7 +44,7 @@ export function getBodyWeightPoints(checkIns: CheckIn[]): BodyWeightPoint[] {
 
 export function getLatestBodyWeight(checkIns: CheckIn[]): number | null {
   const points = getBodyWeightPoints(checkIns)
-  return points.length > 0 ? points[points.length - 1].weight : null
+  return points.at(-1)?.weight ?? null
 }
 
 export interface BodyWeightDeltaPoint {
@@ -53,17 +58,23 @@ export function getBodyWeightDeltaPoints(checkIns: CheckIn[]): BodyWeightDeltaPo
     if (index === 0) {
       return { date: point.date, delta: null }
     }
-    const delta = point.weight - points[index - 1].weight
+    const previous = points[index - 1]
+    if (!previous) {
+      return { date: point.date, delta: null }
+    }
+    const delta = point.weight - previous.weight
     return { date: point.date, delta: Math.round(delta * 10) / 10 }
   })
 }
 
 export function getWeightChange(checkIns: CheckIn[]): number | null {
   const points = getBodyWeightPoints(checkIns)
-  if (points.length < 2) {
+  const first = points[0]
+  const last = points.at(-1)
+  if (points.length < 2 || !first || !last) {
     return null
   }
-  return points[points.length - 1].weight - points[0].weight
+  return last.weight - first.weight
 }
 
 // Local calendar days, not elapsed milliseconds: a daylight-saving day is 23 or

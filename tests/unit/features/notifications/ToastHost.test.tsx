@@ -5,6 +5,7 @@ import userEvent from '@testing-library/user-event'
 import { setToastPopupsEnabled } from '@/data/coach'
 import { getDatabase, ids, resetDatabase } from '@/data/fixtures'
 import { ToastHost } from '@/features/notifications/components/ToastHost'
+import { firstItem } from '../../../helpers/collections'
 
 function createQueryClient(): QueryClient {
   return new QueryClient({ defaultOptions: { queries: { retry: false } } })
@@ -108,7 +109,9 @@ describe('ToastHost', () => {
     const bell = await screen.findByRole('button', { name: 'Notifications, 5 active' })
     await user.click(bell)
 
-    const closeButton = within(panel()).getAllByRole('button', { name: 'Close notification' })[0]
+    const closeButton = firstItem(
+      within(panel()).getAllByRole('button', { name: 'Close notification' }),
+    )
     closeButton.focus()
     expect(closeButton).toHaveFocus()
 
@@ -124,7 +127,9 @@ describe('ToastHost', () => {
     const bell = await screen.findByRole('button', { name: 'Notifications, 5 active' })
     await user.click(bell)
 
-    await user.click(within(panel()).getAllByRole('button', { name: 'Close notification' })[0])
+    await user.click(
+      firstItem(within(panel()).getAllByRole('button', { name: 'Close notification' })),
+    )
 
     await waitFor(() => expect(within(panel()).getAllByRole('listitem')).toHaveLength(4))
     expect(getDatabase().toasts.filter((toast) => !toast.dismissed)).toHaveLength(5)
@@ -136,7 +141,9 @@ describe('ToastHost', () => {
     const bell = await screen.findByRole('button', { name: 'Notifications, 5 active' })
     await user.click(bell)
 
-    await user.click(within(panel()).getAllByRole('button', { name: /Don't show again for/ })[0])
+    await user.click(
+      firstItem(within(panel()).getAllByRole('button', { name: /Don't show again for/ })),
+    )
 
     await waitFor(() => expect(within(panel()).getAllByRole('listitem')).toHaveLength(4))
     expect(getDatabase().toasts.filter((toast) => !toast.dismissed)).toHaveLength(4)

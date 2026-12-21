@@ -44,21 +44,7 @@ import {
 } from '@/data/subscriptions'
 import { getActiveToasts, getNotifications } from '@/data/toasts'
 import type { Plan, WorkoutPlanContent } from '@/data/types'
-
-function firstItem<T>(items: T[]): T {
-  const item = items[0]
-  if (item === undefined) {
-    throw new Error('Expected at least one item')
-  }
-  return item
-}
-
-function requireValue<T>(value: T | null | undefined): T {
-  if (value === null || value === undefined) {
-    throw new Error('Expected a value')
-  }
-  return value
-}
+import { firstItem, requireValue } from '../../helpers/collections'
 
 function exerciseCount(plan: Plan | undefined): number {
   if (!plan || !('exercises' in plan.content)) {

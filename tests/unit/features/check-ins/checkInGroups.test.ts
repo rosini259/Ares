@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { CheckIn, Plan } from '@/data/types'
 import { buildCheckInGroups, getLoggedChangedCount } from '@/features/check-ins/checkInGroups'
+import { firstItem } from '../../../helpers/collections'
 
 function workoutPlan(id: string): Plan {
   return {
@@ -46,18 +47,20 @@ describe('buildCheckInGroups', () => {
   it('groups a check-in whose plan was deleted by the log it carries', () => {
     const groups = buildCheckInGroups([checkIn('c-1', 'missing-plan')], new Map(), 'plan')
 
-    expect(groups).toHaveLength(1)
-    expect(groups[0].type).toBe('workout')
-    expect(groups[0].entries[0].plan).toBeNull()
-    expect(groups[0].entries[0].changes).toEqual([])
+    const firstGroup = firstItem(groups)
+    expect(firstGroup.type).toBe('workout')
+    const firstEntry = firstItem(firstGroup.entries)
+    expect(firstEntry.plan).toBeNull()
+    expect(firstEntry.changes).toEqual([])
   })
 
   it('keeps the plan and its changes while the plan exists', () => {
     const plan = workoutPlan('plan-1')
     const groups = buildCheckInGroups([checkIn('c-2', plan.id)], new Map([[plan.id, plan]]), 'plan')
 
-    expect(groups[0].entries[0].plan).toBe(plan)
-    expect(groups[0].entries[0].changes.length).toBeGreaterThan(0)
+    const firstEntry = firstItem(firstItem(groups).entries)
+    expect(firstEntry.plan).toBe(plan)
+    expect(firstEntry.changes.length).toBeGreaterThan(0)
   })
 
   it('skips a check-in that has neither a plan nor a log', () => {

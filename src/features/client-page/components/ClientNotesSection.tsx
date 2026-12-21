@@ -26,8 +26,7 @@ function collectReviewNotes(checkIns: CheckIn[], plans: Plan[] | undefined): Rev
   const ordered = [...checkIns].sort(
     (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime(),
   )
-  for (let i = 0; i < ordered.length; i++) {
-    const checkIn = ordered[i]
+  for (const [i, checkIn] of ordered.entries()) {
     const plan = plansById.get(checkIn.planId)
     if (!plan) {
       continue

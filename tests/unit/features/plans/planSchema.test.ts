@@ -7,6 +7,7 @@ import {
   workoutContentSchema,
 } from '@/lib/validation/plan'
 import { futureDate } from '../../../helpers/checkpointDates'
+import { requireValue } from '../../../helpers/collections'
 
 describe('planTitleSchema', () => {
   it('accepts a non-blank title', () => {
@@ -26,8 +27,9 @@ describe('workoutContentSchema', () => {
     })
     expect(result.success).toBe(true)
     if (result.success) {
-      expect(result.data.exercises[0].targetSets).toBe(4)
-      expect(result.data.exercises[0].targetReps).toBe(8)
+      const firstExercise = requireValue(result.data.exercises[0])
+      expect(firstExercise.targetSets).toBe(4)
+      expect(firstExercise.targetReps).toBe(8)
     }
   })
 
@@ -181,8 +183,9 @@ describe('cardioContentSchema', () => {
     })
     expect(result.success).toBe(true)
     if (result.success) {
-      expect(result.data.exercises[0].reps).toBeUndefined()
-      expect(result.data.exercises[0].durationSeconds).toBe(1800)
+      const firstExercise = requireValue(result.data.exercises[0])
+      expect(firstExercise.reps).toBeUndefined()
+      expect(firstExercise.durationSeconds).toBe(1800)
     }
   })
 
