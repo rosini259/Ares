@@ -1,3 +1,4 @@
+import { clone } from './clone'
 import { getDatabase } from './fixtures'
 import type { Coach, Result } from './types'
 
@@ -14,7 +15,7 @@ function requireCurrentCoach(): Coach {
 }
 
 export function getCurrentCoach(): Coach {
-  return { ...requireCurrentCoach() }
+  return clone(requireCurrentCoach())
 }
 
 export function updateCoachProfile(
@@ -41,7 +42,7 @@ export function updateCoachProfile(
     delete coach.photoUrl
   }
 
-  return { success: true, data: coach }
+  return { success: true, data: clone(coach) }
 }
 
 export function setToastPopupsEnabled(
@@ -55,5 +56,5 @@ export function setToastPopupsEnabled(
 
   coach.toastPopupsEnabled = enabled
 
-  return { success: true, data: coach }
+  return { success: true, data: clone(coach) }
 }

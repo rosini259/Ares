@@ -1,4 +1,5 @@
 import { recordActivity } from './activityLog'
+import { clone } from './clone'
 import { getCurrentCoach } from './coach'
 import { createId, getDatabase } from './fixtures'
 import { formatDate } from '@/lib/utils'
@@ -15,7 +16,8 @@ export function getCoachSubscription(
 }
 
 export function getClientPackage(clientId: string): ClientPackage | null {
-  return getDatabase().clientPackages.find((pkg) => pkg.clientId === clientId) ?? null
+  const pkg = getDatabase().clientPackages.find((item) => item.clientId === clientId)
+  return pkg ? clone(pkg) : null
 }
 
 export function renewClientPackage(
@@ -37,7 +39,7 @@ export function renewClientPackage(
   client.isActive = true
   recordActivity(clientId, `Package renewed until ${formatDate(newExpiryDate)}`)
 
-  return { success: true, data: { client, package: pkg } }
+  return { success: true, data: { client: clone(client), package: clone(pkg) } }
 }
 
 export function checkAndArchiveExpiredPackages(coachId: string): Client[] {
@@ -56,13 +58,14 @@ export function checkAndArchiveExpiredPackages(coachId: string): Client[] {
     archived.push(client)
   }
 
-  return archived
+  return clone(archived)
 }
 
 export function getSubscriptionOffers(coachId: string): SubscriptionOffer[] {
-  return getDatabase()
+  const offers = getDatabase()
     .subscriptionOffers.filter((offer) => offer.coachId === coachId)
     .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+  return clone(offers)
 }
 
 export function createSubscriptionOffer(
@@ -76,7 +79,7 @@ export function createSubscriptionOffer(
     createdAt: new Date().toISOString(),
   }
   getDatabase().subscriptionOffers.push(offer)
-  return offer
+  return clone(offer)
 }
 
 export function deleteSubscriptionOffer(offerId: string): ActionResult<'offer_not_found'> {
@@ -101,7 +104,7 @@ export function updateSubscriptionOffer(
   if (data.durationDays !== undefined) offer.durationDays = data.durationDays
   if (data.price !== undefined) offer.price = data.price
   if (data.description !== undefined) offer.description = data.description
-  return { success: true, data: offer }
+  return { success: true, data: clone(offer) }
 }
 
 export function assignSubscriptionOfferToClient(
@@ -132,5 +135,5 @@ export function assignSubscriptionOfferToClient(
   pkg.subscriptionOfferId = offer.id
   pkg.subscriptionOfferTitle = offer.title
   recordActivity(clientId, `Offer "${offer.title}" assigned`)
-  return { success: true, data: { client, package: pkg } }
+  return { success: true, data: { client: clone(client), package: clone(pkg) } }
 }

@@ -1,3 +1,4 @@
+import { clone } from './clone'
 import { getDatabase } from './fixtures'
 import type { ActivityLogEntry, Client, Plan } from './types'
 
@@ -33,5 +34,5 @@ export function searchAll(coachId: string, query: string): SearchResults {
     return log.description.toLowerCase().includes(normalized)
   })
 
-  return { clients, plans, notes }
+  return { clients: clone(clients), plans: clone(plans), notes: clone(notes) }
 }
