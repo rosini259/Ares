@@ -5,7 +5,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { CoachProfileSection } from '@/features/settings/components/CoachProfileSection'
 import { SubscriptionTierSection } from '@/features/settings/components/SubscriptionTierSection'
 import { ToastPreferencesSection } from '@/features/settings/components/ToastPreferencesSection'
-import { useCoach } from '@/features/settings/hooks/useCoach'
+import { useCoach } from '@/hooks/useCoach'
 
 function SettingsPage() {
   const { data: coach, isPending, isError, refetch } = useCoach()

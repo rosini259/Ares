@@ -11,7 +11,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import type { SubscriptionOffer } from '@/data/types'
-import { useCoach } from '@/features/settings/hooks/useCoach'
+import { useCoach } from '@/hooks/useCoach'
 import {
   subscriptionOfferDefaults,
   subscriptionOfferSchema,

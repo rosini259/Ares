@@ -12,7 +12,7 @@ import {
 import { Skeleton } from '@/components/ui/skeleton'
 import type { SubscriptionOffer } from '@/data/types'
 import { useClients } from '@/features/clients/hooks/useClients'
-import { useCoach } from '@/features/settings/hooks/useCoach'
+import { useCoach } from '@/hooks/useCoach'
 import { useActionToastStore } from '@/stores/actionToastStore'
 import { useAssignSubscriptionOffer } from '../hooks/useAssignSubscriptionOffer'
 import { OfferClientPicker } from './OfferClientPicker'

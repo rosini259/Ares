@@ -14,7 +14,7 @@ import { ClientOverviewSection } from '@/features/client-page/components/ClientO
 import { ClientPlansSection } from '@/features/client-page/components/ClientPlansSection'
 import { ClientProgressSection } from '@/features/client-page/components/ClientProgressSection'
 import { ClientPackageCard } from '@/features/subscriptions/components/ClientPackageCard'
-import { useCoach } from '@/features/settings/hooks/useCoach'
+import { useCoach } from '@/hooks/useCoach'
 
 const clientIdSchema = z.uuid()
 

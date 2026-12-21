@@ -1,7 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { PageContainer } from '@/components/layout/PageContainer'
 import { CheckInInbox } from '@/features/check-ins/components/CheckInInbox'
-import { useCoach } from '@/features/settings/hooks/useCoach'
+import { useCoach } from '@/hooks/useCoach'
 
 function CheckInsPage() {
   const { data: coach, isPending } = useCoach()
