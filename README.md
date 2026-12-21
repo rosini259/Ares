@@ -2,10 +2,10 @@
 
 A coach-only workspace for independent fitness and gym coaches. Client records, training plans, check-ins, progress and subscriptions live in one place instead of a spreadsheet, a chat thread, and a notes app.
 
-**Release 1 (MVP) · Milestone 8 of 9 complete · 9.1 and 9.2 done · coach dashboard only**
+**Release 1 (MVP) · Milestone 8 of 9 complete · 9.1, 9.2 and 9.3 done · coach dashboard only**
 
-> **Document status** - verified against `df27995` (last code commit) on 2026-12-20.
-> Gates: lint 0 · format clean · types 0 · unit 439/439 · build ok · E2E 20/20.
+> **Document status** - verified against `d32a282` (last code commit) on 2026-12-21.
+> Gates: lint 0 · format clean · types 0 · unit 461/461 · build ok · E2E 20/20.
 > Update this block whenever the repository state changes.
 
 ---
@@ -57,6 +57,8 @@ All features below are implemented and working against local fixture data.
 - **Centralised query keys.** Every cache key comes from one factory module in `src/lib/queryKeys.ts`; there are no ad-hoc inline keys, so a mistyped key reference fails to compile instead of producing a silently stale cache.
 - **A real diff engine.** Check-in review is computed from plan and log data by a standalone, framework-free module with two comparison modes and three plan types.
 - **Copy semantics by construction.** Assigning a template deep-copies its content, so editing a template can never mutate a client's plan.
+- **Defensive reads.** Every data read and mutation result is a deep copy (`structuredClone`), so cached query data never aliases the in-memory store.
+- **Acyclic feature graph.** Ten feature modules with no import cycles, checked by `pnpm cycles` (`scripts/check-feature-cycles.mjs`) in the pre-push hook.
 
 ---
 
@@ -87,14 +89,14 @@ Runtime dependencies are deliberately few: one router, one server-state cache, o
 
 The app is a single-page application. Data access is strictly one-directional: a route renders a feature component, the component calls a feature hook, the hook calls a data function, and only the data layer touches the in-memory store. Components never read the fixture store directly.
 
-That is a boundary around data, not full isolation between features. Several feature modules import each other today (`clients ↔ check-ins ↔ plans`, `plans ↔ plan-builder`, `plans → progress → check-ins`), so a feature cannot yet be understood or lazy-loaded in isolation. The cycle map and the proposed fixes are in `ENGINEERING_NOTES.md` §3.2.
+That is a boundary around data, not full isolation between features, but the feature import graph is now **acyclic**. Client Page composition lives in `features/client-page/` and shared plan editing in `features/plan-editing/`, so a feature can be reasoned about in dependency order. `pnpm cycles` runs `scripts/check-feature-cycles.mjs` (a Tarjan SCC check over `src/features/*`) and fails on any new feature-to-feature cycle. The remaining cross-feature edges form a DAG and are listed in `ENGINEERING_NOTES.md` §3.2.
 
 ```mermaid
 flowchart TB
     subgraph SPA["Browser — Vite SPA"]
         SHELL["App shell<br/>Sidebar · TopBar · ToastHost · ActionToastHost"]
         ROUTES["Route components<br/>8 screens · TanStack Router"]
-        FEAT["Feature modules (8)<br/>components + TanStack Query hooks"]
+        FEAT["Feature modules (10)<br/>components + TanStack Query hooks"]
         CACHE["TanStack Query cache<br/>server state"]
         ZUST["Zustand stores<br/>UI state only"]
         DATA["Data-access layer<br/>10 modules · 53 typed functions"]
@@ -119,18 +121,25 @@ flowchart TB
 
 ## Modules
 
-Eight feature modules, each owning its components, hooks and pure logic. They are not independent yet: three import cycles are documented in `ENGINEERING_NOTES.md` §3.2.
+Ten feature modules, each owning its components, hooks and pure logic. The import graph is acyclic and checked by `pnpm cycles`.
 
 ```mermaid
 flowchart LR
     r0["/"] --> f1["clients"] & f4["check-ins"] & f6["subscriptions"] & f8["settings"]
     r1["/clients"] --> f1
-    r2["/clients/:clientId"] --> f1 & f2["plans"] & f4 & f5["progress"] & f6
-    r3["/plan-builder"] --> f2 & f3["plan-builder"]
+    r2["/clients/:clientId"] --> f1 & f9["client-page"] & f6
+    r3["/plan-builder"] --> f2["plans"] & f3["plan-builder"]
     r4["/check-ins"] --> f4
     r5["/notifications"] --> f7["notifications"]
-    r6["/subscriptions"] --> f6 & f1
+    r6["/subscriptions"] --> f6
     r7["/settings"] --> f8
+
+    f9 --> f1 & f2 & f4 & f5["progress"]
+    f3 --> f1 & f10["plan-editing"]
+    f2 --> f10
+    f5 --> f4
+    f4 --> f1 & f2
+    f6 --> f1
 
     f1 --> d1["data/clients"]
     f2 --> d2["data/plans"]
@@ -138,20 +147,24 @@ flowchart LR
     f4 --> d3["data/checkIns"]
     f5 --> d3 & d4["data/progress"]
     f6 --> d5["data/subscriptions"]
-    f7 --> d5 & d6["data/toasts"] & f8
+    f7 --> d5 & d6["data/toasts"]
     f8 --> d9["data/coach"]
 ```
 
 | Module          | Responsibility                                                                                                      |
 | --------------- | ------------------------------------------------------------------------------------------------------------------- |
-| `clients`       | Client list, filters, sorting, tags, create/archive/reactivate, notes, overview sections                            |
-| `plans`         | Assigned plan cards, edit dialog, content forms and summaries                                                       |
+| `clients`       | Client list, filters, sorting, tags, create/archive/reactivate, info card                                           |
+| `client-page`   | Client Page composition: Overview, Progress, Check-ins, Plans and Notes sections                                    |
+| `plans`         | Assigned plan cards and edit dialog                                                                                 |
+| `plan-editing`  | Shared plan editing UI: meta fields, content forms, form models, summaries, submit and sortable list editor         |
 | `plan-builder`  | Template list, create/edit, assign-to-client                                                                        |
 | `check-ins`     | Inbox, review modal, diff engine, check-in groups, stats (`checkInCadence.ts` is unused; cadence copy lands in 9.5) |
 | `progress`      | Charts, photos, measurements, compliance cards                                                                      |
 | `subscriptions` | Offers CRUD, assign offer, client package card                                                                      |
 | `notifications` | Top-bar bell, portaled toast panel, notification list, dismiss actions                                              |
-| `settings`      | Coach profile editing, toast popup preference, tier badge, shared `useCoach` hook                                   |
+| `settings`      | Coach profile editing, toast popup preference, tier badge                                                           |
+
+The shared `useCoach` hook lives in `src/hooks/useCoach.ts` (outside the feature modules), so every route and dialog reads the current coach through one query.
 
 `activityLog` is surfaced on the Client Page Overview tab (9.1): every data-layer mutation that changes a client-facing record writes a readable entry, except Plan Builder templates and no-op or failed mutations. `search` exists in the data layer but has no UI yet (scheduled for Milestone 10). `logCheckIn` stays in the contract, but manual check-in entry is deferred (2026-12-15) and has no UI in Release 1.
 
@@ -249,7 +262,7 @@ The diff engine lives in `src/features/check-ins/checkInDiff/`: builders for eac
 
 **Notifications.** A toast stores a static message and a `triggerDate`; elapsed time ("expired 3 days ago") is computed at render, so it does not become a new message every day. At most five are visible; dismissing stops the popup but keeps the item on the Notifications page. Toasts are generated at runtime by `syncCoachNotifications(coachId)`, which runs in the app shell once per app open: it archives expired packages and creates one `package_expired` toast per newly archived client, plus one `plan_overdue` toast per active assigned plan past its checkpoint date. A pure `toastIssueKey` (type + client + plan type + trigger date) prevents duplicates, so reloading the app never repeats a notification. A replaced (inactive) plan never raises a toast. The **Show toast popups** setting on `/settings` is a coach-wide boolean (`Coach.toastPopupsEnabled`): turning it off stops popups from rendering, while toasts are still generated and the Notifications page still lists every one.
 
-**Settings.** Profile fields are validated at the boundary with Zod (`src/lib/validation/coach.ts`); the bio is trimmed and capped at 500 characters with a live counter, and a cleared bio or photo removes the field. The native file input stays hidden behind an **Add photo** (when empty) or **Change photo** (when a photo exists) button, and clicking the existing avatar opens a modal viewer. The photo is read through the shared `src/lib/imageFile.ts` helper (image type and 8 MB checks, the same helper used by `PhotoDropzone`) and stored as a data URL in v1. The subscription tier is shown as a badge only — changing it is deferred until the business model is final. The coach query uses its own `settingsKeys.coach()` key. `getCurrentCoach()` returns a shallow copy of the stored coach, so invalidating the query after the switch flips gives `ToastHost` a fresh reference and popups hide immediately without disabling structural sharing. The copy is shallow because `Coach` currently contains only primitive fields; if a nested object or array is added, it must become a deep copy. With React Query's default `structuralSharing: true`, an invalidation with unchanged values keeps the previous cached object, while a real change gives every mounted `useCoach` consumer new data and re-renders it — the intended trade-off for real-time updates.
+**Settings.** Profile fields are validated at the boundary with Zod (`src/lib/validation/coach.ts`); the bio is trimmed and capped at 500 characters with a live counter, and a cleared bio or photo removes the field. The native file input stays hidden behind an **Add photo** (when empty) or **Change photo** (when a photo exists) button, and clicking the existing avatar opens a modal viewer. The photo is read through the shared `src/lib/imageFile.ts` helper (image type and 8 MB checks, the same helper used by `PhotoDropzone`) and stored as a data URL in v1. The subscription tier is shown as a badge only — changing it is deferred until the business model is final. The coach query uses its own `settingsKeys.coach()` key. `getCurrentCoach()` returns a deep copy (`structuredClone`) of the stored coach, so cached query data never aliases the fixture store. With React Query's default `structuralSharing: true`, an invalidation with unchanged values keeps the previous cached object, while a real change gives every mounted `useCoach` consumer new data and re-renders it — the intended trade-off for real-time updates.
 
 **Client route safety.** The `:clientId` parameter is validated as a UUID before any query runs. An invalid id, an unknown client, and a client owned by another coach all render the same not-found state, so the UI never reveals whether an id exists. In Release 1 this is defence in depth, not access control.
 
@@ -281,10 +294,10 @@ Per-screen query error states are still partial. That is tracked in **9.5**, not
 
 | Level                | Tool                           | Current state                            |
 | -------------------- | ------------------------------ | ---------------------------------------- |
-| Unit and integration | Vitest + React Testing Library | **439 of 439 tests passing** in 48 files |
+| Unit and integration | Vitest + React Testing Library | **461 of 461 tests passing** in 49 files |
 | End-to-end           | Playwright (Chromium)          | **20 of 20 tests passing**               |
 
-The unit suite covers the data layer, the diff engine, stats, filters, sorting, validation schemas, and the stores. Integration tests render the real router with `createMemoryHistory`, a fresh `QueryClient`, and a reseeded database, so they exercise the same wiring as the app. The 9.1 activity-log change added data tests for every logged event and its no-op guards, hook invalidation tests, and Client Page Overview integration tests for the latest-5 toggle and empty state. The 9.2 toast-panel change added tests for the default-open rule, bell labels and badge, portal mounting, Escape focus return, session-only X, persisted dismissal, the five-visible queue, empty state, live region and popups-off behaviour at unit, integration and E2E levels.
+The unit suite covers the data layer, the diff engine, stats, filters, sorting, validation schemas, and the stores. Integration tests render the real router with `createMemoryHistory`, a fresh `QueryClient`, and a reseeded database, so they exercise the same wiring as the app. The 9.1 activity-log change added data tests for every logged event and its no-op guards, hook invalidation tests, and Client Page Overview integration tests for the latest-5 toggle and empty state. The 9.2 toast-panel change added tests for the default-open rule, bell labels and badge, portal mounting, Escape focus return, session-only X, persisted dismissal, the five-visible queue, empty state, live region and popups-off behaviour at unit, integration and E2E levels. The 9.3 architecture change added 20 copy-isolation tests (`tests/unit/data/copyIsolation.test.ts`) and two plan-deletion invalidation cases in `tests/unit/features/plans/planMutationInvalidation.test.tsx`.
 
 The unit suite is green. Checkpoint dates in the plan tests are computed relative to today, so the suite no longer breaks when a hardcoded date expires. E2E navigation is scoped to the sidebar landmark. The 9.2 toast panel replaced the always-visible stack with a header bell and a panel that starts collapsed when there are more than 3 active notifications, so the previous two E2E failures (`planBuilder.spec.ts` and the client activity test in `clientsPage.spec.ts`, both caused by the stack overlapping the Client Page tabs at 1280×720) are now green without dismissing toasts in the tests. The E2E specs cover the app shell, the 404 screen, clients, plan building, subscriptions, notifications (including the bell panel, a reload check that the runtime sync creates no duplicate notification), settings (profile photo add and viewer, profile editing, and turning popups off and on while notifications remain on the Notifications page), and the toast panel itself (Escape focus return, mobile collapsed default, no horizontal overflow, popups-off removes the bell).
 
@@ -332,8 +345,9 @@ There are **no environment variables** in Release 1 and no external services to 
 | `pnpm typecheck`      | Run the project-references type check                       |
 | `pnpm test`           | Run unit and integration tests                              |
 | `pnpm test:e2e`       | Run Playwright (starts the dev server)                      |
+| `pnpm cycles`         | Check `src/features/*` for import cycles                    |
 
-A Husky `pre-push` hook runs lint, Tailwind lint, the arbitrary-value check, type-check, format check, the unit suite and the E2E suite. CI is planned for Milestone 9.
+A Husky `pre-push` hook runs lint, Tailwind lint, the arbitrary-value check, the feature-cycle check, type-check, format check, the unit suite and the E2E suite. CI is planned for Milestone 9.
 
 ---
 
@@ -388,7 +402,7 @@ A worked example is `src/data/plans.ts` → `src/features/plans/hooks/useUpdateP
 ### Data-access conventions
 
 - Only functions in `src/data/*.ts` may import `getDatabase()` or `seedDatabase()`.
-- Reads return typed entities; expected failures return `Result` / `ActionResult` instead of throwing.
+- Reads and mutation results return deep copies (`structuredClone` via `src/data/clone.ts`), never store objects; expected failures return `Result` / `ActionResult` instead of throwing.
 - Mutations write in place and must invalidate every affected query key from the calling hook.
 - IDs are UUIDs: `crypto.randomUUID()` at runtime, deterministic UUIDs in `src/data/fixtures/ids.ts`.
 - Fixtures live in `src/data/fixtures/`. They reset on reload and are deleted when Supabase lands.
@@ -409,9 +423,9 @@ A worked example is `src/data/plans.ts` → `src/features/plans/hooks/useUpdateP
 
 ### Dependency direction
 
-- Established today: `route → feature → hook → data → store`, plus imports from `src/lib/` and shared UI.
-- **Recommendation (not enforced yet):** a feature must not import another feature's components or hooks. The current cycles exist because Client Page composition lives under `clients/` and shared plan editing lives under `plan-builder/`; extract both before adding a new cross-feature import.
-- **Recommendation (not enforced yet):** add an import-boundary lint rule once those cycles are removed.
+- Established today: `route → feature → hook → data → store`, plus imports from `src/lib/`, `src/hooks/` and shared UI.
+- **Enforced:** `pnpm cycles` fails if `src/features/*` contains an import cycle. The graph is acyclic after 9.3; keep new cross-feature imports pointing in the existing dependency direction, and use `client-page` or `plan-editing` for composition or shared editing UI rather than adding a new edge back.
+- **Recommendation (not enforced yet):** add a broader import-boundary lint rule once CI exists.
 
 ### Accessibility
 
@@ -457,7 +471,7 @@ Semantic HTML first, ARIA only where semantics cannot express the pattern, full 
 | T5           | Edge cases: DST streak, whole-number nutrition targets, deleted-plan check-ins, pagination clamp — **done**                                                                                                                                                                                                                                                              |
 | Cleanup      | Delete `readme-setup.md` once its findings are covered — **done** (2026-12-16; the checklist lives in `PROJECT_CONTEXT.md` §9)                                                                                                                                                                                                                                           |
 | Milestone 8  | Coach profile editing, toast popup switch, display-only tier badge — **done** (2026-12-16; tier change + audio cues deferred)                                                                                                                                                                                                                                            |
-| Milestone 9  | **9.1 activity log done** → **9.2 toast panel with a bell icon done** → 9.3 architecture (next) → 9.4 performance → 9.5 UI polish → 9.6 accessibility → 9.7 test infrastructure → 9.8 CI → 9.9 Arabic and RTL support → 9.10 release                                                                                                                                     |
+| Milestone 9  | **9.1 activity log done** → **9.2 toast panel with a bell icon done** → **9.3 architecture done** → 9.4 performance (next) → 9.5 UI polish → 9.6 accessibility → 9.7 test infrastructure → 9.8 CI → 9.9 Arabic and RTL support → 9.10 release                                                                                                                            |
 | Milestone 10 | Deferred features and small fixes (after 9.10; order to be set): global search on Home (v1 scope, coming later), Client renewal flow, client status badge on the Client Page, Home page widgets, manual check-in entry, compliance "current period" rule, plan version history, template-count cap, client ordering, changing the coach tier, audio cues, Release 2 work |
 | Release 2    | Supabase backend, authentication, client companion app, external notifications                                                                                                                                                                                                                                                                                           |
 
