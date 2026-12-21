@@ -17,11 +17,11 @@ import { Label } from '@/components/ui/label'
 import { Skeleton } from '@/components/ui/skeleton'
 import type { PlanContent, PlanType } from '@/data/types'
 import { useCoach } from '@/features/settings/hooks/useCoach'
-import { PlanContentForm } from '@/features/plans/components/PlanContentForm'
+import { PlanContentForm } from '@/features/plan-editing/components/PlanContentForm'
 import { planTitleSchema, type PlanTitleValues } from '@/lib/validation/plan'
 import { useActionToastStore } from '@/stores/actionToastStore'
 import { useCreatePlanTemplate } from '../hooks/useCreatePlanTemplate'
-import { PlanMetaFields } from './PlanMetaFields'
+import { PlanMetaFields } from '@/features/plan-editing/components/PlanMetaFields'
 import { PlanTypePicker } from './PlanTypePicker'
 
 export function NewPlanDialog(): ReactElement {
