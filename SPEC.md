@@ -64,7 +64,7 @@
 
 ## 2. Coding Constitution (Mandatory Standards)
 
-- **Clean Code:** Modular, DRY, self-documenting. Feature-based folder structure (see §5), not MVC — components own their own view+logic, grouped by domain (clients, plans, check-ins), not by technical layer.
+- **Clean Code:** Modular, DRY, self-documenting. **DRY is the priority; KISS is the default shape** — extract shared code on the second real duplication, keep the simplest solution that meets this spec, and ask the owner only when an extraction is critical (it changes behaviour, ownership, or a public interface). Feature-based folder structure (see §5), not MVC — components own their own view+logic, grouped by domain (clients, plans, check-ins), not by technical layer.
 - **Readability:** Clear naming (no abbreviations like `clt` for `client`), comments only for non-obvious logic (e.g., why version cap defaults to 3, why compliance is per-plan-type not blended).
 - **Accessibility (a11y):** All UI components must be ARIA-compliant, fully keyboard-navigable, with visible focus rings (2px, accent color, 2px offset) — non-negotiable, not a "nice to have."
 - **Type Safety:** Strict TypeScript. No `any`. All data flows through the typed interfaces defined in §4.
@@ -590,9 +590,8 @@ type ActionResult<E extends string = string> = { success: true } | { success: fa
 ```typescript
 // Auth
 getCurrentCoach(): Coach
-  // returns a shallow copy of the mocked coach so cached query data never aliases the
-  // store. Coach has only primitive fields today; if a nested field is added, this must
-  // become a deep copy (e.g. structuredClone).
+  // returns a deep copy (structuredClone) of the mocked coach so cached query data never aliases the
+  // store. The single-coach lookup lives behind a private requireCurrentCoach() in coach.ts.
 updateCoachProfile(coachId: string, profile: Pick<Coach, 'name' | 'email' | 'bio' | 'photoUrl'>):
   Result<Coach, 'coach_not_found'>
   // overwrites the coach's editable profile fields (name, email, bio, photo).
@@ -606,7 +605,8 @@ setToastPopupsEnabled(coachId: string, enabled: boolean): Result<Coach, 'coach_n
 // Clients
 getClients(query?: string, page?: number, pageSize?: number): { clients: Client[]; total: number }
 getClientById(id: string): Client | null // scoped to the current coach — returns null for other coaches' clients
-// getClients and getClientById use the single mocked coach (`coaches[0]`); v2 replaces this with Supabase RLS.
+// getClients and getClientById use the single mocked coach (`getCurrentCoach().id`); v2 replaces this with Supabase RLS.
+// Every read and mutation result in this contract returns a deep copy (`structuredClone` via internal `src/data/clone.ts`).
 createClient(data: Omit<Client, 'id' | 'coachId' | 'isActive' | 'createdAt'>): Client
   // also registers any tag in `data.tags` that is not a preset and not already
   // a coach custom tag (see registerCustomTags below)
@@ -750,18 +750,20 @@ searchAll(coachId: string, query: string): SearchResults
   // every mutation that touches a searched field invalidates searchKeys.all
 ```
 
-**Request cancellation — v2 contract rule (owner decision 2026-12-20).** TanStack Query passes an `AbortSignal` to each query function. In v2, read functions accept an optional `{ signal }` second argument and hooks forward it (with Supabase: `.abortSignal(signal)`). Debounced search keeps the previous data while the user is typing. Mutations are never cancelled. In v1 the data functions are synchronous, so there is nothing to cancel. A candidate for the 9.3 simplify pass is one small helper that all hooks use instead of repeating `Promise.resolve(...)`.
+**Request cancellation — v2 contract rule (owner decision 2026-12-20).** TanStack Query passes an `AbortSignal` to each query function. In v2, read functions accept an optional `{ signal }` second argument and hooks forward it (with Supabase: `.abortSignal(signal)`). Debounced search keeps the previous data while the user is typing. Mutations are never cancelled. In v1 the data functions are synchronous, so there is nothing to cancel. **9.3 decision (2026-12-21):** no shared `Promise.resolve(...)`/`AbortSignal` helper is added in v1; one small helper that all hooks use stays a v2 candidate alongside signal forwarding.
 
 ---
 
 ## 5. Project Structure
 
-> **Real structure.** This is the tree in the repo on 2026-12-05. It replaces the earlier "intended structure" list.
+> **Real structure.** This is the tree in the repo on 2026-12-21, updated after 9.3. It replaces the earlier "intended structure" list.
 
 ```
 F:\coding\Ares\
 ├── .opencode/
 │   └── skill/                       # singular; six skills: accessibility-security-review, component-generator, data-access-function, gitflow-release, tailwind-design-system, test-writer
+├── scripts/
+│   └── check-feature-cycles.mjs     # zero-dependency Tarjan SCC cycle check over src/features/* (`pnpm cycles`)
 ├── src/
 │   ├── App.tsx
 │   ├── main.tsx
@@ -771,35 +773,40 @@ F:\coding\Ares\
 │   │   ├── shared/                  # DialogFormActions, FilterChipGroup, FormField, SortableItem, TimeUnitInput
 │   │   └── ui/                      # shadcn/ui primitives plus ActionToastHost, carousel, date-picker, pagination, segmented, tabs
 │   ├── data/
-│   │   ├── activityLog.ts, checkIns.ts, clients.ts, coach.ts, compliancePeriods.ts, plans.ts,
+│   │   ├── activityLog.ts, checkIns.ts, clients.ts, clone.ts, coach.ts, compliancePeriods.ts, plans.ts,
 │   │   │   progress.ts, search.ts, subscriptions.ts, toasts.ts, types.ts
 │   │   └── fixtures/                # ids.ts, dates.ts, coach.ts, clients.ts, plans.ts, checkIns.ts, progress.ts, packages.ts, activityLogs.ts, offers.ts, toasts.ts, index.ts, seed.ts
 │   ├── features/
 │   │   ├── check-ins/
 │   │   │   ├── checkInCadence.ts, checkInStats.ts, checkInGroups.ts
 │   │   │   ├── checkInDiff/         # diff engine: builders, cardio, formatting, lastSession, nutrition, types, utils, workout
-│   │   │   ├── components/          # CheckInCard, CheckInChangesList, CheckInInbox, CheckInsSection, CheckInTypeGroupSection, ClientCheckInModal
+│   │   │   ├── components/          # CheckInCard, CheckInChangesList, CheckInInbox, CheckInTypeGroupSection, ClientCheckInModal
 │   │   │   └── hooks/
+│   │   ├── client-page/             # Client Page composition (extracted in 9.3)
+│   │   │   └── components/          # CheckInsSection, ClientActivitySection, ClientInfoCard, ClientNotesSection, ClientOverviewSection, ClientPlansSection, ClientProgressSection
 │   │   ├── clients/
 │   │   │   ├── clientFilters.ts, clientSort.ts
-│   │   │   ├── components/          # table, row, header, dialogs, forms, TagPicker, overview and notes sections
+│   │   │   ├── components/          # table, row, header, dialogs, forms, TagPicker
 │   │   │   └── hooks/
 │   │   ├── notifications/           # ToastHost, NotificationItem; active-toast and notification hooks
-│   │   ├── plan-builder/            # template dialogs, meta fields, type picker; hooks
-│   │   ├── plans/                   # plan cards, edit dialog, content forms and field groups, form models; hooks
+│   │   ├── plan-builder/            # template dialogs, type picker; hooks
+│   │   ├── plan-editing/            # shared plan editing UI (extracted in 9.3)
+│   │   │   └── components/          # PlanMetaFields, content forms, form models, summary, submit, SortableListEditor
+│   │   ├── plans/                   # plan cards, edit dialog; hooks
 │   │   ├── progress/                # photos, measurements, body weight, compliance; hooks
-│   │   ├── settings/                # components (empty), hooks/useCoach.ts
+│   │   ├── settings/                # components (profile, tier badge, toast preferences); hooks (coach profile/preferences)
 │   │   └── subscriptions/           # offer dialogs and cards, client picker, package card; hooks
-│   ├── hooks/useHasChanges.ts
+│   ├── hooks/useCoach.ts            # shared current-coach query hook
 │   ├── lib/
 │   │   ├── pages.ts, planPresets.ts, queryClient.ts, queryKeys.ts, utils.ts
 │   │   └── validation/              # client.ts, plan.ts, progress.ts
 │   ├── routes/                      # __root.tsx, index.tsx, check-ins/, clients/, notifications/, plan-builder/, settings/, subscriptions/
-│   ├── stores/                      # uiStore, toastStore, actionToastStore
+│   ├── stores/                      # uiStore, actionToastStore
 │   └── styles/globals.css           # design tokens as CSS root variables
 └── tests/
-    ├── e2e/                         # appShell.spec.ts, clientsPage.spec.ts, planBuilder.spec.ts, subscriptions.spec.ts, notifications.spec.ts
-    ├── integration/                 # app, checkIns, clientPage, clientPlans, clientsList, planBuilder
+    ├── e2e/                         # appShell.spec.ts, clientsPage.spec.ts, planBuilder.spec.ts, subscriptions.spec.ts, notifications.spec.ts, settings.spec.ts, toastPanel.spec.ts
+    ├── helpers/                     # checkpointDates.ts, collections.ts
+    ├── integration/                 # app, checkIns, clientPage, clientPlans, clientsList, planBuilder, settingsPage
     └── unit/                        # components, data, features, lib, stores
 ```
 
@@ -867,10 +874,10 @@ Gitflow branch per milestone or task: `feature/<slug>`, merged to `develop` on c
 11. **T5 — Edge cases** — **done 2026-12-15.** (a) The clients list clamps to the last existing page after archiving; (b) the check-in streak counts local calendar days, so a daylight-saving day no longer breaks it (strict TDD: the test failed before the fix); (c) nutrition calories and macros are whole numbers, so the meal-sum check is exact instead of tripping on floating point; (d) deleting a plan no longer hides its check-ins — they stay in the inbox and the Client Page tab, marked `(deleted)`, with the changed count read from the log entries (§3.6). The template-edit notice already existed, so it was not part of T5.
 12. **Cleanup commit** — **done 2026-12-16.** `readme-setup.md` deleted; every finding was fixed or carried a roadmap pointer, and the findings checklist lives in `PROJECT_CONTEXT.md` §9. (`REPO_STATE_FOLLOWUP.md` never existed.) By owner decision, the commit went **directly to `develop`** as a one-off exception to the feature-branch rule (AGENTS.md §5) — the owner explicitly requested it.
 13. **Milestone 8 — Settings & Coach Profile** — **done 2026-12-16, refined 2026-12-17.** Coach profile editing (name, email, bio up to 500 characters with live counter, photo upload/delete stored as a data URL), the coach-wide **Show toast popups** switch (`ToastHost` hides popups only; Notifications page unaffected), and a display-only subscription tier badge. The refinements hide the native file input behind an **Add photo / Change photo** button and open a modal viewer when the existing photo is clicked; the popup switch now updates immediately because `getCurrentCoach` returns a copy and `useCoach` no longer disables structural sharing. Changing the coach's own tier and audio cues are deferred. **PhotoDropzone assessment:** it remains a `div` with `role="button"`, `tabIndex={0}` and manual Enter/Space handling; it is keyboard-operable but a native `<button>`/`<label>` is preferred, and replacing it is planned for 9.6.
-14. **Milestone 9 — split into 9.2–9.10** — **in progress: 9.1 done 2026-12-19; 9.2 done 2026-12-20; 9.3 next.**
+14. **Milestone 9 — split into 9.2–9.10** — **in progress: 9.1 done 2026-12-19; 9.2 done 2026-12-20; 9.3 done 2026-12-21; 9.4 next.**
     - **9.1 Activity log — done 2026-12-19.** Data mutations write entries (§3.14), `ClientActivitySection` sits at the bottom of the Overview tab (latest 5, Show all / Show latest 5, skeleton and empty state), and all writing hooks invalidate `activityLogKeys`. The two E2E failures caused by the always-visible toast stack were fixed by the 9.2 bell panel.
     - **9.2 Toast panel with a bell icon — done 2026-12-20.** `ToastHost` (mounted in `TopBar`) owns the header bell, the `document.body` portaled slide-in panel, local open state, Escape/focus return and the live region; a bell click toggles the panel, which starts collapsed with more than 3 active toasts and stays hidden on mobile; `shouldOpenToastPanel` is the pure default rule (§3.11). Tests added at unit, integration and E2E levels, and both previously failing E2E specs now pass.
-    - **9.3 Architecture — next.** Break the three feature cycles, return copies from read functions, centralise the coach lookup in one function, enable `noUncheckedIndexedAccess`, make `useDeletePlan` refresh the check-in keys, and consider one small helper for the `Promise.resolve(...)` wrapper and `AbortSignal` forwarding (§4.2 and `SPEC.md` §4.2).
+    - **9.3 Architecture — done 2026-12-21.** The feature import graph is acyclic: `src/features/client-page/` holds the seven Client Page composition sections and `src/features/plan-editing/` holds the shared plan-editing UI (meta fields, content forms, form models). `scripts/check-feature-cycles.mjs` (`pnpm cycles`, wired into pre-push) reports **1 SCC of 5 features before → 0 cycles after** across 10 feature folders. All data reads and mutation results return deep copies (`structuredClone` via `src/data/clone.ts`), `useNotifications` drops its `structuralSharing: false` workaround, coach identity is centralised behind `getCurrentCoach()` / private `requireCurrentCoach()` (with `useCoach` moved to `src/hooks/useCoach.ts`), `useDeletePlan` invalidates `checkInKeys.forClient(clientId)` and `checkInKeys.inbox(coachId)` for assigned plans, and `noUncheckedIndexedAccess` is enabled in both tsconfigs (48 errors → 0). The shared `Promise.resolve`/`AbortSignal` helper was declined for v1 and recorded as a v2 candidate (§4.2). The `searchKeys.all` invalidation gap stays for Milestone 10.
     - **Priorities until the merge to `main` (owner decision 2026-12-20):** polish, refactoring and optimization, plus evidence for CV keywords — CI, Lighthouse, coverage, cross-browser tests, code splitting, accessibility, and Arabic/RTL support. New features and small-case fixes wait for **Milestone 10**.
     - **Milestone 10 (deferred features and small fixes):** global search on Home (a v1 scope item, coming later), the Client renewal flow (offers modal, manual renewal, one shared Reactivate/Archive modal), a client status badge on the Client Page, Home page widgets, manual check-in entry, the compliance "current period" rule, and the other deferred items (plan version history, template-count cap, client ordering, changing the coach's own tier, audio cues and other Web API feedback, Release 2 work). Order to be set later.
     - The proposed "Client renewal flow" is no longer tied to 9.1; it moves to **Milestone 10** (see §3.12b).
@@ -909,7 +916,7 @@ Each sub-task gets its own RADIO, plan and approval; they are worked in order.
 
 - **9.1 Activity log** — **done 2026-12-19.** Entries written inside the `data/*.ts` mutations for the event list in §3.14 (plus `updateCheckInItemCoachNote`; templates stay silent; the expiry sweep logs `Client archived`), and the Activity section at the bottom of the Client Page Overview tab showing newest-first entries, latest 5 with a Show all / Show latest 5 toggle. A scroll box with infinite loading is deferred.
 - **9.2 Toast panel with a bell icon** — **done 2026-12-20.** A bell button in the top bar with a count badge of active notifications (`Notifications, N active`), `aria-expanded` and `aria-controls="toast-panel"`, opening a `document.body` portaled panel that slides off-screen and back and is `inert` when closed. The panel starts open only on desktop (`min-width: 1024px`) with 3 or fewer active toasts, and collapsed otherwise, so five toasts no longer cover the page at 1280×720; Escape closes it and returns focus to the bell; an always-mounted live region announces active toasts while collapsed. Open state is local to `ToastHost`; no store, schema or data change. Fixed the two previously failing E2E specs (§3.11).
-- **9.3 Architecture.** Break the three feature cycles (a Client Page composition layer and a shared plan-editing module), return copies from read functions instead of store objects, centralise the coach lookup in one function, enable `noUncheckedIndexedAccess`, make `useDeletePlan` refresh the check-in keys, and consider the v2 `AbortSignal` forwarding helper (§4.2). **Measurement:** the number of import cycles must be 0. Proposed tool: enable oxlint's `import/no-cycle` rule if it exists in the installed oxlint version; otherwise add `madge` (or a small script over the import graph) as a dev-only tool. Record the cycle count before and after.
+- **9.3 Architecture** — **done 2026-12-21.** The three feature cycles were removed by extracting `src/features/client-page/` (seven Client Page composition sections) and `src/features/plan-editing/` (shared plan meta fields, content forms, form models, summary, submit and sortable list editor), and `pnpm cycles` (`scripts/check-feature-cycles.mjs`, Tarjan SCC over `src/features/*`, wired into the pre-push hook) now reports **0 cycles** across 10 feature folders (was 1 SCC of 5 features). Data reads and mutation results return deep copies (`structuredClone` via `src/data/clone.ts`); `useNotifications` uses default structural sharing again. Coach identity is centralised behind `getCurrentCoach()` and a private `requireCurrentCoach()`; `useCoach` lives in `src/hooks/useCoach.ts`. `useDeletePlan` invalidates `checkInKeys.forClient(clientId)` and `checkInKeys.inbox(coachId)` when an assigned plan is deleted (templates skip check-in keys). `noUncheckedIndexedAccess` is enabled in `tsconfig.app.json` and `tsconfig.test.json` with 0 errors. No shared `Promise.resolve`/`AbortSignal` helper was added; it stays a v2 candidate (§4.2). The `searchKeys.all` invalidation gap is recorded for Milestone 10. Tests: `tests/unit/data/copyIsolation.test.ts` (20 cases) and two plan-deletion invalidation cases.
 - **9.4 Performance.** Route-level code splitting and bundle-size reduction first, then **resource hints** — `preload` scoped to the two Latin woff2 files only (with `crossorigin`), `modulepreload` for the route chunks on the critical path, and **no third-party `preconnect`** because the app makes no third-party requests — followed by **measured budgets** for initial JS/CSS/font bytes and LCP/CLS/INP on Home and Clients. Route chunks get a **Suspense fallback or the router's pending component with a skeleton**, so a slow chunk never shows a blank screen. Measurement is **Playwright-based now** (a Playwright + CDP check in `tests/perf/`), run against the **production build** (`pnpm build` then `pnpm preview`), because dev-server numbers are not shippable. `chrome-devtools-mcp` is installed later, only if 9.4 needs interactive traces. A hint that shows no measurable gain is removed; every number is recorded in `ENGINEERING_NOTES.md`. Memoize only where a cost is proven. **Measurement:** JS, CSS and font bytes per route after splitting; LCP, CLS and INP on Home and Clients.
 - **9.5 UI polish.** Consistent empty and loading states, class strings over 20 tokens extracted to `@apply`, a DRY re-audit, and the styling/animation/UX-practices pass (Framer Motion `LazyMotion` entrances for route and list changes, hover/press/focus polish against §6, glassmorphism kept to modals/toasts/sidebar, spacing and typography consistency, plus a written checklist of the UX practices applied). Includes the **partial query error states** finding (query `isError` coverage across screens; per-screen query error states stay in 9.5, with the global error toast kept as the safety net). Shows the **cadence meaning copy** (daily/weekly/monthly from §3.6) in the UI — plan card or review modal header — and adds a direct test for it. **Animation budget (measured):** every animation gets a measured bundle budget; Framer Motion and CSS come first; Lottie is allowed only if it stays lazy-loaded and small. **Sound effects** are an optional Settings preference, never the only feedback. **Reduced motion** is supported. **Toast panel:** hidden content cannot take focus and new toasts still announce through a live region (the bell button and panel landed in 9.2). **Measurement:** number of class strings over 20 tokens, before and after; animation bytes.
 - **9.6 Accessibility.** (a) A **semantic HTML audit first** (one `h1` per page, no skipped heading levels, landmarks, real `ul`/`li` lists, labelled form controls, tables with `th`). (b) Add the dev dependency `@axe-core/playwright` and **one E2E spec that runs axe on every route in light and dark mode**, failing on serious or critical violations. (c) Manual keyboard and screen-reader checks stay, because automated tools find only part of the issues. (d) Use **real `ul`/`li` lists** for the three card grids that are `div` stacks today (Plan Builder, Check-ins, Subscriptions), and replace the `role="button"` `div` in `PhotoDropzone` with a native `<button>` or `<label>`. **Measurement:** axe violations per route and per theme; contrast failures; keyboard-test pass/fail list per route.

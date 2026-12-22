@@ -1,4 +1,5 @@
 import { recordActivity } from './activityLog'
+import { clone } from './clone'
 import { createId, getDatabase } from './fixtures'
 import { PLAN_TYPE_LABELS } from '@/lib/planPresets'
 import { normalizeOptionalString } from '@/lib/utils'
@@ -9,7 +10,9 @@ function getPlanById(planId: string): Plan | null {
 }
 
 export function getPlanTemplates(coachId: string): Plan[] {
-  return getDatabase().plans.filter((plan) => plan.coachId === coachId && plan.clientId === null)
+  return clone(
+    getDatabase().plans.filter((plan) => plan.coachId === coachId && plan.clientId === null),
+  )
 }
 
 export function createPlanTemplate(
@@ -30,15 +33,15 @@ export function createPlanTemplate(
     title,
     subType: normalizeOptionalString(subType),
     subSubType: normalizeOptionalString(subSubType),
-    tags,
+    tags: clone(tags),
     checkpointDate: null,
     checkInFrequency: null,
     isActive: false,
-    content: structuredClone(content),
+    content: clone(content),
     createdAt: new Date().toISOString(),
   }
   database.plans.push(template)
-  return template
+  return clone(template)
 }
 
 export function updatePlan(
@@ -56,12 +59,12 @@ export function updatePlan(
   plan.title = title
   plan.subType = normalizeOptionalString(subType)
   plan.subSubType = normalizeOptionalString(subSubType)
-  plan.tags = tags
-  plan.content = structuredClone(content)
+  plan.tags = clone(tags)
+  plan.content = clone(content)
   if (plan.clientId) {
     recordActivity(plan.clientId, `${PLAN_TYPE_LABELS[plan.type]} plan "${plan.title}" updated`)
   }
-  return { success: true, data: plan }
+  return { success: true, data: clone(plan) }
 }
 
 export function assignPlanToClient(
@@ -84,11 +87,11 @@ export function assignPlanToClient(
     title: template.title,
     subType: template.subType,
     subSubType: template.subSubType,
-    tags: template.tags,
+    tags: clone(template.tags),
     checkpointDate,
     checkInFrequency,
     isActive: true,
-    content: structuredClone(template.content),
+    content: clone(template.content),
     createdAt: new Date().toISOString(),
   }
   database.plans.push(assignedPlan)
@@ -108,15 +111,15 @@ export function assignPlanToClient(
     clientId,
     `${PLAN_TYPE_LABELS[assignedPlan.type]} plan "${assignedPlan.title}" assigned`,
   )
-  return { success: true, data: assignedPlan }
+  return { success: true, data: clone(assignedPlan) }
 }
 
 export function getPlansForClient(clientId: string): Plan[] {
-  return getDatabase().plans.filter((plan) => plan.clientId === clientId)
+  return clone(getDatabase().plans.filter((plan) => plan.clientId === clientId))
 }
 
 export function getPlansForCoach(coachId: string): Plan[] {
-  return getDatabase().plans.filter((plan) => plan.coachId === coachId)
+  return clone(getDatabase().plans.filter((plan) => plan.coachId === coachId))
 }
 
 export function deletePlan(planId: string): ActionResult<'plan_not_found'> {

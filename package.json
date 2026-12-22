@@ -9,6 +9,7 @@
     "lint": "oxlint",
     "lint:tailwind": "tailwind-lint --config src/styles/globals.css \"./src/**/*.{js,jsx,ts,tsx,html,vue,svelte,astro,mdx}\" \"!src/components/ui/**\"",
     "lint:arbitrary": "node scripts/check-arbitrary-tailwind.mjs",
+    "cycles": "node scripts/check-feature-cycles.mjs",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "typecheck": "tsc -b --noEmit",

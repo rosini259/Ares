@@ -11,7 +11,7 @@ import {
 } from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
-import { useCoach } from '@/features/settings/hooks/useCoach'
+import { useCoach } from '@/hooks/useCoach'
 import type { ClientFormValues } from '@/lib/validation/client'
 import { useActionToastStore } from '@/stores/actionToastStore'
 import { useCreateClient } from '../hooks/useCreateClient'

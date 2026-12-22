@@ -8,7 +8,7 @@ import { Textarea } from '@/components/ui/textarea'
 import type { PlanContent } from '@/data/types'
 import { isContentEqual } from '@/lib/utils'
 import { nutritionContentSchema } from '@/lib/validation/plan'
-import { SortableListEditor } from '@/features/plans/components/SortableListEditor'
+import { SortableListEditor } from '@/features/plan-editing/components/SortableListEditor'
 import { NutritionMealFields } from './NutritionMealFields'
 import { PlanContentSubmit } from './PlanContentSubmit'
 import {

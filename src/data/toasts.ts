@@ -1,3 +1,4 @@
+import { clone } from './clone'
 import { createId, getDatabase } from './fixtures'
 import { checkAndArchiveExpiredPackages } from './subscriptions'
 import type { PlanType, Toast } from './types'
@@ -14,9 +15,10 @@ export function toastIssueKey(issue: ToastIssue): string {
 }
 
 export function getActiveToasts(coachId: string): Toast[] {
-  return getDatabase()
+  const toasts = getDatabase()
     .toasts.filter((toast) => toast.coachId === coachId && !toast.dismissed)
     .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+  return clone(toasts)
 }
 
 export function dismissToast(toastId: string): void {
@@ -27,9 +29,10 @@ export function dismissToast(toastId: string): void {
 }
 
 export function getNotifications(coachId: string): Toast[] {
-  return getDatabase()
+  const toasts = getDatabase()
     .toasts.filter((toast) => toast.coachId === coachId)
     .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+  return clone(toasts)
 }
 
 export function syncCoachNotifications(coachId: string): void {

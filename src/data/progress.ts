@@ -1,12 +1,14 @@
 import { recordActivity } from './activityLog'
+import { clone } from './clone'
 import { getDuePeriodKeys, periodKeyForDate } from './compliancePeriods'
 import { createId, getDatabase } from './fixtures'
 import type { BodyMeasurement, CheckIn, Plan, PlanType, ProgressPhoto } from './types'
 
 export function getProgressPhotos(clientId: string): ProgressPhoto[] {
-  return getDatabase()
+  const photos = getDatabase()
     .progressPhotos.filter((photo) => photo.clientId === clientId)
     .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())
+  return clone(photos)
 }
 
 export function addProgressPhoto(
@@ -26,13 +28,14 @@ export function addProgressPhoto(
   }
   getDatabase().progressPhotos.push(photo)
   recordActivity(clientId, 'Progress photo added')
-  return photo
+  return clone(photo)
 }
 
 export function getBodyMeasurements(clientId: string): BodyMeasurement[] {
-  return getDatabase()
+  const measurements = getDatabase()
     .bodyMeasurements.filter((measurement) => measurement.clientId === clientId)
     .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())
+  return clone(measurements)
 }
 
 export function addBodyMeasurement(
@@ -46,7 +49,7 @@ export function addBodyMeasurement(
   }
   getDatabase().bodyMeasurements.push(measurement)
   recordActivity(clientId, 'Body measurement added')
-  return measurement
+  return clone(measurement)
 }
 
 export function updateBodyMeasurement(
@@ -60,7 +63,7 @@ export function updateBodyMeasurement(
   }
   Object.assign(measurement, data)
   recordActivity(measurement.clientId, 'Body measurement updated')
-  return { success: true, data: measurement }
+  return { success: true, data: clone(measurement) }
 }
 
 export function updateProgressPhoto(
@@ -80,7 +83,7 @@ export function updateProgressPhoto(
   photo.notes = data.notes
   photo.noteVisibleToClient = data.noteVisibleToClient
   recordActivity(photo.clientId, 'Progress photo updated')
-  return { success: true, data: photo }
+  return { success: true, data: clone(photo) }
 }
 
 export function deleteProgressPhoto(

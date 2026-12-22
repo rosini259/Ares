@@ -8,6 +8,7 @@ import { routeTree } from '@/routeTree.gen'
 import { getDatabase, ids, resetDatabase } from '@/data/fixtures'
 import { useActionToastStore } from '@/stores/actionToastStore'
 import { useUiStore } from '@/stores/uiStore'
+import { firstItem, requireValue } from '../helpers/collections'
 
 function renderAt(path: string) {
   const router = createRouter({
@@ -72,7 +73,7 @@ describe('Client page plans section', () => {
     const user = await renderPlansTab(`/clients/${ids['client-1']}`)
     await user.click(await screen.findByRole('button', { name: 'Edit Full Body Foundation' }))
     const editDialog = await screen.findByRole('dialog')
-    const firstName = (await within(editDialog).findAllByLabelText('Exercise name'))[0]
+    const firstName = firstItem(await within(editDialog).findAllByLabelText('Exercise name'))
     await user.clear(firstName)
     await user.type(firstName, 'Front Squat')
     await user.click(await within(editDialog).findByRole('button', { name: 'Save changes' }))
@@ -109,7 +110,7 @@ describe('Client page plans section', () => {
     const titleInput = within(editDialog).getByLabelText('Title')
     await user.clear(titleInput)
     await user.type(titleInput, 'Hypertrophy Deluxe')
-    const firstName = (await within(editDialog).findAllByLabelText('Exercise name'))[0]
+    const firstName = firstItem(await within(editDialog).findAllByLabelText('Exercise name'))
     await user.type(firstName, 'Foo')
     await user.click(await within(editDialog).findByRole('button', { name: 'Save changes' }))
     expect(await screen.findByText('Hypertrophy Deluxe')).toBeInTheDocument()
@@ -148,7 +149,7 @@ describe('Client page plans section', () => {
     await waitFor(() => {
       expect(saveButton).toBeDisabled()
     })
-    const rpe = (await within(editDialog).findAllByLabelText('RPE'))[0]
+    const rpe = firstItem(await within(editDialog).findAllByLabelText('RPE'))
     await user.type(rpe, '8')
     await waitFor(() => {
       expect(saveButton).toBeEnabled()
@@ -158,7 +159,7 @@ describe('Client page plans section', () => {
     const updated = getDatabase().plans.find((plan) => plan.id === ids['plan-3'])
     expect(updated?.type).toBe('workout')
     if (updated && 'exercises' in updated.content) {
-      const firstExercise = updated.content.exercises[0]
+      const firstExercise = requireValue(updated.content.exercises[0])
       if ('intensity' in firstExercise) {
         expect(firstExercise.intensity).toEqual({ rpe: 8 })
       }

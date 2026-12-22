@@ -55,14 +55,14 @@ If any gate fails, fix it before presenting the work as done. Do not present cod
 
 ### KISS and refactoring
 
-- **KISS:** choose the simplest solution that meets `SPEC.md`. Do not add abstractions, props, options or configuration for needs that do not exist yet. Three similar lines are better than a premature abstraction; extract only on the second real duplication.
-- **Extracting shared code needs the owner first:** when the second real duplication appears, extract the shared code — but ask the owner before doing it, so the owner can watch the behaviour before and after and confirm nothing changed.
-- **When KISS and DRY conflict:** they sometimes disagree. Ask the owner first. When they conflict, prefer the version a new reader understands fastest.
+- **DRY is the priority; KISS is the default shape.** Before writing new logic, check whether a shared component, hook, or utility already covers it. Extract on the second real duplication. Keep the simplest solution that meets `SPEC.md`, and do not add abstractions, props, options or configuration for needs that do not exist yet.
+- **Extracting shared code needs the owner only when it is critical:** ask the owner before an extraction that changes behaviour, ownership, or a public interface, so the owner can watch the behaviour before and after and confirm nothing changed.
+- **When KISS and DRY conflict:** DRY wins — extract the shared code. Prefer the version a new reader understands fastest only when it does not duplicate the shared logic.
 - **Refactor rule:** when touching a file or function that is clearly not simple or is duplicated, refactor it in a **separate commit with no behaviour change**. The quality gates must pass before and after. Never mix a refactor with a feature or a fix.
 
 ### DRY & Reusability
 
-- Before writing new logic, check whether a shared component, hook, or utility already covers it. Extract on the second real duplication (see KISS above).
+- Before writing new logic, check whether a shared component, hook, or utility already covers it. Extract on the second real duplication.
 - If a Tailwind utility string exceeds ~12 classes or spans multiple lines, extract it via `clsx` into a named variant, not repeated inline.
 
 ### Naming & Readability
@@ -76,6 +76,7 @@ If any gate fails, fix it before presenting the work as done. Do not present cod
 - **Explicit typing:** every exported function has an explicit return type, **except TanStack Query hooks** (`useQuery`/`useMutation` wrappers), whose return types are inferred. Never use `any`. Never bypass the compiler.
 - **Fail fast / guard clauses:** exit early on invalid input or an unmet precondition. Avoid nested `if/else` — flatten with early returns instead.
 - **Pure functions preferred:** avoid side effects and input mutation wherever possible. If a function must have a side effect (e.g., writing to a data-access layer), keep that boundary small and explicit.
+- **Iteration style (owner decision 2026-12-21):** prefer `for...of`, `for...in`, and array higher-order functions (`map`, `filter`, `reduce`, `find`, `some`, `every`) over manual counter `for` loops — they are cleaner and safer (no off-by-one index, no `undefined` element access). Use a manual `for (let i = 0; ...)` loop only when the numeric index itself is genuinely needed (e.g., real index arithmetic or stepping two arrays in lockstep). Never write a workaround that avoids an iteration approach just because it is listed here; if the cleanest solution is a manual `for` loop, use it and say why in the task report.
 
 ### File & Folder Structure
 
@@ -143,6 +144,7 @@ Business logic and UI logic must never mix. The layering is fixed:
 - **Push before merge, always (hard gate):** A feature branch must exist on `origin` with an upstream link **before** it is merged into `develop` or `main`. Never merge a branch that exists only on your machine. The required order is: commit on the feature branch → `git push -u origin feature/<slug>` → merge with `--no-ff` → `git push origin develop`. Before any merge, verify with `git for-each-ref --format='%(upstream:short)' refs/heads/<branch>` that the upstream is not empty. An unpushed branch leaves no trace on GitHub and can be lost with the local working copy — this happened to `feature/milestone-7-subscriptions-notifications` and `feature/t1-finish-milestone-7`, which were merged into `develop` but only pushed on 2026-12-09. If a merge happened without the push, push the feature branch immediately and name it in the task report.
 - **Commit approval, always:** Never create a commit without first presenting the user the full list of proposed commits — each commit's message and its exact files — and receiving explicit approval to proceed. Show the grouped plan, wait for the go-ahead, then create the commits exactly as approved. If the user requests a single commit, one commit is fine; the approval requirement applies regardless of how many commits are planned.
 - **Review before push, always:** Never `git push`, merge a branch into `develop`/`main`, or create/merge a PR without first stopping and asking the user for explicit permission to push. After finishing a task locally, present the summary and the commands you intend to run (or the diff/branch), then wait for the user's go-ahead before pushing to any remote. Do not push pre-emptively even if a flow "looks complete."
+- **Approval never carries over (hard rule, owner decision 2026-12-21):** Approval to implement a task — approving the plan, saying "approved", or answering "yes" to a feature question — is **not** approval to commit, and approval to commit is **not** approval to push or merge. Each of those three actions needs its own explicit approval **in the current conversation**. Never infer approval from an earlier task, an earlier conversation, or a summary/compaction of the conversation; if the conversation was compacted or the approval is not clearly visible in the current messages, treat it as **not given** and ask again. When in doubt, stop and ask — being asked twice is always cheaper than an unauthorized push.
 
 ---
 

@@ -1,4 +1,6 @@
 import { recordActivity } from './activityLog'
+import { clone } from './clone'
+import { getCurrentCoach } from './coach'
 import { createId, getDatabase } from './fixtures'
 import type { Client, Result } from './types'
 
@@ -85,29 +87,33 @@ export function getClients(
   pageSize = 10,
 ): { clients: Client[]; total: number } {
   const { clients } = getDatabase()
-  const coachId = getDatabase().coaches[0].id
+  const coachId = getCurrentCoach().id
   const normalizedQuery = query?.trim() ?? ''
   const filtered = normalizedQuery
     ? clients.filter((client) => clientMatchesQuery(client, coachId, normalizedQuery))
     : clients
   const start = (page - 1) * pageSize
   return {
-    clients: filtered.slice(start, start + pageSize),
+    clients: clone(filtered.slice(start, start + pageSize)),
     total: filtered.length,
   }
 }
 
+function findClient(id: string): Client | undefined {
+  const coachId = getCurrentCoach().id
+  return getDatabase().clients.find((client) => client.id === id && client.coachId === coachId)
+}
+
 export function getClientById(id: string): Client | null {
-  const database = getDatabase()
-  const coachId = database.coaches[0].id
-  return database.clients.find((client) => client.id === id && client.coachId === coachId) ?? null
+  const client = findClient(id)
+  return client ? clone(client) : null
 }
 
 export function createClient(
   data: Omit<Client, 'id' | 'coachId' | 'isActive' | 'createdAt'>,
 ): Client {
   const database = getDatabase()
-  const coachId = database.coaches[0].id
+  const coachId = getCurrentCoach().id
   const tags = normalizeTags(data.tags)
   registerCustomTags(coachId, tags)
   const client: Client = {
@@ -120,11 +126,11 @@ export function createClient(
   }
   database.clients.push(client)
   recordActivity(client.id, 'Client created')
-  return client
+  return clone(client)
 }
 
 export function archiveClient(id: string): void {
-  const client = getClientById(id)
+  const client = findClient(id)
   if (!client || !client.isActive) {
     return
   }
@@ -133,7 +139,7 @@ export function archiveClient(id: string): void {
 }
 
 export function reactivateClient(id: string): void {
-  const client = getClientById(id)
+  const client = findClient(id)
   if (!client || client.isActive) {
     return
   }
@@ -145,7 +151,7 @@ export function updateClientTags(
   clientId: string,
   tags: string[],
 ): Result<Client, 'client_not_found'> {
-  const client = getClientById(clientId)
+  const client = findClient(clientId)
   if (!client) {
     return { success: false, reason: 'client_not_found' }
   }
@@ -162,14 +168,14 @@ export function updateClientTags(
         : 'Client tags cleared'
     recordActivity(client.id, description)
   }
-  return { success: true, data: client }
+  return { success: true, data: clone(client) }
 }
 
 export function updateClientNotes(
   clientId: string,
   notes: string,
 ): Result<Client, 'client_not_found'> {
-  const client = getClientById(clientId)
+  const client = findClient(clientId)
   if (!client) {
     return { success: false, reason: 'client_not_found' }
   }
@@ -179,5 +185,5 @@ export function updateClientNotes(
     client.coachNotes = nextNotes
     recordActivity(client.id, nextNotes ? 'Coach notes updated' : 'Coach notes cleared')
   }
-  return { success: true, data: client }
+  return { success: true, data: clone(client) }
 }

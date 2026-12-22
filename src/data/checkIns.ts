@@ -1,4 +1,5 @@
 import { recordActivity } from './activityLog'
+import { clone } from './clone'
 import { createId, getDatabase } from './fixtures'
 import { PLAN_TYPE_LABELS } from '@/lib/planPresets'
 import type { CheckIn, Plan, Result } from './types'
@@ -33,11 +34,12 @@ function getEntryItemName(
 }
 
 export function getCheckIns(clientId: string, planId?: string): CheckIn[] {
-  return getDatabase()
+  const checkIns = getDatabase()
     .checkIns.filter(
       (checkIn) => checkIn.clientId === clientId && (!planId || checkIn.planId === planId),
     )
     .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
+  return clone(checkIns)
 }
 
 export function getAllCheckIns(coachId: string): CheckIn[] {
@@ -45,9 +47,10 @@ export function getAllCheckIns(coachId: string): CheckIn[] {
   const coachClientIds = new Set(
     database.clients.filter((client) => client.coachId === coachId).map((client) => client.id),
   )
-  return database.checkIns
+  const checkIns = database.checkIns
     .filter((checkIn) => coachClientIds.has(checkIn.clientId))
     .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
+  return clone(checkIns)
 }
 
 export function logCheckIn(
@@ -56,13 +59,13 @@ export function logCheckIn(
   data: Omit<CheckIn, 'id' | 'clientId' | 'planId'>,
 ): CheckIn {
   const checkIn: CheckIn = {
-    ...data,
+    ...clone(data),
     id: createId(),
     clientId,
     planId,
   }
   getDatabase().checkIns.push(checkIn)
-  return checkIn
+  return clone(checkIn)
 }
 
 export function markCheckInReviewed(checkInId: string): Result<CheckIn, 'checkin_not_found'> {
@@ -73,7 +76,7 @@ export function markCheckInReviewed(checkInId: string): Result<CheckIn, 'checkin
   checkIn.reviewed = true
   checkIn.reviewedAt = new Date().toISOString()
   recordActivity(checkIn.clientId, 'Check-in reviewed')
-  return { success: true, data: checkIn }
+  return { success: true, data: clone(checkIn) }
 }
 
 export function markClientCheckInsReviewed(clientId: string): number {
@@ -110,12 +113,12 @@ export function updateCheckInItemCoachNote(
         ? checkIn.nutritionLog?.meals[entryIndex]
         : checkIn.cardioLog?.exercises[entryIndex]
   if (!entry) {
-    return { success: true, data: checkIn }
+    return { success: true, data: clone(checkIn) }
   }
   const note = coachNote.trim() === '' ? undefined : coachNote.trim()
   const previous = entry.coachNote
   if (previous === note) {
-    return { success: true, data: checkIn }
+    return { success: true, data: clone(checkIn) }
   }
   entry.coachNote = note
   const plan = database.plans.find((candidate) => candidate.id === checkIn.planId)
@@ -124,5 +127,5 @@ export function updateCheckInItemCoachNote(
   const subject = itemName ? `"${itemName}"` : 'a check-in item'
   const context = plan ? `in ${PLAN_TYPE_LABELS[plan.type]} plan "${plan.title}"` : 'on a check-in'
   recordActivity(checkIn.clientId, `Coach note ${action} for ${subject} ${context}`)
-  return { success: true, data: checkIn }
+  return { success: true, data: clone(checkIn) }
 }

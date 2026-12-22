@@ -12,7 +12,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog'
-import { useCoach } from '@/features/settings/hooks/useCoach'
+import { useCoach } from '@/hooks/useCoach'
 import {
   subscriptionOfferDefaults,
   subscriptionOfferSchema,

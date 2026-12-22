@@ -5,7 +5,7 @@ import { SidebarDrawer } from '@/components/layout/SidebarDrawer'
 import { cn } from '@/lib/utils'
 import { PAGE_TITLES } from '@/lib/pages'
 import { useActiveToasts } from '@/features/notifications/hooks/useActiveToasts'
-import { useCoach } from '@/features/settings/hooks/useCoach'
+import { useCoach } from '@/hooks/useCoach'
 
 const navItems = [
   { to: '/', key: 'home', icon: Home },

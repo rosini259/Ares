@@ -7,9 +7,9 @@ import type {
   PlanContent,
   WorkoutPlanContent,
 } from '@/data/types'
-import { CardioContentForm } from '@/features/plans/components/CardioContentForm'
-import { NutritionContentForm } from '@/features/plans/components/NutritionContentForm'
-import { WorkoutContentForm } from '@/features/plans/components/WorkoutContentForm'
+import { CardioContentForm } from '@/features/plan-editing/components/CardioContentForm'
+import { NutritionContentForm } from '@/features/plan-editing/components/NutritionContentForm'
+import { WorkoutContentForm } from '@/features/plan-editing/components/WorkoutContentForm'
 
 function isWorkoutContent(content: PlanContent): content is WorkoutPlanContent {
   return 'exercises' in content && content.exercises.every((item) => 'targetSets' in item)

@@ -8,6 +8,7 @@ import { getDatabase, ids, resetDatabase } from '@/data/fixtures'
 import { useActionToastStore } from '@/stores/actionToastStore'
 import { useUiStore } from '@/stores/uiStore'
 import { firstOfNextMonth, futureDate, toDateInputValue } from '../helpers/checkpointDates'
+import { firstItem, requireValue } from '../helpers/collections'
 
 function renderAt(path: string) {
   const router = createRouter({
@@ -107,11 +108,11 @@ describe('Plan Builder page', () => {
     const dateInput = await within(dialog).findByLabelText('Checkpoint date')
     const checkpointDate = futureDate(30)
     const [year, month, day] = checkpointDate.split('-')
-    await user.type(dateInput, year)
+    await user.type(dateInput, requireValue(year))
     expect(dateInput).toHaveValue(`${year}-`)
-    await user.type(dateInput, month)
+    await user.type(dateInput, requireValue(month))
     expect(dateInput).toHaveValue(`${year}-${month}-`)
-    await user.type(dateInput, day)
+    await user.type(dateInput, requireValue(day))
     expect(dateInput).toHaveValue(checkpointDate)
     await user.click(await within(dialog).findByRole('button', { name: 'Assign to client' }))
     expect(
@@ -178,7 +179,7 @@ describe('Plan Builder page', () => {
     renderAt('/plan-builder')
     await user.click(await screen.findByRole('button', { name: 'Edit Full Body Foundation' }))
     const dialog = await screen.findByRole('dialog')
-    const firstName = (await within(dialog).findAllByLabelText('Exercise name'))[0]
+    const firstName = firstItem(await within(dialog).findAllByLabelText('Exercise name'))
     await user.clear(firstName)
     await user.type(firstName, 'Deadlift')
     await user.click(await within(dialog).findByRole('button', { name: 'Save changes' }))

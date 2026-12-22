@@ -7,7 +7,7 @@ import { ErrorBoundary } from '@/components/shared/ErrorBoundary'
 import { NotFound } from '@/components/shared/NotFound'
 import { RouteError } from '@/components/shared/RouteError'
 import { useSyncCoachNotifications } from '@/features/notifications/hooks/useSyncCoachNotifications'
-import { useCoach } from '@/features/settings/hooks/useCoach'
+import { useCoach } from '@/hooks/useCoach'
 import { ActionToastHost } from '@/components/ui/ActionToastHost'
 import { useUiStore } from '@/stores/uiStore'
 

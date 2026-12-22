@@ -3,7 +3,7 @@ import { CalendarClock, PenLine, Trash2, UserPlus } from 'lucide-react'
 import type { Plan } from '@/data/types'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { PlanContentSummary } from '@/features/plans/components/PlanContentSummary'
+import { PlanContentSummary } from '@/features/plan-editing/components/PlanContentSummary'
 import { PLAN_TYPE_LABELS } from '@/lib/planPresets'
 import { formatDate } from '@/lib/utils'
 

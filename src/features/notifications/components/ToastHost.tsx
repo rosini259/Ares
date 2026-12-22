@@ -7,7 +7,7 @@ import { ToastCard } from '@/features/notifications/components/ToastCard'
 import { useActiveToasts } from '@/features/notifications/hooks/useActiveToasts'
 import { useDismissToast } from '@/features/notifications/hooks/useDismissToast'
 import { shouldOpenToastPanel } from '@/features/notifications/toastPanel'
-import { useCoach } from '@/features/settings/hooks/useCoach'
+import { useCoach } from '@/hooks/useCoach'
 import { cn } from '@/lib/utils'
 
 const MAX_VISIBLE_TOASTS = 5
