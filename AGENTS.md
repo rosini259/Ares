@@ -176,7 +176,7 @@ Also report the same content in chat. Do not paste a full file when only a diff 
 
 ### 6.1 Documentation sync (README + ENGINEERING_NOTES)
 
-`README.md` is the public presentation of the project; `ENGINEERING_NOTES.md` is the candid engineering assessment. Both describe the repository **as it is**, so both decay unless they are updated with the code. The check below is mandatory and runs before the task is reported as done.
+`README.md` is the public presentation of the project; `ENGINEERING_NOTES.md` is the candid engineering assessment. Both describe the repository **as it is**, so both decay unless they are updated with the code. Contribution and setup guidance lives in `CONTRIBUTING.md`, linked from `README.md`. The check below is mandatory and runs before the task is reported as done.
 
 **Impact matrix — what changed → what to update:**
 
@@ -189,6 +189,7 @@ Also report the same content in chat. Do not paste a full file when only a diff 
 | Tests, coverage tool, or CI added                        | `README.md` → Testing; `ENGINEERING_NOTES.md` → Testing quality                              |
 | Debt item fixed, or a documented behaviour corrected     | `ENGINEERING_NOTES.md` → Debt register and Weaknesses; remove the item from the update queue |
 | Scope deferred, added, or removed                        | `README.md` → Limitations and Roadmap; `PROJECT_CONTEXT.md`                                  |
+| Workflow or contribution guidance changed                | `CONTRIBUTING.md`                                                                            |
 | Any gate result changes                                  | The "Document status" block in both files                                                    |
 | Nothing user-visible or architectural                    | Report "no docs impact" — do not edit                                                        |
 
@@ -216,6 +217,8 @@ The hash is the last **code** commit, never the docs commit that contains this b
 `REPO_STATE.md` keeps a **Task log** section with one block per finished task since the newest `claude-sync-*` tag. **Never overwrite or delete an earlier block.** A block is removed only after the owner says Claude has read it, which happens when a prompt written by Claude creates a new `claude-sync-*` tag.
 
 Each block holds: the task name in plain words, its commits, files changed, doc changes by section (old → new), decisions, tests added, deviations from the plan, the five-gate table with counts, and open questions. If a block was rebuilt from commits instead of a first-hand handover, mark it **reconstructed** and say where information is missing.
+
+**Lost handover (owner rule, 2026-12-22).** If `REPO_STATE.md` is missing or lost, never rebuild it from memory. Rebuild it from `git log`, the baseline tags and the committed documents, mark every rebuilt block **reconstructed**, and state what information is missing. Report the loss and the rebuild to the owner.
 
 ---
 
