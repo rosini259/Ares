@@ -4,10 +4,10 @@ A coach-only workspace for independent fitness and gym coaches. Client records, 
 
 **Engineering assessment:** see [ENGINEERING_NOTES.md](ENGINEERING_NOTES.md) for the candid strengths, weaknesses and technical debt register.
 
-**Release 1 (MVP) · Milestone 8 of 9 complete · 9.1, 9.2 and 9.3 done · coach dashboard only**
+**Release 1 (MVP) · Milestone 8 of 9 complete · 9.1, 9.2, 9.3 and 9.4 done · coach dashboard only**
 
 > **Document status** - verified against `d32a282` (last code commit) on 2026-12-21.
-> Gates: lint 0 · format clean · types 0 · unit 461/461 · build ok · E2E 20/20.
+> Gates: lint 0 · format clean · types 0 · unit 467/467 · build ok · E2E 21/21.
 > Update this block whenever the repository state changes.
 
 ---
@@ -61,6 +61,7 @@ All features below are implemented and working against local fixture data.
 - **Copy semantics by construction.** Assigning a template deep-copies its content, so editing a template can never mutate a client's plan.
 - **Defensive reads.** Every data read and mutation result is a deep copy (`structuredClone`), so cached query data never aliases the in-memory store.
 - **Acyclic feature graph.** Ten feature modules with no import cycles, checked by `pnpm cycles` (`scripts/check-feature-cycles.mjs`) in the pre-push hook.
+- **Route-level code splitting with measured results.** All 8 routes are lazy chunks behind a pending skeleton, with intent preloading, next-page Clients prefetch and measured before/after numbers in `ENGINEERING_NOTES.md` §12 (route JS on Home −59% gzip).
 
 ---
 
@@ -83,7 +84,7 @@ All features below are implemented and working against local fixture data.
 | Tests         | Vitest + React Testing Library, Playwright                      |
 | Quality       | oxlint, Prettier (+ Tailwind class sorting), Husky pre-push     |
 
-Runtime dependencies are deliberately few: one router, one server-state cache, one UI-state library (Zustand), one chart library and one drag-and-drop library. Fonts are served from the app's own origin — no Google Fonts request. The bundle is not yet code-split.
+Runtime dependencies are deliberately few: one router, one server-state cache, one UI-state library (Zustand), one chart library and one drag-and-drop library. Fonts are served from the app's own origin — no Google Fonts request. Every route is code-split into its own chunk (9.4): the initial route JS is 145 KB gzip on Home and 180 KB on Clients, down from one 355 KB bundle, with a pending skeleton while a chunk loads and hover/focus preloading through `IntentLink`.
 
 ---
 
@@ -296,10 +297,10 @@ Per-screen query error states are still partial. That is tracked in **9.5**, not
 
 | Level                | Tool                           | Current state                            |
 | -------------------- | ------------------------------ | ---------------------------------------- |
-| Unit and integration | Vitest + React Testing Library | **461 of 461 tests passing** in 49 files |
-| End-to-end           | Playwright (Chromium)          | **20 of 20 tests passing**               |
+| Unit and integration | Vitest + React Testing Library | **467 of 467 tests passing** in 52 files |
+| End-to-end           | Playwright (Chromium)          | **21 of 21 tests passing**               |
 
-The unit suite covers the data layer, the diff engine, stats, filters, sorting, validation schemas, and the stores. Integration tests render the real router with `createMemoryHistory`, a fresh `QueryClient`, and a reseeded database, so they exercise the same wiring as the app. The 9.1 activity-log change added data tests for every logged event and its no-op guards, hook invalidation tests, and Client Page Overview integration tests for the latest-5 toggle and empty state. The 9.2 toast-panel change added tests for the default-open rule, bell labels and badge, portal mounting, Escape focus return, session-only X, persisted dismissal, the five-visible queue, empty state, live region and popups-off behaviour at unit, integration and E2E levels. The 9.3 architecture change added 20 copy-isolation tests (`tests/unit/data/copyIsolation.test.ts`) and two plan-deletion invalidation cases in `tests/unit/features/plans/planMutationInvalidation.test.tsx`.
+The unit suite covers the data layer, the diff engine, stats, filters, sorting, validation schemas, and the stores. Integration tests render the real router with `createMemoryHistory`, a fresh `QueryClient`, and a reseeded database, so they exercise the same wiring as the app. The 9.1 activity-log change added data tests for every logged event and its no-op guards, hook invalidation tests, and Client Page Overview integration tests for the latest-5 toggle and empty state. The 9.2 toast-panel change added tests for the default-open rule, bell labels and badge, portal mounting, Escape focus return, session-only X, persisted dismissal, the five-visible queue, empty state, live region and popups-off behaviour at unit, integration and E2E levels. The 9.3 architecture change added 20 copy-isolation tests (`tests/unit/data/copyIsolation.test.ts`) and two plan-deletion invalidation cases in `tests/unit/features/plans/planMutationInvalidation.test.tsx`. The 9.4 performance change added `IntentLink` and `RoutePending` unit tests, `useClients` unit tests for the shared query options and next-page prefetch, Clients prefetch integration cases, and an E2E spec that proves the pending skeleton shows while a delayed client-page chunk loads.
 
 The unit suite is green. Checkpoint dates in the plan tests are computed relative to today, so the suite no longer breaks when a hardcoded date expires. E2E navigation is scoped to the sidebar landmark. The 9.2 toast panel replaced the always-visible stack with a header bell and a panel that starts collapsed when there are more than 3 active notifications, so the previous two E2E failures (`planBuilder.spec.ts` and the client activity test in `clientsPage.spec.ts`, both caused by the stack overlapping the Client Page tabs at 1280×720) are now green without dismissing toasts in the tests. The E2E specs cover the app shell, the 404 screen, clients, plan building, subscriptions, notifications (including the bell panel, a reload check that the runtime sync creates no duplicate notification), settings (profile photo add and viewer, profile editing, and turning popups off and on while notifications remain on the Notifications page), and the toast panel itself (Escape focus return, mobile collapsed default, no horizontal overflow, popups-off removes the bell).
 
@@ -390,7 +391,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for the workflow, feature checklist, data
 - **Settings limitations.** The coach's own subscription tier is a display-only badge; changing it and billing are deferred until the business model is final. Toast/notification audio cues are not scheduled. The profile photo is stored as a data URL in v1, like progress photos. `PhotoDropzone` is still a `role="button"` `div` (keyboard-operable, but a native control is preferred) until the 9.6 accessibility pass.
 - **Data functions without UI.** Global search is implemented in the data layer but not surfaced yet; the Home search box is still a v1 scope item and is **coming in Milestone 10** (together with narrowing the Clients-list search to name, phone and email only). **Manual check-in entry is deferred** (2026-12-15): it only matters for a client who refuses the client app. `logCheckIn` stays in the contract for the future task. The activity log shows its latest 5 entries with a Show all / Show latest 5 toggle; a scrollable box with infinite loading is deferred, and the seeded fixture activity text keeps its original wording until a later docs/cleanup task normalises it to the runtime style.
 - **Compliance rules deferred.** Adherence counts only `as_planned` items today; a future version will also count a changed item whose change is an improvement. Cadence expects every due period today; a future version will exclude workout rest days and optional cardio/nutrition free days. Both rules are documented in `SPEC.md` §3.8. A known compliance cadence issue is under review after Milestone 9; no code change is approved. In-progress periods count as due; weekly/monthly windows widen the first period outward and the timestamp filter drops check-ins before period matching (a weekly plan in the 7-day window can show 0 of 2 even with a check-in six days ago); the card appears for inactive plans while the rates use only the active plan.
-- **Single bundle.** All routes load eagerly; the production build is one 1.22 MB chunk (357 KB gzip).
+- **Route-splitting trade-offs.** All 8 routes are code-split (9.4), so a fast unthrottled desktop load pays roughly 250 ms extra for the chunk round trips compared with the old single bundle (CDP-measured LCP 136–184 ms → 392–408 ms), and Lighthouse's _simulated_ mobile LCP is not comparable across the two builds (0.75 s single-bundle vs 2.5 s split, while the real throttled CDP run improved 2.56 s → 2.06 s on Home). The heaviest chunk is the Client Page at 357 KB gzip (Recharts + date picker); byte and metric budgets are not defined.
 
 ### Roadmap
 
@@ -409,7 +410,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for the workflow, feature checklist, data
 | T5           | Edge cases: DST streak, whole-number nutrition targets, deleted-plan check-ins, pagination clamp — **done**                                                                                                                                                                                                                                                              |
 | Cleanup      | Delete `readme-setup.md` once its findings are covered — **done** (2026-12-16; the checklist lives in `PROJECT_CONTEXT.md` §9)                                                                                                                                                                                                                                           |
 | Milestone 8  | Coach profile editing, toast popup switch, display-only tier badge — **done** (2026-12-16; tier change + audio cues deferred)                                                                                                                                                                                                                                            |
-| Milestone 9  | **9.1 activity log done** → **9.2 toast panel with a bell icon done** → **9.3 architecture done** → 9.4 performance (next) → 9.5 UI polish → 9.6 accessibility → 9.7 test infrastructure → 9.8 CI → 9.9 Arabic and RTL support → 9.10 release                                                                                                                            |
+| Milestone 9  | **9.1 activity log done** → **9.2 toast panel with a bell icon done** → **9.3 architecture done** → **9.4 performance done (2026-12-22)** → 9.5 UI polish (next) → 9.6 accessibility → 9.7 test infrastructure → 9.8 CI → 9.9 Arabic and RTL support → 9.10 release                                                                                                      |
 | Milestone 10 | Deferred features and small fixes (after 9.10; order to be set): global search on Home (v1 scope, coming later), Client renewal flow, client status badge on the Client Page, Home page widgets, manual check-in entry, compliance "current period" rule, plan version history, template-count cap, client ordering, changing the coach tier, audio cues, Release 2 work |
 | Release 2    | Supabase backend, authentication, client companion app, external notifications                                                                                                                                                                                                                                                                                           |
 

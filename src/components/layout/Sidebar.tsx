@@ -1,6 +1,7 @@
 import type { ReactElement } from 'react'
-import { Link, useLocation } from '@tanstack/react-router'
+import { useLocation } from '@tanstack/react-router'
 import { Bell, ClipboardCheck, CreditCard, FilePen, Home, Settings, Users } from 'lucide-react'
+import { IntentLink } from '@/components/shared/IntentLink'
 import { SidebarDrawer } from '@/components/layout/SidebarDrawer'
 import { cn } from '@/lib/utils'
 import { PAGE_TITLES } from '@/lib/pages'
@@ -42,7 +43,7 @@ function NavList(): ReactElement {
   return (
     <nav aria-label="Main navigation" className="flex flex-1 flex-col gap-1 px-3">
       {navItems.map(({ to, key, icon: Icon }) => (
-        <Link
+        <IntentLink
           key={to}
           to={to}
           aria-current={isActive(to) ? 'page' : undefined}
@@ -56,7 +57,7 @@ function NavList(): ReactElement {
           <Icon className="h-5 w-5 shrink-0" aria-hidden="true" strokeWidth={1.5} />
           {PAGE_TITLES[key]}
           {key === 'notifications' ? <NotificationBadge /> : null}
-        </Link>
+        </IntentLink>
       ))}
     </nav>
   )
@@ -65,9 +66,9 @@ function NavList(): ReactElement {
 function Brand(): ReactElement {
   return (
     <div className="flex h-14 shrink-0 items-center border-b px-4">
-      <Link to="/" className="font-heading focus-ring text-lg font-semibold tracking-tight">
+      <IntentLink to="/" className="font-heading focus-ring text-lg font-semibold tracking-tight">
         Ares Coach App
-      </Link>
+      </IntentLink>
     </div>
   )
 }

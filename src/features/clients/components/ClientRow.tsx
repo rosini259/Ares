@@ -1,5 +1,5 @@
 import type { ReactElement } from 'react'
-import { Link } from '@tanstack/react-router'
+import { IntentLink } from '@/components/shared/IntentLink'
 import { Archive, RotateCcw, Tag } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -23,13 +23,13 @@ export function ClientRow({
   return (
     <TableRow>
       <TableCell>
-        <Link
+        <IntentLink
           to="/clients/$clientId"
           params={{ clientId: client.id }}
           className="text-accent-text focus-ring rounded-sm font-medium hover:underline"
         >
           {client.name}
-        </Link>
+        </IntentLink>
       </TableCell>
       <TableCell className="text-muted-foreground">
         <span className="block">{client.phone}</span>

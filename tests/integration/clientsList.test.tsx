@@ -1,10 +1,11 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { RouterProvider, createMemoryHistory, createRouter } from '@tanstack/react-router'
-import { render, screen, waitFor, within } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { routeTree } from '@/routeTree.gen'
 import { getDatabase, ids, resetDatabase } from '@/data/fixtures'
+import { clientKeys } from '@/lib/queryKeys'
 import { useActionToastStore } from '@/stores/actionToastStore'
 import { useUiStore } from '@/stores/uiStore'
 
@@ -16,11 +17,12 @@ function renderAt(path: string) {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   })
-  return render(
+  const result = render(
     <QueryClientProvider client={queryClient}>
       <RouterProvider router={router} />
     </QueryClientProvider>,
   )
+  return { ...result, queryClient }
 }
 
 describe('Clients page', () => {
@@ -215,6 +217,85 @@ describe('Clients page', () => {
     expect(screen.getByText('Page 1 of 2')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Next page' }))
     expect(await screen.findByText('Paged Client 5')).toBeInTheDocument()
+    expect(screen.getByText('Page 2 of 2')).toBeInTheDocument()
+  })
+
+  it('prefetches the next page on hover and keyboard focus', async () => {
+    const user = userEvent.setup()
+    const database = getDatabase()
+    for (let index = 0; index < 6; index += 1) {
+      database.clients.push({
+        id: crypto.randomUUID(),
+        coachId: ids['coach-1'],
+        name: `Paged Client ${index}`,
+        phone: '+201000000012',
+        email: `prefetch${index}@example.test`,
+        isActive: true,
+        tags: [],
+        createdAt: new Date().toISOString(),
+      })
+    }
+    const { queryClient } = renderAt('/clients')
+    expect(await screen.findByText('Paged Client 3')).toBeInTheDocument()
+    const nextPage = screen.getByRole('button', { name: 'Next page' })
+    const pageTwoKey = clientKeys.list({
+      query: '',
+      status: 'active',
+      tags: [],
+      sort: null,
+      page: 2,
+      pageSize: 10,
+    })
+
+    await user.hover(nextPage)
+    await waitFor(() => expect(queryClient.getQueryData(pageTwoKey)).toBeDefined())
+    expect(screen.getByText('Paged Client 3')).toBeInTheDocument()
+
+    queryClient.removeQueries({ queryKey: pageTwoKey, exact: true })
+    nextPage.focus()
+    await waitFor(() =>
+      expect(
+        queryClient.getQueryData<{ clients: { name: string }[] }>(pageTwoKey)?.clients,
+      ).toEqual(expect.arrayContaining([expect.objectContaining({ name: 'Paged Client 5' })])),
+    )
+  })
+
+  it('keeps rows visible and shows a loading status while fetching the next page', async () => {
+    const database = getDatabase()
+    for (let index = 0; index < 6; index += 1) {
+      database.clients.push({
+        id: crypto.randomUUID(),
+        coachId: ids['coach-1'],
+        name: `Paged Client ${index}`,
+        phone: '+201000000013',
+        email: `loading${index}@example.test`,
+        isActive: true,
+        tags: [],
+        createdAt: new Date().toISOString(),
+      })
+    }
+    const { queryClient } = renderAt('/clients')
+    expect(await screen.findByText('Paged Client 3')).toBeInTheDocument()
+    const pageTwoKey = clientKeys.list({
+      query: '',
+      status: 'active',
+      tags: [],
+      sort: null,
+      page: 2,
+      pageSize: 10,
+    })
+    void queryClient.fetchQuery({
+      queryKey: pageTwoKey,
+      queryFn: () => new Promise(() => undefined),
+    })
+
+    fireEvent.click(screen.getByRole('button', { name: 'Next page' }))
+
+    const loadingText = await screen.findByText('Loading clients…')
+    expect(loadingText.closest('[role="status"]')).not.toBeNull()
+    const oldRow = screen.getByText('Paged Client 3')
+    expect(oldRow).toBeInTheDocument()
+    expect(oldRow.closest('[aria-busy]')).toHaveAttribute('aria-busy', 'true')
     expect(screen.getByText('Page 2 of 2')).toBeInTheDocument()
   })
 

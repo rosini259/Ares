@@ -33,6 +33,21 @@ test('coach creates a client, archives it, and reactivates it', async ({ page })
   await expect(page.getByText('E2E Client', { exact: true })).toBeVisible()
 })
 
+test('coach sees a loading fallback while a client page chunk loads', async ({ page }) => {
+  await page.route(
+    /\/src\/routes\/clients\/\$clientId\.tsx\?tsr-split=component/,
+    async (route) => {
+      await new Promise((resolve) => setTimeout(resolve, 800))
+      await route.continue()
+    },
+  )
+  await page.goto('/clients/283d2513-4bd7-559c-a204-1e607d6b1bd9', { waitUntil: 'commit' })
+  const pending = page.getByRole('region', { name: 'Loading page' })
+  await expect(pending).toBeVisible()
+  await expect(pending).toHaveAttribute('aria-busy', 'true')
+  await expect(page.getByRole('heading', { name: 'Aya Mansour' })).toBeVisible()
+})
+
 test('coach sees new client activity on the Client Page Overview', async ({ page }) => {
   await page.goto('/clients')
   await page.getByRole('button', { name: 'Add client' }).click()
