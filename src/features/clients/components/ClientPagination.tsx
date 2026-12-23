@@ -7,13 +7,23 @@ export interface ClientPaginationProps {
   page: number
   totalPages: number
   onPageChange: (page: number) => void
+  onPrefetchPage?: (page: number) => void
 }
 
 export function ClientPagination({
   page,
   totalPages,
   onPageChange,
+  onPrefetchPage,
 }: ClientPaginationProps): ReactElement {
+  const canGoPrevious = page > 1
+  const canGoNext = page < totalPages
+
+  function prefetchPage(targetPage: number): void {
+    if (targetPage < 1 || targetPage > totalPages) return
+    onPrefetchPage?.(targetPage)
+  }
+
   return (
     <Pagination>
       <PaginationContent>
@@ -22,7 +32,9 @@ export function ClientPagination({
             variant="outline"
             size="sm"
             onClick={() => onPageChange(page - 1)}
-            disabled={page <= 1}
+            onMouseEnter={() => prefetchPage(page - 1)}
+            onFocus={() => prefetchPage(page - 1)}
+            disabled={!canGoPrevious}
             aria-label="Previous page"
           >
             <ChevronLeft aria-hidden="true" />
@@ -39,7 +51,9 @@ export function ClientPagination({
             variant="outline"
             size="sm"
             onClick={() => onPageChange(page + 1)}
-            disabled={page >= totalPages}
+            onMouseEnter={() => prefetchPage(page + 1)}
+            onFocus={() => prefetchPage(page + 1)}
+            disabled={!canGoNext}
             aria-label="Next page"
           >
             Next

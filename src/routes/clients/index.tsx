@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { useEffect, useState } from 'react'
-import { Search, X } from 'lucide-react'
+import { LoaderCircle, Search, X } from 'lucide-react'
 import { PageContainer } from '@/components/layout/PageContainer'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
@@ -12,7 +12,7 @@ import { EditClientTagsDialog } from '@/features/clients/components/EditClientTa
 import { NewClientDialog } from '@/features/clients/components/NewClientDialog'
 import { ReactivateClientDialog } from '@/features/clients/components/ReactivateClientDialog'
 import { useAllTags } from '@/features/clients/hooks/useAllTags'
-import { useClients } from '@/features/clients/hooks/useClients'
+import { useClients, usePrefetchClients } from '@/features/clients/hooks/useClients'
 import { useCoach } from '@/hooks/useCoach'
 import type { Client } from '@/data/types'
 import type { ClientSort, ClientStatus } from '@/lib/queryKeys'
@@ -41,7 +41,7 @@ function ClientsPage() {
   const { data: allTags } = useAllTags(coach?.id ?? '')
   const availableTags = allTags ?? []
 
-  const { data, isPending, isError, refetch } = useClients({
+  const { data, isPending, isError, isFetching, refetch } = useClients({
     query: debouncedQuery,
     status,
     tags: selectedTags,
@@ -49,6 +49,7 @@ function ClientsPage() {
     page,
     pageSize: PAGE_SIZE,
   })
+  const prefetchClients = usePrefetchClients()
 
   useEffect(() => {
     const timer = setTimeout(() => setDebouncedQuery(query), 250)
@@ -73,6 +74,18 @@ function ClientsPage() {
   function handleSortChange(next: ClientSort | null) {
     setSort(next)
     setPage(1)
+  }
+
+  function handlePrefetchPage(nextPage: number) {
+    if (nextPage === page) return
+    prefetchClients({
+      query: debouncedQuery,
+      status,
+      tags: selectedTags,
+      sort,
+      page: nextPage,
+      pageSize: PAGE_SIZE,
+    })
   }
 
   const clients = data?.clients ?? []
@@ -130,18 +143,27 @@ function ClientsPage() {
         />
       </div>
 
-      <ClientTable
-        clients={clients}
-        isPending={isPending}
-        isError={isError}
-        hasFilters={debouncedQuery.length > 0 || status !== 'active' || selectedTags.length > 0}
-        sort={sort}
-        onSortChange={handleSortChange}
-        onRetry={() => refetch()}
-        onArchive={(client) => setArchiveTarget(client)}
-        onReactivate={setReactivateTarget}
-        onEditTags={setTagTarget}
-      />
+      <div aria-busy={isFetching}>
+        <ClientTable
+          clients={clients}
+          isPending={isPending}
+          isError={isError}
+          hasFilters={debouncedQuery.length > 0 || status !== 'active' || selectedTags.length > 0}
+          sort={sort}
+          onSortChange={handleSortChange}
+          onRetry={() => refetch()}
+          onArchive={(client) => setArchiveTarget(client)}
+          onReactivate={setReactivateTarget}
+          onEditTags={setTagTarget}
+        />
+      </div>
+
+      {isFetching && !isPending ? (
+        <p role="status" className="text-muted-foreground mt-2 flex items-center gap-2 text-sm">
+          <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden="true" />
+          Loading clients…
+        </p>
+      ) : null}
 
       {availableTags.length > 0 && (
         <FilterChipGroup
@@ -152,7 +174,12 @@ function ClientsPage() {
         />
       )}
 
-      <ClientPagination page={page} totalPages={totalPages} onPageChange={setPage} />
+      <ClientPagination
+        page={page}
+        totalPages={totalPages}
+        onPageChange={setPage}
+        onPrefetchPage={handlePrefetchPage}
+      />
 
       <ArchiveClientDialog client={archiveTarget} onClose={() => setArchiveTarget(null)} />
       <ReactivateClientDialog client={reactivateTarget} onClose={() => setReactivateTarget(null)} />
