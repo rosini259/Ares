@@ -1,7 +1,7 @@
 import { defineConfig, type Plugin } from 'vitest/config'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
-import { TanStackRouterVite } from '@tanstack/router-plugin/vite'
+import { tanstackRouter } from '@tanstack/router-plugin/vite'
 import path from 'node:path'
 
 const CRITICAL_ROUTE_FACADES = [
@@ -64,8 +64,13 @@ function ResourceHintsPlugin(): Plugin {
   }
 }
 
-export default defineConfig({
-  plugins: [TanStackRouterVite(), react(), tailwindcss(), ResourceHintsPlugin()],
+export default defineConfig(({ mode }) => ({
+  plugins: [
+    tanstackRouter({ autoCodeSplitting: mode !== 'test' }),
+    react(),
+    tailwindcss(),
+    ResourceHintsPlugin(),
+  ],
   resolve: {
     alias: {
       '@': path.resolve(import.meta.dirname, './src'),
@@ -80,4 +85,4 @@ export default defineConfig({
       'tests/integration/**/*.{test,spec}.{ts,tsx}',
     ],
   },
-})
+}))

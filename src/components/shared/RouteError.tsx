@@ -1,5 +1,5 @@
 import type { ReactElement } from 'react'
-import { Link } from '@tanstack/react-router'
+import { IntentLink } from '@/components/shared/IntentLink'
 import { PageContainer } from '@/components/layout/PageContainer'
 import { Button } from '@/components/ui/button'
 
@@ -22,7 +22,7 @@ export function RouteError({ reset }: RouteErrorProps): ReactElement {
           </Button>
         ) : null}
         <Button asChild variant="outline">
-          <Link to="/">Go to Home</Link>
+          <IntentLink to="/">Go to Home</IntentLink>
         </Button>
       </div>
     </PageContainer>

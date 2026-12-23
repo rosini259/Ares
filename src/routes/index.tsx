@@ -1,5 +1,6 @@
-import { createFileRoute, Link } from '@tanstack/react-router'
+import { createFileRoute } from '@tanstack/react-router'
 import { PageContainer } from '@/components/layout/PageContainer'
+import { IntentLink } from '@/components/shared/IntentLink'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Badge } from '@/components/ui/badge'
@@ -56,9 +57,9 @@ function HomePage() {
             <p className="text-2xl font-semibold">{activeClients}</p>
           )}
           <p className="text-muted-foreground text-xs">
-            <Link to="/clients" className="text-accent-text hover:underline">
+            <IntentLink to="/clients" className="text-accent-text hover:underline">
               View all clients
-            </Link>
+            </IntentLink>
           </p>
         </div>
 
@@ -94,7 +95,7 @@ function HomePage() {
               : `${pendingCheckIns} ${pendingCheckIns === 1 ? 'check-in needs' : 'check-ins need'} your review.`}
           </p>
           <Button asChild variant="outline" size="sm" className="mt-2 w-fit">
-            <Link to="/check-ins">Review check-ins</Link>
+            <IntentLink to="/check-ins">Review check-ins</IntentLink>
           </Button>
         </div>
       </div>
