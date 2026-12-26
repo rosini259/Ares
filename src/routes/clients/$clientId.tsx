@@ -3,8 +3,11 @@ import { useState } from 'react'
 import { ArrowLeft } from 'lucide-react'
 import { z } from 'zod'
 import { PageContainer } from '@/components/layout/PageContainer'
+import { QueryErrorState } from '@/components/shared/QueryErrorState'
+import { retryFailedQueries } from '@/lib/queryRetry'
 import { Button } from '@/components/ui/button'
 import { SegmentedControl } from '@/components/ui/segmented'
+import { Skeleton } from '@/components/ui/skeleton'
 import { Tabs, TabsContent } from '@/components/ui/tabs'
 import { useClient } from '@/features/clients/hooks/useClient'
 import { CheckInsSection } from '@/features/client-page/components/CheckInsSection'
@@ -46,21 +49,35 @@ function ClientNotFound() {
 function ClientPage() {
   const { clientId } = Route.useParams()
   const navigate = useNavigate()
-  const { data: coach, isPending: coachPending } = useCoach()
-  const { data: client, isPending: clientPending } = useClient(clientId)
+  const coachQuery = useCoach()
+  const clientQuery = useClient(clientId)
   const [section, setSection] = useState<SectionValue>('overview')
 
   if (!clientIdSchema.safeParse(clientId).success) {
     return <ClientNotFound />
   }
 
-  if (coachPending || clientPending) {
+  if (coachQuery.isPending || clientQuery.isPending) {
     return (
       <PageContainer title="client-detail" description="Loading client details.">
-        <div className="bg-muted h-24 animate-pulse rounded-md" />
+        <Skeleton className="h-24 w-full" />
       </PageContainer>
     )
   }
+
+  if (coachQuery.isError || clientQuery.isError) {
+    return (
+      <PageContainer title="client-detail" description="Client details could not be loaded.">
+        <QueryErrorState
+          message="Couldn't load this client. Please try again."
+          onRetry={() => retryFailedQueries(coachQuery, clientQuery)}
+        />
+      </PageContainer>
+    )
+  }
+
+  const coach = coachQuery.data
+  const client = clientQuery.data
 
   if (!client || !coach || client.coachId !== coach.id) {
     return <ClientNotFound />

@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { PageContainer } from '@/components/layout/PageContainer'
-import { Button } from '@/components/ui/button'
+import { QueryErrorState } from '@/components/shared/QueryErrorState'
 import { Skeleton } from '@/components/ui/skeleton'
 import { CoachProfileSection } from '@/features/settings/components/CoachProfileSection'
 import { SubscriptionTierSection } from '@/features/settings/components/SubscriptionTierSection'
@@ -22,12 +22,10 @@ function SettingsPage() {
           <Skeleton className="h-24" />
         </div>
       ) : isError ? (
-        <div className="flex flex-col items-start gap-3 rounded-md border p-6">
-          <p className="text-sm">Couldn&apos;t load your settings. Please try again.</p>
-          <Button type="button" variant="outline" onClick={() => refetch()}>
-            Try again
-          </Button>
-        </div>
+        <QueryErrorState
+          message="Couldn't load your settings. Please try again."
+          onRetry={() => refetch()}
+        />
       ) : coach ? (
         <div className="grid gap-6">
           <CoachProfileSection coach={coach} />

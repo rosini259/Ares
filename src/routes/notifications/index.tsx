@@ -1,6 +1,8 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { useState } from 'react'
 import { PageContainer } from '@/components/layout/PageContainer'
+import { QueryErrorState } from '@/components/shared/QueryErrorState'
+import { retryFailedQueries } from '@/lib/queryRetry'
 import { Skeleton } from '@/components/ui/skeleton'
 import type { ToastType } from '@/data/types'
 import { useCoach } from '@/hooks/useCoach'
@@ -15,9 +17,9 @@ const TYPE_FILTERS: { value: ToastType; label: string }[] = [
 ]
 
 function NotificationsPage() {
-  const { data: coach, isPending: coachPending } = useCoach()
-  const coachId = coach?.id ?? ''
-  const { data: notifications, isPending } = useNotifications(coachId)
+  const coachQuery = useCoach()
+  const coachId = coachQuery.data?.id ?? ''
+  const notificationsQuery = useNotifications(coachId)
   const dismissToast = useDismissToast()
   const [selectedTypes, setSelectedTypes] = useState<ToastType[]>([])
 
@@ -27,7 +29,7 @@ function NotificationsPage() {
     )
   }
 
-  if (coachPending || isPending) {
+  if (coachQuery.isPending || notificationsQuery.isPending) {
     return (
       <PageContainer
         title="notifications"
@@ -42,7 +44,21 @@ function NotificationsPage() {
     )
   }
 
-  const items = notifications ?? []
+  if (coachQuery.isError || notificationsQuery.isError) {
+    return (
+      <PageContainer
+        title="notifications"
+        description="A history of every alert — including ones you have dismissed."
+      >
+        <QueryErrorState
+          message="Couldn't load your notifications. Please try again."
+          onRetry={() => retryFailedQueries(coachQuery, notificationsQuery)}
+        />
+      </PageContainer>
+    )
+  }
+
+  const items = notificationsQuery.data ?? []
   const visible =
     selectedTypes.length === 0 ? items : items.filter((toast) => selectedTypes.includes(toast.type))
 
