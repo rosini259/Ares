@@ -1,6 +1,7 @@
 import type { ReactElement } from 'react'
 import { useState } from 'react'
 import { z } from 'zod'
+import { QueryErrorState } from '@/components/shared/QueryErrorState'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -10,7 +11,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { Skeleton } from '@/components/ui/skeleton'
-import type { SubscriptionOffer } from '@/data/types'
+import type { Client, SubscriptionOffer } from '@/data/types'
 import { useClients } from '@/features/clients/hooks/useClients'
 import { useCoach } from '@/hooks/useCoach'
 import { useActionToastStore } from '@/stores/actionToastStore'
@@ -20,6 +21,58 @@ import { OfferClientPicker } from './OfferClientPicker'
 const assignSchema = z.object({
   clientId: z.string().trim().min(1, 'Select a client'),
 })
+
+interface AssignOfferBodyProps {
+  clients: Client[]
+  clientId: string
+  search: string
+  includeArchived: boolean
+  error: string | null
+  offer: SubscriptionOffer | null
+  isAssigning: boolean
+  onSelectClient: (clientId: string) => void
+  onSearchChange: (search: string) => void
+  onIncludeArchivedChange: (includeArchived: boolean) => void
+  onAssign: () => void
+}
+
+function AssignOfferBody({
+  clients,
+  clientId,
+  search,
+  includeArchived,
+  error,
+  offer,
+  isAssigning,
+  onSelectClient,
+  onSearchChange,
+  onIncludeArchivedChange,
+  onAssign,
+}: AssignOfferBodyProps): ReactElement {
+  return (
+    <div className="grid gap-4">
+      <OfferClientPicker
+        clients={clients}
+        selectedClientId={clientId}
+        onSelect={onSelectClient}
+        search={search}
+        onSearchChange={onSearchChange}
+        includeArchived={includeArchived}
+        onIncludeArchivedChange={onIncludeArchivedChange}
+        error={error}
+      />
+      {offer ? (
+        <p className="text-muted-foreground text-xs">
+          This will set the client&apos;s package expiry to {offer.durationDays} days from now and
+          reactivate the client if archived.
+        </p>
+      ) : null}
+      <Button type="button" onClick={onAssign} disabled={!clientId || isAssigning}>
+        {isAssigning ? 'Assigning…' : 'Assign to client'}
+      </Button>
+    </div>
+  )
+}
 
 interface AssignOfferDialogProps {
   offer: SubscriptionOffer | null
@@ -32,7 +85,12 @@ export function AssignOfferDialog({ offer, onClose }: AssignOfferDialogProps): R
   const [includeArchived, setIncludeArchived] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const { data: coach } = useCoach()
-  const { data: clients, isPending } = useClients({
+  const {
+    data: clients,
+    isPending,
+    isError,
+    refetch,
+  } = useClients({
     query: '',
     status: 'all',
     page: 1,
@@ -90,34 +148,27 @@ export function AssignOfferDialog({ offer, onClose }: AssignOfferDialogProps): R
             Applies this offer to the selected client and renews their package.
           </DialogDescription>
         </DialogHeader>
-        {isPending || !clients ? (
+        {isPending ? (
           <Skeleton className="h-32" />
+        ) : isError || !clients ? (
+          <QueryErrorState
+            message="Couldn't load clients. Please try again."
+            onRetry={() => refetch()}
+          />
         ) : (
-          <div className="grid gap-4">
-            <OfferClientPicker
-              clients={clients.clients}
-              selectedClientId={clientId}
-              onSelect={selectClient}
-              search={search}
-              onSearchChange={setSearch}
-              includeArchived={includeArchived}
-              onIncludeArchivedChange={setIncludeArchived}
-              error={error}
-            />
-            {offer ? (
-              <p className="text-muted-foreground text-xs">
-                This will set the client&apos;s package expiry to {offer.durationDays} days from now
-                and reactivate the client if archived.
-              </p>
-            ) : null}
-            <Button
-              type="button"
-              onClick={handleAssign}
-              disabled={!clientId || assignOffer.isPending}
-            >
-              {assignOffer.isPending ? 'Assigning…' : 'Assign to client'}
-            </Button>
-          </div>
+          <AssignOfferBody
+            clients={clients.clients}
+            clientId={clientId}
+            search={search}
+            includeArchived={includeArchived}
+            error={error}
+            offer={offer}
+            isAssigning={assignOffer.isPending}
+            onSelectClient={selectClient}
+            onSearchChange={setSearch}
+            onIncludeArchivedChange={setIncludeArchived}
+            onAssign={handleAssign}
+          />
         )}
       </DialogContent>
     </Dialog>
