@@ -15,8 +15,32 @@ interface ClientInfoCardProps {
   client: Client
 }
 
+interface StreakValueProps {
+  isPending: boolean
+  isError: boolean
+  streak: number
+  onRetry: () => void
+}
+
+function StreakValue({ isPending, isError, streak, onRetry }: StreakValueProps): ReactElement {
+  if (isPending) {
+    return <Skeleton className="h-4 w-16" />
+  }
+  if (isError) {
+    return (
+      <span className="flex flex-wrap items-center gap-2 text-sm">
+        Couldn&apos;t load streak.
+        <Button type="button" variant="outline" size="sm" onClick={onRetry}>
+          Try again
+        </Button>
+      </span>
+    )
+  }
+  return <>{`${streak} ${streak === 1 ? 'day' : 'days'}`}</>
+}
+
 export function ClientInfoCard({ client }: ClientInfoCardProps): ReactElement {
-  const { data: checkIns, isPending } = useCheckIns(client.id)
+  const { data: checkIns, isPending, isError, refetch } = useCheckIns(client.id)
   const push = useActionToastStore((s) => s.push)
   const streak = checkIns ? getCheckInStreak(checkIns) : 0
   const [tagOpen, setTagOpen] = useState(false)
@@ -75,11 +99,12 @@ export function ClientInfoCard({ client }: ClientInfoCardProps): ReactElement {
               Check-in streak
             </dt>
             <dd className="mt-1 font-medium">
-              {isPending ? (
-                <Skeleton className="h-4 w-16" />
-              ) : (
-                `${streak} ${streak === 1 ? 'day' : 'days'}`
-              )}
+              <StreakValue
+                isPending={isPending}
+                isError={isError}
+                streak={streak}
+                onRetry={() => refetch()}
+              />
             </dd>
           </div>
         </dl>

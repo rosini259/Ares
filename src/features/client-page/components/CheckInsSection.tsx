@@ -1,6 +1,8 @@
 import type { ReactElement } from 'react'
 import { useState } from 'react'
 import { ClipboardCheck } from 'lucide-react'
+import { QueryErrorState } from '@/components/shared/QueryErrorState'
+import { retryFailedQueries } from '@/lib/queryRetry'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import type { Client } from '@/data/types'
@@ -15,10 +17,10 @@ interface CheckInsSectionProps {
 
 export function CheckInsSection({ client }: CheckInsSectionProps): ReactElement {
   const [reviewOpen, setReviewOpen] = useState(false)
-  const { data: checkIns, isPending: checkInsPending } = useCheckIns(client.id)
-  const { data: plans, isPending: plansPending } = usePlansForClient(client.id)
+  const checkInsQuery = useCheckIns(client.id)
+  const plansQuery = usePlansForClient(client.id)
 
-  if (checkInsPending || plansPending) {
+  if (checkInsQuery.isPending || plansQuery.isPending) {
     return (
       <section aria-labelledby="client-checkins-heading">
         <h2 id="client-checkins-heading" className="font-heading mb-3 text-xl font-semibold">
@@ -32,6 +34,22 @@ export function CheckInsSection({ client }: CheckInsSectionProps): ReactElement 
     )
   }
 
+  if (checkInsQuery.isError || plansQuery.isError) {
+    return (
+      <section aria-labelledby="client-checkins-heading">
+        <h2 id="client-checkins-heading" className="font-heading mb-3 text-xl font-semibold">
+          Check-ins
+        </h2>
+        <QueryErrorState
+          message="Couldn't load check-ins. Please try again."
+          onRetry={() => retryFailedQueries(checkInsQuery, plansQuery)}
+        />
+      </section>
+    )
+  }
+
+  const checkIns = checkInsQuery.data
+  const plans = plansQuery.data
   const plansById = new Map((plans ?? []).map((plan) => [plan.id, plan]))
 
   const checkInsByPlan = new Map<string, typeof checkIns>()
