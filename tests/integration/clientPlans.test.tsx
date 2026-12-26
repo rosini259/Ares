@@ -170,7 +170,12 @@ describe('Client page plans section', () => {
     const user = await renderPlansTab(`/clients/${ids['client-1']}`)
     await user.click(await screen.findByRole('button', { name: 'Delete Full Body Foundation' }))
     const confirmDialog = await screen.findByRole('alertdialog')
-    expect(within(confirmDialog).getByText('Delete Full Body Foundation?')).toBeInTheDocument()
+    expect(within(confirmDialog).getByText('Delete "Full Body Foundation"?')).toBeInTheDocument()
+    expect(
+      within(confirmDialog).getByText(
+        'This deletes the plan assigned to this client. Its existing check-ins are kept.',
+      ),
+    ).toBeInTheDocument()
     await user.click(within(confirmDialog).getByRole('button', { name: 'Delete plan' }))
     expect(await screen.findByText('Full Body Foundation deleted')).toBeInTheDocument()
     await waitFor(() => {
