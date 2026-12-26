@@ -167,6 +167,17 @@
     color: hsl(var(--foreground));
     font-family: var(--font-sans);
   }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
 }
 
 @utility focus-ring {
@@ -184,6 +195,10 @@
 
   .interactive-base {
     outline: none;
+  }
+
+  .interactive-base:active:not(:disabled) {
+    transform: scale(var(--scale-press));
   }
 
   .interactive-base:focus-visible {

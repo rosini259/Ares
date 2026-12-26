@@ -1,5 +1,6 @@
 import type { ReactElement } from 'react'
 import { createRootRoute, Outlet, useRouterState } from '@tanstack/react-router'
+import { LazyMotion, MotionConfig, domAnimation, m } from 'framer-motion'
 import { useEffect } from 'react'
 import { Sidebar } from '@/components/layout/Sidebar'
 import { TopBar } from '@/components/layout/TopBar'
@@ -29,21 +30,32 @@ function RootLayout(): ReactElement {
   }, [coachId, syncNotifications])
 
   return (
-    <ErrorBoundary
-      resetKey={pathname}
-      fallback={(error, reset) => <RouteError error={error} reset={reset} />}
-    >
-      <div className="bg-background text-foreground flex min-h-screen">
-        <Sidebar />
-        <div className="flex min-w-0 flex-1 flex-col">
-          <TopBar />
-          <main className="min-w-0 flex-1">
-            <Outlet />
-          </main>
-        </div>
-        <ActionToastHost />
-      </div>
-    </ErrorBoundary>
+    <LazyMotion features={domAnimation} strict>
+      <MotionConfig reducedMotion="user">
+        <ErrorBoundary
+          resetKey={pathname}
+          fallback={(error, reset) => <RouteError error={error} reset={reset} />}
+        >
+          <div className="bg-background text-foreground flex min-h-screen">
+            <Sidebar />
+            <div className="flex min-w-0 flex-1 flex-col">
+              <TopBar />
+              <main className="min-w-0 flex-1">
+                <m.div
+                  key={pathname}
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.18, ease: 'easeOut' }}
+                >
+                  <Outlet />
+                </m.div>
+              </main>
+            </div>
+            <ActionToastHost />
+          </div>
+        </ErrorBoundary>
+      </MotionConfig>
+    </LazyMotion>
   )
 }
 
