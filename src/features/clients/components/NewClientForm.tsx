@@ -1,8 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import type { ReactElement } from 'react'
 import { Controller, useForm } from 'react-hook-form'
-import { Loader2 } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { FormSubmitButton } from '@/components/shared/FormSubmitButton'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
@@ -107,18 +106,12 @@ export function NewClientForm({
         />
       </div>
 
-      {error && (
-        <p role="alert" className="text-destructive-text text-sm">
-          {error}
-        </p>
-      )}
-
-      <Button type="submit" disabled={!isDirty || isSubmitting}>
-        {isSubmitting && (
-          <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" strokeWidth={1.5} />
-        )}
-        Create client
-      </Button>
+      <FormSubmitButton
+        label="Create client"
+        isSubmitting={isSubmitting}
+        error={error}
+        disabled={!isDirty}
+      />
     </form>
   )
 }

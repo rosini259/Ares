@@ -1,5 +1,5 @@
 import type { CheckIn, Plan } from '@/data/types'
-import { formatDeltaWithUnit, formatDuration, formatSignedDuration } from './formatting'
+import { formatCountDelta, formatDuration, formatSignedDuration } from './formatting'
 import { toChange } from './utils'
 import type { CheckInChange, ComparisonMode } from './types'
 import { isCardioPlan } from './types'
@@ -40,19 +40,12 @@ function cardioChange(
       const delta = entry.actualDurationSeconds - prev.actualDurationSeconds
       if (delta !== 0) parts.push(formatSignedDuration(delta))
     }
-    if (entry.actualReps !== undefined && prev.actualReps !== undefined) {
-      const delta = entry.actualReps - prev.actualReps
-      if (delta !== 0)
-        parts.push(formatDeltaWithUnit(delta, Math.abs(delta) === 1 ? 'rep' : 'reps'))
-    }
-    if (entry.actualSets !== undefined && prev.actualSets !== undefined) {
-      const delta = entry.actualSets - prev.actualSets
-      if (delta !== 0)
-        parts.push(formatDeltaWithUnit(delta, Math.abs(delta) === 1 ? 'set' : 'sets'))
-    }
-    if (entry.actualCaloriesBurned !== undefined && prev.actualCaloriesBurned !== undefined) {
-      const delta = entry.actualCaloriesBurned - prev.actualCaloriesBurned
-      if (delta !== 0) parts.push(formatDeltaWithUnit(delta, 'kcal'))
+    for (const part of [
+      formatCountDelta(entry.actualReps, prev.actualReps, 'rep', 'reps'),
+      formatCountDelta(entry.actualSets, prev.actualSets, 'set', 'sets'),
+      formatCountDelta(entry.actualCaloriesBurned, prev.actualCaloriesBurned, 'kcal', 'kcal'),
+    ]) {
+      if (part) parts.push(part)
     }
     return parts.join(' · ')
   }
@@ -67,19 +60,12 @@ function cardioChange(
       const delta = entry.actualDurationSeconds - exercise.durationSeconds
       if (delta !== 0) parts.push(formatSignedDuration(delta))
     }
-    if (entry.actualReps !== undefined && exercise.reps !== undefined) {
-      const delta = entry.actualReps - exercise.reps
-      if (delta !== 0)
-        parts.push(formatDeltaWithUnit(delta, Math.abs(delta) === 1 ? 'rep' : 'reps'))
-    }
-    if (entry.actualSets !== undefined && exercise.sets !== undefined) {
-      const delta = entry.actualSets - exercise.sets
-      if (delta !== 0)
-        parts.push(formatDeltaWithUnit(delta, Math.abs(delta) === 1 ? 'set' : 'sets'))
-    }
-    if (entry.actualCaloriesBurned !== undefined && exercise.targetCalories !== undefined) {
-      const delta = entry.actualCaloriesBurned - exercise.targetCalories
-      if (delta !== 0) parts.push(formatDeltaWithUnit(delta, 'kcal'))
+    for (const part of [
+      formatCountDelta(entry.actualReps, exercise.reps, 'rep', 'reps'),
+      formatCountDelta(entry.actualSets, exercise.sets, 'set', 'sets'),
+      formatCountDelta(entry.actualCaloriesBurned, exercise.targetCalories, 'kcal', 'kcal'),
+    ]) {
+      if (part) parts.push(part)
     }
   }
   if (!exercise) {

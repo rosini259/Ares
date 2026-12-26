@@ -2,19 +2,19 @@ import type { ReactElement } from 'react'
 import { Loader2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 
-interface PlanContentSubmitProps {
-  submitLabel: string
+interface FormSubmitButtonProps {
+  label: string
   isSubmitting: boolean
   error: string | null
   disabled?: boolean
 }
 
-export function PlanContentSubmit({
-  submitLabel,
+export function FormSubmitButton({
+  label,
   isSubmitting,
   error,
-  disabled,
-}: PlanContentSubmitProps): ReactElement {
+  disabled = false,
+}: FormSubmitButtonProps): ReactElement {
   return (
     <>
       {error && (
@@ -26,7 +26,7 @@ export function PlanContentSubmit({
         {isSubmitting && (
           <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" strokeWidth={1.5} />
         )}
-        {submitLabel}
+        {label}
       </Button>
     </>
   )

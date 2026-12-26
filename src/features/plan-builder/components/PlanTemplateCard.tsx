@@ -1,8 +1,8 @@
 import type { ReactElement } from 'react'
-import { CalendarClock, PenLine, Trash2, UserPlus } from 'lucide-react'
+import { CalendarClock } from 'lucide-react'
 import type { Plan } from '@/data/types'
 import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
+import { CardActions } from '@/components/shared/CardActions'
 import { PlanContentSummary } from '@/features/plan-editing/components/PlanContentSummary'
 import { PLAN_TYPE_LABELS } from '@/lib/planPresets'
 import { formatDate } from '@/lib/utils'
@@ -26,7 +26,7 @@ export function PlanTemplateCard({
     : template.subType
 
   return (
-    <div className="bg-card flex flex-col gap-3 rounded-md border p-4">
+    <div className="bg-card flex h-full flex-col gap-3 rounded-md border p-4">
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <h3 className="truncate font-medium">{template.title}</h3>
@@ -53,39 +53,12 @@ export function PlanTemplateCard({
         <PlanContentSummary content={template.content} />
       </div>
 
-      <div className="mt-auto flex flex-wrap items-center gap-2">
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          onClick={() => onEdit(template)}
-          aria-label={`Edit ${template.title}`}
-        >
-          <PenLine className="h-3.5 w-3.5" aria-hidden="true" strokeWidth={1.5} />
-          Edit
-        </Button>
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          onClick={() => onAssign(template)}
-          aria-label={`Assign ${template.title} to a client`}
-        >
-          <UserPlus className="h-3.5 w-3.5" aria-hidden="true" strokeWidth={1.5} />
-          Assign
-        </Button>
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          className="text-destructive-text ml-auto"
-          onClick={() => onDelete(template)}
-          aria-label={`Delete ${template.title}`}
-        >
-          <Trash2 className="h-3.5 w-3.5" aria-hidden="true" strokeWidth={1.5} />
-          Delete
-        </Button>
-      </div>
+      <CardActions
+        title={template.title}
+        onEdit={() => onEdit(template)}
+        onAssign={() => onAssign(template)}
+        onDelete={() => onDelete(template)}
+      />
     </div>
   )
 }

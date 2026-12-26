@@ -1,5 +1,5 @@
 import type { CheckIn, Plan } from '@/data/types'
-import { formatDeltaWithUnit, formatSignedDelta } from './formatting'
+import { formatCountDelta, formatSignedDelta } from './formatting'
 import { toChange } from './utils'
 import type { CheckInChange, ComparisonMode } from './types'
 import { isWorkoutPlan } from './types'
@@ -30,15 +30,11 @@ function workoutChange(
   const prev = findPreviousExercise(previousCheckIn, entry.planExerciseId, undefined)
   if (prev) {
     const parts: string[] = []
-    if (entry.actualSets !== undefined && prev.actualSets !== undefined) {
-      const delta = entry.actualSets - prev.actualSets
-      if (delta !== 0)
-        parts.push(formatDeltaWithUnit(delta, Math.abs(delta) === 1 ? 'set' : 'sets'))
-    }
-    if (entry.actualReps !== undefined && prev.actualReps !== undefined) {
-      const delta = entry.actualReps - prev.actualReps
-      if (delta !== 0)
-        parts.push(formatDeltaWithUnit(delta, Math.abs(delta) === 1 ? 'rep' : 'reps'))
+    for (const part of [
+      formatCountDelta(entry.actualSets, prev.actualSets, 'set', 'sets'),
+      formatCountDelta(entry.actualReps, prev.actualReps, 'rep', 'reps'),
+    ]) {
+      if (part) parts.push(part)
     }
     if (entry.actualWeight !== undefined && prev.actualWeight !== undefined) {
       const delta = entry.actualWeight - prev.actualWeight
@@ -53,15 +49,11 @@ function workoutChange(
     : undefined
   const parts: string[] = []
   if (exercise) {
-    if (entry.actualSets !== undefined && exercise.targetSets !== undefined) {
-      const delta = entry.actualSets - exercise.targetSets
-      if (delta !== 0)
-        parts.push(formatDeltaWithUnit(delta, Math.abs(delta) === 1 ? 'set' : 'sets'))
-    }
-    if (entry.actualReps !== undefined && exercise.targetReps !== undefined) {
-      const delta = entry.actualReps - exercise.targetReps
-      if (delta !== 0)
-        parts.push(formatDeltaWithUnit(delta, Math.abs(delta) === 1 ? 'rep' : 'reps'))
+    for (const part of [
+      formatCountDelta(entry.actualSets, exercise.targetSets, 'set', 'sets'),
+      formatCountDelta(entry.actualReps, exercise.targetReps, 'rep', 'reps'),
+    ]) {
+      if (part) parts.push(part)
     }
   }
   if (!exercise && entry.actualSets !== undefined) parts.push(`${entry.actualSets} sets`)
