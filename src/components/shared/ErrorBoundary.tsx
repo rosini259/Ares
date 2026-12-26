@@ -1,10 +1,10 @@
-import type { ReactNode } from 'react'
+import type { ReactElement, ReactNode } from 'react'
 import { Component } from 'react'
 
 export interface ErrorBoundaryProps {
   children: ReactNode
   resetKey?: string
-  fallback: (error: Error, reset: () => void) => ReactNode
+  fallback: (error: Error, reset: () => void) => ReactElement
 }
 
 interface ErrorBoundaryState {
@@ -36,10 +36,10 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
     this.setState({ error: null })
   }
 
-  render(): ReactNode {
+  render(): ReactElement {
     if (this.state.error) {
       return this.props.fallback(this.state.error, this.reset)
     }
-    return this.props.children
+    return <>{this.props.children}</>
   }
 }

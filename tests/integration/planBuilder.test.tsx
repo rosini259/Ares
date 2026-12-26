@@ -174,6 +174,32 @@ describe('Plan Builder page', () => {
     expect(assigned?.checkpointDate).toBe(toDateInputValue(targetDate))
   })
 
+  it('deletes a template with template-specific copy and keeps assigned plans', async () => {
+    const user = userEvent.setup()
+    const assignedBefore = getDatabase().plans.filter(
+      (plan) => plan.clientId !== null && plan.title === 'Full Body Foundation',
+    )
+    renderAt('/plan-builder')
+    await user.click(await screen.findByRole('button', { name: 'Delete Full Body Foundation' }))
+    const confirmDialog = await screen.findByRole('alertdialog')
+    expect(
+      within(confirmDialog).getByText('Delete template "Full Body Foundation"?'),
+    ).toBeInTheDocument()
+    expect(
+      within(confirmDialog).getByText(
+        'This deletes the template only. Plans already assigned to clients are copies and are not affected.',
+      ),
+    ).toBeInTheDocument()
+    await user.click(within(confirmDialog).getByRole('button', { name: 'Delete template' }))
+    expect(await screen.findByText('Full Body Foundation deleted')).toBeInTheDocument()
+    expect(getDatabase().plans.some((plan) => plan.id === ids['template-workout'])).toBe(false)
+    expect(
+      getDatabase().plans.filter(
+        (plan) => plan.clientId !== null && plan.title === 'Full Body Foundation',
+      ),
+    ).toHaveLength(assignedBefore.length)
+  })
+
   it('edits a template in place', async () => {
     const user = userEvent.setup()
     renderAt('/plan-builder')

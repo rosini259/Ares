@@ -193,6 +193,21 @@ describe('ToastHost', () => {
     expect(within(panel()).getByText('No active notifications.')).toBeInTheDocument()
   })
 
+  it('keeps collapsed panel controls out of the tab order until the bell opens it', async () => {
+    const user = userEvent.setup()
+    setDesktopViewport(true)
+    renderToastHost()
+    const bell = await screen.findByRole('button', { name: 'Notifications, 5 active' })
+    await waitFor(() => expect(panel()).toHaveAttribute('inert'))
+    expect(panel()).toHaveClass('invisible')
+
+    await user.click(bell)
+
+    expect(panel()).not.toHaveAttribute('inert')
+    expect(panel()).toHaveClass('translate-x-0')
+    expect(within(panel()).getAllByRole('button', { name: 'Close notification' })).toHaveLength(5)
+  })
+
   it('announces active toast messages through a live region', async () => {
     renderToastHost()
     const status = await screen.findByRole('status')

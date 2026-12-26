@@ -35,7 +35,7 @@ test('coach creates a client, archives it, and reactivates it', async ({ page })
 
 test('coach sees a loading fallback while a client page chunk loads', async ({ page }) => {
   await page.route(
-    /\/src\/routes\/clients\/\$clientId\.tsx\?tsr-split=component/,
+    /\/src\/routes\/clients\/\$clientId\.tsx\?.*tsr-split=component/,
     async (route) => {
       await new Promise((resolve) => setTimeout(resolve, 800))
       await route.continue()

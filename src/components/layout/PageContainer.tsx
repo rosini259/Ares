@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import type { ReactElement, ReactNode } from 'react'
 import { useEffect, useRef } from 'react'
 import { cn } from '@/lib/utils'
 import { PAGE_TITLES, type PageKey } from '@/lib/pages'
@@ -19,7 +19,7 @@ export function PageContainer({
   children,
   className,
   focusOnMount = false,
-}: PageContainerProps): ReactNode {
+}: PageContainerProps): ReactElement {
   const headingRef = useRef<HTMLHeadingElement>(null)
 
   useEffect(() => {

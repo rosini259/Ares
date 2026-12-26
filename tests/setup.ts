@@ -1,5 +1,8 @@
 import '@testing-library/jest-dom/vitest'
+import { MotionGlobalConfig } from 'framer-motion'
 import { vi } from 'vitest'
+
+MotionGlobalConfig.skipAnimations = true
 
 window.HTMLElement.prototype.hasPointerCapture = () => false
 window.HTMLElement.prototype.setPointerCapture = () => undefined

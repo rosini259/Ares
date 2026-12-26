@@ -1,5 +1,5 @@
 import type { ReactElement } from 'react'
-import { Button } from '@/components/ui/button'
+import { QueryErrorState } from '@/components/shared/QueryErrorState'
 import { Table, TableBody } from '@/components/ui/table'
 import type { Client } from '@/data/types'
 import type { ClientSort } from '@/lib/queryKeys'
@@ -47,14 +47,7 @@ export function ClientTable({
   }
 
   if (isError) {
-    return (
-      <div className="flex flex-col items-start gap-3 rounded-md border p-6">
-        <p className="text-sm">Couldn&apos;t load clients. Please try again.</p>
-        <Button type="button" variant="outline" onClick={onRetry}>
-          Try again
-        </Button>
-      </div>
-    )
+    return <QueryErrorState message="Couldn't load clients. Please try again." onRetry={onRetry} />
   }
 
   if (clients.length === 0) {

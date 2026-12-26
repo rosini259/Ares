@@ -11,8 +11,10 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
 import { PageContainer } from '@/components/layout/PageContainer'
-import { Button } from '@/components/ui/button'
+import { MotionGrid, MotionGridItem } from '@/components/shared/MotionGrid'
+import { QueryErrorState } from '@/components/shared/QueryErrorState'
 import { Skeleton } from '@/components/ui/skeleton'
+import { retryFailedQueries } from '@/lib/queryRetry'
 import type { SubscriptionOffer } from '@/data/types'
 import { useCoach } from '@/hooks/useCoach'
 import { useDeleteSubscriptionOffer } from '@/features/subscriptions/hooks/useDeleteSubscriptionOffer'
@@ -24,8 +26,12 @@ import { SubscriptionOfferCard } from '@/features/subscriptions/components/Subsc
 import { useActionToastStore } from '@/stores/actionToastStore'
 
 function SubscriptionsPage() {
-  const { data: coach } = useCoach()
-  const { data: offers, isPending, isError, refetch } = useSubscriptionOffers(coach?.id ?? '')
+  const coachQuery = useCoach()
+  const coach = coachQuery.data
+  const offersQuery = useSubscriptionOffers(coach?.id ?? '')
+  const offers = offersQuery.data
+  const isPending = coachQuery.isPending || offersQuery.isPending
+  const isError = coachQuery.isError || offersQuery.isError
   const deleteOffer = useDeleteSubscriptionOffer()
   const push = useActionToastStore((s) => s.push)
   const [assignTarget, setAssignTarget] = useState<SubscriptionOffer | null>(null)
@@ -64,24 +70,23 @@ function SubscriptionsPage() {
           <Skeleton className="h-40" />
         </div>
       ) : isError ? (
-        <div className="flex flex-col items-start gap-3 rounded-md border p-6">
-          <p className="text-sm">Couldn&apos;t load offers. Please try again.</p>
-          <Button type="button" variant="outline" onClick={() => refetch()}>
-            Try again
-          </Button>
-        </div>
+        <QueryErrorState
+          message="Couldn't load offers. Please try again."
+          onRetry={() => retryFailedQueries(coachQuery, offersQuery)}
+        />
       ) : offers && offers.length > 0 ? (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <MotionGrid className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {offers.map((offer) => (
-            <SubscriptionOfferCard
-              key={offer.id}
-              offer={offer}
-              onAssign={setAssignTarget}
-              onDelete={setDeleteTarget}
-              onEdit={setEditTarget}
-            />
+            <MotionGridItem key={offer.id} className="h-full">
+              <SubscriptionOfferCard
+                offer={offer}
+                onAssign={setAssignTarget}
+                onDelete={setDeleteTarget}
+                onEdit={setEditTarget}
+              />
+            </MotionGridItem>
           ))}
-        </div>
+        </MotionGrid>
       ) : (
         <p className="text-muted-foreground text-sm">You have no subscription offers yet.</p>
       )}

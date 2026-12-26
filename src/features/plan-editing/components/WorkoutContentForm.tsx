@@ -5,8 +5,8 @@ import { FormProvider, useFieldArray, useForm, useWatch } from 'react-hook-form'
 import { SortableListEditor } from '@/features/plan-editing/components/SortableListEditor'
 import type { PlanContent } from '@/data/types'
 import { isContentEqual } from '@/lib/utils'
+import { FormSubmitButton } from '@/components/shared/FormSubmitButton'
 import { workoutContentSchema } from '@/lib/validation/plan'
-import { PlanContentSubmit } from './PlanContentSubmit'
 import { WorkoutExerciseFields } from './WorkoutExerciseFields'
 import {
   createExercise,
@@ -68,8 +68,8 @@ export function WorkoutContentForm({
           {(_, index) => <WorkoutExerciseFields index={index} />}
         </SortableListEditor>
 
-        <PlanContentSubmit
-          submitLabel={submitLabel}
+        <FormSubmitButton
+          label={submitLabel}
           isSubmitting={isSubmitting}
           error={error}
           disabled={submitDisabled}

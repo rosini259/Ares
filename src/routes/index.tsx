@@ -1,6 +1,8 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { PageContainer } from '@/components/layout/PageContainer'
 import { IntentLink } from '@/components/shared/IntentLink'
+import { QueryErrorState } from '@/components/shared/QueryErrorState'
+import { retryFailedQueries } from '@/lib/queryRetry'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Badge } from '@/components/ui/badge'
@@ -12,18 +14,18 @@ import { useClients } from '@/features/clients/hooks/useClients'
 const REVENUE_PER_ACTIVE_CLIENT = 149
 
 function HomePage() {
-  const { data: coach, isPending: coachPending } = useCoach()
-  const coachId = coach?.id ?? ''
-  const { data: subscription } = useCoachSubscription(coachId)
-  const { data: checkIns, isPending: checkInsPending } = useAllCheckIns(coachId)
+  const coachQuery = useCoach()
+  const coachId = coachQuery.data?.id ?? ''
+  const subscriptionQuery = useCoachSubscription(coachId)
+  const checkInsQuery = useAllCheckIns(coachId)
 
-  const { data: clientsData, isPending: clientsPending } = useClients({
+  const clientsQuery = useClients({
     status: 'active',
     page: 1,
     pageSize: 100,
   })
 
-  if (coachPending) {
+  if (coachQuery.isPending) {
     return (
       <PageContainer
         title="home"
@@ -38,6 +40,32 @@ function HomePage() {
     )
   }
 
+  if (
+    coachQuery.isError ||
+    subscriptionQuery.isError ||
+    checkInsQuery.isError ||
+    clientsQuery.isError
+  ) {
+    return (
+      <PageContainer
+        title="home"
+        description="Overview of your coaching business — revenue, active clients, and pending check-ins."
+      >
+        <QueryErrorState
+          message="Couldn't load your dashboard. Please try again."
+          onRetry={() =>
+            retryFailedQueries(coachQuery, subscriptionQuery, checkInsQuery, clientsQuery)
+          }
+        />
+      </PageContainer>
+    )
+  }
+
+  const subscription = subscriptionQuery.data
+  const checkIns = checkInsQuery.data
+  const clientsData = clientsQuery.data
+  const checkInsPending = checkInsQuery.isPending
+  const clientsPending = clientsQuery.isPending
   const activeClients = clientsData?.total ?? 0
   const revenue = activeClients * REVENUE_PER_ACTIVE_CLIENT
   const tier = subscription?.success ? subscription.data : null

@@ -10,10 +10,21 @@ const optionalPositiveInt = z
 
 const exerciseNameSchema = z.string().trim().min(1, 'Exercise name is required')
 
-const optionalNotes = z
+const optionalText = z
   .string()
   .trim()
   .transform((value) => (value === '' ? undefined : value))
+
+const optionalNotes = optionalText
+
+const macroTarget = (label: string) =>
+  z.coerce.number().int(`${label} must be a whole number`).min(0, `${label} must be 0 or more`)
+
+const targetMacrosSchema = z.object({
+  protein: macroTarget('Protein'),
+  carbs: macroTarget('Carbs'),
+  fat: macroTarget('Fat'),
+})
 
 const workoutIntensitySchema = z.object({
   rpe: optionalPositiveInt,
@@ -31,11 +42,7 @@ export const workoutContentSchema = z.object({
         targetReps: z.coerce.number().int().min(1, 'Reps must be at least 1'),
         restSeconds: optionalPositiveInt,
         intensity: workoutIntensitySchema.optional(),
-        tempo: z
-          .string()
-          .trim()
-          .transform((value) => (value === '' ? undefined : value))
-          .optional(),
+        tempo: optionalText.optional(),
         notes: optionalNotes.optional(),
       }),
     )
@@ -53,19 +60,8 @@ export const mealSchema = z.object({
     .int('Calories must be a whole number')
     .min(0, 'Calories must be 0 or more'),
 
-  targetMacros: z.object({
-    protein: z.coerce
-      .number()
-      .int('Protein must be a whole number')
-      .min(0, 'Protein must be 0 or more'),
-    carbs: z.coerce.number().int('Carbs must be a whole number').min(0, 'Carbs must be 0 or more'),
-    fat: z.coerce.number().int('Fat must be a whole number').min(0, 'Fat must be 0 or more'),
-  }),
-  time: z
-    .string()
-    .trim()
-    .transform((value) => (value === '' ? undefined : value))
-    .optional(),
+  targetMacros: targetMacrosSchema,
+  time: optionalText.optional(),
 })
 
 export const nutritionContentSchema = z
@@ -74,17 +70,7 @@ export const nutritionContentSchema = z
       .number()
       .int('Calories must be a whole number')
       .min(1, 'Calories must be at least 1'),
-    targetMacros: z.object({
-      protein: z.coerce
-        .number()
-        .int('Protein must be a whole number')
-        .min(0, 'Protein must be 0 or more'),
-      carbs: z.coerce
-        .number()
-        .int('Carbs must be a whole number')
-        .min(0, 'Carbs must be 0 or more'),
-      fat: z.coerce.number().int('Fat must be a whole number').min(0, 'Fat must be 0 or more'),
-    }),
+    targetMacros: targetMacrosSchema,
     targetWater: z.coerce.number().min(0, 'Water must be 0 or more'),
     meals: z.array(mealSchema).min(1, 'Add at least one meal'),
     notes: optionalNotes.optional(),

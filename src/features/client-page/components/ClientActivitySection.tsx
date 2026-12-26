@@ -1,7 +1,9 @@
 import type { ReactElement } from 'react'
 import { useState } from 'react'
+import { QueryErrorState } from '@/components/shared/QueryErrorState'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
+import type { ActivityLogEntry } from '@/data/types'
 import { useActivityLog } from '@/features/clients/hooks/useActivityLog'
 import { formatDate } from '@/lib/utils'
 
@@ -11,55 +13,82 @@ interface ClientActivitySectionProps {
   clientId: string
 }
 
-export function ClientActivitySection({ clientId }: ClientActivitySectionProps): ReactElement {
-  const { data: entries, isPending } = useActivityLog(clientId)
-  const [showAll, setShowAll] = useState(false)
+interface ActivityBodyProps {
+  entries: ActivityLogEntry[] | undefined
+  isPending: boolean
+  isError: boolean
+  onRetry: () => void
+}
 
+function ActivityBody({ entries, isPending, isError, onRetry }: ActivityBodyProps): ReactElement {
+  const [showAll, setShowAll] = useState(false)
   const allEntries = entries ?? []
   const visibleEntries = showAll ? allEntries : allEntries.slice(0, INITIAL_VISIBLE_ENTRIES)
+
+  if (isPending) {
+    return (
+      <div className="grid gap-3">
+        <Skeleton className="h-14" />
+        <Skeleton className="h-14" />
+      </div>
+    )
+  }
+  if (isError) {
+    return (
+      <QueryErrorState
+        message="Couldn't load activity. Please try again."
+        onRetry={onRetry}
+        className="border-0 p-0"
+      />
+    )
+  }
+  if (allEntries.length === 0) {
+    return <p className="text-muted-foreground text-sm">No activity yet.</p>
+  }
+  return (
+    <>
+      <ul id="overview-activity-list" className="grid gap-3">
+        {visibleEntries.map((entry) => (
+          <li
+            key={entry.id}
+            className="bg-card flex flex-wrap items-baseline justify-between gap-2 rounded-md border p-4"
+          >
+            <span className="text-sm">{entry.description}</span>
+            <span className="text-muted-foreground text-xs">{formatDate(entry.timestamp)}</span>
+          </li>
+        ))}
+      </ul>
+      {allEntries.length > INITIAL_VISIBLE_ENTRIES ? (
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          className="mt-3"
+          aria-expanded={showAll}
+          aria-controls="overview-activity-list"
+          onClick={() => setShowAll((previous) => !previous)}
+        >
+          {showAll ? `Show latest ${INITIAL_VISIBLE_ENTRIES}` : `Show all (${allEntries.length})`}
+        </Button>
+      ) : null}
+    </>
+  )
+}
+
+export function ClientActivitySection({ clientId }: ClientActivitySectionProps): ReactElement {
+  const { data: entries, isPending, isError, refetch } = useActivityLog(clientId)
 
   return (
     <section aria-labelledby="overview-activity-heading">
       <h2 id="overview-activity-heading" className="font-heading mb-3 text-lg font-semibold">
         Activity
       </h2>
-      {isPending ? (
-        <div className="grid gap-3">
-          <Skeleton className="h-14" />
-          <Skeleton className="h-14" />
-        </div>
-      ) : allEntries.length > 0 ? (
-        <>
-          <ul id="overview-activity-list" className="grid gap-3">
-            {visibleEntries.map((entry) => (
-              <li
-                key={entry.id}
-                className="bg-card flex flex-wrap items-baseline justify-between gap-2 rounded-md border p-4"
-              >
-                <span className="text-sm">{entry.description}</span>
-                <span className="text-muted-foreground text-xs">{formatDate(entry.timestamp)}</span>
-              </li>
-            ))}
-          </ul>
-          {allEntries.length > INITIAL_VISIBLE_ENTRIES ? (
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              className="mt-3"
-              aria-expanded={showAll}
-              aria-controls="overview-activity-list"
-              onClick={() => setShowAll((previous) => !previous)}
-            >
-              {showAll
-                ? `Show latest ${INITIAL_VISIBLE_ENTRIES}`
-                : `Show all (${allEntries.length})`}
-            </Button>
-          ) : null}
-        </>
-      ) : (
-        <p className="text-muted-foreground text-sm">No activity yet.</p>
-      )}
+      <ActivityBody
+        entries={entries}
+        isPending={isPending}
+        isError={isError}
+        onRetry={() => refetch()}
+      />
     </section>
   )
 }

@@ -3,6 +3,7 @@ import type { ReactElement } from 'react'
 import { useEffect, useRef } from 'react'
 import { FormProvider, useFieldArray, useForm, useWatch } from 'react-hook-form'
 import { FormField } from '@/components/shared/FormField'
+import { FormSubmitButton } from '@/components/shared/FormSubmitButton'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import type { PlanContent } from '@/data/types'
@@ -10,7 +11,6 @@ import { isContentEqual } from '@/lib/utils'
 import { nutritionContentSchema } from '@/lib/validation/plan'
 import { SortableListEditor } from '@/features/plan-editing/components/SortableListEditor'
 import { NutritionMealFields } from './NutritionMealFields'
-import { PlanContentSubmit } from './PlanContentSubmit'
 import {
   createMeal,
   MACRO_LABELS,
@@ -121,8 +121,8 @@ export function NutritionContentForm({
           {(aria) => <Textarea {...aria} {...register('notes')} />}
         </FormField>
 
-        <PlanContentSubmit
-          submitLabel={submitLabel}
+        <FormSubmitButton
+          label={submitLabel}
           isSubmitting={isSubmitting}
           error={error}
           disabled={submitDisabled}

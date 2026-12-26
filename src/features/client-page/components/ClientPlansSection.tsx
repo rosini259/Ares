@@ -1,22 +1,12 @@
 import type { ReactElement } from 'react'
 import { useState } from 'react'
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@/components/ui/alert-dialog'
-import { Button } from '@/components/ui/button'
+import { QueryErrorState } from '@/components/shared/QueryErrorState'
+import { MotionGrid, MotionGridItem } from '@/components/shared/MotionGrid'
 import { Skeleton } from '@/components/ui/skeleton'
 import type { Plan, PlanType } from '@/data/types'
 import { ComplianceCard } from '@/features/progress/components/ComplianceCard'
-import { useDeletePlan } from '@/features/plans/hooks/useDeletePlan'
+import { DeletePlanDialog } from '@/features/plans/components/DeletePlanDialog'
 import { usePlansForClient } from '@/features/plans/hooks/usePlansForClient'
-import { useActionToastStore } from '@/stores/actionToastStore'
 import { EditPlanDialog } from '@/features/plans/components/EditPlanDialog'
 import { PlanCard } from '@/features/plans/components/PlanCard'
 
@@ -34,30 +24,8 @@ interface ClientPlansSectionProps {
 
 export function ClientPlansSection({ clientId }: ClientPlansSectionProps): ReactElement {
   const { data: plans, isPending, isError, refetch } = usePlansForClient(clientId)
-  const deletePlanMutation = useDeletePlan()
-  const push = useActionToastStore((s) => s.push)
   const [editTarget, setEditTarget] = useState<Plan | null>(null)
   const [deleteTarget, setDeleteTarget] = useState<Plan | null>(null)
-
-  function handleDeletePlan() {
-    if (!deleteTarget) {
-      return
-    }
-    deletePlanMutation.mutate(
-      { planId: deleteTarget.id, clientId: deleteTarget.clientId, coachId: deleteTarget.coachId },
-      {
-        onSuccess: (result) => {
-          if (!result.success) {
-            push('This plan no longer exists')
-            setDeleteTarget(null)
-            return
-          }
-          push(`${deleteTarget.title} deleted`)
-          setDeleteTarget(null)
-        },
-      },
-    )
-  }
 
   return (
     <section aria-labelledby="client-plans-heading">
@@ -82,18 +50,18 @@ export function ClientPlansSection({ clientId }: ClientPlansSectionProps): React
           <Skeleton className="h-36" />
         </div>
       ) : isError ? (
-        <div className="flex flex-col items-start gap-3 rounded-md border p-6">
-          <p className="text-sm">Couldn&apos;t load this client&apos;s plans. Please try again.</p>
-          <Button type="button" variant="outline" onClick={() => refetch()}>
-            Try again
-          </Button>
-        </div>
+        <QueryErrorState
+          message="Couldn't load this client's plans. Please try again."
+          onRetry={() => refetch()}
+        />
       ) : plans && plans.length > 0 ? (
-        <div className="grid gap-4 sm:grid-cols-2">
+        <MotionGrid className="grid gap-4 sm:grid-cols-2">
           {plans.map((plan) => (
-            <PlanCard key={plan.id} plan={plan} onEdit={setEditTarget} onDelete={setDeleteTarget} />
+            <MotionGridItem key={plan.id} className="h-full">
+              <PlanCard plan={plan} onEdit={setEditTarget} onDelete={setDeleteTarget} />
+            </MotionGridItem>
           ))}
-        </div>
+        </MotionGrid>
       ) : (
         <p className="text-muted-foreground text-sm">This client has no assigned plans yet.</p>
       )}
@@ -107,35 +75,7 @@ export function ClientPlansSection({ clientId }: ClientPlansSectionProps): React
         />
       )}
 
-      {deleteTarget && (
-        <AlertDialog
-          open={deleteTarget !== null}
-          onOpenChange={(open) => {
-            if (!open) {
-              setDeleteTarget(null)
-            }
-          }}
-        >
-          <AlertDialogContent>
-            <AlertDialogHeader>
-              <AlertDialogTitle>Delete {deleteTarget.title}?</AlertDialogTitle>
-              <AlertDialogDescription>
-                This deletes the plan. Existing check-ins for this plan are kept.
-              </AlertDialogDescription>
-            </AlertDialogHeader>
-            <AlertDialogFooter>
-              <AlertDialogCancel>Cancel</AlertDialogCancel>
-              <AlertDialogAction
-                className="destructive-base"
-                onClick={handleDeletePlan}
-                disabled={deletePlanMutation.isPending}
-              >
-                Delete plan
-              </AlertDialogAction>
-            </AlertDialogFooter>
-          </AlertDialogContent>
-        </AlertDialog>
-      )}
+      <DeletePlanDialog plan={deleteTarget} onClose={() => setDeleteTarget(null)} />
     </section>
   )
 }

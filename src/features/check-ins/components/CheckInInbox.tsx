@@ -1,15 +1,16 @@
 import type { ReactElement } from 'react'
 import { useState } from 'react'
+import { MotionGrid, MotionGridItem } from '@/components/shared/MotionGrid'
+import { QueryErrorState } from '@/components/shared/QueryErrorState'
+import { retryFailedQueries } from '@/lib/queryRetry'
 import { Badge } from '@/components/ui/badge'
 import { SegmentedControl } from '@/components/ui/segmented'
 import { Skeleton } from '@/components/ui/skeleton'
-import type { CheckIn, Client, Plan } from '@/data/types'
 import { formatDate } from '@/lib/utils'
 import { useAllCheckIns } from '@/features/check-ins/hooks/useAllCheckIns'
 import { useClients } from '@/features/clients/hooks/useClients'
 import { usePlansForCoach } from '@/features/plans/hooks/usePlansForCoach'
-import { getChangedCount } from '../checkInDiff/builders'
-import { getLoggedChangedCount } from '../checkInGroups'
+import { buildClientSummaries, type ClientSummary } from '../checkInSummaries'
 import { ClientCheckInModal } from './ClientCheckInModal'
 
 const ALL_CLIENTS_PAGE_SIZE = Number.MAX_SAFE_INTEGER
@@ -22,52 +23,6 @@ const FILTER_OPTIONS: { value: StatusFilter; label: string }[] = [
   { value: 'reviewed', label: 'Reviewed' },
 ]
 
-interface ClientSummary {
-  client: Client
-  checkIns: CheckIn[]
-  latestDate: string
-  changedCount: number
-  hasUnreviewed: boolean
-}
-
-function buildClientSummaries(
-  checkIns: CheckIn[],
-  plansById: Map<string, Plan>,
-  clientsById: Map<string, Client>,
-): ClientSummary[] {
-  const checkInsByClient = new Map<string, CheckIn[]>()
-  for (const checkIn of checkIns) {
-    const list = checkInsByClient.get(checkIn.clientId) ?? []
-    list.push(checkIn)
-    checkInsByClient.set(checkIn.clientId, list)
-  }
-
-  const summaries: ClientSummary[] = []
-  for (const [clientId, clientCheckIns] of checkInsByClient) {
-    const client = clientsById.get(clientId)
-    if (!client) {
-      continue
-    }
-    const ordered = [...clientCheckIns].sort(
-      (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime(),
-    )
-    summaries.push({
-      client,
-      checkIns: ordered,
-      latestDate: ordered[0]?.date ?? client.createdAt,
-      changedCount: clientCheckIns.reduce((sum, checkIn) => {
-        const plan = plansById.get(checkIn.planId)
-        return sum + (plan ? getChangedCount(plan, checkIn) : getLoggedChangedCount(checkIn))
-      }, 0),
-      hasUnreviewed: clientCheckIns.some((checkIn) => !checkIn.reviewed),
-    })
-  }
-
-  return summaries.sort(
-    (a, b) => new Date(b.latestDate).getTime() - new Date(a.latestDate).getTime(),
-  )
-}
-
 interface CheckInInboxProps {
   coachId: string
 }
@@ -75,16 +30,20 @@ interface CheckInInboxProps {
 export function CheckInInbox({ coachId }: CheckInInboxProps): ReactElement {
   const [filter, setFilter] = useState<StatusFilter>('all')
   const [selected, setSelected] = useState<ClientSummary | null>(null)
-  const { data: checkIns, isPending: checkInsPending } = useAllCheckIns(coachId)
-  const { data: plans, isPending: plansPending } = usePlansForCoach(coachId)
-  const { data: clientsData, isPending: clientsPending } = useClients({
+  const checkInsQuery = useAllCheckIns(coachId)
+  const plansQuery = usePlansForCoach(coachId)
+  const clientsQuery = useClients({
     query: '',
     status: 'all',
     page: 1,
     pageSize: ALL_CLIENTS_PAGE_SIZE,
   })
 
-  if (checkInsPending || plansPending || clientsPending) {
+  const checkIns = checkInsQuery.data
+  const plans = plansQuery.data
+  const clientsData = clientsQuery.data
+
+  if (checkInsQuery.isPending || plansQuery.isPending || clientsQuery.isPending) {
     return (
       <div className="grid gap-4">
         <Skeleton className="h-9" />
@@ -92,6 +51,15 @@ export function CheckInInbox({ coachId }: CheckInInboxProps): ReactElement {
         <Skeleton className="h-24" />
         <Skeleton className="h-24" />
       </div>
+    )
+  }
+
+  if (checkInsQuery.isError || plansQuery.isError || clientsQuery.isError) {
+    return (
+      <QueryErrorState
+        message="Couldn't load check-ins. Please try again."
+        onRetry={() => retryFailedQueries(checkInsQuery, plansQuery, clientsQuery)}
+      />
     )
   }
 
@@ -123,33 +91,34 @@ export function CheckInInbox({ coachId }: CheckInInboxProps): ReactElement {
           No {filter === 'submitted' ? 'submitted' : 'reviewed'} check-ins in this filter.
         </p>
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <MotionGrid className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {visible.map((summary) => (
-            <button
-              key={summary.client.id}
-              type="button"
-              onClick={() => setSelected(summary)}
-              className="card-interactive flex flex-col gap-3 text-left"
-            >
-              <div className="flex items-start justify-between gap-2">
-                <h3 className="truncate font-medium">{summary.client.name}</h3>
-                {summary.hasUnreviewed ? (
-                  <Badge variant="secondary">Submitted</Badge>
-                ) : (
-                  <Badge className="bg-success/10 text-success">Reviewed</Badge>
-                )}
-              </div>
-              <p className="text-muted-foreground text-xs">
-                Submitted {formatDate(summary.latestDate)}
-              </p>
-              <div>
-                <Badge variant="outline">
-                  {summary.changedCount} {summary.changedCount === 1 ? 'item' : 'items'} changed
-                </Badge>
-              </div>
-            </button>
+            <MotionGridItem key={summary.client.id} className="h-full">
+              <button
+                type="button"
+                onClick={() => setSelected(summary)}
+                className="card-interactive flex h-full w-full flex-col gap-3 text-left"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <h3 className="truncate font-medium">{summary.client.name}</h3>
+                  {summary.hasUnreviewed ? (
+                    <Badge variant="secondary">Submitted</Badge>
+                  ) : (
+                    <Badge className="bg-success/10 text-success">Reviewed</Badge>
+                  )}
+                </div>
+                <p className="text-muted-foreground text-xs">
+                  Submitted {formatDate(summary.latestDate)}
+                </p>
+                <div>
+                  <Badge variant="outline">
+                    {summary.changedCount} {summary.changedCount === 1 ? 'item' : 'items'} changed
+                  </Badge>
+                </div>
+              </button>
+            </MotionGridItem>
           ))}
-        </div>
+        </MotionGrid>
       )}
 
       {selected && (

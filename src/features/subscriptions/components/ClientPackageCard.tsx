@@ -1,6 +1,7 @@
 import type { ReactElement } from 'react'
 import { useState } from 'react'
 import { CalendarDays } from 'lucide-react'
+import { QueryErrorState } from '@/components/shared/QueryErrorState'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -14,11 +15,20 @@ interface ClientPackageCardProps {
 }
 
 export function ClientPackageCard({ client }: ClientPackageCardProps): ReactElement {
-  const { data: pkg, isPending } = useClientPackage(client.id)
+  const { data: pkg, isPending, isError, refetch } = useClientPackage(client.id)
   const [renewOpen, setRenewOpen] = useState(false)
 
   if (isPending) {
     return <Skeleton className="h-24 w-full" />
+  }
+
+  if (isError) {
+    return (
+      <QueryErrorState
+        message="Couldn't load this client's package. Please try again."
+        onRetry={() => refetch()}
+      />
+    )
   }
 
   if (!pkg) {
