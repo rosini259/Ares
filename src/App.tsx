@@ -21,12 +21,10 @@ declare module '@tanstack/react-router' {
   }
 }
 
-function App(): ReactElement {
+export function App(): ReactElement {
   return (
     <QueryClientProvider client={queryClient}>
       <RouterProvider router={router} />
     </QueryClientProvider>
   )
 }
-
-export default App
