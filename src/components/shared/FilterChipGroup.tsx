@@ -1,4 +1,4 @@
-import type { ReactElement, ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { useId } from 'react'
 
 export interface FilterChipOption<T extends string> {
@@ -20,7 +20,7 @@ export function FilterChipGroup<T extends string>({
   selected,
   onToggle,
   trailing,
-}: FilterChipGroupProps<T>): ReactElement {
+}: FilterChipGroupProps<T>) {
   const labelId = useId()
   return (
     <div role="group" aria-labelledby={labelId} className="mb-4 flex flex-wrap items-center gap-2">

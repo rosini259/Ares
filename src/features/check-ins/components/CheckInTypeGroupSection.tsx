@@ -1,4 +1,3 @@
-import type { ReactElement } from 'react'
 import { ChevronDown } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { cn, formatDate } from '@/lib/utils'
@@ -21,7 +20,7 @@ export function CheckInTypeGroupSection({
   onToggle,
   isNoteSaving,
   onCoachNoteChange,
-}: CheckInTypeGroupSectionProps): ReactElement {
+}: CheckInTypeGroupSectionProps) {
   const groupChanges = group.entries.reduce(
     (sum, entry) =>
       sum + (entry.plan ? entry.changes.length : getLoggedChangedCount(entry.checkIn)),

@@ -1,4 +1,3 @@
-import type { ReactElement } from 'react'
 import { Eye, Pencil } from 'lucide-react'
 import { QueryErrorState } from '@/components/shared/QueryErrorState'
 import { Button } from '@/components/ui/button'
@@ -29,7 +28,7 @@ export function ProgressPhotosContent({
   onRetry,
   onPreview,
   onEdit,
-}: ProgressPhotosContentProps): ReactElement {
+}: ProgressPhotosContentProps) {
   if (isPending) {
     return (
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

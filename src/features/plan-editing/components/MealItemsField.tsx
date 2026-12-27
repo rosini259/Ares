@@ -1,4 +1,3 @@
-import type { ReactElement } from 'react'
 import { useFormContext, useWatch } from 'react-hook-form'
 import { Plus, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -10,7 +9,7 @@ interface MealItemsFieldProps {
   mealIndex: number
 }
 
-export function MealItemsField({ mealIndex }: MealItemsFieldProps): ReactElement {
+export function MealItemsField({ mealIndex }: MealItemsFieldProps) {
   const {
     register,
     setValue,

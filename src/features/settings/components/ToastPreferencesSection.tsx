@@ -1,4 +1,3 @@
-import type { ReactElement } from 'react'
 import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
 import type { Coach } from '@/data/types'
@@ -9,7 +8,7 @@ interface ToastPreferencesSectionProps {
   coach: Coach
 }
 
-export function ToastPreferencesSection({ coach }: ToastPreferencesSectionProps): ReactElement {
+export function ToastPreferencesSection({ coach }: ToastPreferencesSectionProps) {
   const setPopupsEnabled = useSetToastPopupsEnabled()
   const push = useActionToastStore((s) => s.push)
 

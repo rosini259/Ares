@@ -1,4 +1,3 @@
-import type { ReactElement } from 'react'
 import { QueryErrorState } from '@/components/shared/QueryErrorState'
 import { Table, TableBody } from '@/components/ui/table'
 import type { Client } from '@/data/types'
@@ -30,7 +29,7 @@ export function ClientTable({
   onArchive,
   onReactivate,
   onEditTags,
-}: ClientTableProps): ReactElement {
+}: ClientTableProps) {
   if (isPending) {
     return (
       <Table>

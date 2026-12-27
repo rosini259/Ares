@@ -1,4 +1,3 @@
-import type { ReactElement } from 'react'
 import { useEffect } from 'react'
 import { AlertCircle, CheckCircle2 } from 'lucide-react'
 import { cn } from '@/lib/utils'
@@ -12,7 +11,7 @@ interface ActionToastProps {
   onDismiss: (id: string) => void
 }
 
-function ActionToast({ toast, onDismiss }: ActionToastProps): ReactElement {
+function ActionToast({ toast, onDismiss }: ActionToastProps) {
   const isError = toast.variant === 'error'
   const duration = isError ? ERROR_AUTO_DISMISS_MS : AUTO_DISMISS_MS
 
@@ -47,7 +46,7 @@ function ActionToast({ toast, onDismiss }: ActionToastProps): ReactElement {
   )
 }
 
-export function ActionToastHost(): ReactElement {
+export function ActionToastHost() {
   const toasts = useActionToastStore((s) => s.toasts)
   const dismiss = useActionToastStore((s) => s.dismiss)
 

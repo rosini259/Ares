@@ -1,4 +1,3 @@
-import type { ReactElement } from 'react'
 import type { FieldErrors, UseFormRegister } from 'react-hook-form'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -21,7 +20,7 @@ export function OfferFormFields({
   durationId,
   priceId,
   descriptionId,
-}: OfferFormFieldsProps): ReactElement {
+}: OfferFormFieldsProps) {
   return (
     <>
       <div className="grid gap-1.5">

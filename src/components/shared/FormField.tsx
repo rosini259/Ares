@@ -1,4 +1,4 @@
-import type { ReactElement, ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { Label } from '@/components/ui/label'
 import { cn } from '@/lib/utils'
 
@@ -17,14 +17,7 @@ interface FormFieldProps {
   children: (aria: FieldAriaProps) => ReactNode
 }
 
-export function FormField({
-  id,
-  label,
-  error,
-  srOnlyLabel,
-  className,
-  children,
-}: FormFieldProps): ReactElement {
+export function FormField({ id, label, error, srOnlyLabel, className, children }: FormFieldProps) {
   return (
     <div className={cn('grid gap-1.5', className)}>
       <Label htmlFor={id} className={srOnlyLabel ? 'sr-only' : undefined}>

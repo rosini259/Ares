@@ -1,4 +1,3 @@
-import type { ReactElement } from 'react'
 import { useEffect, useMemo, useState } from 'react'
 import { CheckCircle2, Loader2, MessageCircle } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -38,7 +37,7 @@ export function ClientCheckInModal({
   plansById,
   open,
   onClose,
-}: ClientCheckInModalProps): ReactElement {
+}: ClientCheckInModalProps) {
   const [expanded, setExpanded] = useState<Record<string, boolean>>({})
   const [comparisonMode, setComparisonMode] = useState<ComparisonMode>('plan')
   const markReviewed = useMarkClientCheckInsReviewed()

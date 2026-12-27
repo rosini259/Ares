@@ -1,4 +1,3 @@
-import type { ReactElement } from 'react'
 import {
   OTHER_OPTION,
   getPlanSubSubTypePresets,
@@ -30,7 +29,7 @@ export function PlanMetaFields({
   onSubSubTypeChange,
   tags,
   onTagsChange,
-}: PlanMetaFieldsProps): ReactElement {
+}: PlanMetaFieldsProps) {
   const planTypeLabel = type === 'nutrition' ? 'Goal' : 'Plan type'
   const subTypeOptions = getPlanSubTypePresets(type)
   const tagPresets = getPlanTagPresets(type)

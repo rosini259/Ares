@@ -1,5 +1,5 @@
 import { m, type Variants } from 'framer-motion'
-import type { ReactElement, ReactNode } from 'react'
+import type { ReactNode } from 'react'
 
 const containerVariants: Variants = {
   hidden: {},
@@ -16,7 +16,7 @@ interface MotionGridProps {
   children: ReactNode
 }
 
-export function MotionGrid({ className, children }: MotionGridProps): ReactElement {
+export function MotionGrid({ className, children }: MotionGridProps) {
   return (
     <m.div variants={containerVariants} initial="hidden" animate="show" className={className}>
       {children}
@@ -24,7 +24,7 @@ export function MotionGrid({ className, children }: MotionGridProps): ReactEleme
   )
 }
 
-export function MotionGridItem({ className, children }: MotionGridProps): ReactElement {
+export function MotionGridItem({ className, children }: MotionGridProps) {
   return (
     <m.div variants={itemVariants} className={className}>
       {children}

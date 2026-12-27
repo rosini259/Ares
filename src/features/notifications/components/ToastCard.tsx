@@ -1,4 +1,3 @@
-import type { ReactElement } from 'react'
 import { X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import type { Toast } from '@/data/types'
@@ -11,12 +10,7 @@ interface ToastCardProps {
   isDismissing: boolean
 }
 
-export function ToastCard({
-  toast,
-  onClose,
-  onDismiss,
-  isDismissing,
-}: ToastCardProps): ReactElement {
+export function ToastCard({ toast, onClose, onDismiss, isDismissing }: ToastCardProps) {
   const elapsed = formatElapsed(toast.triggerDate)
 
   return (

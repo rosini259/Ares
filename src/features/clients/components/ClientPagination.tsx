@@ -1,4 +1,3 @@
-import type { ReactElement } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Pagination, PaginationContent, PaginationItem } from '@/components/ui/pagination'
@@ -15,7 +14,7 @@ export function ClientPagination({
   totalPages,
   onPageChange,
   onPrefetchPage,
-}: ClientPaginationProps): ReactElement {
+}: ClientPaginationProps) {
   const canGoPrevious = page > 1
   const canGoNext = page < totalPages
 

@@ -1,4 +1,4 @@
-import type { ReactElement, ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import * as DialogPrimitive from '@radix-ui/react-dialog'
 import { X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -8,7 +8,7 @@ export interface SidebarDrawerProps {
   children: ReactNode
 }
 
-export function SidebarDrawer({ children }: SidebarDrawerProps): ReactElement {
+export function SidebarDrawer({ children }: SidebarDrawerProps) {
   const sidebarOpen = useUiStore((s) => s.sidebarOpen)
   const setSidebarOpen = useUiStore((s) => s.setSidebarOpen)
 

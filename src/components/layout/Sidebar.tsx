@@ -1,4 +1,3 @@
-import type { ReactElement } from 'react'
 import { useLocation } from '@tanstack/react-router'
 import { Bell, ClipboardCheck, CreditCard, FilePen, Home, Settings, Users } from 'lucide-react'
 import { IntentLink } from '@/components/shared/IntentLink'
@@ -23,7 +22,7 @@ function useActiveNav(): (to: string) => boolean {
   return (to: string) => (to === '/' ? pathname === '/' : pathname.startsWith(to))
 }
 
-function NotificationBadge(): ReactElement | null {
+function NotificationBadge() {
   const { data: coach } = useCoach()
   const { data: toasts } = useActiveToasts(coach?.id ?? '')
   const count = toasts?.length ?? 0
@@ -38,7 +37,7 @@ function NotificationBadge(): ReactElement | null {
   )
 }
 
-function NavList(): ReactElement {
+function NavList() {
   const isActive = useActiveNav()
   return (
     <nav aria-label="Main navigation" className="flex flex-1 flex-col gap-1 px-3">
@@ -63,7 +62,7 @@ function NavList(): ReactElement {
   )
 }
 
-function Brand(): ReactElement {
+function Brand() {
   return (
     <div className="flex h-14 shrink-0 items-center border-b px-4">
       <IntentLink to="/" className="font-heading focus-ring text-lg font-semibold tracking-tight">
@@ -73,7 +72,7 @@ function Brand(): ReactElement {
   )
 }
 
-export function Sidebar(): ReactElement {
+export function Sidebar() {
   return (
     <>
       <aside className="bg-surface sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-r lg:flex">

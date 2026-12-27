@@ -1,5 +1,4 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import type { ReactElement } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 import { FormSubmitButton } from '@/components/shared/FormSubmitButton'
 import { Input } from '@/components/ui/input'
@@ -15,12 +14,7 @@ interface NewClientFormProps {
   onSubmit: (values: ClientFormValues) => void
 }
 
-export function NewClientForm({
-  coachId,
-  isSubmitting,
-  error,
-  onSubmit,
-}: NewClientFormProps): ReactElement {
+export function NewClientForm({ coachId, isSubmitting, error, onSubmit }: NewClientFormProps) {
   const {
     register,
     handleSubmit,

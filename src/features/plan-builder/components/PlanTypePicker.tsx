@@ -1,4 +1,3 @@
-import type { ReactElement } from 'react'
 import { SegmentedControl } from '@/components/ui/segmented'
 import type { PlanType } from '@/data/types'
 
@@ -13,7 +12,7 @@ interface PlanTypePickerProps {
   onChange: (type: PlanType) => void
 }
 
-export function PlanTypePicker({ value, onChange }: PlanTypePickerProps): ReactElement {
+export function PlanTypePicker({ value, onChange }: PlanTypePickerProps) {
   return (
     <SegmentedControl
       value={value}

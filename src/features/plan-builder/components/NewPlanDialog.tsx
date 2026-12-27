@@ -1,5 +1,4 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import type { ReactElement } from 'react'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { Plus } from 'lucide-react'
@@ -24,7 +23,7 @@ import { useCreatePlanTemplate } from '../hooks/useCreatePlanTemplate'
 import { PlanMetaFields } from '@/features/plan-editing/components/PlanMetaFields'
 import { PlanTypePicker } from './PlanTypePicker'
 
-export function NewPlanDialog(): ReactElement {
+export function NewPlanDialog() {
   const [open, setOpen] = useState(false)
   const [type, setType] = useState<PlanType>('workout')
   const [subType, setSubType] = useState<string | null>(null)

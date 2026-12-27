@@ -1,5 +1,4 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import type { ReactElement } from 'react'
 import { useEffect } from 'react'
 import { useForm } from 'react-hook-form'
 import { Loader2, Save } from 'lucide-react'
@@ -15,7 +14,7 @@ interface CoachProfileSectionProps {
   coach: Coach
 }
 
-export function CoachProfileSection({ coach }: CoachProfileSectionProps): ReactElement {
+export function CoachProfileSection({ coach }: CoachProfileSectionProps) {
   const updateProfile = useUpdateCoachProfile()
   const push = useActionToastStore((s) => s.push)
 

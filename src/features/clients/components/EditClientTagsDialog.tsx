@@ -1,4 +1,3 @@
-import type { ReactElement } from 'react'
 import { useEffect, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import {
@@ -19,11 +18,7 @@ interface EditClientTagsDialogProps {
   onClose: () => void
 }
 
-export function EditClientTagsDialog({
-  client,
-  open,
-  onClose,
-}: EditClientTagsDialogProps): ReactElement | null {
+export function EditClientTagsDialog({ client, open, onClose }: EditClientTagsDialogProps) {
   const [tags, setTags] = useState<string[]>(client?.tags ?? [])
   const updateTags = useUpdateClientTags()
   const push = useActionToastStore((s) => s.push)

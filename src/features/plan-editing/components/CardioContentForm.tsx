@@ -1,5 +1,4 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import type { ReactElement } from 'react'
 import { useEffect, useRef } from 'react'
 import { FormProvider, useFieldArray, useForm, useWatch } from 'react-hook-form'
 import { z } from 'zod'
@@ -39,7 +38,7 @@ export function CardioContentForm({
   onSubmit,
   submitDisabled,
   onDirtyChange,
-}: CardioContentFormProps): ReactElement {
+}: CardioContentFormProps) {
   const parsedInitial = cardioContentSchema.safeParse(initialContent)
   const form = useForm<CardioFormInput, unknown, CardioFormValues>({
     resolver: zodResolver(cardioContentSchema),

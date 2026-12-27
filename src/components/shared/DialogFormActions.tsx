@@ -1,4 +1,3 @@
-import type { ReactElement } from 'react'
 import { Loader2, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 
@@ -14,7 +13,7 @@ export function DialogFormActions({
   submitLabel,
   onCancel,
   onDelete,
-}: DialogFormActionsProps): ReactElement {
+}: DialogFormActionsProps) {
   return (
     <div className="flex justify-between gap-2">
       <div>

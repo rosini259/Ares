@@ -1,4 +1,4 @@
-import type { ReactElement, ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { useSortable } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import { GripVertical } from 'lucide-react'
@@ -12,13 +12,7 @@ interface SortableItemProps {
   className?: string
 }
 
-export function SortableItem({
-  id,
-  label,
-  children,
-  removeAction,
-  className,
-}: SortableItemProps): ReactElement {
+export function SortableItem({ id, label, children, removeAction, className }: SortableItemProps) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id,
   })

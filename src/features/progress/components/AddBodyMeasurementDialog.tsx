@@ -1,5 +1,4 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import type { ReactElement } from 'react'
 import { useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import {
@@ -48,7 +47,7 @@ export function AddBodyMeasurementDialog({
   open,
   onClose,
   measurement,
-}: AddBodyMeasurementDialogProps): ReactElement {
+}: AddBodyMeasurementDialogProps) {
   const addMeasurement = useAddBodyMeasurement()
   const updateMeasurement = useUpdateBodyMeasurement()
   const deleteMeasurement = useDeleteBodyMeasurement()

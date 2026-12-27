@@ -1,4 +1,3 @@
-import type { ReactElement } from 'react'
 import { Badge } from '@/components/ui/badge'
 import type { Coach } from '@/data/types'
 
@@ -6,7 +5,7 @@ interface SubscriptionTierSectionProps {
   tier: Coach['subscriptionTier']
 }
 
-export function SubscriptionTierSection({ tier }: SubscriptionTierSectionProps): ReactElement {
+export function SubscriptionTierSection({ tier }: SubscriptionTierSectionProps) {
   return (
     <section aria-labelledby="settings-subscription-heading">
       <h2 id="settings-subscription-heading" className="font-heading mb-3 text-lg font-semibold">

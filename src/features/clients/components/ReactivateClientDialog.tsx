@@ -1,4 +1,3 @@
-import type { ReactElement } from 'react'
 import {
   Dialog,
   DialogClose,
@@ -18,10 +17,7 @@ interface ReactivateClientDialogProps {
   onClose: () => void
 }
 
-export function ReactivateClientDialog({
-  client,
-  onClose,
-}: ReactivateClientDialogProps): ReactElement {
+export function ReactivateClientDialog({ client, onClose }: ReactivateClientDialogProps) {
   const reactivateClient = useReactivateClient()
   const push = useActionToastStore((s) => s.push)
 

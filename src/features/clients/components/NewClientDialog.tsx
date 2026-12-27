@@ -1,4 +1,3 @@
-import type { ReactElement } from 'react'
 import { useState } from 'react'
 import { Plus } from 'lucide-react'
 import {
@@ -17,7 +16,7 @@ import { useActionToastStore } from '@/stores/actionToastStore'
 import { useCreateClient } from '../hooks/useCreateClient'
 import { NewClientForm } from './NewClientForm'
 
-export function NewClientDialog(): ReactElement {
+export function NewClientDialog() {
   const [open, setOpen] = useState(false)
   const { data: coach } = useCoach()
   const createClient = useCreateClient()

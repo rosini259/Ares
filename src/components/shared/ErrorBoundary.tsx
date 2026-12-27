@@ -36,7 +36,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
     this.setState({ error: null })
   }
 
-  render(): ReactElement {
+  render() {
     if (this.state.error) {
       return this.props.fallback(this.state.error, this.reset)
     }

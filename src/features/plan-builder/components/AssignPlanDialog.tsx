@@ -1,4 +1,3 @@
-import type { ReactElement } from 'react'
 import {
   Dialog,
   DialogContent,
@@ -20,7 +19,7 @@ interface AssignPlanDialogProps {
   onClose: () => void
 }
 
-export function AssignPlanDialog({ template, onClose }: AssignPlanDialogProps): ReactElement {
+export function AssignPlanDialog({ template, onClose }: AssignPlanDialogProps) {
   const assignPlan = useAssignPlanToClient()
   const push = useActionToastStore((s) => s.push)
   const {

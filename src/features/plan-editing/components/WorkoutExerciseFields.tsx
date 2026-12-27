@@ -1,4 +1,3 @@
-import type { ReactElement } from 'react'
 import { useFormContext } from 'react-hook-form'
 import { FormField } from '@/components/shared/FormField'
 import { TimeUnitInput } from '@/components/shared/TimeUnitInput'
@@ -9,7 +8,7 @@ interface WorkoutExerciseFieldsProps {
   index: number
 }
 
-export function WorkoutExerciseFields({ index }: WorkoutExerciseFieldsProps): ReactElement {
+export function WorkoutExerciseFields({ index }: WorkoutExerciseFieldsProps) {
   const {
     register,
     watch,

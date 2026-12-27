@@ -1,4 +1,3 @@
-import type { ReactElement } from 'react'
 import { useEffect, useState } from 'react'
 import { Loader2, LockKeyhole, Save } from 'lucide-react'
 import { QueryErrorState } from '@/components/shared/QueryErrorState'
@@ -63,12 +62,7 @@ interface ReviewNotesBodyProps {
   onRetry: () => void
 }
 
-function ReviewNotesBody({
-  notes,
-  isPending,
-  isError,
-  onRetry,
-}: ReviewNotesBodyProps): ReactElement {
+function ReviewNotesBody({ notes, isPending, isError, onRetry }: ReviewNotesBodyProps) {
   if (isPending) {
     return (
       <div className="grid gap-3">
@@ -106,7 +100,7 @@ interface ClientNotesSectionProps {
   client: Client
 }
 
-export function ClientNotesSection({ client }: ClientNotesSectionProps): ReactElement {
+export function ClientNotesSection({ client }: ClientNotesSectionProps) {
   const checkInsQuery = useCheckIns(client.id)
   const plansQuery = usePlansForClient(client.id)
   const checkIns = checkInsQuery.data

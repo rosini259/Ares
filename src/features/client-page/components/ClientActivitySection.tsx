@@ -1,4 +1,3 @@
-import type { ReactElement } from 'react'
 import { useState } from 'react'
 import { QueryErrorState } from '@/components/shared/QueryErrorState'
 import { Button } from '@/components/ui/button'
@@ -20,7 +19,7 @@ interface ActivityBodyProps {
   onRetry: () => void
 }
 
-function ActivityBody({ entries, isPending, isError, onRetry }: ActivityBodyProps): ReactElement {
+function ActivityBody({ entries, isPending, isError, onRetry }: ActivityBodyProps) {
   const [showAll, setShowAll] = useState(false)
   const allEntries = entries ?? []
   const visibleEntries = showAll ? allEntries : allEntries.slice(0, INITIAL_VISIBLE_ENTRIES)
@@ -75,7 +74,7 @@ function ActivityBody({ entries, isPending, isError, onRetry }: ActivityBodyProp
   )
 }
 
-export function ClientActivitySection({ clientId }: ClientActivitySectionProps): ReactElement {
+export function ClientActivitySection({ clientId }: ClientActivitySectionProps) {
   const { data: entries, isPending, isError, refetch } = useActivityLog(clientId)
 
   return (

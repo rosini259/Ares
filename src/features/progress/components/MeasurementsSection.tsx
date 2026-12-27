@@ -1,4 +1,3 @@
-import type { ReactElement } from 'react'
 import { Button } from '@/components/ui/button'
 import type { BodyMeasurement } from '@/data/types'
 import { useBodyMeasurements } from '@/features/progress/hooks/useBodyMeasurements'
@@ -10,11 +9,7 @@ interface MeasurementsSectionProps {
   onEdit: (measurement: BodyMeasurement) => void
 }
 
-export function MeasurementsSection({
-  clientId,
-  onAdd,
-  onEdit,
-}: MeasurementsSectionProps): ReactElement {
+export function MeasurementsSection({ clientId, onAdd, onEdit }: MeasurementsSectionProps) {
   const { data: measurements, isPending, isError, refetch } = useBodyMeasurements(clientId)
 
   return (

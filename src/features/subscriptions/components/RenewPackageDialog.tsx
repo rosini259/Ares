@@ -1,4 +1,3 @@
-import type { ReactElement } from 'react'
 import { useState } from 'react'
 import { z } from 'zod'
 import { Button } from '@/components/ui/button'
@@ -32,7 +31,7 @@ export function RenewPackageDialog({
   clientName,
   open,
   onClose,
-}: RenewPackageDialogProps): ReactElement {
+}: RenewPackageDialogProps) {
   const [newExpiryDate, setNewExpiryDate] = useState('')
   const [error, setError] = useState<string | null>(null)
   const renewPackage = useRenewClientPackage()

@@ -1,4 +1,3 @@
-import type { ReactElement } from 'react'
 import { useState } from 'react'
 import { MotionGrid, MotionGridItem } from '@/components/shared/MotionGrid'
 import { QueryErrorState } from '@/components/shared/QueryErrorState'
@@ -27,7 +26,7 @@ interface CheckInInboxProps {
   coachId: string
 }
 
-export function CheckInInbox({ coachId }: CheckInInboxProps): ReactElement {
+export function CheckInInbox({ coachId }: CheckInInboxProps) {
   const [filter, setFilter] = useState<StatusFilter>('all')
   const [selected, setSelected] = useState<ClientSummary | null>(null)
   const checkInsQuery = useAllCheckIns(coachId)

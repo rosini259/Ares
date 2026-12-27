@@ -1,4 +1,3 @@
-import type { ReactElement } from 'react'
 import { useState } from 'react'
 import { ClipboardCheck } from 'lucide-react'
 import { QueryErrorState } from '@/components/shared/QueryErrorState'
@@ -15,7 +14,7 @@ interface CheckInsSectionProps {
   client: Client
 }
 
-export function CheckInsSection({ client }: CheckInsSectionProps): ReactElement {
+export function CheckInsSection({ client }: CheckInsSectionProps) {
   const [reviewOpen, setReviewOpen] = useState(false)
   const checkInsQuery = useCheckIns(client.id)
   const plansQuery = usePlansForClient(client.id)

@@ -1,4 +1,3 @@
-import type { ReactElement } from 'react'
 import type { FieldErrors, UseFormRegister } from 'react-hook-form'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -17,7 +16,7 @@ interface MeasurementFieldsProps {
   errors: FieldErrors<BodyMeasurementFormInput>
 }
 
-export function MeasurementFields({ register, errors }: MeasurementFieldsProps): ReactElement {
+export function MeasurementFields({ register, errors }: MeasurementFieldsProps) {
   return (
     <div className="grid grid-cols-2 gap-4">
       {FIELDS.map((field) => {

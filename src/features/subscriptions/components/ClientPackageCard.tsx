@@ -1,4 +1,3 @@
-import type { ReactElement } from 'react'
 import { useState } from 'react'
 import { CalendarDays } from 'lucide-react'
 import { QueryErrorState } from '@/components/shared/QueryErrorState'
@@ -14,7 +13,7 @@ interface ClientPackageCardProps {
   client: Client
 }
 
-export function ClientPackageCard({ client }: ClientPackageCardProps): ReactElement {
+export function ClientPackageCard({ client }: ClientPackageCardProps) {
   const { data: pkg, isPending, isError, refetch } = useClientPackage(client.id)
   const [renewOpen, setRenewOpen] = useState(false)
 

@@ -1,4 +1,3 @@
-import type { ReactElement } from 'react'
 import { useState } from 'react'
 import { QueryErrorState } from '@/components/shared/QueryErrorState'
 import { SegmentedControl } from '@/components/ui/segmented'
@@ -23,7 +22,7 @@ function formatRate(metric: ComplianceMetric): string {
   return metric.expected > 0 ? `${Math.round(metric.rate * 100)}%` : '—'
 }
 
-export function ComplianceCard({ clientId, planType, label }: ComplianceCardProps): ReactElement {
+export function ComplianceCard({ clientId, planType, label }: ComplianceCardProps) {
   const [period, setPeriod] = useState<CompliancePeriod>('week')
   const { data, isPending, isError, refetch } = useComplianceRate(clientId, planType, period)
 
@@ -60,7 +59,7 @@ interface ComplianceMetricsProps {
   data: ComplianceResult | undefined
 }
 
-function ComplianceMetrics({ data }: ComplianceMetricsProps): ReactElement | null {
+function ComplianceMetrics({ data }: ComplianceMetricsProps) {
   if (!data) {
     return null
   }

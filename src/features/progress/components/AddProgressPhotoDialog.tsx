@@ -1,5 +1,4 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import type { ReactElement } from 'react'
 import { useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import {
@@ -32,7 +31,7 @@ export function AddProgressPhotoDialog({
   open,
   onClose,
   photo,
-}: AddProgressPhotoDialogProps): ReactElement {
+}: AddProgressPhotoDialogProps) {
   const addPhoto = useAddProgressPhoto()
   const updatePhoto = useUpdateProgressPhoto()
   const deletePhoto = useDeleteProgressPhoto()

@@ -1,4 +1,3 @@
-import type { ReactElement } from 'react'
 import { CalendarClock } from 'lucide-react'
 import type { Plan } from '@/data/types'
 import { Badge } from '@/components/ui/badge'
@@ -13,7 +12,7 @@ interface PlanCardProps {
   onDelete: (plan: Plan) => void
 }
 
-export function PlanCard({ plan, onEdit, onDelete }: PlanCardProps): ReactElement {
+export function PlanCard({ plan, onEdit, onDelete }: PlanCardProps) {
   const isOverdue =
     plan.checkpointDate !== null && new Date(`${plan.checkpointDate}T00:00:00`) < startOfToday()
 

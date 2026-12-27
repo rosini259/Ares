@@ -1,4 +1,3 @@
-import type { ReactElement } from 'react'
 import type { FieldErrors, UseFormRegister } from 'react-hook-form'
 import { FormField } from '@/components/shared/FormField'
 import { Input } from '@/components/ui/input'
@@ -13,11 +12,7 @@ interface NutritionMealFieldsProps {
   errors: FieldErrors<NutritionFormInput>
 }
 
-export function NutritionMealFields({
-  index,
-  register,
-  errors,
-}: NutritionMealFieldsProps): ReactElement {
+export function NutritionMealFields({ index, register, errors }: NutritionMealFieldsProps) {
   return (
     <div className="grid gap-3">
       <FormField

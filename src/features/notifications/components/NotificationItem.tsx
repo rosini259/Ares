@@ -1,4 +1,3 @@
-import type { ReactElement } from 'react'
 import { useNavigate } from '@tanstack/react-router'
 import { MessageCircle } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
@@ -13,11 +12,7 @@ interface NotificationItemProps {
   isDismissing: boolean
 }
 
-export function NotificationItem({
-  toast,
-  onDismiss,
-  isDismissing,
-}: NotificationItemProps): ReactElement {
+export function NotificationItem({ toast, onDismiss, isDismissing }: NotificationItemProps) {
   const elapsed = formatElapsed(toast.triggerDate)
   const navigate = useNavigate()
   const push = useActionToastStore((s) => s.push)

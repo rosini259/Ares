@@ -1,4 +1,3 @@
-import type { ReactElement } from 'react'
 import { useState } from 'react'
 import { Pencil } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -14,11 +13,7 @@ interface ProgressPhotosSectionProps {
   onEdit: (photo: ProgressPhoto) => void
 }
 
-export function ProgressPhotosSection({
-  clientId,
-  onAdd,
-  onEdit,
-}: ProgressPhotosSectionProps): ReactElement {
+export function ProgressPhotosSection({ clientId, onAdd, onEdit }: ProgressPhotosSectionProps) {
   const { data: photos, isPending, isError, refetch } = useProgressPhotos(clientId)
   const [previewPhoto, setPreviewPhoto] = useState<ProgressPhoto | null>(null)
 
