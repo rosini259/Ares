@@ -73,7 +73,7 @@ If any gate fails, fix it before presenting the work as done. Do not present cod
   - `camelCase` — variables, functions, hooks, non-component files (`useClients.ts`, `formatDate.ts`).
   - `PascalCase` — React components, component files (`ClientTable.tsx`), TypeScript types/interfaces. _(This is a necessary exception to camelCase — React requires it for JSX to treat a name as a component, and it's the TypeScript convention for types.)_
   - **Exception — shadcn/ui primitives in `src/components/ui/`:** keep their exact registry names (`button.tsx`, `badge.tsx`, `dialog.tsx`, `input.tsx`, …). Never PascalCase them, rename the files, or rewrite imports to another case.
-- **Explicit typing:** every exported function has an explicit return type, **except TanStack Query hooks** (`useQuery`/`useMutation` wrappers), whose return types are inferred. Never use `any`. Never bypass the compiler.
+- **Explicit typing:** every exported function has an explicit return type, **except React components and TanStack Query hooks** (`useQuery`/`useMutation` wrappers), for which TypeScript infers the return type — do not add return annotations to components. Never use `any`. Never bypass the compiler.
 - **Fail fast / guard clauses:** exit early on invalid input or an unmet precondition. Avoid nested `if/else` — flatten with early returns instead.
 - **Pure functions preferred:** avoid side effects and input mutation wherever possible. If a function must have a side effect (e.g., writing to a data-access layer), keep that boundary small and explicit.
 - **Iteration style (owner decision 2026-12-21):** prefer `for...of`, `for...in`, and array higher-order functions (`map`, `filter`, `reduce`, `find`, `some`, `every`) over manual counter `for` loops — they are cleaner and safer (no off-by-one index, no `undefined` element access). Use a manual `for (let i = 0; ...)` loop only when the numeric index itself is genuinely needed (e.g., real index arithmetic or stepping two arrays in lockstep). Never write a workaround that avoids an iteration approach just because it is listed here; if the cleanest solution is a manual `for` loop, use it and say why in the task report.
@@ -252,7 +252,7 @@ Conventions the code already follows that are not repeated in §3–§5:
 3. **Typed outcomes.** Expected failures return `Result`/`ActionResult`; the UI maps `reason` to an action toast and never throws for business outcomes.
 4. **Nullable text.** `normalizeOptionalString` turns `''` into `null` for `subType`/`subSubType`.
 5. **Forms.** React Hook Form + `zodResolver` with schemas in `src/lib/validation/`, shared `FormField` and `FormSubmitButton` (auto-disable while submitting).
-6. **Components.** `({ … }: Props): ReactElement`, no default exports; conditional classes via `cn()`.
+6. **Components.** `function ComponentName({ … }: Props)` with an inferred return type (no annotation), no default exports; conditional classes via `cn()`.
 7. **Routes.** `createFileRoute('/path/')({ component })` with the page component in the same file; titles and descriptions come from a `PageKey` in `src/lib/pages.ts`.
 8. **Feature-local logic.** Pure modules live beside the feature (`clientFilters`, `clientSort`, `checkInStats`, `checkInCadence`, `checkInDiff/*`), never inside components.
 9. **Copy semantics.** Assignment deep-copies or snapshots (`structuredClone`); templates and offers are never live links.
