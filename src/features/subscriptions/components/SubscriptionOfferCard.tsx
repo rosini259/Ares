@@ -1,4 +1,3 @@
-import type { ReactElement } from 'react'
 import { CalendarClock } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { CardActions } from '@/components/shared/CardActions'
@@ -17,7 +16,7 @@ export function SubscriptionOfferCard({
   onAssign,
   onDelete,
   onEdit,
-}: SubscriptionOfferCardProps): ReactElement {
+}: SubscriptionOfferCardProps) {
   return (
     <div className="bg-card flex h-full min-h-55 flex-col gap-3 rounded-md border p-4">
       <div className="flex items-start justify-between gap-2">

@@ -1,5 +1,4 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import type { ReactElement } from 'react'
 import { useEffect, useRef } from 'react'
 import { FormProvider, useFieldArray, useForm, useWatch } from 'react-hook-form'
 import { SortableListEditor } from '@/features/plan-editing/components/SortableListEditor'
@@ -33,7 +32,7 @@ export function WorkoutContentForm({
   onSubmit,
   submitDisabled,
   onDirtyChange,
-}: WorkoutContentFormProps): ReactElement {
+}: WorkoutContentFormProps) {
   const parsedInitial = workoutContentSchema.safeParse(initialContent)
   const form = useForm<WorkoutFormInput, unknown, WorkoutFormValues>({
     resolver: zodResolver(workoutContentSchema),

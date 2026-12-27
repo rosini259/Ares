@@ -1,4 +1,3 @@
-import type { ReactElement } from 'react'
 import { CalendarClock } from 'lucide-react'
 import type { Plan } from '@/data/types'
 import { Badge } from '@/components/ui/badge'
@@ -14,12 +13,7 @@ interface PlanTemplateCardProps {
   onDelete: (template: Plan) => void
 }
 
-export function PlanTemplateCard({
-  template,
-  onEdit,
-  onAssign,
-  onDelete,
-}: PlanTemplateCardProps): ReactElement {
+export function PlanTemplateCard({ template, onEdit, onAssign, onDelete }: PlanTemplateCardProps) {
   const metas = [template.subType, ...template.tags]
   const subtitle = template.subSubType
     ? `${template.subSubType} — ${template.subType}`

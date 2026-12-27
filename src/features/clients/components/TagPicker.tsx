@@ -1,4 +1,3 @@
-import type { ReactElement } from 'react'
 import { useState } from 'react'
 import { Plus } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -13,7 +12,7 @@ export interface TagPickerProps {
   onChange: (tags: string[]) => void
 }
 
-export function TagPicker({ coachId, value, onChange }: TagPickerProps): ReactElement {
+export function TagPicker({ coachId, value, onChange }: TagPickerProps) {
   const { data: tags, isPending } = useAllTags(coachId)
   const [customTag, setCustomTag] = useState('')
 

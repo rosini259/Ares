@@ -1,4 +1,3 @@
-import type { ReactElement } from 'react'
 import { useState } from 'react'
 import { z } from 'zod'
 import { QueryErrorState } from '@/components/shared/QueryErrorState'
@@ -48,7 +47,7 @@ function AssignOfferBody({
   onSearchChange,
   onIncludeArchivedChange,
   onAssign,
-}: AssignOfferBodyProps): ReactElement {
+}: AssignOfferBodyProps) {
   return (
     <div className="grid gap-4">
       <OfferClientPicker
@@ -79,7 +78,7 @@ interface AssignOfferDialogProps {
   onClose: () => void
 }
 
-export function AssignOfferDialog({ offer, onClose }: AssignOfferDialogProps): ReactElement {
+export function AssignOfferDialog({ offer, onClose }: AssignOfferDialogProps) {
   const [clientId, setClientId] = useState('')
   const [search, setSearch] = useState('')
   const [includeArchived, setIncludeArchived] = useState(true)

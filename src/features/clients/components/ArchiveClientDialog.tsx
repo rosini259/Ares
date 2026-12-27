@@ -1,4 +1,3 @@
-import type { ReactElement } from 'react'
 import {
   Dialog,
   DialogClose,
@@ -18,7 +17,7 @@ interface ArchiveClientDialogProps {
   onClose: () => void
 }
 
-export function ArchiveClientDialog({ client, onClose }: ArchiveClientDialogProps): ReactElement {
+export function ArchiveClientDialog({ client, onClose }: ArchiveClientDialogProps) {
   const archiveClient = useArchiveClient()
   const push = useActionToastStore((s) => s.push)
 

@@ -1,4 +1,3 @@
-import type { ReactElement } from 'react'
 import { cn } from '@/lib/utils'
 
 export interface SegmentedOption<T extends string> {
@@ -20,7 +19,7 @@ export function SegmentedControl<T extends string>({
   options,
   label,
   className,
-}: SegmentedControlProps<T>): ReactElement {
+}: SegmentedControlProps<T>) {
   return (
     <div
       role="group"

@@ -1,4 +1,3 @@
-import type { ReactElement } from 'react'
 import { useRef, useState } from 'react'
 import { ImageIcon, Upload } from 'lucide-react'
 import { MAX_IMAGE_FILE_BYTES, readFileAsDataUrl } from '@/lib/imageFile'
@@ -9,7 +8,7 @@ interface PhotoDropzoneProps {
   onError: (message: string | null) => void
 }
 
-export function PhotoDropzone({ previewUrl, onFile, onError }: PhotoDropzoneProps): ReactElement {
+export function PhotoDropzone({ previewUrl, onFile, onError }: PhotoDropzoneProps) {
   const inputRef = useRef<HTMLInputElement>(null)
   const [dragActive, setDragActive] = useState(false)
 

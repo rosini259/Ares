@@ -1,10 +1,9 @@
-import type { ReactElement } from 'react'
 import { Menu, Moon, Sun } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { ToastHost } from '@/features/notifications/components/ToastHost'
 import { useUiStore } from '@/stores/uiStore'
 
-export function TopBar(): ReactElement {
+export function TopBar() {
   const theme = useUiStore((s) => s.theme)
   const toggleTheme = useUiStore((s) => s.toggleTheme)
   const setSidebarOpen = useUiStore((s) => s.setSidebarOpen)

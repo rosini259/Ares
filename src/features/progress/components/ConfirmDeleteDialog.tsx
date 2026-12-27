@@ -1,4 +1,3 @@
-import type { ReactElement } from 'react'
 import {
   AlertDialog,
   AlertDialogAction,
@@ -24,7 +23,7 @@ export function ConfirmDeleteDialog({
   title,
   description,
   onConfirm,
-}: ConfirmDeleteDialogProps): ReactElement {
+}: ConfirmDeleteDialogProps) {
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
       <AlertDialogContent>

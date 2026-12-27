@@ -1,5 +1,4 @@
 import { useEffect } from 'react'
-import type { ReactElement } from 'react'
 import { useState } from 'react'
 import { Calendar as CalendarIcon, ChevronLeft, ChevronRight } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -99,7 +98,7 @@ export function DatePicker({
   ariaInvalid,
   ariaDescribedBy,
   minDate,
-}: DatePickerProps): ReactElement {
+}: DatePickerProps) {
   const [open, setOpen] = useState(false)
   const [month, setMonth] = useState(() => (value ? new Date(`${value}T00:00:00`) : new Date()))
   const [textValue, setTextValue] = useState(value)

@@ -1,4 +1,3 @@
-import type { ReactElement } from 'react'
 import { CheckCircle2, Loader2 } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -28,7 +27,7 @@ export function CheckInCard({
   clientName,
   showReviewActions = true,
   onOpenReview,
-}: CheckInCardProps): ReactElement {
+}: CheckInCardProps) {
   const changes = plan ? buildCheckInChanges(plan, checkIn) : []
   const changedCount = plan ? getChangedCount(plan, checkIn) : getLoggedChangedCount(checkIn)
   const markReviewed = useMarkCheckInReviewed()

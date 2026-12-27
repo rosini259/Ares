@@ -1,4 +1,3 @@
-import type { ReactElement } from 'react'
 import { useEffect, useState } from 'react'
 import { Loader2, Save } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -13,12 +12,7 @@ interface CoachNoteEditorProps {
   isSaving: boolean
 }
 
-function CoachNoteEditor({
-  checkInId,
-  change,
-  onSave,
-  isSaving,
-}: CoachNoteEditorProps): ReactElement {
+function CoachNoteEditor({ checkInId, change, onSave, isSaving }: CoachNoteEditorProps) {
   const current = change.coachNote ?? ''
   const [value, setValue] = useState(current)
   const [optimisticBaseline, setOptimisticBaseline] = useState(current)
@@ -90,7 +84,7 @@ export function CheckInChangesList({
   vsLast,
   onCoachNoteChange,
   isNoteSaving = false,
-}: CheckInChangesListProps): ReactElement {
+}: CheckInChangesListProps) {
   if (changes.length === 0) {
     return <p className="text-muted-foreground text-sm">All items as planned.</p>
   }

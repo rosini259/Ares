@@ -1,5 +1,4 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import type { ReactElement } from 'react'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { Plus } from 'lucide-react'
@@ -22,7 +21,7 @@ import { useActionToastStore } from '@/stores/actionToastStore'
 import { useCreateSubscriptionOffer } from '../hooks/useCreateSubscriptionOffer'
 import { OfferFormFields } from './OfferFormFields'
 
-export function CreateOfferDialog(): ReactElement {
+export function CreateOfferDialog() {
   const [open, setOpen] = useState(false)
   const { data: coach } = useCoach()
   const createOffer = useCreateSubscriptionOffer()

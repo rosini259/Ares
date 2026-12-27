@@ -6,7 +6,7 @@ A coach-only workspace for independent fitness and gym coaches. Client records, 
 
 **Release 1 (MVP) · Milestone 8 of 9 complete · 9.1, 9.2, 9.3, 9.4 and 9.5 done · coach dashboard only**
 
-> **Document status** - verified against `46bdbfa` (last code commit) on 2026-12-26.
+> **Document status** - verified against `fa257aa` (last code commit) on 2026-12-27.
 > Gates: lint 0 · format clean · types 0 · unit 481/481 · build ok · E2E 21/21.
 > Update this block whenever the repository state changes.
 

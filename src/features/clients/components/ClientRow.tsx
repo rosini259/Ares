@@ -1,4 +1,3 @@
-import type { ReactElement } from 'react'
 import { IntentLink } from '@/components/shared/IntentLink'
 import { Archive, RotateCcw, Tag } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
@@ -14,12 +13,7 @@ interface ClientRowProps {
   onEditTags?: (client: Client) => void
 }
 
-export function ClientRow({
-  client,
-  onArchive,
-  onReactivate,
-  onEditTags,
-}: ClientRowProps): ReactElement {
+export function ClientRow({ client, onArchive, onReactivate, onEditTags }: ClientRowProps) {
   return (
     <TableRow>
       <TableCell>

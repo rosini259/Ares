@@ -1,4 +1,4 @@
-import type { FocusEvent, MouseEvent, ReactElement } from 'react'
+import type { FocusEvent, MouseEvent } from 'react'
 import { useEffect, useRef } from 'react'
 import { Link, useRouter, type LinkComponentProps } from '@tanstack/react-router'
 
@@ -13,7 +13,7 @@ export function IntentLink({
   onFocus,
   onBlur,
   ...props
-}: IntentLinkProps): ReactElement {
+}: IntentLinkProps) {
   const router = useRouter()
   const hoverTimer = useRef<number | null>(null)
   const focusTimer = useRef<number | null>(null)

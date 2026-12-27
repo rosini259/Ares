@@ -1,4 +1,3 @@
-import type { ReactElement } from 'react'
 import type { FieldErrors, UseFormRegister } from 'react-hook-form'
 import { FormField } from '@/components/shared/FormField'
 import { Input } from '@/components/ui/input'
@@ -12,11 +11,7 @@ interface CoachProfileFieldsProps {
   bioLength: number
 }
 
-export function CoachProfileFields({
-  register,
-  errors,
-  bioLength,
-}: CoachProfileFieldsProps): ReactElement {
+export function CoachProfileFields({ register, errors, bioLength }: CoachProfileFieldsProps) {
   return (
     <>
       <FormField id="coach-name" label="Name" error={errors.name?.message}>

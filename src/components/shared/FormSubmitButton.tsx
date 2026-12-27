@@ -1,4 +1,3 @@
-import type { ReactElement } from 'react'
 import { Loader2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 
@@ -14,7 +13,7 @@ export function FormSubmitButton({
   isSubmitting,
   error,
   disabled = false,
-}: FormSubmitButtonProps): ReactElement {
+}: FormSubmitButtonProps) {
   return (
     <>
       {error && (

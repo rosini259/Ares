@@ -1,4 +1,3 @@
-import type { ReactElement } from 'react'
 import { useState } from 'react'
 import { CalendarDays, Flame, MessageCircle, Tag } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
@@ -22,7 +21,7 @@ interface StreakValueProps {
   onRetry: () => void
 }
 
-function StreakValue({ isPending, isError, streak, onRetry }: StreakValueProps): ReactElement {
+function StreakValue({ isPending, isError, streak, onRetry }: StreakValueProps) {
   if (isPending) {
     return <Skeleton className="h-4 w-16" />
   }
@@ -39,7 +38,7 @@ function StreakValue({ isPending, isError, streak, onRetry }: StreakValueProps):
   return <>{`${streak} ${streak === 1 ? 'day' : 'days'}`}</>
 }
 
-export function ClientInfoCard({ client }: ClientInfoCardProps): ReactElement {
+export function ClientInfoCard({ client }: ClientInfoCardProps) {
   const { data: checkIns, isPending, isError, refetch } = useCheckIns(client.id)
   const push = useActionToastStore((s) => s.push)
   const streak = checkIns ? getCheckInStreak(checkIns) : 0

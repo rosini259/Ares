@@ -1,4 +1,3 @@
-import type { ReactElement } from 'react'
 import {
   AlertDialog,
   AlertDialogAction,
@@ -43,7 +42,7 @@ function getDeleteCopy(plan: Plan | null): DeleteCopy {
   }
 }
 
-export function DeletePlanDialog({ plan, onClose }: DeletePlanDialogProps): ReactElement {
+export function DeletePlanDialog({ plan, onClose }: DeletePlanDialogProps) {
   const deletePlan = useDeletePlan()
   const push = useActionToastStore((s) => s.push)
   const copy = getDeleteCopy(plan)

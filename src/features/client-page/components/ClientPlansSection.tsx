@@ -1,4 +1,3 @@
-import type { ReactElement } from 'react'
 import { useState } from 'react'
 import { QueryErrorState } from '@/components/shared/QueryErrorState'
 import { MotionGrid, MotionGridItem } from '@/components/shared/MotionGrid'
@@ -22,7 +21,7 @@ interface ClientPlansSectionProps {
   clientId: string
 }
 
-export function ClientPlansSection({ clientId }: ClientPlansSectionProps): ReactElement {
+export function ClientPlansSection({ clientId }: ClientPlansSectionProps) {
   const { data: plans, isPending, isError, refetch } = usePlansForClient(clientId)
   const [editTarget, setEditTarget] = useState<Plan | null>(null)
   const [deleteTarget, setDeleteTarget] = useState<Plan | null>(null)

@@ -1,4 +1,3 @@
-import type { ReactElement } from 'react'
 import { useState } from 'react'
 import type { BodyMeasurement, ProgressPhoto } from '@/data/types'
 import { AddBodyMeasurementDialog } from '@/features/progress/components/AddBodyMeasurementDialog'
@@ -11,7 +10,7 @@ interface ClientProgressSectionProps {
   clientId: string
 }
 
-export function ClientProgressSection({ clientId }: ClientProgressSectionProps): ReactElement {
+export function ClientProgressSection({ clientId }: ClientProgressSectionProps) {
   const [photoDialogOpen, setPhotoDialogOpen] = useState(false)
   const [measurementDialogOpen, setMeasurementDialogOpen] = useState(false)
   const [editingPhoto, setEditingPhoto] = useState<ProgressPhoto | null>(null)

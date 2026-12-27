@@ -1,4 +1,3 @@
-import type { ReactElement } from 'react'
 import { useState } from 'react'
 import { useFormContext } from 'react-hook-form'
 import { Input } from '@/components/ui/input'
@@ -19,7 +18,7 @@ const UNIT_OPTIONS: { value: TimeUnit; label: string }[] = [
   { value: 'minutes', label: 'min' },
 ]
 
-export function TimeUnitInput({ name, id, label, error }: TimeUnitInputProps): ReactElement {
+export function TimeUnitInput({ name, id, label, error }: TimeUnitInputProps) {
   const { watch, setValue } = useFormContext()
   const [unit, setUnit] = useState<TimeUnit>('seconds')
   const watchedSeconds = watch(name)

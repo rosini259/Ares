@@ -1,4 +1,3 @@
-import type { ReactElement } from 'react'
 import {
   CartesianGrid,
   Legend,
@@ -75,7 +74,7 @@ function MeasurementDot({
   value,
   payload,
   onEditId,
-}: MeasurementDotProps): ReactElement | null {
+}: MeasurementDotProps) {
   if (typeof cx !== 'number' || typeof cy !== 'number' || value == null) return null
   const id = isRecord(payload) && typeof payload.id === 'string' ? payload.id : undefined
   return (
@@ -106,7 +105,7 @@ export function MeasurementsContent({
   isError,
   onRetry,
   onEdit,
-}: MeasurementsContentProps): ReactElement {
+}: MeasurementsContentProps) {
   const measurementData = (measurements ?? []).map((measurement) => ({
     ...measurement,
     label: formatDate(measurement.date),

@@ -1,5 +1,4 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import type { ReactElement } from 'react'
 import { useEffect } from 'react'
 import { useForm } from 'react-hook-form'
 import { Button } from '@/components/ui/button'
@@ -26,7 +25,7 @@ interface EditOfferDialogProps {
   onClose: () => void
 }
 
-export function EditOfferDialog({ offer, onClose }: EditOfferDialogProps): ReactElement {
+export function EditOfferDialog({ offer, onClose }: EditOfferDialogProps) {
   const { data: coach } = useCoach()
   const updateOffer = useUpdateSubscriptionOffer()
   const push = useActionToastStore((s) => s.push)

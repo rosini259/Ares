@@ -22,7 +22,7 @@ Before writing the component body:
 
 - Name the prop interface `<ComponentName>Props`.
 - Every prop type must trace back to a `SPEC.md` §4.1 entity or a derived subset of one — never invent an ad hoc shape for data that already has a type.
-- Explicit return type on the component function. No `any`.
+- No return type annotation on the component function — TypeScript infers it. No `any`.
 - If the component needs more than ~6 props, consider whether it's doing too much (see AGENTS.md §3, Single Responsibility) before adding a 7th.
 
 ## Step 3 — Cover every required state

@@ -1,4 +1,3 @@
-import type { ReactElement } from 'react'
 import { PenLine, Trash2, UserPlus } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 
@@ -9,7 +8,7 @@ interface CardActionsProps {
   onDelete: () => void
 }
 
-export function CardActions({ title, onEdit, onAssign, onDelete }: CardActionsProps): ReactElement {
+export function CardActions({ title, onEdit, onAssign, onDelete }: CardActionsProps) {
   return (
     <div className="mt-auto flex flex-wrap items-center gap-2">
       <Button

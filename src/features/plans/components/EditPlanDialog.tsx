@@ -1,5 +1,4 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import type { ReactElement } from 'react'
 import { useEffect, useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 import {
@@ -38,7 +37,7 @@ const COPY: Record<PlanEditMode, { description: string }> = {
   },
 }
 
-export function EditPlanDialog({ plan, open, onClose, mode }: EditPlanDialogProps): ReactElement {
+export function EditPlanDialog({ plan, open, onClose, mode }: EditPlanDialogProps) {
   const updatePlan = useUpdatePlan()
   const push = useActionToastStore((s) => s.push)
   const copy = COPY[mode]

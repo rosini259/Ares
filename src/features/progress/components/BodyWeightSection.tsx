@@ -1,4 +1,3 @@
-import type { ReactElement } from 'react'
 import {
   Bar,
   BarChart,
@@ -54,7 +53,7 @@ function BodyWeightBody({
   weightData,
   deltaData,
   hasDeltas,
-}: BodyWeightBodyProps): ReactElement {
+}: BodyWeightBodyProps) {
   if (isPending) {
     return <Skeleton className="h-40" />
   }
@@ -140,7 +139,7 @@ interface BodyWeightSectionProps {
   clientId: string
 }
 
-export function BodyWeightSection({ clientId }: BodyWeightSectionProps): ReactElement {
+export function BodyWeightSection({ clientId }: BodyWeightSectionProps) {
   const { data: checkIns, isPending, isError, refetch } = useCheckIns(clientId)
 
   const weightData = getBodyWeightPoints(checkIns ?? []).map((point) => ({

@@ -1,4 +1,3 @@
-import type { ReactElement } from 'react'
 import type { PlanContent, PlanType } from '@/data/types'
 import { CardioContentForm } from './CardioContentForm'
 import { NutritionContentForm } from './NutritionContentForm'
@@ -20,7 +19,7 @@ export function PlanContentForm({
   submitDisabled,
   onDirtyChange,
   ...props
-}: PlanContentFormProps): ReactElement {
+}: PlanContentFormProps) {
   const contentProps = { ...props, submitDisabled, onDirtyChange }
   if (type === 'workout') {
     return <WorkoutContentForm {...contentProps} />

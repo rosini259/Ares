@@ -1,4 +1,3 @@
-import type { ReactElement } from 'react'
 import { Archive, CheckCircle2, Search } from 'lucide-react'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -25,7 +24,7 @@ export function OfferClientPicker({
   includeArchived,
   onIncludeArchivedChange,
   error,
-}: OfferClientPickerProps): ReactElement {
+}: OfferClientPickerProps) {
   const visibleClients = includeArchived ? clients : clients.filter((client) => client.isActive)
   const normalizedSearch = search.trim().toLowerCase()
   const filteredClients = normalizedSearch

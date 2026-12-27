@@ -1,4 +1,3 @@
-import type { ReactElement } from 'react'
 import { createRootRoute, Outlet, useRouterState } from '@tanstack/react-router'
 import { LazyMotion, MotionConfig, domAnimation, m } from 'framer-motion'
 import { useEffect } from 'react'
@@ -12,7 +11,7 @@ import { useCoach } from '@/hooks/useCoach'
 import { ActionToastHost } from '@/components/ui/ActionToastHost'
 import { useUiStore } from '@/stores/uiStore'
 
-function RootLayout(): ReactElement {
+function RootLayout() {
   const theme = useUiStore((s) => s.theme)
   const pathname = useRouterState({ select: (state) => state.location.pathname })
   const { data: coach } = useCoach()

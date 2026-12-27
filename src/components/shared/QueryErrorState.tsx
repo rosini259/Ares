@@ -1,4 +1,3 @@
-import type { ReactElement } from 'react'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 
@@ -8,11 +7,7 @@ interface QueryErrorStateProps {
   className?: string
 }
 
-export function QueryErrorState({
-  message,
-  onRetry,
-  className,
-}: QueryErrorStateProps): ReactElement {
+export function QueryErrorState({ message, onRetry, className }: QueryErrorStateProps) {
   return (
     <div
       role="alert"

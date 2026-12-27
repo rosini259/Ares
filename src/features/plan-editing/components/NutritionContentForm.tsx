@@ -1,5 +1,4 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import type { ReactElement } from 'react'
 import { useEffect, useRef } from 'react'
 import { FormProvider, useFieldArray, useForm, useWatch } from 'react-hook-form'
 import { FormField } from '@/components/shared/FormField'
@@ -37,7 +36,7 @@ export function NutritionContentForm({
   onSubmit,
   submitDisabled,
   onDirtyChange,
-}: NutritionContentFormProps): ReactElement {
+}: NutritionContentFormProps) {
   const parsedInitial = nutritionContentSchema.safeParse(initialContent)
   const form = useForm<NutritionFormInput, unknown, NutritionFormValues>({
     resolver: zodResolver(nutritionContentSchema),

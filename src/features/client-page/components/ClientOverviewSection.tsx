@@ -1,4 +1,3 @@
-import type { ReactElement } from 'react'
 import { QueryErrorState } from '@/components/shared/QueryErrorState'
 import { retryFailedQueries } from '@/lib/queryRetry'
 import { Badge } from '@/components/ui/badge'
@@ -16,7 +15,7 @@ interface WeightSummaryProps {
   latestWeight: number | undefined
 }
 
-function WeightSummary({ weightChange, latestWeight }: WeightSummaryProps): ReactElement {
+function WeightSummary({ weightChange, latestWeight }: WeightSummaryProps) {
   if (latestWeight === undefined) {
     return <p className="text-muted-foreground text-sm">No weight recorded yet.</p>
   }
@@ -38,7 +37,7 @@ interface AssignedPlansProps {
   plans: Plan[]
 }
 
-function AssignedPlans({ plans }: AssignedPlansProps): ReactElement {
+function AssignedPlans({ plans }: AssignedPlansProps) {
   if (plans.length === 0) {
     return <p className="text-muted-foreground text-sm">No assigned plans yet.</p>
   }
@@ -71,7 +70,7 @@ interface ClientOverviewSectionProps {
   clientId: string
 }
 
-export function ClientOverviewSection({ clientId }: ClientOverviewSectionProps): ReactElement {
+export function ClientOverviewSection({ clientId }: ClientOverviewSectionProps) {
   const checkInsQuery = useCheckIns(clientId)
   const plansQuery = usePlansForClient(clientId)
 

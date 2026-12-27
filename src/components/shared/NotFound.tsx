@@ -1,9 +1,8 @@
-import type { ReactElement } from 'react'
 import { IntentLink } from '@/components/shared/IntentLink'
 import { PageContainer } from '@/components/layout/PageContainer'
 import { Button } from '@/components/ui/button'
 
-export function NotFound(): ReactElement {
+export function NotFound() {
   return (
     <PageContainer
       title="not-found"

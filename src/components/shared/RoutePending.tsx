@@ -1,7 +1,6 @@
-import type { ReactElement } from 'react'
 import { Skeleton } from '@/components/ui/skeleton'
 
-export function RoutePending(): ReactElement {
+export function RoutePending() {
   return (
     <section
       aria-label="Loading page"

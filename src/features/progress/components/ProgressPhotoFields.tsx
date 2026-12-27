@@ -5,7 +5,6 @@ import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
 import { Textarea } from '@/components/ui/textarea'
 import type { ProgressPhotoFormInput } from '@/lib/validation/progress'
-import type { ReactElement } from 'react'
 import { PhotoDropzone } from './PhotoDropzone'
 
 interface ProgressPhotoFieldsProps {
@@ -26,7 +25,7 @@ export function ProgressPhotoFields({
   fileError,
   onFile,
   onFileError,
-}: ProgressPhotoFieldsProps): ReactElement {
+}: ProgressPhotoFieldsProps) {
   return (
     <>
       <div className="grid gap-1.5">

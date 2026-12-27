@@ -1,4 +1,3 @@
-import type { ReactElement } from 'react'
 import { ChevronDown, ChevronUp, ChevronsUpDown } from 'lucide-react'
 import { Skeleton } from '@/components/ui/skeleton'
 import { TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
@@ -12,7 +11,7 @@ interface SortableHeaderProps {
   onSortChange: (sort: ClientSort | null) => void
 }
 
-function SortableHeader({ field, label, sort, onSortChange }: SortableHeaderProps): ReactElement {
+function SortableHeader({ field, label, sort, onSortChange }: SortableHeaderProps) {
   const direction = sort?.field === field ? sort.direction : null
   const ariaSort = direction === 'asc' ? 'ascending' : direction === 'desc' ? 'descending' : 'none'
   return (
@@ -44,7 +43,7 @@ interface ClientTableHeadProps {
   onSortChange: (sort: ClientSort | null) => void
 }
 
-export function ClientTableHead({ sort, onSortChange }: ClientTableHeadProps): ReactElement {
+export function ClientTableHead({ sort, onSortChange }: ClientTableHeadProps) {
   return (
     <TableHeader>
       <TableRow>
@@ -61,7 +60,7 @@ export function ClientTableHead({ sort, onSortChange }: ClientTableHeadProps): R
   )
 }
 
-export function ClientRowSkeleton(): ReactElement {
+export function ClientRowSkeleton() {
   return (
     <TableRow>
       <TableCell>

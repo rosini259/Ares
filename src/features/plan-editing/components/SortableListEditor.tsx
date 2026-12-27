@@ -1,4 +1,4 @@
-import type { ReactElement, ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import {
   DndContext,
   KeyboardSensor,
@@ -43,7 +43,7 @@ export function SortableListEditor<T extends SortableRow>({
   addLabel,
   canRemove,
   children,
-}: SortableListEditorProps<T>): ReactElement {
+}: SortableListEditorProps<T>) {
   const sensors = useSensors(
     useSensor(PointerSensor),
     useSensor(KeyboardSensor, {

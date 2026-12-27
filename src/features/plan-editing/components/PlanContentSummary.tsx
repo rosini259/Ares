@@ -1,4 +1,3 @@
-import type { ReactElement } from 'react'
 import type { PlanContent } from '@/data/types'
 
 interface PlanContentSummaryProps {
@@ -14,7 +13,7 @@ function exerciseSummary(content: Extract<PlanContent, { exercises: unknown[] }>
     .join(', ')
 }
 
-export function PlanContentSummary({ content }: PlanContentSummaryProps): ReactElement {
+export function PlanContentSummary({ content }: PlanContentSummaryProps) {
   if ('exercises' in content) {
     return <p className="text-muted-foreground truncate text-sm">{exerciseSummary(content)}</p>
   }

@@ -1,4 +1,3 @@
-import type { ReactElement } from 'react'
 import { IntentLink } from '@/components/shared/IntentLink'
 import { PageContainer } from '@/components/layout/PageContainer'
 import { Button } from '@/components/ui/button'
@@ -8,7 +7,7 @@ export interface RouteErrorProps {
   reset?: () => void
 }
 
-export function RouteError({ reset }: RouteErrorProps): ReactElement {
+export function RouteError({ reset }: RouteErrorProps) {
   return (
     <PageContainer
       title="error"

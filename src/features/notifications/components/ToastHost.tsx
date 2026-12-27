@@ -1,4 +1,4 @@
-import type { KeyboardEvent, ReactElement } from 'react'
+import type { KeyboardEvent } from 'react'
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Bell } from 'lucide-react'
@@ -17,7 +17,7 @@ function isDesktopViewport(): boolean {
   return window.matchMedia('(min-width: 1024px)').matches
 }
 
-export function ToastHost(): ReactElement | null {
+export function ToastHost() {
   const { data: coach } = useCoach()
   const coachId = coach?.id ?? ''
   const { data: toasts } = useActiveToasts(coachId)

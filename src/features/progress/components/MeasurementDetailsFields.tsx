@@ -1,4 +1,3 @@
-import type { ReactElement } from 'react'
 import type { Control, FieldErrors, UseFormRegister } from 'react-hook-form'
 import { Controller } from 'react-hook-form'
 import { DatePicker } from '@/components/ui/date-picker'
@@ -17,7 +16,7 @@ export function MeasurementDetailsFields({
   register,
   control,
   errors,
-}: MeasurementDetailsFieldsProps): ReactElement {
+}: MeasurementDetailsFieldsProps) {
   return (
     <>
       <div className="grid gap-1.5">

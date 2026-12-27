@@ -1,4 +1,3 @@
-import type { ReactElement } from 'react'
 import { useRef, useState } from 'react'
 import { UserRound } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -17,11 +16,7 @@ interface CoachPhotoFieldProps {
   onChange: (photoUrl: string) => void
 }
 
-export function CoachPhotoField({
-  coachName,
-  photoUrl,
-  onChange,
-}: CoachPhotoFieldProps): ReactElement {
+export function CoachPhotoField({ coachName, photoUrl, onChange }: CoachPhotoFieldProps) {
   const inputRef = useRef<HTMLInputElement>(null)
   const [fileError, setFileError] = useState<string | null>(null)
   const [previewOpen, setPreviewOpen] = useState(false)

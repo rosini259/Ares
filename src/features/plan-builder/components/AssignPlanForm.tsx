@@ -1,5 +1,4 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import type { ReactElement } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 import { FormField } from '@/components/shared/FormField'
 import { Button } from '@/components/ui/button'
@@ -33,11 +32,7 @@ interface AssignPlanFormProps {
   onSubmit: (values: AssignPlanValues) => void
 }
 
-export function AssignPlanForm({
-  clients,
-  isSubmitting,
-  onSubmit,
-}: AssignPlanFormProps): ReactElement {
+export function AssignPlanForm({ clients, isSubmitting, onSubmit }: AssignPlanFormProps) {
   const {
     control,
     handleSubmit,
