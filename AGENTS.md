@@ -145,6 +145,7 @@ Business logic and UI logic must never mix. The layering is fixed:
 - **Commit approval, always:** Never create a commit without first presenting the user the full list of proposed commits — each commit's message and its exact files — and receiving explicit approval to proceed. Show the grouped plan, wait for the go-ahead, then create the commits exactly as approved. If the user requests a single commit, one commit is fine; the approval requirement applies regardless of how many commits are planned.
 - **Review before push, always:** Never `git push`, merge a branch into `develop`/`main`, or create/merge a PR without first stopping and asking the user for explicit permission to push. After finishing a task locally, present the summary and the commands you intend to run (or the diff/branch), then wait for the user's go-ahead before pushing to any remote. Do not push pre-emptively even if a flow "looks complete."
 - **Approval never carries over (hard rule, owner decision 2026-12-21):** Approval to implement a task — approving the plan, saying "approved", or answering "yes" to a feature question — is **not** approval to commit, and approval to commit is **not** approval to push or merge. Each of those three actions needs its own explicit approval **in the current conversation**. Never infer approval from an earlier task, an earlier conversation, or a summary/compaction of the conversation; if the conversation was compacted or the approval is not clearly visible in the current messages, treat it as **not given** and ask again. When in doubt, stop and ask — being asked twice is always cheaper than an unauthorized push.
+- **Merged feature branches are kept.** There is no branch-deletion step: merged `feature/*` branches stay on `origin` alongside `develop`/`main`, and tags (`claude-sync-*`) also stay.
 
 ---
 
@@ -173,6 +174,7 @@ Also report the same content in chat. Do not paste a full file when only a diff 
 - Write `REPO_STATE.md` **last**, after every code and docs commit of the task exists, so every hash in it is real. Its header names the last commit it describes.
 - The "Document status" block in `README.md` and `ENGINEERING_NOTES.md` names the last **code** commit. The docs commit comes after that code commit, so the status block can never name the docs commit that contains it.
 - Baseline tags (`claude-sync-*`) stay the durable markers. The cumulative Task log in `REPO_STATE.md` stays the buffer until Claude reads it.
+- **Regeneration rule:** only the **Task log** is cumulative (never overwrite or delete an earlier block). All other sections — Header, Working tree, Commits since baseline, Files changed since baseline, Doc changes since baseline, Decisions recorded since baseline, Quality gate table, Project copies to refresh, Open questions — are regenerated from `git` every time the file is written. End every task by regenerating `REPO_STATE.md` at the new HEAD.
 
 ### 6.1 Documentation sync (README + ENGINEERING_NOTES)
 
