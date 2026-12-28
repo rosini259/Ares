@@ -47,4 +47,23 @@ describe('getDuePeriodKeys', () => {
       getDuePeriodKeys(new Date(2026, 11, 16, 0), new Date(2026, 11, 15, 12), 'daily'),
     ).toEqual([])
   })
+
+  it('lists each local day once across daylight-saving changes', () => {
+    expect(new Date(2026, 3, 23).getTimezoneOffset()).not.toBe(
+      new Date(2026, 3, 24).getTimezoneOffset(),
+    )
+    expect(new Date(2026, 9, 29).getTimezoneOffset()).not.toBe(
+      new Date(2026, 9, 30).getTimezoneOffset(),
+    )
+    expect(getDuePeriodKeys(new Date(2026, 3, 23, 0), new Date(2026, 3, 25, 12), 'daily')).toEqual([
+      '2026-04-23',
+      '2026-04-24',
+      '2026-04-25',
+    ])
+    expect(getDuePeriodKeys(new Date(2026, 9, 28, 0), new Date(2026, 9, 30, 12), 'daily')).toEqual([
+      '2026-10-28',
+      '2026-10-29',
+      '2026-10-30',
+    ])
+  })
 })

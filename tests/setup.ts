@@ -8,6 +8,7 @@ window.HTMLElement.prototype.hasPointerCapture = () => false
 window.HTMLElement.prototype.setPointerCapture = () => undefined
 window.HTMLElement.prototype.releasePointerCapture = () => undefined
 window.HTMLElement.prototype.scrollIntoView = () => undefined
+window.scrollTo = () => undefined
 
 Object.defineProperty(window, 'matchMedia', {
   writable: true,

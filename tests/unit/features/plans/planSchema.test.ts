@@ -143,6 +143,29 @@ describe('nutritionContentSchema', () => {
     }
   })
 
+  it('rejects decimal carbs and fat with whole-number messages', () => {
+    const result = nutritionContentSchema.safeParse({
+      targetCalories: 2000,
+      targetMacros: { protein: 150, carbs: 200.5, fat: 70.5 },
+      targetWater: 3,
+      meals: [
+        {
+          id: 'meal-7',
+          name: 'Breakfast',
+          items: ['2 eggs'],
+          targetCalories: 2000,
+          targetMacros: { protein: 150, carbs: 200.5, fat: 70.5 },
+        },
+      ],
+    })
+    expect(result.success).toBe(false)
+    if (!result.success) {
+      const messages = result.error.issues.map((issue) => issue.message)
+      expect(messages).toContain('Carbs must be a whole number')
+      expect(messages).toContain('Fat must be a whole number')
+    }
+  })
+
   it('rejects decimal meal macros and calories', () => {
     const result = nutritionContentSchema.safeParse({
       targetCalories: 2000,
