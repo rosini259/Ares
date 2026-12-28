@@ -7,7 +7,7 @@ How to change this repository safely. `SPEC.md` is the source of truth for featu
 1. Branch from `develop`: `feature/<slug>` or `hotfix/<slug>` for urgent `main` fixes.
 2. Read `SPEC.md` before changing behaviour, and update it when the behaviour changes.
 3. Add or update tests at the right level — Vitest for logic and components, Playwright for user flows.
-4. Run all five gates: `pnpm lint`, `pnpm format:check`, `pnpm typecheck`, `pnpm test`, `pnpm test:e2e`.
+4. Run all five gates: `pnpm lint`, `pnpm format:check`, `pnpm typecheck`, `pnpm test`, `pnpm test:e2e`. Before a push or when touching shared UI, also run `pnpm test:coverage` and `pnpm test:e2e:all` (Chromium, Firefox and WebKit).
 5. Update `README.md` / `ENGINEERING_NOTES.md` when the change affects a documented claim (`AGENTS.md` §6.1).
 6. Commit with a Conventional Commit message and open a pull request against `develop`.
 7. Push the feature branch before merging it into `develop` (with `--no-ff`), then push `develop`.
@@ -55,7 +55,9 @@ A worked example is `src/data/plans.ts` → `src/features/plans/hooks/useUpdateP
 - Unit tests live in `tests/unit/<area>/`; data tests call `resetDatabase()` in `beforeEach`.
 - Integration tests live in `tests/integration/` and render the real router with `createMemoryHistory` and a fresh `QueryClient`.
 - E2E tests live in `tests/e2e/`; scope locators to a landmark such as the sidebar to avoid strict-mode collisions.
-- Tests must not depend on the current date. Use relative dates or a fake clock.
+- Tests must not depend on the current date. Use relative dates or a fake clock. Vitest pins `TZ=Africa/Cairo` for the DST tests.
+- The user journeys and the E2E coverage matrix are in [docs/USER_JOURNEYS.md](docs/USER_JOURNEYS.md). Add or update the matrix when a journey or an E2E spec changes.
+- Commands: `pnpm test` (unit + integration), `pnpm test:coverage` (v8 coverage text + HTML report under Git-ignored `coverage/`), `pnpm test:e2e` (Chromium, used by the pre-push hook) and `pnpm test:e2e:all` (Chromium, Firefox, WebKit). Coverage scope is `src/**/*.{ts,tsx}` minus `routeTree.gen.ts`, `main.tsx`, `data/types.ts` and `data/fixtures/**`; no threshold is enforced yet.
 
 ## Dependency direction
 
@@ -67,4 +69,4 @@ A worked example is `src/data/plans.ts` → `src/features/plans/hooks/useUpdateP
 
 Semantic HTML first, ARIA only where semantics cannot express the pattern, full keyboard support, visible focus, and `alt` text on every image. The A11y fixes task fixed the contrast, heading-order and notification-label failures measured on 2026-12-08: all 8 routes in both themes now score 1.00 in Lighthouse accessibility. Milestone 9.6 adds a semantic HTML audit, axe checks on every route in light and dark mode, real list markup for the card grids, a native upload button, and keeps manual keyboard and screen-reader checks.
 
-**Known accessibility debt — `PhotoDropzone`.** It is a `div` with `role="button"`, `tabIndex={0}` and manual `Enter`/`Space` key handling, wrapping a hidden file input. It is keyboard-operable and has an accessible name, so it is acceptable as a temporary pattern, but a native `<button>`/`<label>` is preferred. Replacing it stays planned for **9.6**; see `ENGINEERING_NOTES.md` §6.
+**`PhotoDropzone` accessibility debt — fixed in 9.6.** It now uses a native `<button>` with the hidden file input as a sibling; drag-and-drop, Enter/Space activation and the focus ring are kept. See `ENGINEERING_NOTES.md` §6.
