@@ -43,7 +43,7 @@ test('coach adds a profile photo and opens the photo viewer', async ({ page }) =
   const dialog = page.getByRole('dialog')
   await expect(dialog).toBeVisible()
   await expect(dialog.getByRole('heading', { name: 'Profile photo' })).toBeVisible()
-  await expect(dialog.getByRole('img', { name: 'Coach Maya profile photo' })).toBeVisible()
+  await expect(dialog.getByRole('img', { name: 'Coach Maya' })).toBeVisible()
 
   await page.keyboard.press('Escape')
   await expect(dialog).not.toBeVisible()

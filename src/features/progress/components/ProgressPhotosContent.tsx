@@ -57,7 +57,7 @@ export function ProgressPhotosContent({
               <div className="group bg-surface relative aspect-square overflow-hidden">
                 <img
                   src={photo.imageUrl}
-                  alt={`Progress photo from ${formatDate(photo.date)}`}
+                  alt={`Progress on ${formatDate(photo.date)}`}
                   className="photo-tile"
                 />
                 <div className="photo-overlay">

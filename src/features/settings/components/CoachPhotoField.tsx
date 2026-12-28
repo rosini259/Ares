@@ -55,11 +55,7 @@ export function CoachPhotoField({ coachName, photoUrl, onChange }: CoachPhotoFie
           aria-haspopup="dialog"
           className="focus-ring bg-muted grid h-20 w-20 shrink-0 place-items-center overflow-hidden rounded-full border"
         >
-          <img
-            src={photoUrl}
-            alt={`${coachName} profile photo`}
-            className="h-full w-full object-cover"
-          />
+          <img src={photoUrl} alt={coachName} className="h-full w-full object-cover" />
         </button>
       ) : (
         <div className="bg-muted grid h-20 w-20 shrink-0 place-items-center overflow-hidden rounded-full border">
@@ -128,7 +124,7 @@ export function CoachPhotoField({ coachName, photoUrl, onChange }: CoachPhotoFie
           </DialogHeader>
           {photoUrl ? (
             <div className="grid gap-3">
-              <img src={photoUrl} alt={`${coachName} profile photo`} className="lightbox-image" />
+              <img src={photoUrl} alt={coachName} className="lightbox-image" />
               <div className="flex justify-end">
                 <Button type="button" variant="outline" onClick={() => setPreviewOpen(false)}>
                   Close

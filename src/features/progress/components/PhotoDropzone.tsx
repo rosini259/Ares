@@ -30,7 +30,11 @@ export function PhotoDropzone({ previewUrl, onFile, onError }: PhotoDropzoneProp
     }
   }
 
-  function handleDrop(event: React.DragEvent<HTMLDivElement>): void {
+  function openPicker(): void {
+    inputRef.current?.click()
+  }
+
+  function handleDrop(event: React.DragEvent<HTMLButtonElement>): void {
     event.preventDefault()
     setDragActive(false)
     const file = event.dataTransfer.files[0]
@@ -38,61 +42,66 @@ export function PhotoDropzone({ previewUrl, onFile, onError }: PhotoDropzoneProp
   }
 
   return (
-    <div
-      onDrop={handleDrop}
-      onDragOver={(event) => {
-        event.preventDefault()
-        setDragActive(true)
-      }}
-      onDragLeave={(event) => {
-        event.preventDefault()
-        setDragActive(false)
-      }}
-      onClick={() => inputRef.current?.click()}
-      onKeyDown={(event) => {
-        if (event.key === 'Enter' || event.key === ' ') {
-          event.preventDefault()
-          inputRef.current?.click()
-        }
-      }}
-      role="button"
-      tabIndex={0}
-      aria-label="Upload progress photo, drag and drop or click to browse"
-      className={`flex cursor-pointer flex-col items-center justify-center rounded-md border-2 border-dashed p-6 text-center transition-colors ${dragActive ? 'border-accent bg-accent/10' : 'border-border hover:border-accent/50 hover:bg-muted/50'}`}
-    >
+    <div>
       <input
         ref={inputRef}
         type="file"
         accept="image/*"
         className="hidden"
+        aria-label="Progress photo file"
         onChange={async (event) => {
           const file = event.target.files?.[0]
           if (file) await handleFile(file)
           if (inputRef.current) inputRef.current.value = ''
         }}
-        tabIndex={-1}
-        aria-hidden="true"
       />
-      {previewUrl ? (
-        <img src={previewUrl} alt="Preview" className="max-h-48 w-auto rounded-md object-contain" />
-      ) : (
-        <>
-          <div className="bg-muted mb-2 grid h-10 w-10 place-items-center rounded-full">
-            {dragActive ? (
-              <Upload className="text-accent-text h-5 w-5" aria-hidden="true" strokeWidth={1.5} />
-            ) : (
-              <ImageIcon
-                className="text-muted-foreground h-5 w-5"
-                aria-hidden="true"
-                strokeWidth={1.5}
-              />
-            )}
-          </div>
-          <p className="text-sm font-medium">Drag and drop a photo here, or click to browse</p>
-          <p className="text-muted-foreground text-xs">PNG, JPG up to 8MB</p>
-        </>
-      )}
-      {previewUrl && <p className="text-muted-foreground mt-2 text-xs">Click or drop to replace</p>}
+      <button
+        type="button"
+        onClick={openPicker}
+        onDrop={handleDrop}
+        onDragOver={(event) => {
+          event.preventDefault()
+          setDragActive(true)
+        }}
+        onDragLeave={(event) => {
+          event.preventDefault()
+          setDragActive(false)
+        }}
+        className={`focus-ring flex w-full cursor-pointer flex-col items-center justify-center rounded-md border-2 border-dashed p-6 text-center transition-colors ${
+          dragActive
+            ? 'border-accent bg-accent/10'
+            : 'border-border hover:border-accent/50 hover:bg-muted/50'
+        }`}
+      >
+        {previewUrl ? (
+          <img
+            src={previewUrl}
+            alt="Preview"
+            className="max-h-48 w-auto rounded-md object-contain"
+          />
+        ) : (
+          <>
+            <span className="bg-muted mb-2 grid h-10 w-10 place-items-center rounded-full">
+              {dragActive ? (
+                <Upload className="text-accent-text h-5 w-5" aria-hidden="true" strokeWidth={1.5} />
+              ) : (
+                <ImageIcon
+                  className="text-muted-foreground h-5 w-5"
+                  aria-hidden="true"
+                  strokeWidth={1.5}
+                />
+              )}
+            </span>
+            <span className="text-sm font-medium">
+              Drag and drop a photo here, or click to browse
+            </span>
+            <span className="text-muted-foreground text-xs">PNG, JPG up to 8MB</span>
+          </>
+        )}
+        {previewUrl && (
+          <span className="text-muted-foreground mt-2 text-xs">Click or drop to replace</span>
+        )}
+      </button>
     </div>
   )
 }

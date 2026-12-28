@@ -49,7 +49,7 @@ export function ProgressPhotosSection({ clientId, onAdd, onEdit }: ProgressPhoto
             <div className="grid gap-3">
               <img
                 src={previewPhoto.imageUrl}
-                alt={`Progress photo from ${formatDate(previewPhoto.date)}`}
+                alt={`Progress on ${formatDate(previewPhoto.date)}`}
                 className="lightbox-image"
               />
               {previewPhoto.notes && <p className="text-sm">{previewPhoto.notes}</p>}

@@ -1,6 +1,6 @@
 import { createRootRoute, Outlet, useRouterState } from '@tanstack/react-router'
 import { LazyMotion, MotionConfig, domAnimation, m } from 'framer-motion'
-import { useEffect } from 'react'
+import { useEffect, type MouseEvent } from 'react'
 import { Sidebar } from '@/components/layout/Sidebar'
 import { TopBar } from '@/components/layout/TopBar'
 import { ErrorBoundary } from '@/components/shared/ErrorBoundary'
@@ -28,6 +28,11 @@ function RootLayout() {
     }
   }, [coachId, syncNotifications])
 
+  function handleSkipClick(event: MouseEvent<HTMLAnchorElement>): void {
+    event.preventDefault()
+    document.getElementById('main-content')?.focus()
+  }
+
   return (
     <LazyMotion features={domAnimation} strict>
       <MotionConfig reducedMotion="user">
@@ -36,10 +41,13 @@ function RootLayout() {
           fallback={(error, reset) => <RouteError error={error} reset={reset} />}
         >
           <div className="bg-background text-foreground flex min-h-screen">
+            <a href="#main-content" onClick={handleSkipClick} className="skip-link">
+              Skip to main content
+            </a>
             <Sidebar />
             <div className="flex min-w-0 flex-1 flex-col">
               <TopBar />
-              <main className="min-w-0 flex-1">
+              <main id="main-content" tabIndex={-1} className="min-w-0 flex-1">
                 <m.div
                   key={pathname}
                   initial={{ opacity: 0, y: 6 }}
