@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import type { ProgressPhoto } from '@/data/types'
 import { useProgressPhotos } from '@/features/progress/hooks/useProgressPhotos'
-import { formatDate } from '@/lib/utils'
+import { formatDateOnly } from '@/lib/utils'
 import { ProgressPhotosContent } from './ProgressPhotosContent'
 
 interface ProgressPhotosSectionProps {
@@ -42,14 +42,14 @@ export function ProgressPhotosSection({ clientId, onAdd, onEdit }: ProgressPhoto
         <DialogContent className="max-w-lightbox sm:max-w-4xl">
           <DialogHeader>
             <DialogTitle>
-              {previewPhoto ? `Progress photo — ${formatDate(previewPhoto.date)}` : 'Preview'}
+              {previewPhoto ? `Progress photo — ${formatDateOnly(previewPhoto.date)}` : 'Preview'}
             </DialogTitle>
           </DialogHeader>
           {previewPhoto && (
             <div className="grid gap-3">
               <img
                 src={previewPhoto.imageUrl}
-                alt={`Progress on ${formatDate(previewPhoto.date)}`}
+                alt={`Progress on ${formatDateOnly(previewPhoto.date)}`}
                 className="lightbox-image"
               />
               {previewPhoto.notes && <p className="text-sm">{previewPhoto.notes}</p>}

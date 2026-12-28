@@ -10,7 +10,7 @@ import {
 } from '@/components/ui/carousel'
 import { Skeleton } from '@/components/ui/skeleton'
 import type { ProgressPhoto } from '@/data/types'
-import { formatDate } from '@/lib/utils'
+import { formatDateOnly } from '@/lib/utils'
 
 interface ProgressPhotosContentProps {
   photos: ProgressPhoto[] | undefined
@@ -57,7 +57,7 @@ export function ProgressPhotosContent({
               <div className="group bg-surface relative aspect-square overflow-hidden">
                 <img
                   src={photo.imageUrl}
-                  alt={`Progress on ${formatDate(photo.date)}`}
+                  alt={`Progress on ${formatDateOnly(photo.date)}`}
                   className="photo-tile"
                 />
                 <div className="photo-overlay">
@@ -67,7 +67,7 @@ export function ProgressPhotosContent({
                     variant="secondary"
                     className="bg-white/90 text-black hover:bg-white"
                     onClick={() => onPreview(photo)}
-                    aria-label={`Preview photo from ${formatDate(photo.date)}`}
+                    aria-label={`Preview photo from ${formatDateOnly(photo.date)}`}
                   >
                     <Eye className="h-4 w-4" aria-hidden="true" strokeWidth={1.5} />
                     Preview
@@ -76,7 +76,7 @@ export function ProgressPhotosContent({
                     type="button"
                     size="sm"
                     onClick={() => onEdit(photo)}
-                    aria-label={`Edit photo from ${formatDate(photo.date)}`}
+                    aria-label={`Edit photo from ${formatDateOnly(photo.date)}`}
                   >
                     <Pencil className="h-4 w-4" aria-hidden="true" strokeWidth={1.5} />
                     Edit
@@ -85,7 +85,7 @@ export function ProgressPhotosContent({
               </div>
               <figcaption className="text-muted-foreground flex flex-col gap-1 px-2 py-2 text-xs">
                 <div className="flex items-center justify-between gap-2">
-                  <span>{formatDate(photo.date)}</span>
+                  <span>{formatDateOnly(photo.date)}</span>
                   {photo.notes && (
                     <span className="flex items-center gap-1 text-xs">
                       {photo.noteVisibleToClient ? (

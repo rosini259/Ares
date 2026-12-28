@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { formatSigned, startOfToday } from '@/lib/utils'
+import { formatDateOnly, formatSigned, startOfToday } from '@/lib/utils'
 
 describe('formatSigned', () => {
   it('prefixes positive values with a plus', () => {
@@ -12,6 +12,13 @@ describe('formatSigned', () => {
 
   it('treats zero as positive', () => {
     expect(formatSigned(0)).toBe('+0')
+  })
+})
+
+describe('formatDateOnly', () => {
+  it('returns the stored calendar date without timezone conversion', () => {
+    expect(formatDateOnly('2026-12-28T00:00:00.000Z')).toBe('2026-12-28')
+    expect(formatDateOnly('2026-08-01T23:30:00.000Z')).toBe('2026-08-01')
   })
 })
 
