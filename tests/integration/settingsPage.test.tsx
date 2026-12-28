@@ -97,15 +97,13 @@ describe('Settings page', () => {
       new File(['avatar'], 'avatar.png', { type: 'image/png' }),
     )
 
-    expect(await screen.findByRole('img', { name: 'Coach Maya profile photo' })).toBeInTheDocument()
+    expect(await screen.findByRole('img', { name: 'Coach Maya' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Change photo' })).toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: 'View Coach Maya profile photo' }))
     const dialog = await screen.findByRole('dialog')
     expect(within(dialog).getByRole('heading', { name: 'Profile photo' })).toBeInTheDocument()
-    expect(
-      within(dialog).getByRole('img', { name: 'Coach Maya profile photo' }),
-    ).toBeInTheDocument()
+    expect(within(dialog).getByRole('img', { name: 'Coach Maya' })).toBeInTheDocument()
     await user.keyboard('{Escape}')
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
 
@@ -123,7 +121,7 @@ describe('Settings page', () => {
     coach.photoUrl = 'data:image/png;base64,abc'
     renderAt('/settings')
 
-    expect(await screen.findByRole('img', { name: 'Coach Maya profile photo' })).toBeInTheDocument()
+    expect(await screen.findByRole('img', { name: 'Coach Maya' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Change photo' })).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Delete photo' }))
     expect(screen.getByRole('button', { name: 'Add photo' })).toBeInTheDocument()

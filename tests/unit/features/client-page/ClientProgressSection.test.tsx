@@ -24,10 +24,10 @@ describe('ClientProgressSection', () => {
     expect(await screen.findByText(/70 kg → 68\.5 kg/)).toBeInTheDocument()
     expect(screen.getByText('Change per check-in')).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Measurements' })).toBeInTheDocument()
-    const photos = await screen.findAllByAltText(/Progress photo from/)
+    const photos = await screen.findAllByAltText(/Progress on/)
     expect(photos.length).toBeGreaterThan(0)
     for (const image of photos) {
-      expect(image.getAttribute('alt')).toMatch(/Progress photo from/)
+      expect(image.getAttribute('alt')).toMatch(/Progress on/)
     }
   })
 

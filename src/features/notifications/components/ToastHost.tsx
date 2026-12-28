@@ -1,4 +1,3 @@
-import type { KeyboardEvent } from 'react'
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Bell } from 'lucide-react'
@@ -40,16 +39,23 @@ export function ToastHost() {
     setOpen(shouldOpenToastPanel(toasts.length, isDesktopViewport()))
   }, [toasts])
 
-  function handleClose(id: string): void {
-    setHiddenIds((previous) => new Set(previous).add(id))
-  }
-
-  function handleKeyDown(event: KeyboardEvent<HTMLDivElement>): void {
-    if (event.key !== 'Escape' || !open) {
+  useEffect(() => {
+    if (!open) {
       return
     }
-    setOpen(false)
-    bellRef.current?.focus()
+    function handleEscape(event: globalThis.KeyboardEvent): void {
+      if (event.key !== 'Escape') {
+        return
+      }
+      setOpen(false)
+      bellRef.current?.focus()
+    }
+    document.addEventListener('keydown', handleEscape)
+    return () => document.removeEventListener('keydown', handleEscape)
+  }, [open])
+
+  function handleClose(id: string): void {
+    setHiddenIds((previous) => new Set(previous).add(id))
   }
 
   if (coach?.toastPopupsEnabled === false) {
@@ -57,7 +63,7 @@ export function ToastHost() {
   }
 
   return (
-    <div className="flex items-center" onKeyDown={handleKeyDown}>
+    <div className="flex items-center">
       <Button
         ref={bellRef}
         type="button"
