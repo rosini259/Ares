@@ -34,18 +34,65 @@ test('coach creates a client, archives it, and reactivates it', async ({ page })
 })
 
 test('coach sees a loading fallback while a client page chunk loads', async ({ page }) => {
+  const gate: { release?: () => void } = {}
+  const chunkGate = new Promise<void>((resolve) => {
+    gate.release = resolve
+  })
   await page.route(
     /\/src\/routes\/clients\/\$clientId\.tsx\?.*tsr-split=component/,
     async (route) => {
-      await new Promise((resolve) => setTimeout(resolve, 800))
+      await chunkGate
       await route.continue()
     },
   )
-  await page.goto('/clients/283d2513-4bd7-559c-a204-1e607d6b1bd9', { waitUntil: 'commit' })
-  const pending = page.getByRole('region', { name: 'Loading page' })
-  await expect(pending).toBeVisible()
-  await expect(pending).toHaveAttribute('aria-busy', 'true')
-  await expect(page.getByRole('heading', { name: 'Aya Mansour' })).toBeVisible()
+
+  try {
+    await page.goto('/clients/283d2513-4bd7-559c-a204-1e607d6b1bd9', { waitUntil: 'commit' })
+    const pending = page.getByRole('region', { name: 'Loading page' })
+    await expect(pending).toBeVisible()
+    await expect(pending).toHaveAttribute('aria-busy', 'true')
+    gate.release?.()
+    await expect(page.getByRole('heading', { name: 'Aya Mansour' })).toBeVisible()
+  } finally {
+    gate.release?.()
+  }
+})
+
+test('coach filters clients by tags and sorts by name', async ({ page }) => {
+  await page.goto('/clients')
+  await expect(page.getByRole('heading', { name: 'Clients' })).toBeVisible()
+
+  const table = page.getByRole('table')
+  const rows = table.locator('tbody tr')
+  await expect(rows).toHaveCount(5)
+
+  const tags = page.getByRole('group', { name: 'Tags' })
+  await tags.getByRole('button', { name: 'Strength', exact: true }).click()
+  await expect(rows).toHaveCount(2)
+  await expect(rows.nth(0).getByRole('link', { name: 'Omar Haddad' })).toBeVisible()
+  await expect(rows.nth(1).getByRole('link', { name: 'Hany Farouk' })).toBeVisible()
+
+  await tags.getByRole('button', { name: 'VIP', exact: true }).click()
+  await expect(rows).toHaveCount(1)
+  await expect(rows.nth(0).getByRole('link', { name: 'Omar Haddad' })).toBeVisible()
+
+  await tags.getByRole('button', { name: 'VIP', exact: true }).click()
+  await tags.getByRole('button', { name: 'Strength', exact: true }).click()
+  await expect(rows).toHaveCount(5)
+
+  const nameHeader = table.getByRole('columnheader', { name: 'Name' })
+  const sortButton = table.getByRole('button', { name: 'Name' })
+  await sortButton.click()
+  await expect(nameHeader).toHaveAttribute('aria-sort', 'ascending')
+  await expect(rows.nth(0).getByRole('link', { name: 'Aya Mansour' })).toBeVisible()
+
+  await sortButton.click()
+  await expect(nameHeader).toHaveAttribute('aria-sort', 'descending')
+  await expect(rows.nth(0).getByRole('link', { name: 'Tarek Zaki' })).toBeVisible()
+
+  await sortButton.click()
+  await expect(nameHeader).toHaveAttribute('aria-sort', 'none')
+  await expect(rows.nth(0).getByRole('link', { name: 'Aya Mansour' })).toBeVisible()
 })
 
 test('coach sees new client activity on the Client Page Overview', async ({ page }) => {
