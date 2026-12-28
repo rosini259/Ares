@@ -4,10 +4,10 @@ A coach-only workspace for independent fitness and gym coaches. Client records, 
 
 **Engineering assessment:** see [ENGINEERING_NOTES.md](ENGINEERING_NOTES.md) for the candid strengths, weaknesses and technical debt register.
 
-**Release 1 (MVP) · Milestone 8 of 9 complete · 9.1, 9.2, 9.3, 9.4 and 9.5 done · coach dashboard only**
+**Release 1 (MVP) · Milestone 8 of 9 complete · 9.1–9.6 done · coach dashboard only**
 
 > **Document status** - verified against `fa257aa` (last code commit) on 2026-12-27.
-> Gates: lint 0 · format clean · types 0 · unit 481/481 · build ok · E2E 21/21.
+> Gates: lint 0 (including the oxlint `jsx-a11y` plugin) · format clean · types 0 · unit 481/481 · build ok · E2E 38/38 (17 new accessibility tests).
 > Update this block whenever the repository state changes.
 
 ---
@@ -304,16 +304,16 @@ Per-screen query error states are now shared across the app (9.5): `QueryErrorSt
 
 ## Testing
 
-| Level                | Tool                           | Current state                            |
-| -------------------- | ------------------------------ | ---------------------------------------- |
-| Unit and integration | Vitest + React Testing Library | **481 of 481 tests passing** in 56 files |
-| End-to-end           | Playwright (Chromium)          | **21 of 21 tests passing**               |
+| Level                | Tool                           | Current state                                                                                    |
+| -------------------- | ------------------------------ | ------------------------------------------------------------------------------------------------ |
+| Unit and integration | Vitest + React Testing Library | **481 of 481 tests passing** in 56 files                                                         |
+| End-to-end           | Playwright (Chromium)          | **38 of 38 tests passing** (includes axe accessibility checks on all 8 routes in light and dark) |
 
 The unit suite covers the data layer, the diff engine, stats, filters, sorting, validation schemas, and the stores. Integration tests render the real router with `createMemoryHistory`, a fresh `QueryClient`, and a reseeded database, so they exercise the same wiring as the app. The 9.1 activity-log change added data tests for every logged event and its no-op guards, hook invalidation tests, and Client Page Overview integration tests for the latest-5 toggle and empty state. The 9.2 toast-panel change added tests for the default-open rule, bell labels and badge, portal mounting, Escape focus return, session-only X, persisted dismissal, the five-visible queue, empty state, live region and popups-off behaviour at unit, integration and E2E levels. The 9.3 architecture change added 20 copy-isolation tests (`tests/unit/data/copyIsolation.test.ts`) and two plan-deletion invalidation cases in `tests/unit/features/plans/planMutationInvalidation.test.tsx`. The 9.4 performance change added `IntentLink` and `RoutePending` unit tests, `useClients` unit tests for the shared query options and next-page prefetch, Clients prefetch integration cases, and an E2E spec that proves the pending skeleton shows while a delayed client-page chunk loads. The 9.5 UI polish change added `QueryErrorState` unit tests (2), integration tests for Home retry recovery and progress-photo retry reload (`tests/integration/queryErrorStates.test.tsx`), direct cadence-copy tests for `PlanCard` (3-row `it.each` plus the null-frequency case), `checkInSummaries.test.ts` (4), an inert closed-panel tab-order test in `ToastHost.test.tsx`, and a template delete-copy test in `planBuilder.test.tsx`; the assigned-plan delete assertion was updated to the new copy. No E2E spec was added in 9.5; the existing 21 specs stay green (the pending-fallback regex in `clientsPage.spec.ts` was corrected to match the Vite dev query string, a test-only fix).
 
-The unit suite is green. Checkpoint dates in the plan tests are computed relative to today, so the suite no longer breaks when a hardcoded date expires. E2E navigation is scoped to the sidebar landmark. The 9.2 toast panel replaced the always-visible stack with a header bell and a panel that starts collapsed when there are more than 3 active notifications, so the previous two E2E failures (`planBuilder.spec.ts` and the client activity test in `clientsPage.spec.ts`, both caused by the stack overlapping the Client Page tabs at 1280×720) are now green without dismissing toasts in the tests. The E2E specs cover the app shell, the 404 screen, clients, plan building, subscriptions, notifications (including the bell panel, a reload check that the runtime sync creates no duplicate notification), settings (profile photo add and viewer, profile editing, and turning popups off and on while notifications remain on the Notifications page), and the toast panel itself (Escape focus return, mobile collapsed default, no horizontal overflow, popups-off removes the bell).
+The unit suite is green. Checkpoint dates in the plan tests are computed relative to today, so the suite no longer breaks when a hardcoded date expires. E2E navigation is scoped to the sidebar landmark. The 9.2 toast panel replaced the always-visible stack with a header bell and a panel that starts collapsed when there are more than 3 active notifications, so the previous two E2E failures (`planBuilder.spec.ts` and the client activity test in `clientsPage.spec.ts`, both caused by the stack overlapping the Client Page tabs at 1280×720) are now green without dismissing toasts in the tests. The E2E specs cover the app shell, the 404 screen, clients, plan building, subscriptions, notifications (including the bell panel, a reload check that the runtime sync creates no duplicate notification), settings (profile photo add and viewer, profile editing, and turning popups off and on while notifications remain on the Notifications page), the toast panel itself (Escape focus return, mobile collapsed default, no horizontal overflow, popups-off removes the bell), and since 9.6 accessibility: axe on every route in both themes plus the skip-to-content flow.
 
-There is no coverage tool configured, so no coverage percentage is claimed here. Automated accessibility testing lands in Milestone 9.6: a semantic HTML audit first, then axe on every route in light and dark mode, with manual keyboard and screen-reader checks kept. The failures the 2026-12-08 Lighthouse check measured were fixed in the A11y fixes task: all 16 route and theme runs scored 1.00 on 2026-12-11.
+There is no coverage tool configured, so no coverage percentage is claimed here. Automated accessibility testing arrived in 9.6 (2026-12-27): `tests/e2e/a11y.spec.ts` runs axe (`@axe-core/playwright`) on all 8 routes in light and dark mode and fails on serious/critical violations (currently 0), plus a skip-to-content test; the oxlint `jsx-a11y` plugin is part of `pnpm lint`. A manual screen-reader walkthrough is still owed (tracked in the engineering notes debt register). The failures the 2026-12-08 Lighthouse check measured were fixed in the A11y fixes task: all 16 route and theme runs scored 1.00 on 2026-12-11.
 
 ---
 

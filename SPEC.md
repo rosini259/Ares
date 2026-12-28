@@ -913,53 +913,13 @@ Milestone 0–9.5 detailed records are archived in [docs/archive/spec-roadmap-hi
   - `docs/archive/project-context-history.md` — `PROJECT_CONTEXT.md` §0 sync log (§4 items T1–Milestone 8 and 9.1–9.5 detail), §7 dated decisions 2026-12-05 → 2026-12-22, and §9 findings checklist (147,233 B moved).
   - `docs/archive/engineering-notes-history.md` — `ENGINEERING_NOTES.md` §12 9.4 route code-splitting measurements and §15 resolved debt rows except 12/27/38/40 (44,058 B moved).
   - Live documents (`SPEC.md`, `PROJECT_CONTEXT.md`, `ENGINEERING_NOTES.md`, `README.md`, `AGENTS.md`, `CONTRIBUTING.md`) keep current rules, plans and structure; `README.md` and `AGENTS.md` unchanged.
-- **9.6 Accessibility — plan only, not built yet. Wait for owner `"Approved"` before any source change.**
+- **9.6 Accessibility — done 2026-12-27 (owner-approved plan built on `feature/9-6-accessibility`).** The full plan text moved to [docs/archive/spec-roadmap-history.md](docs/archive/spec-roadmap-history.md).
 
-**Objective.** Make every route WCAG 2.1 AA-reachable by keyboard and assistive technology: semantic HTML with labelled controls, one `h1` per page, no skipped heading levels, a skip-to-content link, real `ul`/`li` card lists, a native `PhotoDropzone` button, an axe E2E spec failing on serious/critical violations on every route in light and dark mode, and oxlint `jsx-a11y` warnings tracked before/after.
+**What was built.** A skip-to-content link as the first focusable element in `src/routes/__root.tsx` (revealed on focus via a `.skip-link` component class; clicking focuses the existing `<main id="main-content" tabIndex={-1}>` directly, so the router cannot swallow the fragment focus). `MotionGrid`/`MotionGridItem` now render real `ul`/`li` card lists (with `role="list"` for Safari) across all four grids — Plan Builder, assigned plans, Check-in inbox, Subscriptions. `PhotoDropzone` is a native `<button>` with the file input moved out as a sibling; drag-and-drop, Enter/Space and the focus ring are unchanged. The `ToastHost` wrapper div lost its `onKeyDown` — Escape closes the panel through a document-level listener (same behaviour, no static-element handler). Four `alt` texts that only repeated the word "photo" were reworded (`Progress on <date>`, coach name). The oxlint `jsx-a11y` plugin is enabled in `.oxlintrc.json`: **19 warnings before → 0 after**; `jsx-a11y/prefer-tag-over-role` is off because its hits were correct `role="group"`/`role="status"`/`role="region"` ARIA, and `anchor-has-content` is off in `src/components/ui/` (upstream shadcn spread-props). New `tests/e2e/a11y.spec.ts` (`@axe-core/playwright` dev dependency): axe (WCAG 2.0/2.1 A+AA tags) on all 8 routes in light and dark, failing on serious/critical — **0 violations**, plus one skip-link test (Tab reveals the link, Enter focuses `#main-content`). E2E is now **38 tests** (was 21).
 
-**RADIO (reference to decisions):**
+**Deviations from the plan:** the plan guessed `PageContainer` would need the `main` region — `<main>` already existed in `__root.tsx`, so only the id/tab index were added there (a second `main` would have been wrong). The Plan Builder and Subscriptions grids live in the route files, not feature components. Axe initially failed on `/subscriptions` in both themes — measured cause: it sampled text mid-entrance-fade (Framer reduced motion keeps opacity animations), not a token failure; the spec now settles 700 ms after the page heading before scanning, and the resting colors were verified against the tokens (light `#6b6b6b` on white = 5.33:1). A manual screen-reader pass was **not** run — recorded as debt row 42 in `ENGINEERING_NOTES.md` §15. The proposed client status badge was **not** part of this task (still pending owner approval, Milestone 10).
 
-- Owner decisions (2026-12-22): enable oxlint `jsx-a11y` plugin if installed oxlint supports it, record warning counts before/after excluding `src/components/ui/`; add a skip-to-content link targeting `main` (`id`, `tabIndex={-1}`, visible focus) with one Playwright test (Tab, Enter, focus moves to `main`).
-- `PROJECT_CONTEXT.md` §4 row "Accessibility automation": 9.6 semantic HTML audit first, then `@axe-core/playwright` on every route in light and dark mode; manual keyboard and screen-reader checks stay.
-- `SPEC.md` §3.13: the Settings page already has `h1 → h2` section headings; Plan Builder, Check-ins and Subscriptions still need an `h2` section heading for `h1 → h2 → h3` order.
-- `AGENTS.md` §4: `alt` text mandatory on every image; WCAG 2.1 AA minimum on every shared component; visible focus rings (2px, accent color, 2px offset).
-
-**Files to touch (plan only):**
-
-- `package.json` — add `@axe-core/playwright` as a dev dependency.
-- `playwright.config.ts` — add one new spec file to the E2E run.
-- `tests/e2e/a11y.spec.ts` (new) — one spec running axe on every route in light and dark mode, failing on serious/critical violations; plus one skip-to-content test.
-- `src/routes/__root.tsx` — add a skip-to-content link as the first focusable element targeting `<main id="main-content" tabIndex={-1}>` with visible focus; add `id="main-content"` to the page main region if missing.
-- `src/components/layout/PageContainer.tsx` — ensure the page wrapper renders a `<main id="main-content">` region with `tabIndex={-1}` when a skip target is needed.
-- `src/features/progress/components/PhotoDropzone.tsx` — replace `div[role="button"]` with a native `<button>`/`<label>` wrapping the hidden file input; keep drag-and-drop and Enter/Space handling.
-- `src/routes/plan-builder/index.tsx`, `src/features/check-ins/components/CheckInInbox.tsx`, `src/routes/subscriptions/index.tsx` — convert `div`-stack card grids to real `ul`/`li` lists (with `MotionGrid`/`MotionGridItem` kept or adjusted for list semantics).
-- `src/components/layout/` (Sidebar, TopBar) — verify landmarks and heading levels (`h1 → h2 → h3`, no skips).
-- `oxlint.config` / package lint script — enable `jsx-a11y` plugin (`pnpm exec oxlint --jsx-a11y-plugin`) if supported; record warning count before/after excluding `src/components/ui/`.
-- `ENGINEERING_NOTES.md` §12/§15 — record before/after axe violations, contrast failures, keyboard pass/fail per route, and oxlint `jsx-a11y` warning counts.
-- `README.md` / `ENGINEERING_NOTES.md` — refresh status-block gate counts after the task.
-
-**Tests to add (all pass before marking done):**
-
-- `tests/e2e/a11y.spec.ts`: axe run on all 8 routes (`/`, `/clients`, `/clients/$clientId`, `/plan-builder`, `/check-ins`, `/notifications`, `/subscriptions`, `/settings`) in light and dark theme; fail on any serious or critical violation; report per-route/theme counts.
-- One Playwright test for skip-to-content: Tab to first focusable element, Enter, assert focus moves to `#main-content`.
-- Keyboard checks (manual, reported): Tab, Shift+Tab, Space, Enter, Escape on the main flows (Clients list row actions, Plan Builder add/edit, check-in review modal, toast panel bell + Escape, Settings profile photo).
-- oxlint `jsx-a11y` before/after warning counts (exclude `src/components/ui/`).
-
-**Review checklist:**
-
-- [ ] One `h1` per page, no skipped heading levels (`h1 → h2 → h3`).
-- [ ] Landmarks present; `<main id="main-content">` target exists and is focusable (`tabIndex={-1}`) with visible focus.
-- [ ] Skip-to-content link is first focusable, reaches `main`, one Playwright test passes.
-- [ ] All form controls labelled; tables use `th`; real `ul`/`li` for the three card grids.
-- [ ] `PhotoDropzone` uses native `<button>`/`<label>`; keyboard-operable (Enter/Space).
-- [ ] axe E2E spec passes with 0 serious/critical violations on all routes × both themes.
-- [ ] oxlint `jsx-a11y` warnings recorded before/after; `src/components/ui/` excluded.
-- [ ] Manual keyboard + screen-reader checks reported per route.
-- [ ] Lighthouse accessibility recheck on all routes in both themes (no regression).
-- [ ] `alt` text on every image (including progress photos).
-- [ ] Gates pass: lint 0, format clean, types 0, unit green, E2E green.
-
-**Commit plan (one `docs:` commit after owner approval of the plan, then a separate implementation commit once 9.6 is approved to build):** not created yet — this is plan-only. Once the owner says `"Approved"`, create `feature/9-6-accessibility` off `develop`, implement, run the five gates, then propose one docs commit on `develop` (this task follows the docs-on-`develop` rule) plus the implementation commit on the feature branch. Do not push or merge without explicit approval.
+**Measured:** oxlint `jsx-a11y` 19 → 0; axe 0 serious/critical on 8 routes × 2 themes (34/34 across two repeats); `lint:tailwind` 4 → 7 (3 new from `.skip-link`, same documented false-positive families — not a gate). Details in `ENGINEERING_NOTES.md` §12.
 
 - **9.7 Test infrastructure.** A coverage tool, and extra E2E for search (the activity-log flow added in 9.1 goes green with the 9.2 toast fix). A **user-journey stories document** with a coverage matrix (which journey has an E2E test), E2E specs for the gaps, **Playwright projects for Chromium, Firefox and WebKit** (Firefox and WebKit in CI, Chromium in the pre-push hook), and direct tests for `checkInCadence.ts` and `checkInGroups.ts`. Additions (decided 2026-12-19): pin the timezone in the daylight-saving streak tests (CI runs in UTC), tests for the carbs and fat whole-number messages, a test rejecting a non-image or oversized profile photo, and a test for the `90day` compliance window. **Owner decision (2026-12-22):** stub `window.scrollTo` in the Vitest setup so the repeated `Not implemented: Window's scrollTo()` noise goes away; state in the task report which code calls it. **Measurement:** coverage percentages, test counts and cross-browser results. Add to 9.7: make the `clientsPage` loading-fallback E2E test deterministic (it failed once on a first run due to timing contention in the full suite — it passes in isolation; add a retry/wait stabilisation so it is reliable in the full suite).
 - **9.8 CI.** Lint, types, unit, build and E2E on every push. A **workflow status badge** in the README, a **clean-clone check**, a **pre-commit hook with lint-staged** (format and lint on staged files only; type-check, unit and E2E stay in pre-push), and a **pull request per task with branch protection** once CI exists. **Measurement:** pipeline duration.
