@@ -11,7 +11,7 @@ import {
 import { QueryErrorState } from '@/components/shared/QueryErrorState'
 import { Skeleton } from '@/components/ui/skeleton'
 import type { BodyMeasurement } from '@/data/types'
-import { formatDate, isRecord } from '@/lib/utils'
+import { formatDateOnly, isRecord } from '@/lib/utils'
 
 const MEASUREMENT_KEYS = ['waist', 'chest', 'hips', 'arms', 'thighs'] as const
 
@@ -108,7 +108,7 @@ export function MeasurementsContent({
 }: MeasurementsContentProps) {
   const measurementData = (measurements ?? []).map((measurement) => ({
     ...measurement,
-    label: formatDate(measurement.date),
+    label: formatDateOnly(measurement.date),
     rawDate: measurement.date,
   }))
   const presentKeys = measurementKeysPresent(measurements ?? [])

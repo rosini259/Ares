@@ -18,12 +18,18 @@ export function startOfToday(): Date {
 export function formatDate(iso: string): string {
   const date = new Date(iso)
   if (Number.isNaN(date.getTime())) {
-    return iso.slice(0, 10)
+    return formatDateOnly(iso)
   }
   const year = date.getFullYear()
   const month = String(date.getMonth() + 1).padStart(2, '0')
   const day = String(date.getDate()).padStart(2, '0')
   return `${year}-${month}-${day}`
+}
+
+// Date-only fields are stored with a UTC-midnight suffix; format them from the
+// stored date string so local-time conversion cannot shift the day west of UTC.
+export function formatDateOnly(iso: string): string {
+  return iso.slice(0, 10)
 }
 
 export function formatElapsed(triggerDate: string): string {
@@ -52,7 +58,7 @@ export function formatElapsed(triggerDate: string): string {
 }
 
 export function toDateInputValue(iso: string): string {
-  return iso.slice(0, 10)
+  return formatDateOnly(iso)
 }
 
 export function normalizeOptionalString(value: string | null | undefined): string | null {

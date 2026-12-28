@@ -175,6 +175,16 @@ describe('getComplianceRate', () => {
     expect(getComplianceRate(ids['client-6'], 'nutrition', 'month').cadence.expected).toBe(1)
   })
 
+  it('computes compliance for the 90-day window', () => {
+    const result = getComplianceRate(ids['client-3'], 'cardio', '90day')
+    expect(result.cadence.expected).toBe(90)
+    expect(result.cadence.completed).toBe(1)
+    expect(result.cadence.rate).toBeCloseTo(1 / 90)
+    expect(result.adherence.completed).toBe(0)
+    expect(result.adherence.expected).toBe(1)
+    expect(result.adherence.rate).toBe(0)
+  })
+
   it('limits cadence and adherence to check-ins inside the selected window', () => {
     logCheckIn(ids['client-3'], ids['plan-5'], {
       date: daysAgo(10),

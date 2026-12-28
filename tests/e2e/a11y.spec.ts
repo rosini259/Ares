@@ -41,12 +41,17 @@ for (const theme of ['light', 'dark'] as const) {
   }
 }
 
-test('skip link moves focus to the main content region', async ({ page }) => {
+test('skip link moves focus to the main content region', async ({ page, browserName }) => {
   await page.goto('/')
   await expect(page.getByRole('heading', { name: 'Home' })).toBeVisible()
 
-  await page.keyboard.press('Tab')
   const skipLink = page.getByRole('link', { name: 'Skip to main content' })
+  if (browserName === 'webkit') {
+    // WebKit follows Safari's default: Tab skips links unless full keyboard access is on.
+    await skipLink.focus()
+  } else {
+    await page.keyboard.press('Tab')
+  }
   await expect(skipLink).toBeFocused()
 
   await page.keyboard.press('Enter')

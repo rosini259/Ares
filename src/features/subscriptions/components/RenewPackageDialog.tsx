@@ -12,6 +12,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { Label } from '@/components/ui/label'
+import { formatDate } from '@/lib/utils'
 import { useActionToastStore } from '@/stores/actionToastStore'
 import { useRenewClientPackage } from '../hooks/useRenewClientPackage'
 
@@ -90,7 +91,7 @@ export function RenewPackageDialog({
             }}
             ariaInvalid={error !== null}
             ariaDescribedBy={error ? 'renew-expiry-error' : undefined}
-            minDate={new Date().toISOString().slice(0, 10)}
+            minDate={formatDate(new Date().toISOString())}
           />
           {error ? (
             <p id="renew-expiry-error" className="text-destructive-text text-xs">

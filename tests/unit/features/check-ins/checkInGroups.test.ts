@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import type { CheckIn, Plan } from '@/data/types'
-import { buildCheckInGroups, getLoggedChangedCount } from '@/features/check-ins/checkInGroups'
+import {
+  buildCheckInGroups,
+  DELETED_PLAN_LABEL,
+  getLoggedChangedCount,
+  TYPE_LABELS,
+  TYPE_ORDER,
+} from '@/features/check-ins/checkInGroups'
 import { firstItem } from '../../../helpers/collections'
 
 function workoutPlan(id: string): Plan {
@@ -73,6 +79,102 @@ describe('buildCheckInGroups', () => {
       reviewed: false,
     }
     expect(buildCheckInGroups([logless], new Map(), 'plan')).toEqual([])
+  })
+})
+
+describe('check-in group constants', () => {
+  it('keeps the workout, nutrition, cardio order and labels', () => {
+    expect(TYPE_ORDER).toEqual(['workout', 'nutrition', 'cardio'])
+    expect(TYPE_LABELS).toEqual({ workout: 'Workout', nutrition: 'Nutrition', cardio: 'Cardio' })
+    expect(DELETED_PLAN_LABEL).toBe('(deleted)')
+  })
+})
+
+describe('buildCheckInGroups ordering and comparison', () => {
+  function datedCheckIn(
+    id: string,
+    planId: string,
+    date: string,
+    sets: number,
+    reps: number,
+  ): CheckIn {
+    return {
+      id,
+      clientId: 'client-1',
+      planId,
+      date,
+      source: 'client_submitted',
+      reviewed: false,
+      workoutLog: {
+        exercises: [
+          {
+            planExerciseId: 'ex-1',
+            status: 'changed',
+            actualSets: sets,
+            actualReps: reps,
+            timestamp: date,
+          },
+        ],
+      },
+    }
+  }
+
+  it('orders groups by plan type and entries newest first', () => {
+    const work = workoutPlan('plan-workout')
+    const nutrition: Plan = {
+      ...work,
+      id: 'plan-nutrition',
+      type: 'nutrition',
+      content: {
+        targetCalories: 2000,
+        targetMacros: { protein: 150, carbs: 200, fat: 70 },
+        targetWater: 3,
+        meals: [],
+      },
+    }
+    const cardio: Plan = {
+      ...work,
+      id: 'plan-cardio',
+      type: 'cardio',
+      content: { exercises: [] },
+    }
+    const plansById = new Map([
+      [work.id, work],
+      [nutrition.id, nutrition],
+      [cardio.id, cardio],
+    ])
+    const older = datedCheckIn('c-old', work.id, '2026-08-01T12:00:00.000Z', 4, 8)
+    const newer = datedCheckIn('c-new', work.id, '2026-08-03T12:00:00.000Z', 5, 8)
+    const cardioCheckIn: CheckIn = {
+      id: 'c-cardio',
+      clientId: 'client-1',
+      planId: cardio.id,
+      date: '2026-08-02T12:00:00.000Z',
+      source: 'client_submitted',
+      reviewed: false,
+      cardioLog: { exercises: [{ status: 'as_planned', timestamp: '2026-08-02T12:00:00.000Z' }] },
+    }
+
+    const groups = buildCheckInGroups([older, cardioCheckIn, newer], plansById, 'plan')
+
+    expect(groups.map((group) => group.type)).toEqual(['workout', 'cardio'])
+    const workoutGroup = firstItem(groups)
+    expect(workoutGroup.entries.map((entry) => entry.checkIn.id)).toEqual(['c-new', 'c-old'])
+  })
+
+  it('builds changes against the passed comparison mode', () => {
+    const plan = workoutPlan('plan-1')
+    const plansById = new Map([[plan.id, plan]])
+    const previous = datedCheckIn('c-prev', plan.id, '2026-08-01T12:00:00.000Z', 5, 8)
+    const current = datedCheckIn('c-curr', plan.id, '2026-08-03T12:00:00.000Z', 4, 10)
+
+    const planGroups = buildCheckInGroups([previous, current], plansById, 'plan')
+    const planChange = firstItem(firstItem(planGroups).entries).changes[0]
+    expect(planChange?.change).toBe('+2 reps')
+
+    const previousGroups = buildCheckInGroups([previous, current], plansById, 'previous')
+    const previousChange = firstItem(firstItem(previousGroups).entries).changes[0]
+    expect(previousChange?.change).toBe('-1 set · +2 reps')
   })
 })
 

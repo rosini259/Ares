@@ -6,6 +6,7 @@ import userEvent from '@testing-library/user-event'
 import { routeTree } from '@/routeTree.gen'
 import { getDatabase, ids, resetDatabase } from '@/data/fixtures'
 import { getCurrentCoach, setToastPopupsEnabled } from '@/data/coach'
+import { MAX_IMAGE_FILE_BYTES } from '@/lib/imageFile'
 import { useActionToastStore } from '@/stores/actionToastStore'
 import { useUiStore } from '@/stores/uiStore'
 
@@ -110,6 +111,38 @@ describe('Settings page', () => {
     await user.click(screen.getByRole('button', { name: 'Save changes' }))
     await screen.findByText('Profile updated')
     expect(getCurrentCoach().photoUrl?.startsWith('data:image/png')).toBe(true)
+  })
+
+  it('rejects a non-image profile photo file', async () => {
+    const user = userEvent.setup({ applyAccept: false })
+    renderAt('/settings')
+    await screen.findByRole('heading', { level: 2, name: 'Profile' })
+
+    await user.upload(
+      screen.getByLabelText('Profile photo file'),
+      new File(['notes'], 'notes.txt', { type: 'text/plain' }),
+    )
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Please select an image file.')
+    expect(screen.getByLabelText('Profile photo file')).toHaveAttribute('aria-invalid', 'true')
+    expect(screen.getByRole('button', { name: 'Add photo' })).toBeInTheDocument()
+    expect(screen.queryByRole('img', { name: 'Coach Maya' })).not.toBeInTheDocument()
+    expect(getCurrentCoach().photoUrl).toBeUndefined()
+  })
+
+  it('rejects an oversized profile photo file', async () => {
+    const user = userEvent.setup()
+    renderAt('/settings')
+    await screen.findByRole('heading', { level: 2, name: 'Profile' })
+
+    const oversizedFile = new File(['x'], 'large.png', { type: 'image/png' })
+    Object.defineProperty(oversizedFile, 'size', { value: MAX_IMAGE_FILE_BYTES + 1 })
+    await user.upload(screen.getByLabelText('Profile photo file'), oversizedFile)
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Image must be smaller than 8MB.')
+    expect(screen.getByRole('button', { name: 'Add photo' })).toBeInTheDocument()
+    expect(screen.queryByRole('img', { name: 'Coach Maya' })).not.toBeInTheDocument()
+    expect(getCurrentCoach().photoUrl).toBeUndefined()
   })
 
   it('deletes the profile photo', async () => {

@@ -50,9 +50,23 @@ describe('getCheckInStreak', () => {
   })
 
   it('counts consecutive calendar days even when the day is 25 hours long', () => {
+    expect(new Date(2026, 9, 29).getTimezoneOffset()).not.toBe(
+      new Date(2026, 9, 30).getTimezoneOffset(),
+    )
     const checkIns = [
       checkIn('a', new Date(2026, 9, 29, 0, 30).toISOString()),
       checkIn('b', new Date(2026, 9, 30, 1, 30).toISOString()),
+    ]
+    expect(getCheckInStreak(checkIns)).toBe(2)
+  })
+
+  it('counts consecutive calendar days even when the day is 23 hours long', () => {
+    expect(new Date(2026, 3, 23).getTimezoneOffset()).not.toBe(
+      new Date(2026, 3, 24).getTimezoneOffset(),
+    )
+    const checkIns = [
+      checkIn('a', new Date(2026, 3, 23, 23, 30).toISOString()),
+      checkIn('b', new Date(2026, 3, 24, 1, 30).toISOString()),
     ]
     expect(getCheckInStreak(checkIns)).toBe(2)
   })
