@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 import {
   Dialog,
@@ -38,48 +38,61 @@ const COPY: Record<PlanEditMode, { description: string }> = {
 }
 
 export function EditPlanDialog({ plan, open, onClose, mode }: EditPlanDialogProps) {
+  return (
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        if (!next) {
+          onClose()
+        }
+      }}
+    >
+      <DialogContent className="dialog-scroll-body">
+        {open && plan && <EditPlanForm key={plan.id} plan={plan} mode={mode} onClose={onClose} />}
+      </DialogContent>
+    </Dialog>
+  )
+}
+
+interface EditPlanFormProps {
+  plan: Plan
+  mode: PlanEditMode
+  onClose: () => void
+}
+
+function EditPlanForm({ plan, mode, onClose }: EditPlanFormProps) {
   const updatePlan = useUpdatePlan()
   const push = useActionToastStore((s) => s.push)
   const copy = COPY[mode]
-  const [subType, setSubType] = useState<string | null>(plan?.subType ?? null)
-  const [subSubType, setSubSubType] = useState<string | null>(plan?.subSubType ?? null)
-  const [tags, setTags] = useState<string[]>(plan?.tags ?? [])
+  const [subType, setSubType] = useState<string | null>(plan.subType)
+  const [subSubType, setSubSubType] = useState<string | null>(plan.subSubType)
+  const [tags, setTags] = useState<string[]>(plan.tags)
   const [contentDirty, setContentDirty] = useState(false)
 
   const {
     register,
     trigger,
     getValues,
-    reset,
     control,
     formState: { errors },
   } = useForm<PlanTitleValues>({
     resolver: zodResolver(planTitleSchema),
-    defaultValues: { title: plan?.title ?? '' },
+    defaultValues: { title: plan.title },
   })
   const title = useWatch({ control, name: 'title' })
 
-  useEffect(() => {
-    reset({ title: plan?.title ?? '' })
-    setSubType(plan?.subType ?? null)
-    setSubSubType(plan?.subSubType ?? null)
-    setTags(plan?.tags ?? [])
-    setContentDirty(false)
-  }, [plan, reset])
-
-  const titleChanged = title !== (plan?.title ?? '')
-  const subTypeChanged = subType !== (plan?.subType ?? null)
+  const titleChanged = title !== plan.title
+  const subTypeChanged = subType !== plan.subType
   const subSubTypeChanged =
-    normalizeOptionalString(subSubType) !== normalizeOptionalString(plan?.subSubType ?? null)
+    normalizeOptionalString(subSubType) !== normalizeOptionalString(plan.subSubType)
   const tagsChanged =
-    tags.length !== (plan?.tags ?? []).length ||
-    tags.some((tag, index) => tag !== plan?.tags?.[index])
+    tags.length !== plan.tags.length || tags.some((tag, index) => tag !== plan.tags[index])
   const hasChanges =
     titleChanged || subTypeChanged || subSubTypeChanged || tagsChanged || contentDirty
 
   async function handleSubmitContent(content: PlanContent): Promise<void> {
     const titleIsValid = await trigger('title')
-    if (!titleIsValid || !plan) {
+    if (!titleIsValid) {
       return
     }
     const onSuccess = (result: Result<Plan, string>) => {
@@ -107,66 +120,49 @@ export function EditPlanDialog({ plan, open, onClose, mode }: EditPlanDialogProp
   }
 
   return (
-    <Dialog
-      open={open}
-      onOpenChange={(next) => {
-        if (!next) {
-          onClose()
-        }
-      }}
-    >
-      <DialogContent className="dialog-scroll-body">
-        <DialogHeader>
-          <DialogTitle>Edit {plan?.title}</DialogTitle>
-          <DialogDescription>{copy.description}</DialogDescription>
-        </DialogHeader>
-        {plan && (
-          <div className="grid gap-4">
-            <div className="grid gap-1.5">
-              <Label htmlFor="edit-plan-title">Title</Label>
-              <Input
-                id="edit-plan-title"
-                aria-invalid={errors.title ? true : undefined}
-                aria-describedby={errors.title ? 'edit-plan-title-error' : undefined}
-                {...register('title')}
-              />
-              {errors.title && (
-                <p
-                  id="edit-plan-title-error"
-                  role="alert"
-                  className="text-destructive-text text-xs"
-                >
-                  {errors.title.message}
-                </p>
-              )}
-            </div>
-            <PlanMetaFields
-              type={plan.type}
-              subType={subType}
-              onSubTypeChange={setSubType}
-              subSubType={subSubType}
-              onSubSubTypeChange={setSubSubType}
-              tags={tags}
-              onTagsChange={setTags}
-            />
-            <PlanContentForm
-              key={plan.id}
-              type={plan.type}
-              initialContent={plan.content}
-              submitLabel="Save changes"
-              isSubmitting={updatePlan.isPending}
-              error={
-                updatePlan.isError
-                  ? 'Something went wrong updating the plan. Please try again.'
-                  : null
-              }
-              onSubmit={handleSubmitContent}
-              submitDisabled={!hasChanges}
-              onDirtyChange={setContentDirty}
-            />
-          </div>
-        )}
-      </DialogContent>
-    </Dialog>
+    <>
+      <DialogHeader>
+        <DialogTitle>Edit {plan.title}</DialogTitle>
+        <DialogDescription>{copy.description}</DialogDescription>
+      </DialogHeader>
+      <div className="grid gap-4">
+        <div className="grid gap-1.5">
+          <Label htmlFor="edit-plan-title">Title</Label>
+          <Input
+            id="edit-plan-title"
+            aria-invalid={errors.title ? true : undefined}
+            aria-describedby={errors.title ? 'edit-plan-title-error' : undefined}
+            {...register('title')}
+          />
+          {errors.title && (
+            <p id="edit-plan-title-error" role="alert" className="text-destructive-text text-xs">
+              {errors.title.message}
+            </p>
+          )}
+        </div>
+        <PlanMetaFields
+          type={plan.type}
+          subType={subType}
+          onSubTypeChange={setSubType}
+          subSubType={subSubType}
+          onSubSubTypeChange={setSubSubType}
+          tags={tags}
+          onTagsChange={setTags}
+        />
+        <PlanContentForm
+          key={plan.id}
+          type={plan.type}
+          initialContent={plan.content}
+          submitLabel="Save changes"
+          isSubmitting={updatePlan.isPending}
+          error={
+            updatePlan.isError ? 'Something went wrong updating the plan. Please try again.' : null
+          }
+          onSubmit={handleSubmitContent}
+          submitDisabled={!hasChanges}
+          onDirtyChange={setContentDirty}
+        />
+      </div>
+    </>
   )
 }

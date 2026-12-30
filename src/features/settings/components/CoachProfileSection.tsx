@@ -1,5 +1,4 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useEffect } from 'react'
 import { useForm } from 'react-hook-form'
 import { Loader2, Save } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -37,15 +36,6 @@ export function CoachProfileSection({ coach }: CoachProfileSectionProps) {
 
   const photoUrl = watch('photoUrl') ?? ''
   const bioLength = watch('bio')?.length ?? 0
-
-  useEffect(() => {
-    reset({
-      name: coach.name,
-      email: coach.email,
-      bio: coach.bio ?? '',
-      photoUrl: coach.photoUrl ?? '',
-    })
-  }, [coach.name, coach.email, coach.bio, coach.photoUrl, reset])
 
   function handleSave(values: CoachProfileValues): void {
     updateProfile.mutate(
