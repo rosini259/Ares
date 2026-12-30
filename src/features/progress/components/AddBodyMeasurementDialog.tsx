@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import {
   Dialog,
@@ -42,12 +42,51 @@ const EMPTY_VALUES: BodyMeasurementFormInput = {
   noteVisibleToClient: false,
 }
 
+function buildMeasurementValues(measurement: BodyMeasurement | null): BodyMeasurementFormInput {
+  if (!measurement) {
+    return EMPTY_VALUES
+  }
+  return {
+    date: toDateInputValue(measurement.date),
+    waist: measurement.waist ?? '',
+    chest: measurement.chest ?? '',
+    hips: measurement.hips ?? '',
+    arms: measurement.arms ?? '',
+    thighs: measurement.thighs ?? '',
+    notes: measurement.notes ?? '',
+    noteVisibleToClient: measurement.noteVisibleToClient ?? false,
+  }
+}
+
 export function AddBodyMeasurementDialog({
   clientId,
   open,
   onClose,
   measurement,
 }: AddBodyMeasurementDialogProps) {
+  return (
+    <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
+      <DialogContent className="dialog-scroll-body">
+        {open && (
+          <AddBodyMeasurementForm
+            key={measurement?.id ?? 'new'}
+            clientId={clientId}
+            measurement={measurement ?? null}
+            onClose={onClose}
+          />
+        )}
+      </DialogContent>
+    </Dialog>
+  )
+}
+
+interface AddBodyMeasurementFormProps {
+  clientId: string
+  measurement: BodyMeasurement | null
+  onClose: () => void
+}
+
+function AddBodyMeasurementForm({ clientId, measurement, onClose }: AddBodyMeasurementFormProps) {
   const addMeasurement = useAddBodyMeasurement()
   const updateMeasurement = useUpdateBodyMeasurement()
   const deleteMeasurement = useDeleteBodyMeasurement()
@@ -58,34 +97,12 @@ export function AddBodyMeasurementDialog({
   const {
     register,
     handleSubmit,
-    reset,
     control,
     formState: { errors },
   } = useForm<BodyMeasurementFormInput, unknown, BodyMeasurementFormValues>({
     resolver: zodResolver(bodyMeasurementFormSchema),
-    defaultValues: EMPTY_VALUES,
+    defaultValues: buildMeasurementValues(measurement),
   })
-
-  useEffect(() => {
-    if (!open) {
-      reset(EMPTY_VALUES)
-      return
-    }
-    if (measurement) {
-      reset({
-        date: toDateInputValue(measurement.date),
-        waist: measurement.waist ?? '',
-        chest: measurement.chest ?? '',
-        hips: measurement.hips ?? '',
-        arms: measurement.arms ?? '',
-        thighs: measurement.thighs ?? '',
-        notes: measurement.notes ?? '',
-        noteVisibleToClient: measurement.noteVisibleToClient ?? false,
-      })
-      return
-    }
-    reset(EMPTY_VALUES)
-  }, [open, measurement, reset])
 
   function onSubmit(values: BodyMeasurementFormValues): void {
     const payload: Omit<BodyMeasurement, 'id' | 'clientId'> = {
@@ -143,33 +160,29 @@ export function AddBodyMeasurementDialog({
 
   return (
     <>
-      <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
-        <DialogContent className="dialog-scroll-body">
-          <DialogHeader>
-            <DialogTitle>{isEditing ? 'Edit measurement' : 'Add measurement'}</DialogTitle>
-            <DialogDescription>
-              {isEditing
-                ? 'Correct the measurements for this date. Date is YYYY-MM-DD.'
-                : 'Record body measurements for this client. Date is YYYY-MM-DD.'}
-            </DialogDescription>
-          </DialogHeader>
-          <form onSubmit={handleSubmit(onSubmit)} className="grid gap-4" noValidate>
-            <MeasurementDetailsFields register={register} control={control} errors={errors} />
-            <MeasurementFields register={register} errors={errors} />
-            {isError && (
-              <p role="alert" className="text-destructive-text text-sm">
-                Something went wrong saving the measurement. Please try again.
-              </p>
-            )}
-            <DialogFormActions
-              isPending={isPending}
-              submitLabel={isEditing ? 'Save changes' : 'Add measurement'}
-              onCancel={onClose}
-              onDelete={isEditing ? () => setConfirmDeleteOpen(true) : undefined}
-            />
-          </form>
-        </DialogContent>
-      </Dialog>
+      <DialogHeader>
+        <DialogTitle>{isEditing ? 'Edit measurement' : 'Add measurement'}</DialogTitle>
+        <DialogDescription>
+          {isEditing
+            ? 'Correct the measurements for this date. Date is YYYY-MM-DD.'
+            : 'Record body measurements for this client. Date is YYYY-MM-DD.'}
+        </DialogDescription>
+      </DialogHeader>
+      <form onSubmit={handleSubmit(onSubmit)} className="grid gap-4" noValidate>
+        <MeasurementDetailsFields register={register} control={control} errors={errors} />
+        <MeasurementFields register={register} errors={errors} />
+        {isError && (
+          <p role="alert" className="text-destructive-text text-sm">
+            Something went wrong saving the measurement. Please try again.
+          </p>
+        )}
+        <DialogFormActions
+          isPending={isPending}
+          submitLabel={isEditing ? 'Save changes' : 'Add measurement'}
+          onCancel={onClose}
+          onDelete={isEditing ? () => setConfirmDeleteOpen(true) : undefined}
+        />
+      </form>
 
       <ConfirmDeleteDialog
         open={confirmDeleteOpen}
