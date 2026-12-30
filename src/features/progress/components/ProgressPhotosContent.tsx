@@ -12,6 +12,8 @@ import { Skeleton } from '@/components/ui/skeleton'
 import type { ProgressPhoto } from '@/data/types'
 import { formatDateOnly } from '@/lib/utils'
 
+const CAROUSEL_OPTIONS = { align: 'start' } as const
+
 interface ProgressPhotosContentProps {
   photos: ProgressPhoto[] | undefined
   isPending: boolean
@@ -49,7 +51,7 @@ export function ProgressPhotosContent({
     return <p className="text-muted-foreground text-sm">No progress photos yet.</p>
   }
   return (
-    <Carousel opts={{ align: 'start' }} className="w-full px-10">
+    <Carousel opts={CAROUSEL_OPTIONS} className="w-full px-10">
       <CarouselContent className="-ml-4">
         {photos.map((photo) => (
           <CarouselItem key={photo.id} className="basis-full pl-4 sm:basis-1/2 lg:basis-1/3">

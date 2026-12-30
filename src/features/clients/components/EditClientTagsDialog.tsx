@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -19,20 +19,34 @@ interface EditClientTagsDialogProps {
 }
 
 export function EditClientTagsDialog({ client, open, onClose }: EditClientTagsDialogProps) {
-  const [tags, setTags] = useState<string[]>(client?.tags ?? [])
-  const updateTags = useUpdateClientTags()
-  const push = useActionToastStore((s) => s.push)
-
-  useEffect(() => {
-    if (client) setTags(client.tags)
-  }, [client])
-
   if (!client) {
     return null
   }
 
-  const currentClient: Client = client
-  const initial = currentClient.tags
+  return (
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        if (!next) onClose()
+      }}
+    >
+      <DialogContent>
+        {open && <EditClientTagsForm key={client.id} client={client} onClose={onClose} />}
+      </DialogContent>
+    </Dialog>
+  )
+}
+
+interface EditClientTagsFormProps {
+  client: Client
+  onClose: () => void
+}
+
+function EditClientTagsForm({ client, onClose }: EditClientTagsFormProps) {
+  const [tags, setTags] = useState<string[]>(client.tags)
+  const updateTags = useUpdateClientTags()
+  const push = useActionToastStore((s) => s.push)
+  const initial = client.tags
 
   const sortedCurrent = [...tags].sort().join(',')
   const sortedInitial = [...initial].sort().join(',')
@@ -40,7 +54,7 @@ export function EditClientTagsDialog({ client, open, onClose }: EditClientTagsDi
 
   function handleSave(): void {
     updateTags.mutate(
-      { clientId: currentClient.id, tags },
+      { clientId: client.id, tags },
       {
         onSuccess: (result) => {
           if (!result.success) {
@@ -56,24 +70,17 @@ export function EditClientTagsDialog({ client, open, onClose }: EditClientTagsDi
   }
 
   return (
-    <Dialog
-      open={open}
-      onOpenChange={(next) => {
-        if (!next) onClose()
-      }}
-    >
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>Edit tags for {currentClient.name}</DialogTitle>
-          <DialogDescription>Select or add tags for this client.</DialogDescription>
-        </DialogHeader>
-        <div className="grid gap-4">
-          <TagPicker coachId={currentClient.coachId} value={tags} onChange={setTags} />
-          <Button type="button" onClick={handleSave} disabled={!dirty || updateTags.isPending}>
-            {updateTags.isPending ? 'Saving…' : 'Save changes'}
-          </Button>
-        </div>
-      </DialogContent>
-    </Dialog>
+    <>
+      <DialogHeader>
+        <DialogTitle>Edit tags for {client.name}</DialogTitle>
+        <DialogDescription>Select or add tags for this client.</DialogDescription>
+      </DialogHeader>
+      <div className="grid gap-4">
+        <TagPicker coachId={client.coachId} value={tags} onChange={setTags} />
+        <Button type="button" onClick={handleSave} disabled={!dirty || updateTags.isPending}>
+          {updateTags.isPending ? 'Saving…' : 'Save changes'}
+        </Button>
+      </div>
+    </>
   )
 }

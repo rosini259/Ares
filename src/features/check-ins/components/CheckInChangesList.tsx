@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Loader2, Save } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
@@ -14,18 +14,12 @@ interface CoachNoteEditorProps {
 
 function CoachNoteEditor({ checkInId, change, onSave, isSaving }: CoachNoteEditorProps) {
   const current = change.coachNote ?? ''
-  const [value, setValue] = useState(current)
-  const [optimisticBaseline, setOptimisticBaseline] = useState(current)
+  const [draft, setDraft] = useState<string | null>(null)
+  const value = draft ?? current
 
-  useEffect(() => {
-    setValue(current)
-    setOptimisticBaseline(current)
-  }, [current])
-
-  const dirty = value.trim() !== optimisticBaseline
+  const dirty = value.trim() !== current
 
   const handleSave = () => {
-    setOptimisticBaseline(value.trim())
     onSave(value)
   }
 
@@ -35,13 +29,13 @@ function CoachNoteEditor({ checkInId, change, onSave, isSaving }: CoachNoteEdito
         htmlFor={`coach-note-${checkInId}-${change.key}`}
         className="text-muted-foreground text-xs"
       >
-        {optimisticBaseline ? 'Coach note (saved)' : 'Coach note'}
+        {current ? 'Coach note (saved)' : 'Coach note'}
       </Label>
       <div className="flex items-start gap-2">
         <Textarea
           id={`coach-note-${checkInId}-${change.key}`}
           value={value}
-          onChange={(event) => setValue(event.target.value)}
+          onChange={(event) => setDraft(event.target.value)}
           placeholder="Private note on this change"
           aria-label={`Coach note on ${change.name}`}
           className="min-h-10 text-sm"

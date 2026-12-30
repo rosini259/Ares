@@ -76,7 +76,7 @@ export function PhotoDropzone({ previewUrl, onFile, onError }: PhotoDropzoneProp
         {previewUrl ? (
           <img
             src={previewUrl}
-            alt="Preview"
+            alt="Progress preview"
             className="max-h-48 w-auto rounded-md object-contain"
           />
         ) : (

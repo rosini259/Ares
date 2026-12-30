@@ -17,18 +17,25 @@ function getPhoto(): ProgressPhoto {
 
 function renderDialog({
   photo = null,
+  open = true,
   onClose = vi.fn<() => void>(),
 }: {
   photo?: ProgressPhoto | null
+  open?: boolean
   onClose?: () => void
 } = {}) {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   const view = render(
     <QueryClientProvider client={queryClient}>
-      <AddProgressPhotoDialog clientId={ids['client-1']} open onClose={onClose} photo={photo} />
+      <AddProgressPhotoDialog
+        clientId={ids['client-1']}
+        open={open}
+        onClose={onClose}
+        photo={photo}
+      />
     </QueryClientProvider>,
   )
-  return { ...view, onClose }
+  return { ...view, onClose, queryClient }
 }
 
 describe('AddProgressPhotoDialog', () => {
@@ -53,7 +60,10 @@ describe('AddProgressPhotoDialog', () => {
     const photo = getPhoto()
     const { onClose } = renderDialog({ photo })
 
-    expect(screen.getByAltText('Preview')).toHaveAttribute('src', '/fixtures/photos/aya-1.jpg')
+    expect(screen.getByAltText('Progress preview')).toHaveAttribute(
+      'src',
+      '/fixtures/photos/aya-1.jpg',
+    )
     const notes = screen.getByLabelText('Notes (optional)')
     expect(notes).toHaveValue('Front')
 
@@ -66,6 +76,34 @@ describe('AddProgressPhotoDialog', () => {
       expect(saved?.notes).toBe('Updated')
     })
     expect(onClose).toHaveBeenCalledTimes(1)
+  })
+
+  it('resets unsaved edits when the dialog reopens', async () => {
+    const user = userEvent.setup()
+    const photo = getPhoto()
+    const { rerender, queryClient, onClose } = renderDialog({ photo })
+
+    const notes = screen.getByLabelText('Notes (optional)')
+    await user.clear(notes)
+    await user.type(notes, 'Unsaved edit')
+
+    rerender(
+      <QueryClientProvider client={queryClient}>
+        <AddProgressPhotoDialog
+          clientId={ids['client-1']}
+          open={false}
+          onClose={onClose}
+          photo={photo}
+        />
+      </QueryClientProvider>,
+    )
+    rerender(
+      <QueryClientProvider client={queryClient}>
+        <AddProgressPhotoDialog clientId={ids['client-1']} open onClose={onClose} photo={photo} />
+      </QueryClientProvider>,
+    )
+
+    expect(screen.getByLabelText('Notes (optional)')).toHaveValue('Front')
   })
 
   it('deletes the photo after the confirmation step', async () => {

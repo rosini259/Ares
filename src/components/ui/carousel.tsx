@@ -92,23 +92,24 @@ function Carousel({
     api.on('reInit', onSelect)
     api.on('select', onSelect)
     return () => {
+      api.off('reInit', onSelect)
       api.off('select', onSelect)
     }
   }, [api, onSelect])
 
+  const contextValue: CarouselContextProps = {
+    carouselRef,
+    api,
+    opts,
+    orientation: orientation || (opts?.axis === 'y' ? 'vertical' : 'horizontal'),
+    scrollPrev,
+    scrollNext,
+    canScrollPrev,
+    canScrollNext,
+  }
+
   return (
-    <CarouselContext.Provider
-      value={{
-        carouselRef,
-        api,
-        opts,
-        orientation: orientation || (opts?.axis === 'y' ? 'vertical' : 'horizontal'),
-        scrollPrev,
-        scrollNext,
-        canScrollPrev,
-        canScrollNext,
-      }}
-    >
+    <CarouselContext.Provider value={contextValue}>
       <div
         onKeyDownCapture={handleKeyDown}
         className={cn('relative', className)}

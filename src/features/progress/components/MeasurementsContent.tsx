@@ -12,6 +12,7 @@ import { QueryErrorState } from '@/components/shared/QueryErrorState'
 import { Skeleton } from '@/components/ui/skeleton'
 import type { BodyMeasurement } from '@/data/types'
 import { formatDateOnly, isRecord } from '@/lib/utils'
+import { CHART_MARGIN, CHART_TOOLTIP_STYLE, CHART_TOOLTIP_TEXT_STYLE } from '../chartStyles'
 
 const MEASUREMENT_KEYS = ['waist', 'chest', 'hips', 'arms', 'thighs'] as const
 
@@ -30,12 +31,6 @@ const MEASUREMENT_LABELS: Record<(typeof MEASUREMENT_KEYS)[number], string> = {
   arms: 'Arms',
   thighs: 'Thighs',
 }
-const TOOLTIP_STYLE = {
-  backgroundColor: 'hsl(var(--card))',
-  border: '1px solid hsl(var(--border))',
-  color: 'hsl(var(--foreground))',
-  borderRadius: '6px',
-} as const
 
 function measurementKeysPresent(
   measurements: BodyMeasurement[],
@@ -85,7 +80,7 @@ function MeasurementDot({
       fill={color}
       stroke="hsl(var(--card))"
       strokeWidth={active ? 2 : 1}
-      style={{ cursor: 'pointer' }}
+      className="cursor-pointer"
       onClick={() => onEditId(id)}
     />
   )
@@ -139,18 +134,14 @@ export function MeasurementsContent({
     return (
       <div className="grid gap-3">
         <ResponsiveContainer width="100%" height={240}>
-          <LineChart
-            data={measurementData}
-            margin={{ top: 8, right: 16, bottom: 8, left: 0 }}
-            onClick={handleChartClick}
-          >
+          <LineChart data={measurementData} margin={CHART_MARGIN} onClick={handleChartClick}>
             <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
             <XAxis dataKey="label" stroke="hsl(var(--muted-foreground))" fontSize={12} />
             <YAxis stroke="hsl(var(--muted-foreground))" fontSize={12} />
             <Tooltip
-              contentStyle={TOOLTIP_STYLE}
-              labelStyle={{ color: 'hsl(var(--foreground))' }}
-              itemStyle={{ color: 'hsl(var(--foreground))' }}
+              contentStyle={CHART_TOOLTIP_STYLE}
+              labelStyle={CHART_TOOLTIP_TEXT_STYLE}
+              itemStyle={CHART_TOOLTIP_TEXT_STYLE}
             />
             <Legend />
             {presentKeys.map((key) => (

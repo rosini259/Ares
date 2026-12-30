@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { useFormContext, useWatch } from 'react-hook-form'
 import { Plus, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -17,10 +18,13 @@ export function MealItemsField({ mealIndex }: MealItemsFieldProps) {
     formState: { errors },
   } = useFormContext<NutritionFormValues>()
   const items = useWatch({ name: `meals.${mealIndex}.items` }) ?? []
-  const itemCount = items.length
+  const [rowIds, setRowIds] = useState<string[]>(() =>
+    Array.from({ length: getValues(`meals.${mealIndex}.items`).length }, () => crypto.randomUUID()),
+  )
 
   function addItem() {
     setValue(`meals.${mealIndex}.items`, [...getValues(`meals.${mealIndex}.items`), ''])
+    setRowIds((current) => [...current, crypto.randomUUID()])
   }
 
   function removeItem(itemIndex: number) {
@@ -32,15 +36,16 @@ export function MealItemsField({ mealIndex }: MealItemsFieldProps) {
       `meals.${mealIndex}.items`,
       current.filter((_, index) => index !== itemIndex),
     )
+    setRowIds((ids) => ids.filter((_, index) => index !== itemIndex))
   }
 
   return (
     <div className="grid gap-2">
       <p className="text-muted-foreground text-sm">Food items</p>
-      {Array.from({ length: itemCount }).map((_, itemIndex) => {
+      {Array.from({ length: items.length }).map((_, itemIndex) => {
         const itemError = errors.meals?.[mealIndex]?.items?.[itemIndex]?.message
         return (
-          <div key={itemIndex} className="flex items-start gap-2">
+          <div key={rowIds[itemIndex]} className="flex items-start gap-2">
             <div className="grid flex-1 gap-1.5">
               <Label htmlFor={`nutrition-meal-${mealIndex}-item-${itemIndex}`} className="sr-only">
                 Meal {mealIndex + 1} food item {itemIndex + 1}

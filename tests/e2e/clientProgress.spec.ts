@@ -36,7 +36,7 @@ test('coach records a measurement and a progress photo on the Progress tab', asy
     mimeType: 'image/png',
     buffer: PNG_1X1,
   })
-  await expect(photoDialog.getByRole('img', { name: 'Preview' })).toBeVisible()
+  await expect(photoDialog.getByRole('img', { name: 'Progress preview' })).toBeVisible()
   await photoDialog.getByLabel('Date').fill('2027-01-16')
   await photoDialog.getByLabel('Notes (optional)').fill('Front progress')
   await photoDialog.getByRole('button', { name: 'Add photo' }).click()

@@ -1,5 +1,4 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useEffect } from 'react'
 import { useForm } from 'react-hook-form'
 import { Button } from '@/components/ui/button'
 import {
@@ -12,7 +11,6 @@ import {
 import type { SubscriptionOffer } from '@/data/types'
 import { useCoach } from '@/hooks/useCoach'
 import {
-  subscriptionOfferDefaults,
   subscriptionOfferSchema,
   type SubscriptionOfferValues,
 } from '@/lib/validation/subscription'
@@ -26,6 +24,27 @@ interface EditOfferDialogProps {
 }
 
 export function EditOfferDialog({ offer, onClose }: EditOfferDialogProps) {
+  function handleClose(nextOpen: boolean): void {
+    if (!nextOpen) {
+      onClose()
+    }
+  }
+
+  return (
+    <Dialog open={offer !== null} onOpenChange={handleClose}>
+      <DialogContent className="dialog-scroll-body">
+        {offer && <EditOfferForm key={offer.id} offer={offer} onClose={onClose} />}
+      </DialogContent>
+    </Dialog>
+  )
+}
+
+interface EditOfferFormProps {
+  offer: SubscriptionOffer
+  onClose: () => void
+}
+
+function EditOfferForm({ offer, onClose }: EditOfferFormProps) {
   const { data: coach } = useCoach()
   const updateOffer = useUpdateSubscriptionOffer()
   const push = useActionToastStore((s) => s.push)
@@ -33,32 +52,19 @@ export function EditOfferDialog({ offer, onClose }: EditOfferDialogProps) {
   const {
     register,
     handleSubmit,
-    reset,
     formState: { errors, isDirty },
   } = useForm<SubscriptionOfferValues>({
     resolver: zodResolver(subscriptionOfferSchema),
-    defaultValues: subscriptionOfferDefaults,
+    defaultValues: {
+      title: offer.title,
+      durationDays: offer.durationDays,
+      price: offer.price,
+      description: offer.description ?? '',
+    },
   })
 
-  useEffect(() => {
-    if (offer) {
-      reset({
-        title: offer.title,
-        durationDays: offer.durationDays,
-        price: offer.price,
-        description: offer.description ?? '',
-      })
-    }
-  }, [offer, reset])
-
-  function handleClose(nextOpen: boolean): void {
-    if (!nextOpen) {
-      onClose()
-    }
-  }
-
   function handleUpdate(values: SubscriptionOfferValues): void {
-    if (!offer || !coach) return
+    if (!coach) return
     updateOffer.mutate(
       {
         offerId: offer.id,
@@ -83,28 +89,26 @@ export function EditOfferDialog({ offer, onClose }: EditOfferDialogProps) {
   }
 
   return (
-    <Dialog open={offer !== null} onOpenChange={handleClose}>
-      <DialogContent className="dialog-scroll-body">
-        <DialogHeader>
-          <DialogTitle>Edit {offer?.title}</DialogTitle>
-          <DialogDescription>
-            Update this subscription offer. Assigned packages are not affected.
-          </DialogDescription>
-        </DialogHeader>
-        <form onSubmit={handleSubmit(handleUpdate)} className="grid gap-4" noValidate>
-          <OfferFormFields
-            register={register}
-            errors={errors}
-            titleId="edit-offer-title"
-            durationId="edit-offer-duration"
-            priceId="edit-offer-price"
-            descriptionId="edit-offer-description"
-          />
-          <Button type="submit" disabled={!isDirty || updateOffer.isPending}>
-            {updateOffer.isPending ? 'Saving…' : 'Save changes'}
-          </Button>
-        </form>
-      </DialogContent>
-    </Dialog>
+    <>
+      <DialogHeader>
+        <DialogTitle>Edit {offer.title}</DialogTitle>
+        <DialogDescription>
+          Update this subscription offer. Assigned packages are not affected.
+        </DialogDescription>
+      </DialogHeader>
+      <form onSubmit={handleSubmit(handleUpdate)} className="grid gap-4" noValidate>
+        <OfferFormFields
+          register={register}
+          errors={errors}
+          titleId="edit-offer-title"
+          durationId="edit-offer-duration"
+          priceId="edit-offer-price"
+          descriptionId="edit-offer-description"
+        />
+        <Button type="submit" disabled={!isDirty || updateOffer.isPending}>
+          {updateOffer.isPending ? 'Saving…' : 'Save changes'}
+        </Button>
+      </form>
+    </>
   )
 }

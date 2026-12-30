@@ -14,12 +14,14 @@ interface ClientRowProps {
 }
 
 export function ClientRow({ client, onArchive, onReactivate, onEditTags }: ClientRowProps) {
+  const clientLinkParams = { clientId: client.id }
+
   return (
     <TableRow>
       <TableCell>
         <IntentLink
           to="/clients/$clientId"
-          params={{ clientId: client.id }}
+          params={clientLinkParams}
           className="text-accent-text focus-ring rounded-sm font-medium hover:underline"
         >
           {client.name}

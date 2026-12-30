@@ -46,16 +46,11 @@ function ClientNotFound() {
   )
 }
 
-function ClientPage() {
-  const { clientId } = Route.useParams()
+function ClientPageContent({ clientId }: { clientId: string }) {
   const navigate = useNavigate()
   const coachQuery = useCoach()
   const clientQuery = useClient(clientId)
   const [section, setSection] = useState<SectionValue>('overview')
-
-  if (!clientIdSchema.safeParse(clientId).success) {
-    return <ClientNotFound />
-  }
 
   if (coachQuery.isPending || clientQuery.isPending) {
     return (
@@ -133,6 +128,16 @@ function ClientPage() {
       </Tabs>
     </PageContainer>
   )
+}
+
+function ClientPage() {
+  const { clientId } = Route.useParams()
+
+  if (!clientIdSchema.safeParse(clientId).success) {
+    return <ClientNotFound />
+  }
+
+  return <ClientPageContent clientId={clientId} />
 }
 
 export const Route = createFileRoute('/clients/$clientId')({
