@@ -6,8 +6,8 @@ This document records the coach's main user journeys in Release 1 (the coach das
 - **Data:** in-memory fixtures. Each E2E test gets a fresh page load, so it starts from the seed data.
 - **Commands:**
   - `pnpm test:e2e` runs Chromium only (the pre-push default).
-  - `pnpm test:e2e:all` runs Chromium, Firefox and WebKit (used before a push and planned for CI in 9.8).
-  - `pnpm test` runs the Vitest unit and integration suites; `pnpm test:coverage` also writes a text and HTML coverage report.
+  - `pnpm test:e2e:all` runs Chromium, Firefox and WebKit (used before a push and in CI, where all three projects run against the production preview build).
+  - `pnpm test` runs the Vitest unit and integration suites; `pnpm test:coverage` also writes text, HTML and JSON coverage reports (`pnpm coverage:summary` prints the summary table for the CI job).
 
 ## Coverage matrix
 

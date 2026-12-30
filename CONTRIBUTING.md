@@ -9,8 +9,18 @@ How to change this repository safely. `SPEC.md` is the source of truth for featu
 3. Add or update tests at the right level — Vitest for logic and components, Playwright for user flows.
 4. Run all five gates: `pnpm lint`, `pnpm format:check`, `pnpm typecheck`, `pnpm test`, `pnpm test:e2e`. Before a push or when touching shared UI, also run `pnpm test:coverage` and `pnpm test:e2e:all` (Chromium, Firefox and WebKit).
 5. Update `README.md` / `ENGINEERING_NOTES.md` when the change affects a documented claim (`AGENTS.md` §6.1).
-6. Commit with a Conventional Commit message and open a pull request against `develop`.
-7. Push the feature branch before merging it into `develop` (with `--no-ff`), then push `develop`.
+6. Commit with a Conventional Commit message. The Husky `pre-commit` hook runs `lint-staged` (Prettier, oxlint and the arbitrary-value check on staged files only) and can fix formatting, so review and re-stage what it changes.
+7. Push the feature branch before merging it into `develop` (with `--no-ff`), then push `develop`. The `pre-push` hook runs the full gate set (Chromium E2E on the dev server).
+
+## Continuous integration
+
+`.github/workflows/ci.yml` runs on every push and pull request and on `ubuntu-latest` with Node 24, pnpm 11.18.0 (from `packageManager` in `package.json`) and `TZ=Africa/Cairo`:
+
+- `checks` — `pnpm install --frozen-lockfile` (clean-clone check), lint, arbitrary-value check, feature cycles, type-check, format check, non-blocking Tailwind lint, `pnpm test:coverage`, then `pnpm coverage:summary` writes the coverage table into the job summary. No coverage thresholds are enforced.
+- `build` — `pnpm build`, then uploads `dist` as an artifact.
+- `e2e` — Chromium, Firefox and WebKit in parallel after `build`; Playwright serves the production preview on `127.0.0.1:4173` (the local default stays the dev server on 5173), installs the browser with `--with-deps` and runs one project per job.
+
+The pnpm store and the Playwright browser cache are cached between runs. `lint:tailwind` is non-blocking (its known warnings are logged, not failed). No branch protection rule is enabled by owner decision; the pre-push hook and CI both report, and merging is still manual. Pipeline duration is recorded in `ENGINEERING_NOTES.md` §12 once a hosted run completes (the first run is pending a GitHub Actions incident, 2026-12-31).
 
 ## Adding a feature
 
@@ -57,13 +67,13 @@ A worked example is `src/data/plans.ts` → `src/features/plans/hooks/useUpdateP
 - E2E tests live in `tests/e2e/`; scope locators to a landmark such as the sidebar to avoid strict-mode collisions.
 - Tests must not depend on the current date. Use relative dates or a fake clock. Vitest pins `TZ=Africa/Cairo` for the DST tests.
 - The user journeys and the E2E coverage matrix are in [docs/USER_JOURNEYS.md](docs/USER_JOURNEYS.md). Add or update the matrix when a journey or an E2E spec changes.
-- Commands: `pnpm test` (unit + integration), `pnpm test:coverage` (v8 coverage text + HTML report under Git-ignored `coverage/`), `pnpm test:e2e` (Chromium, used by the pre-push hook) and `pnpm test:e2e:all` (Chromium, Firefox, WebKit). Coverage scope is `src/**/*.{ts,tsx}` minus `routeTree.gen.ts`, `main.tsx`, `data/types.ts` and `data/fixtures/**`; no threshold is enforced yet.
+- Commands: `pnpm test` (unit + integration), `pnpm test:coverage` (v8 coverage text + HTML report under Git-ignored `coverage/`), `pnpm test:e2e` (Chromium, used by the pre-push hook) and `pnpm test:e2e:all` (Chromium, Firefox, WebKit). Coverage scope is `src/**/*.{ts,tsx}` minus `routeTree.gen.ts`, `main.tsx`, `data/types.ts` and `data/fixtures/**`; no coverage threshold is enforced — CI reports the numbers in the job summary.
 
 ## Dependency direction
 
 - Established today: `route → feature → hook → data → store`, plus imports from `src/lib/`, `src/hooks/` and shared UI.
 - **Enforced:** `pnpm cycles` fails if `src/features/*` contains an import cycle. The graph is acyclic after 9.3; keep new cross-feature imports pointing in the existing dependency direction, and use `client-page` or `plan-editing` for composition or shared editing UI rather than adding a new edge back.
-- **Recommendation (not enforced yet):** add a broader import-boundary lint rule once CI exists.
+- **Recommendation (not enforced yet):** add a broader import-boundary lint rule.
 
 ## Accessibility
 

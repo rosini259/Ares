@@ -39,7 +39,7 @@ Run these automatically after every edit, not just at the end of a task:
 
 If any gate fails, fix it before presenting the work as done. Do not present code as complete with a known failing gate "to fix later."
 
-**CI:** lint, types, unit and E2E on every push is **planned for the last milestone**, with performance optimization. Do not add CI before then unless asked.
+**CI:** the GitHub Actions workflow is `.github/workflows/ci.yml` (added in 9.8). It runs lint, format, types, unit with coverage, build and three-browser E2E on every push and pull request. The local `pre-commit` hook runs `lint-staged`; the full gate set stays in `pre-push`.
 
 ---
 
