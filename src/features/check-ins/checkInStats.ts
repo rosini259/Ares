@@ -34,11 +34,13 @@ export interface BodyWeightPoint {
 
 export function getBodyWeightPoints(checkIns: CheckIn[]): BodyWeightPoint[] {
   return checkIns
-    .filter((checkIn) => checkIn.nutritionLog?.bodyWeight !== undefined)
-    .map((checkIn) => ({
-      date: checkIn.date,
-      weight: checkIn.nutritionLog!.bodyWeight!,
-    }))
+    .flatMap((checkIn) => {
+      const weight = checkIn.nutritionLog?.bodyWeight
+      if (weight === undefined) {
+        return []
+      }
+      return [{ date: checkIn.date, weight }]
+    })
     .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())
 }
 

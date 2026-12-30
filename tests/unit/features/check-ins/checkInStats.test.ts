@@ -98,6 +98,14 @@ describe('body weight helpers', () => {
     ])
   })
 
+  it('ignores a nutrition log without a body weight', () => {
+    const withoutWeight: CheckIn = {
+      ...checkIn('d', '2026-08-04T12:00:00.000Z'),
+      nutritionLog: { meals: [], water: 3 },
+    }
+    expect(getBodyWeightPoints([...checkIns, withoutWeight])).toHaveLength(2)
+  })
+
   it('returns the most recent body weight', () => {
     expect(getLatestBodyWeight(checkIns)).toBe(70)
   })
