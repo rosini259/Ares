@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Loader2, LockKeyhole, Save } from 'lucide-react'
 import { QueryErrorState } from '@/components/shared/QueryErrorState'
 import { retryFailedQueries } from '@/lib/queryRetry'
@@ -107,23 +107,21 @@ export function ClientNotesSection({ client }: ClientNotesSectionProps) {
   const plans = plansQuery.data
   const updateNotes = useUpdateClientNotes()
   const push = useActionToastStore((s) => s.push)
-  const [draft, setDraft] = useState(client.coachNotes ?? client.intakeNotes ?? '')
-
-  useEffect(() => {
-    setDraft(client.coachNotes ?? client.intakeNotes ?? '')
-  }, [client.coachNotes, client.intakeNotes])
-
-  const dirty = draft.trim() !== (client.coachNotes ?? client.intakeNotes ?? '')
+  const [draft, setDraft] = useState<string | null>(null)
+  const savedNotes = client.coachNotes ?? client.intakeNotes ?? ''
+  const currentNotes = draft ?? savedNotes
+  const dirty = currentNotes.trim() !== savedNotes
 
   function handleSave() {
     updateNotes.mutate(
-      { clientId: client.id, notes: draft },
+      { clientId: client.id, notes: currentNotes },
       {
         onSuccess: (result) => {
           if (!result.success) {
             push('This client no longer exists')
             return
           }
+          setDraft(null)
           push('Note saved')
         },
       },
@@ -148,7 +146,7 @@ export function ClientNotesSection({ client }: ClientNotesSectionProps) {
             <Label htmlFor="client-coach-notes">Private note about {client.name}</Label>
             <Textarea
               id="client-coach-notes"
-              value={draft}
+              value={currentNotes}
               onChange={(event) => setDraft(event.target.value)}
               placeholder="Write a private note about this client…"
             />
