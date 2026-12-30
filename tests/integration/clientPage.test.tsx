@@ -6,6 +6,7 @@ import userEvent from '@testing-library/user-event'
 import { routeTree } from '@/routeTree.gen'
 import { getDatabase, ids, resetDatabase } from '@/data/fixtures'
 import { recordActivity } from '@/data/activityLog'
+import { clientKeys } from '@/lib/queryKeys'
 import { useUiStore } from '@/stores/uiStore'
 
 function renderAt(path: string) {
@@ -16,11 +17,12 @@ function renderAt(path: string) {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   })
-  return render(
+  const view = render(
     <QueryClientProvider client={queryClient}>
       <RouterProvider router={router} />
     </QueryClientProvider>,
   )
+  return { ...view, queryClient }
 }
 
 describe('Client page', () => {
@@ -42,8 +44,11 @@ describe('Client page', () => {
   })
 
   it('shows a not-found state for a non-UUID id', async () => {
-    renderAt('/clients/not-a-uuid')
+    const { queryClient } = renderAt('/clients/not-a-uuid')
     expect(await screen.findByText('Client not found.')).toBeInTheDocument()
+    expect(
+      queryClient.getQueryCache().find({ queryKey: clientKeys.detail('not-a-uuid'), exact: true }),
+    ).toBeUndefined()
   })
 
   it('shows a not-found state for an unknown client', async () => {
