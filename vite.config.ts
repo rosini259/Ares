@@ -88,7 +88,7 @@ export default defineConfig(({ mode }) => ({
     ],
     coverage: {
       provider: 'v8',
-      reporter: ['text', 'html'],
+      reporter: ['text', 'html', 'json-summary'],
       include: ['src/**/*.{ts,tsx}'],
       exclude: [
         'src/routeTree.gen.ts',

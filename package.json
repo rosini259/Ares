@@ -3,6 +3,7 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
+  "packageManager": "pnpm@11.18.0",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
@@ -15,6 +16,7 @@
     "typecheck": "tsc -b --noEmit",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
+    "coverage:summary": "node scripts/coverage-summary.mjs",
     "test:watch": "vitest",
     "test:e2e": "playwright test --project=chromium",
     "test:e2e:all": "playwright test",
@@ -62,6 +64,7 @@
     "husky": "^9.1.7",
     "jsdom": "^30.0.1",
     "lighthouse": "13.8.0",
+    "lint-staged": "^17.7.1",
     "oxlint": "^1.71.0",
     "prettier": "^3.9.6",
     "prettier-plugin-tailwindcss": "^0.8.1",
@@ -70,5 +73,10 @@
     "typescript": "~6.0.2",
     "vite": "^8.1.1",
     "vitest": "^4.1.10"
+  },
+  "lint-staged": {
+    "*.{css,html,js,json,md,mjs,ts,tsx,yml,yaml}": "prettier --write",
+    "*.{js,mjs,ts,tsx}": "oxlint",
+    "src/**/*.{ts,tsx}": "node scripts/check-arbitrary-tailwind.mjs"
   }
 }
