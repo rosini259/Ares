@@ -185,6 +185,7 @@ describe('Check-ins', () => {
         ),
       ).toBe(true)
     })
+    expect(await within(dialog).findByText('Coach note (saved)')).toBeInTheDocument()
   })
 
   it('shows changes compared to the previous session when available', async () => {

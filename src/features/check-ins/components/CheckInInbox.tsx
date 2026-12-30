@@ -9,7 +9,7 @@ import { formatDate } from '@/lib/utils'
 import { useAllCheckIns } from '@/features/check-ins/hooks/useAllCheckIns'
 import { useClients } from '@/features/clients/hooks/useClients'
 import { usePlansForCoach } from '@/features/plans/hooks/usePlansForCoach'
-import { buildClientSummaries, type ClientSummary } from '../checkInSummaries'
+import { buildClientSummaries } from '../checkInSummaries'
 import { ClientCheckInModal } from './ClientCheckInModal'
 
 const ALL_CLIENTS_PAGE_SIZE = Number.MAX_SAFE_INTEGER
@@ -28,7 +28,7 @@ interface CheckInInboxProps {
 
 export function CheckInInbox({ coachId }: CheckInInboxProps) {
   const [filter, setFilter] = useState<StatusFilter>('all')
-  const [selected, setSelected] = useState<ClientSummary | null>(null)
+  const [selectedClientId, setSelectedClientId] = useState<string | null>(null)
   const checkInsQuery = useAllCheckIns(coachId)
   const plansQuery = usePlansForCoach(coachId)
   const clientsQuery = useClients({
@@ -65,6 +65,9 @@ export function CheckInInbox({ coachId }: CheckInInboxProps) {
   const plansById = new Map((plans ?? []).map((plan) => [plan.id, plan]))
   const clientsById = new Map((clientsData?.clients ?? []).map((client) => [client.id, client]))
   const summaries = buildClientSummaries(checkIns ?? [], plansById, clientsById)
+  const selected = selectedClientId
+    ? (summaries.find((summary) => summary.client.id === selectedClientId) ?? null)
+    : null
   const visible = summaries.filter((summary) => {
     if (filter === 'submitted') return summary.hasUnreviewed
     if (filter === 'reviewed') return !summary.hasUnreviewed
@@ -95,7 +98,7 @@ export function CheckInInbox({ coachId }: CheckInInboxProps) {
             <MotionGridItem key={summary.client.id} className="h-full">
               <button
                 type="button"
-                onClick={() => setSelected(summary)}
+                onClick={() => setSelectedClientId(summary.client.id)}
                 className="card-interactive flex h-full w-full flex-col gap-3 text-left"
               >
                 <div className="flex items-start justify-between gap-2">
@@ -126,7 +129,7 @@ export function CheckInInbox({ coachId }: CheckInInboxProps) {
           checkIns={selected.checkIns}
           plansById={plansById}
           open={selected !== null}
-          onClose={() => setSelected(null)}
+          onClose={() => setSelectedClientId(null)}
         />
       )}
     </div>
