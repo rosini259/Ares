@@ -112,6 +112,19 @@ describe('WorkoutContentForm', () => {
 })
 
 describe('NutritionContentForm', () => {
+  it('adds and removes food items while keeping the remaining values aligned', async () => {
+    const user = userEvent.setup()
+    renderNutritionForm(vi.fn<(content: PlanContent) => void>())
+
+    await user.type(screen.getByLabelText('Meal 1 food item 1'), '2 eggs')
+    await user.click(screen.getByRole('button', { name: 'Add food item' }))
+    await user.type(screen.getByLabelText('Meal 1 food item 2'), 'Toast')
+    await user.click(screen.getByRole('button', { name: 'Remove food item 1' }))
+
+    expect(screen.getAllByLabelText('Meal 1 food item 1')).toHaveLength(1)
+    expect(screen.getByLabelText('Meal 1 food item 1')).toHaveValue('Toast')
+  })
+
   it('blocks saving when the meals do not match the plan targets', async () => {
     const user = userEvent.setup()
     const onSubmit = vi.fn<(content: PlanContent) => void>()

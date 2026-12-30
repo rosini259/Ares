@@ -1,4 +1,3 @@
-import { useEffect } from 'react'
 import { useState } from 'react'
 import { Calendar as CalendarIcon, ChevronLeft, ChevronRight } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -65,19 +64,26 @@ function isSameDay(a: Date, b: Date): boolean {
   )
 }
 
-function buildDays(month: Date): (Date | null)[] {
+interface CalendarCell {
+  key: string
+  date: Date | null
+}
+
+function buildDays(month: Date): CalendarCell[] {
   const first = startOfMonth(month)
   const leadDays = first.getDay()
   const daysInMonth = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate()
-  const cells: (Date | null)[] = []
+  const cells: CalendarCell[] = []
+  const emptyKey = (slot: number) => `empty-${month.getFullYear()}-${month.getMonth()}-${slot}`
   for (let i = 0; i < leadDays; i += 1) {
-    cells.push(null)
+    cells.push({ key: emptyKey(cells.length), date: null })
   }
   for (let day = 1; day <= daysInMonth; day += 1) {
-    cells.push(new Date(month.getFullYear(), month.getMonth(), day))
+    const date = new Date(month.getFullYear(), month.getMonth(), day)
+    cells.push({ key: date.toISOString(), date })
   }
   while (cells.length % 7 !== 0) {
-    cells.push(null)
+    cells.push({ key: emptyKey(cells.length), date: null })
   }
   return cells
 }
@@ -91,6 +97,11 @@ interface DatePickerProps {
   minDate?: string
 }
 
+interface DateInputDraft {
+  text: string
+  baseValue: string
+}
+
 export function DatePicker({
   id,
   value,
@@ -101,15 +112,13 @@ export function DatePicker({
 }: DatePickerProps) {
   const [open, setOpen] = useState(false)
   const [month, setMonth] = useState(() => (value ? new Date(`${value}T00:00:00`) : new Date()))
-  const [textValue, setTextValue] = useState(value)
+  const [draft, setDraft] = useState<DateInputDraft | null>(null)
+  const textValue = draft && draft.baseValue === value ? draft.text : value
   const selectedDate = value ? new Date(`${value}T00:00:00`) : null
   const minDateDate = minDate ? new Date(`${minDate}T00:00:00`) : null
 
-  useEffect(() => {
-    setTextValue(value)
-  }, [value])
-
   function selectDay(date: Date) {
+    setDraft(null)
     onChange(toISODate(date))
     setOpen(false)
   }
@@ -117,16 +126,19 @@ export function DatePicker({
   function handleTextChange(raw: string) {
     const isDeleting = raw.length < textValue.length
     const formatted = formatDateInput(raw, isDeleting)
-    setTextValue(formatted)
     if (formatted === '') {
+      setDraft(null)
       onChange('')
       return
     }
     const parsed = parseISODate(formatted)
     if (parsed) {
+      setDraft(null)
       onChange(toISODate(parsed))
       setMonth(new Date(parsed.getFullYear(), parsed.getMonth(), 1))
+      return
     }
+    setDraft({ text: formatted, baseValue: value })
   }
 
   return (
@@ -195,9 +207,10 @@ export function DatePicker({
             aria-label="Calendar"
             className="mt-1 grid grid-cols-7 gap-1 text-center"
           >
-            {buildDays(month).map((date, index) => {
+            {buildDays(month).map((cell) => {
+              const date = cell.date
               if (!date) {
-                return <span key={`empty-${index}`} aria-hidden="true" />
+                return <span key={cell.key} aria-hidden="true" />
               }
               const isSelected = selectedDate ? isSameDay(date, selectedDate) : false
               const isDisabled = minDateDate ? date < minDateDate : false
