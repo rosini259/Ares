@@ -19,13 +19,9 @@ import {
 } from '@/features/check-ins/checkInStats'
 import { useCheckIns } from '@/features/check-ins/hooks/useCheckIns'
 import { formatDate, formatSigned } from '@/lib/utils'
+import { CHART_MARGIN, CHART_TOOLTIP_STYLE, CHART_TOOLTIP_TEXT_STYLE } from '../chartStyles'
 
-const TOOLTIP_STYLE = {
-  backgroundColor: 'hsl(var(--card))',
-  border: '1px solid hsl(var(--border))',
-  color: 'hsl(var(--foreground))',
-  borderRadius: '6px',
-} as const
+const WEIGHT_DOT = { r: 3 }
 
 interface WeightPoint {
   label: string
@@ -70,14 +66,14 @@ function BodyWeightBody({
     return (
       <div className="grid gap-4">
         <ResponsiveContainer width="100%" height={240}>
-          <LineChart data={weightData} margin={{ top: 8, right: 16, bottom: 8, left: 0 }}>
+          <LineChart data={weightData} margin={CHART_MARGIN}>
             <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
             <XAxis dataKey="label" stroke="hsl(var(--muted-foreground))" fontSize={12} />
             <YAxis stroke="hsl(var(--muted-foreground))" fontSize={12} unit=" kg" />
             <Tooltip
-              contentStyle={TOOLTIP_STYLE}
-              labelStyle={{ color: 'hsl(var(--foreground))' }}
-              itemStyle={{ color: 'hsl(var(--foreground))' }}
+              contentStyle={CHART_TOOLTIP_STYLE}
+              labelStyle={CHART_TOOLTIP_TEXT_STYLE}
+              itemStyle={CHART_TOOLTIP_TEXT_STYLE}
             />
             <Line
               type="monotone"
@@ -85,7 +81,7 @@ function BodyWeightBody({
               name="Weight (kg)"
               stroke="hsl(var(--accent))"
               strokeWidth={2}
-              dot={{ r: 3 }}
+              dot={WEIGHT_DOT}
             />
           </LineChart>
         </ResponsiveContainer>
@@ -93,14 +89,14 @@ function BodyWeightBody({
           <h3 className="text-muted-foreground text-sm font-medium">Change per check-in</h3>
           {hasDeltas ? (
             <ResponsiveContainer width="100%" height={160}>
-              <BarChart data={deltaData} margin={{ top: 8, right: 16, bottom: 8, left: 0 }}>
+              <BarChart data={deltaData} margin={CHART_MARGIN}>
                 <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
                 <XAxis dataKey="label" stroke="hsl(var(--muted-foreground))" fontSize={12} />
                 <YAxis stroke="hsl(var(--muted-foreground))" fontSize={12} unit=" kg" />
                 <Tooltip
-                  contentStyle={TOOLTIP_STYLE}
-                  labelStyle={{ color: 'hsl(var(--foreground))' }}
-                  itemStyle={{ color: 'hsl(var(--foreground))' }}
+                  contentStyle={CHART_TOOLTIP_STYLE}
+                  labelStyle={CHART_TOOLTIP_TEXT_STYLE}
+                  itemStyle={CHART_TOOLTIP_TEXT_STYLE}
                   formatter={(value: unknown) => {
                     const delta = typeof value === 'number' ? value : null
                     return delta === null ? '-' : `${delta > 0 ? '+' : ''}${delta} kg`

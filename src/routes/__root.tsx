@@ -11,6 +11,10 @@ import { useCoach } from '@/hooks/useCoach'
 import { ActionToastHost } from '@/components/ui/ActionToastHost'
 import { useUiStore } from '@/stores/uiStore'
 
+const PAGE_ENTER_INITIAL = { opacity: 0, y: 6 }
+const PAGE_ENTER_ANIMATE = { opacity: 1, y: 0 }
+const PAGE_ENTER_TRANSITION = { duration: 0.18, ease: 'easeOut' } as const
+
 function RootLayout() {
   const theme = useUiStore((s) => s.theme)
   const pathname = useRouterState({ select: (state) => state.location.pathname })
@@ -50,9 +54,9 @@ function RootLayout() {
               <main id="main-content" tabIndex={-1} className="min-w-0 flex-1">
                 <m.div
                   key={pathname}
-                  initial={{ opacity: 0, y: 6 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.18, ease: 'easeOut' }}
+                  initial={PAGE_ENTER_INITIAL}
+                  animate={PAGE_ENTER_ANIMATE}
+                  transition={PAGE_ENTER_TRANSITION}
                 >
                   <Outlet />
                 </m.div>

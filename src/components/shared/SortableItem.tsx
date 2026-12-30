@@ -16,11 +16,12 @@ export function SortableItem({ id, label, children, removeAction, className }: S
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id,
   })
+  const style = { transform: CSS.Transform.toString(transform), transition }
 
   return (
     <div
       ref={setNodeRef}
-      style={{ transform: CSS.Transform.toString(transform), transition }}
+      style={style}
       className={cn(
         'rounded-md border p-3',
         isDragging ? 'z-10 opacity-90 shadow-md' : 'border-border',
