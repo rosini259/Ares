@@ -1,13 +1,18 @@
 import { defineConfig, devices } from '@playwright/test'
 
+const isCi = Boolean(process.env.CI)
+const port = isCi ? 4173 : 5173
+const baseURL = `http://127.0.0.1:${port}`
+
 export default defineConfig({
   testDir: './tests/e2e',
   fullyParallel: true,
-  forbidOnly: !!process.env.CI,
-  retries: process.env.CI ? 2 : 0,
+  forbidOnly: isCi,
+  retries: isCi ? 2 : 0,
   reporter: 'list',
   use: {
-    baseURL: 'http://127.0.0.1:5173',
+    baseURL,
+    timezoneId: 'Africa/Cairo',
     trace: 'on-first-retry',
   },
   projects: [
@@ -25,8 +30,10 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: 'pnpm dev --host 127.0.0.1',
-    url: 'http://127.0.0.1:5173',
-    reuseExistingServer: !process.env.CI,
+    command: isCi
+      ? `pnpm preview --host 127.0.0.1 --port ${port} --strictPort`
+      : `pnpm dev --host 127.0.0.1 --port ${port}`,
+    url: baseURL,
+    reuseExistingServer: !isCi,
   },
 })

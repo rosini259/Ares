@@ -39,7 +39,7 @@ test('coach sees a loading fallback while a client page chunk loads', async ({ p
     gate.release = resolve
   })
   await page.route(
-    /\/src\/routes\/clients\/\$clientId\.tsx\?.*tsr-split=component/,
+    /\/src\/routes\/clients\/\$clientId\.tsx\?.*tsr-split=component|\/assets\/_clientId-[^/]+\.js$/,
     async (route) => {
       await chunkGate
       await route.continue()
