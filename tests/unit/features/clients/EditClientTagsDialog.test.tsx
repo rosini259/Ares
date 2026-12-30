@@ -30,7 +30,7 @@ function renderDialog({
       <EditClientTagsDialog client={client} open={open} onClose={onClose} />
     </QueryClientProvider>,
   )
-  return { ...view, onClose }
+  return { ...view, onClose, queryClient }
 }
 
 describe('EditClientTagsDialog', () => {
@@ -65,6 +65,32 @@ describe('EditClientTagsDialog', () => {
       expect(saved?.tags).toEqual(expect.arrayContaining(['Strength']))
     })
     expect(onClose).toHaveBeenCalledTimes(1)
+  })
+
+  it('discards unsaved tag changes when the dialog reopens', async () => {
+    const user = userEvent.setup()
+    const client = getClient()
+    const { rerender, queryClient, onClose } = renderDialog()
+
+    await user.click(await screen.findByRole('button', { name: 'Strength' }))
+    expect(screen.getByRole('button', { name: 'Strength' })).toHaveAttribute('aria-pressed', 'true')
+
+    rerender(
+      <QueryClientProvider client={queryClient}>
+        <EditClientTagsDialog client={client} open={false} onClose={onClose} />
+      </QueryClientProvider>,
+    )
+    rerender(
+      <QueryClientProvider client={queryClient}>
+        <EditClientTagsDialog client={client} open onClose={onClose} />
+      </QueryClientProvider>,
+    )
+
+    expect(await screen.findByRole('button', { name: 'Strength' })).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    )
+    expect(screen.getByRole('button', { name: 'Save changes' })).toBeDisabled()
   })
 
   it('renders nothing when there is no client', () => {

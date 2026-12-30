@@ -77,7 +77,7 @@ function ClientsPage() {
   }
 
   function handlePrefetchPage(nextPage: number) {
-    if (nextPage === page) return
+    if (nextPage === currentPage) return
     prefetchClients({
       query: debouncedQuery,
       status,
@@ -91,12 +91,11 @@ function ClientsPage() {
   const clients = data?.clients ?? []
   const total = data?.total ?? 0
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE))
+  const currentPage = page > totalPages ? totalPages : page
 
-  useEffect(() => {
-    if (!isPending && page > totalPages) {
-      setPage(totalPages)
-    }
-  }, [isPending, page, totalPages])
+  if (!isPending && page > totalPages) {
+    setPage(totalPages)
+  }
 
   return (
     <PageContainer
@@ -175,7 +174,7 @@ function ClientsPage() {
       )}
 
       <ClientPagination
-        page={page}
+        page={currentPage}
         totalPages={totalPages}
         onPageChange={setPage}
         onPrefetchPage={handlePrefetchPage}
