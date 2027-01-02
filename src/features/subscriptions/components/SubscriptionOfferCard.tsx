@@ -1,7 +1,9 @@
 import { CalendarClock } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { Badge } from '@/components/ui/badge'
 import { CardActions } from '@/components/shared/CardActions'
 import type { SubscriptionOffer } from '@/data/types'
+import { formatDecimal } from '@/i18n/format'
 import { formatDate } from '@/lib/utils'
 
 interface SubscriptionOfferCardProps {
@@ -17,6 +19,9 @@ export function SubscriptionOfferCard({
   onDelete,
   onEdit,
 }: SubscriptionOfferCardProps) {
+  const { t } = useTranslation()
+  const durationValue = formatDecimal(offer.durationDays)
+  const monthsValue = formatDecimal(Math.round(offer.durationDays / 30))
   return (
     <div className="bg-card flex h-full min-h-55 flex-col gap-3 rounded-md border p-4">
       <div className="flex items-start justify-between gap-2">
@@ -24,17 +29,22 @@ export function SubscriptionOfferCard({
           <h3 className="truncate font-medium">{offer.title}</h3>
           <p className="text-muted-foreground flex items-center gap-1 text-xs">
             <CalendarClock className="h-3 w-3" aria-hidden="true" strokeWidth={1.5} />
-            Created {formatDate(offer.createdAt)}
+            {t('subscriptions:offerCard.created', { date: formatDate(offer.createdAt) })}
           </p>
         </div>
-        <Badge variant="secondary">${offer.price}</Badge>
+        <Badge variant="secondary">
+          {t('subscriptions:offerCard.price', { price: formatDecimal(offer.price) })}
+        </Badge>
       </div>
       <div className="flex flex-wrap items-center gap-2">
         <Badge variant="outline">
-          {offer.durationDays} {offer.durationDays === 1 ? 'day' : 'days'}
+          {t('subscriptions:offerCard.day', {
+            count: offer.durationDays,
+            value: durationValue,
+          })}
         </Badge>
         <span className="text-muted-foreground text-xs">
-          {Math.round(offer.durationDays / 30)} month(s)
+          {t('subscriptions:offerCard.months', { value: monthsValue })}
         </span>
       </div>
       {offer.description ? (

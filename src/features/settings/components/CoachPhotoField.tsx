@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import { UserRound } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -17,6 +18,7 @@ interface CoachPhotoFieldProps {
 }
 
 export function CoachPhotoField({ coachName, photoUrl, onChange }: CoachPhotoFieldProps) {
+  const { t } = useTranslation()
   const inputRef = useRef<HTMLInputElement>(null)
   const [fileError, setFileError] = useState<string | null>(null)
   const [previewOpen, setPreviewOpen] = useState(false)
@@ -25,17 +27,17 @@ export function CoachPhotoField({ coachName, photoUrl, onChange }: CoachPhotoFie
     setFileError(null)
     if (!file) return
     if (!file.type.startsWith('image/')) {
-      setFileError('Please select an image file.')
+      setFileError(t('settings:profile.photo.invalidType'))
       return
     }
     if (file.size > MAX_IMAGE_FILE_BYTES) {
-      setFileError('Image must be smaller than 8MB.')
+      setFileError(t('settings:profile.photo.tooLarge'))
       return
     }
     try {
       onChange(await readFileAsDataUrl(file))
     } catch {
-      setFileError('Failed to read image.')
+      setFileError(t('settings:profile.photo.readError'))
     }
   }
 
@@ -51,7 +53,7 @@ export function CoachPhotoField({ coachName, photoUrl, onChange }: CoachPhotoFie
         <button
           type="button"
           onClick={() => setPreviewOpen(true)}
-          aria-label={`View ${coachName} profile photo`}
+          aria-label={t('settings:profile.photo.viewAria', { name: coachName })}
           aria-haspopup="dialog"
           className="focus-ring bg-muted grid h-20 w-20 shrink-0 place-items-center overflow-hidden rounded-full border"
         >
@@ -74,7 +76,7 @@ export function CoachPhotoField({ coachName, photoUrl, onChange }: CoachPhotoFie
             type="file"
             accept="image/*"
             className="hidden"
-            aria-label="Profile photo file"
+            aria-label={t('settings:profile.photo.fileLabel')}
             aria-describedby={fileError ? 'coach-photo-hint coach-photo-error' : 'coach-photo-hint'}
             aria-invalid={fileError ? true : undefined}
             onChange={async (event) => {
@@ -91,10 +93,10 @@ export function CoachPhotoField({ coachName, photoUrl, onChange }: CoachPhotoFie
             aria-describedby={fileError ? 'coach-photo-hint coach-photo-error' : 'coach-photo-hint'}
             onClick={() => inputRef.current?.click()}
           >
-            {photoUrl ? 'Change photo' : 'Add photo'}
+            {photoUrl ? t('settings:profile.photo.change') : t('settings:profile.photo.add')}
           </Button>
           <p id="coach-photo-hint" className="text-muted-foreground text-xs">
-            PNG or JPG up to 8MB.
+            {t('settings:profile.photo.hint')}
           </p>
           {fileError ? (
             <p id="coach-photo-error" role="alert" className="text-destructive-text text-xs">
@@ -110,16 +112,16 @@ export function CoachPhotoField({ coachName, photoUrl, onChange }: CoachPhotoFie
           disabled={!photoUrl}
           onClick={handleDelete}
         >
-          Delete photo
+          {t('settings:profile.photo.delete')}
         </Button>
       </div>
 
       <Dialog open={previewOpen} onOpenChange={setPreviewOpen}>
         <DialogContent className="max-w-lightbox sm:max-w-4xl">
           <DialogHeader>
-            <DialogTitle>Profile photo</DialogTitle>
+            <DialogTitle>{t('settings:profile.photo.dialogTitle')}</DialogTitle>
             <DialogDescription className="sr-only">
-              Enlarged view of your profile photo.
+              {t('settings:profile.photo.dialogDescription')}
             </DialogDescription>
           </DialogHeader>
           {photoUrl ? (
@@ -127,7 +129,7 @@ export function CoachPhotoField({ coachName, photoUrl, onChange }: CoachPhotoFie
               <img src={photoUrl} alt={coachName} className="lightbox-image" />
               <div className="flex justify-end">
                 <Button type="button" variant="outline" onClick={() => setPreviewOpen(false)}>
-                  Close
+                  {t('settings:profile.photo.close')}
                 </Button>
               </div>
             </div>

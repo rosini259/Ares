@@ -1,0 +1,76 @@
+{
+  "notFound": {
+    "description": "تعذّر العثور على هذا العميل، أو ليس لديك صلاحية الوصول إليه.",
+    "body": "العميل غير موجود."
+  },
+  "description": "الخطط والمتابعات والتقدم والملاحظات الخاصة بـ {{name}}.",
+  "loadingDescription": "جارٍ تحميل بيانات العميل.",
+  "loadErrorDescription": "تعذّر تحميل بيانات العميل.",
+  "loadError": "تعذّر تحميل هذا العميل. حاول مرة أخرى.",
+  "backToClients": "العودة إلى العملاء",
+  "sectionsLabel": "أقسام {{name}}",
+  "sections": {
+    "overview": "نظرة عامة",
+    "progress": "التقدم",
+    "checkins": "المتابعات",
+    "plans": "الخطط",
+    "notes": "الملاحظات"
+  },
+  "info": {
+    "editTagsAria": "تعديل وسوم {{name}}",
+    "editTags": "تعديل الوسوم",
+    "noTags": "لا توجد وسوم بعد.",
+    "message": "مراسلة",
+    "messagingComing": "مراسلة {{name}} ستتوفر في الإصدار الثاني",
+    "startDate": "تاريخ البدء",
+    "checkInStreak": "سلسلة المتابعات",
+    "streakError": "تعذّر تحميل السلسلة.",
+    "streakDays_zero": "{{value}} يوم",
+    "streakDays_one": "يوم واحد",
+    "streakDays_two": "يومان",
+    "streakDays_few": "{{value}} أيام",
+    "streakDays_many": "{{value}} يومًا",
+    "streakDays_other": "{{value}} يوم"
+  },
+  "overview": {
+    "loadError": "تعذّر تحميل النظرة العامة لهذا العميل. حاول مرة أخرى.",
+    "weightChange": "تغيّر الوزن",
+    "weightKg": "{{value}} كجم",
+    "noWeight": "لم يُسجَّل وزن بعد.",
+    "assignedPlans": "الخطط المعيّنة",
+    "noPlans": "لا توجد خطط معيّنة بعد.",
+    "active": "نشطة",
+    "assignedOn": "عُيّنت في {{date}}"
+  },
+  "activity": {
+    "heading": "النشاط",
+    "loadError": "تعذّر تحميل النشاط. حاول مرة أخرى.",
+    "empty": "لا يوجد نشاط بعد.",
+    "showAll": "عرض الكل ({{value}})",
+    "showLatest": "عرض آخر {{value}}"
+  },
+  "notes": {
+    "loadError": "تعذّر تحميل ملاحظات المراجعة. حاول مرة أخرى.",
+    "empty": "لم تُكتب ملاحظات أثناء مراجعات المتابعة بعد.",
+    "clientMissing": "هذا العميل لم يعد موجودًا",
+    "saved": "تم حفظ الملاحظة",
+    "privacy": "هذه الملاحظات خاصة ولا تظهر إلا لك.",
+    "coachHeading": "ملاحظات المدرب",
+    "privateNoteLabel": "ملاحظة خاصة بخصوص {{name}}",
+    "placeholder": "اكتب ملاحظة خاصة بخصوص هذا العميل.",
+    "save": "حفظ الملاحظة",
+    "fromReviewsHeading": "من مراجعات المتابعة"
+  },
+  "checkInsSection": {
+    "heading": "المتابعات",
+    "reviewButton": "مراجعة المتابعات",
+    "deletedPlan": "خطة محذوفة",
+    "empty": "لم تُسجَّل متابعات لهذا العميل بعد.",
+    "loadError": "تعذّر تحميل المتابعات. حاول مرة أخرى."
+  },
+  "plansSection": {
+    "heading": "الخطط",
+    "loadError": "تعذّر تحميل خطط هذا العميل. حاول مرة أخرى.",
+    "empty": "ليس لدى هذا العميل أي خطط معيّنة بعد."
+  }
+}

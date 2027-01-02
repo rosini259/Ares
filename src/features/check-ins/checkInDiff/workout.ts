@@ -1,5 +1,6 @@
 import type { CheckIn, Plan } from '@/data/types'
-import { formatCountDelta, formatSignedDelta } from './formatting'
+import { formatNumber } from '@/i18n/format'
+import { countUnitLabel, formatCountDelta, formatDeltaWithUnit, unitLabel } from './formatting'
 import { toChange } from './utils'
 import type { CheckInChange, ComparisonMode } from './types'
 import { isWorkoutPlan } from './types'
@@ -31,14 +32,14 @@ function workoutChange(
   if (prev) {
     const parts: string[] = []
     for (const part of [
-      formatCountDelta(entry.actualSets, prev.actualSets, 'set', 'sets'),
-      formatCountDelta(entry.actualReps, prev.actualReps, 'rep', 'reps'),
+      formatCountDelta(entry.actualSets, prev.actualSets, 'set'),
+      formatCountDelta(entry.actualReps, prev.actualReps, 'rep'),
     ]) {
       if (part) parts.push(part)
     }
     if (entry.actualWeight !== undefined && prev.actualWeight !== undefined) {
       const delta = entry.actualWeight - prev.actualWeight
-      if (delta !== 0) parts.push(`${formatSignedDelta(delta)} kg`)
+      if (delta !== 0) parts.push(formatDeltaWithUnit(delta, unitLabel('kg')))
     }
     return parts.join(' · ')
   }
@@ -50,15 +51,18 @@ function workoutChange(
   const parts: string[] = []
   if (exercise) {
     for (const part of [
-      formatCountDelta(entry.actualSets, exercise.targetSets, 'set', 'sets'),
-      formatCountDelta(entry.actualReps, exercise.targetReps, 'rep', 'reps'),
+      formatCountDelta(entry.actualSets, exercise.targetSets, 'set'),
+      formatCountDelta(entry.actualReps, exercise.targetReps, 'rep'),
     ]) {
       if (part) parts.push(part)
     }
   }
-  if (!exercise && entry.actualSets !== undefined) parts.push(`${entry.actualSets} sets`)
-  if (!exercise && entry.actualReps !== undefined) parts.push(`${entry.actualReps} reps`)
-  if (entry.actualWeight !== undefined) parts.push(`${entry.actualWeight} kg`)
+  if (!exercise && entry.actualSets !== undefined)
+    parts.push(`${formatNumber(entry.actualSets)} ${countUnitLabel('set', entry.actualSets)}`)
+  if (!exercise && entry.actualReps !== undefined)
+    parts.push(`${formatNumber(entry.actualReps)} ${countUnitLabel('rep', entry.actualReps)}`)
+  if (entry.actualWeight !== undefined)
+    parts.push(`${formatNumber(entry.actualWeight)} ${unitLabel('kg')}`)
   return parts.join(' · ')
 }
 

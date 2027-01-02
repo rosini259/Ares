@@ -1,3 +1,4 @@
+import i18next from 'i18next'
 import type { CheckInChange, ComparisonMode, LogType } from './types'
 import type { Plan } from '@/data/types'
 import { isNutritionPlan, isWorkoutPlan, isCardioPlan } from './types'
@@ -43,7 +44,7 @@ export function toChange(
     return {
       ...base,
       key: `free-${name ?? index ?? 'x'}`,
-      name: name ?? 'Added item',
+      name: name ?? i18next.t('checkIns:diff.addedItem'),
       existsInPlan: false,
       change,
       notes,
@@ -53,7 +54,7 @@ export function toChange(
   return {
     ...base,
     key: id,
-    name: resolved ?? 'Item removed from plan',
+    name: resolved ?? i18next.t('checkIns:diff.itemRemoved'),
     existsInPlan: resolved !== null,
     change,
     notes,

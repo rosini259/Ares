@@ -1,5 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import {
   AlertDialog,
   AlertDialogAction,
@@ -26,6 +27,7 @@ import { SubscriptionOfferCard } from '@/features/subscriptions/components/Subsc
 import { useActionToastStore } from '@/stores/actionToastStore'
 
 function SubscriptionsPage() {
+  const { t } = useTranslation()
   const coachQuery = useCoach()
   const coach = coachQuery.data
   const offersQuery = useSubscriptionOffers(coach?.id ?? '')
@@ -45,11 +47,11 @@ function SubscriptionsPage() {
       {
         onSuccess: (result) => {
           if (!result.success) {
-            push('This offer no longer exists')
+            push(t('subscriptions:page.offerMissing'))
             setDeleteTarget(null)
             return
           }
-          push(`${deleteTarget.title} deleted`)
+          push(t('subscriptions:page.offerDeleted', { title: deleteTarget.title }))
           setDeleteTarget(null)
         },
       },
@@ -59,10 +61,12 @@ function SubscriptionsPage() {
   return (
     <PageContainer
       title="subscriptions"
-      description="Create and manage your own subscription plans and assign them to clients."
+      description={t('subscriptions:page.description')}
       actions={<CreateOfferDialog />}
     >
-      <h2 className="font-heading mb-4 text-lg font-semibold">Your offers</h2>
+      <h2 className="font-heading mb-4 text-lg font-semibold">
+        {t('subscriptions:page.offersHeading')}
+      </h2>
       {isPending ? (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <Skeleton className="h-40" />
@@ -71,7 +75,7 @@ function SubscriptionsPage() {
         </div>
       ) : isError ? (
         <QueryErrorState
-          message="Couldn't load offers. Please try again."
+          message={t('subscriptions:page.loadError')}
           onRetry={() => retryFailedQueries(coachQuery, offersQuery)}
         />
       ) : offers && offers.length > 0 ? (
@@ -88,7 +92,7 @@ function SubscriptionsPage() {
           ))}
         </MotionGrid>
       ) : (
-        <p className="text-muted-foreground text-sm">You have no subscription offers yet.</p>
+        <p className="text-muted-foreground text-sm">{t('subscriptions:page.empty')}</p>
       )}
 
       <EditOfferDialog offer={editTarget} onClose={() => setEditTarget(null)} />
@@ -103,19 +107,21 @@ function SubscriptionsPage() {
         >
           <AlertDialogContent>
             <AlertDialogHeader>
-              <AlertDialogTitle>Delete {deleteTarget.title}?</AlertDialogTitle>
+              <AlertDialogTitle>
+                {t('subscriptions:delete.title', { title: deleteTarget.title })}
+              </AlertDialogTitle>
               <AlertDialogDescription>
-                This will permanently delete this offer. Assigned client packages are not affected.
+                {t('subscriptions:delete.description')}
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
-              <AlertDialogCancel>Cancel</AlertDialogCancel>
+              <AlertDialogCancel>{t('common:cancel')}</AlertDialogCancel>
               <AlertDialogAction
                 className="destructive-base"
                 onClick={handleDeleteOffer}
                 disabled={deleteOffer.isPending}
               >
-                Delete offer
+                {t('subscriptions:delete.confirm')}
               </AlertDialogAction>
             </AlertDialogFooter>
           </AlertDialogContent>

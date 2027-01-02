@@ -1,0 +1,51 @@
+{
+  "description": "Manage your profile, toast preferences, and subscription tier.",
+  "loadError": "Couldn't load your settings. Please try again.",
+  "language": {
+    "heading": "Language",
+    "label": "Interface language",
+    "hint": "Choose the language used across the app. Arabic switches the layout to right-to-left.",
+    "english": "English",
+    "arabic": "العربية",
+    "switching": "Loading language…"
+  },
+  "profile": {
+    "heading": "Profile",
+    "name": "Name",
+    "email": "Email",
+    "bio": "Bio",
+    "bioHint": "Up to {{max}} characters.",
+    "bioCounter": "{{value}}/{{max}}",
+    "saveChanges": "Save changes",
+    "saving": "Saving…",
+    "notFound": "Coach profile not found",
+    "updated": "Profile updated",
+    "photo": {
+      "viewAria": "View {{name}} profile photo",
+      "change": "Change photo",
+      "add": "Add photo",
+      "delete": "Delete photo",
+      "fileLabel": "Profile photo file",
+      "hint": "PNG or JPG up to 8MB.",
+      "invalidType": "Please select an image file.",
+      "tooLarge": "Image must be smaller than 8MB.",
+      "readError": "Failed to read image.",
+      "dialogTitle": "Profile photo",
+      "dialogDescription": "Enlarged view of your profile photo.",
+      "close": "Close"
+    }
+  },
+  "subscription": {
+    "heading": "Subscription",
+    "yourPlan": "Your plan",
+    "note": "Changing your tier and billing are not available yet."
+  },
+  "toastPreferences": {
+    "heading": "Toast preferences",
+    "showPopups": "Show toast popups",
+    "hint": "Turn this off to stop popups. Notifications are still saved and listed on the Notifications page.",
+    "enabledToast": "Toast popups turned on",
+    "disabledToast": "Toast popups turned off",
+    "notFound": "Coach profile not found"
+  }
+}

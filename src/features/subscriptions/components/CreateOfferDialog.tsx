@@ -1,6 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
+import { useTranslation } from 'react-i18next'
 import { Plus } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
@@ -22,6 +23,7 @@ import { useCreateSubscriptionOffer } from '../hooks/useCreateSubscriptionOffer'
 import { OfferFormFields } from './OfferFormFields'
 
 export function CreateOfferDialog() {
+  const { t } = useTranslation()
   const [open, setOpen] = useState(false)
   const { data: coach } = useCoach()
   const createOffer = useCreateSubscriptionOffer()
@@ -49,7 +51,7 @@ export function CreateOfferDialog() {
       },
       {
         onSuccess: () => {
-          push('Subscription offer created')
+          push(t('subscriptions:create.createdToast'))
           setOpen(false)
           reset()
         },
@@ -68,15 +70,13 @@ export function CreateOfferDialog() {
       <DialogTrigger asChild>
         <Button>
           <Plus className="h-4 w-4" aria-hidden="true" strokeWidth={1.5} />
-          New offer
+          {t('subscriptions:create.newOffer')}
         </Button>
       </DialogTrigger>
       <DialogContent className="dialog-scroll-body">
         <DialogHeader>
-          <DialogTitle>New subscription offer</DialogTitle>
-          <DialogDescription>
-            Create a subscription plan you can assign to clients.
-          </DialogDescription>
+          <DialogTitle>{t('subscriptions:create.title')}</DialogTitle>
+          <DialogDescription>{t('subscriptions:create.description')}</DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSubmit(handleCreate)} className="grid gap-4" noValidate>
           <OfferFormFields
@@ -88,7 +88,9 @@ export function CreateOfferDialog() {
             descriptionId="offer-description"
           />
           <Button type="submit" disabled={!isDirty || createOffer.isPending}>
-            {createOffer.isPending ? 'Creating…' : 'Create offer'}
+            {createOffer.isPending
+              ? t('subscriptions:create.creating')
+              : t('subscriptions:create.submit')}
           </Button>
         </form>
       </DialogContent>

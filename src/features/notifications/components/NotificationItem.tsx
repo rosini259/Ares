@@ -1,8 +1,11 @@
 import { useNavigate } from '@tanstack/react-router'
 import { MessageCircle } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import type { Toast } from '@/data/types'
+import { useToastMessage } from '@/features/notifications/useToastMessage'
+import { toLocalizedDigits } from '@/i18n/format'
 import { formatElapsed } from '@/lib/utils'
 import { useActionToastStore } from '@/stores/actionToastStore'
 
@@ -13,9 +16,15 @@ interface NotificationItemProps {
 }
 
 export function NotificationItem({ toast, onDismiss, isDismissing }: NotificationItemProps) {
+  const { t, i18n } = useTranslation()
+  const message = useToastMessage(toast)
   const elapsed = formatElapsed(toast.triggerDate)
   const navigate = useNavigate()
   const push = useActionToastStore((s) => s.push)
+  const isArabic = i18n.language === 'ar'
+  const dateLabel = toLocalizedDigits(
+    new Date(toast.triggerDate).toLocaleDateString(isArabic ? 'ar-EG' : 'en-US'),
+  )
 
   function handleNavigate(): void {
     navigate({ to: '/clients/$clientId', params: { clientId: toast.clientId } })
@@ -23,7 +32,7 @@ export function NotificationItem({ toast, onDismiss, isDismissing }: Notificatio
 
   function handleMessage(event: React.MouseEvent): void {
     event.stopPropagation()
-    push(`Messaging client is coming in Release 2`)
+    push(t('notifications:card.messagingComing'))
   }
 
   function handleDismiss(event: React.MouseEvent): void {
@@ -36,19 +45,21 @@ export function NotificationItem({ toast, onDismiss, isDismissing }: Notificatio
       <button
         type="button"
         onClick={handleNavigate}
-        className="flex w-full flex-wrap items-start justify-between gap-2 text-left"
+        className="flex w-full flex-wrap items-start justify-between gap-2 text-start"
       >
         <span className="grid gap-1">
-          <span className="text-sm font-medium">{toast.message}</span>
+          <span className="text-sm font-medium">{message}</span>
           {elapsed ? <span className="text-muted-foreground text-xs">{elapsed}</span> : null}
           <span className="text-muted-foreground text-xs">
-            {new Date(toast.triggerDate).toLocaleDateString()} ·{' '}
-            {toast.type === 'package_expired' ? 'Package' : 'Plan overdue'}
-            {toast.planType ? ` · ${toast.planType}` : null}
+            {dateLabel} ·{' '}
+            {toast.type === 'package_expired'
+              ? t('notifications:card.package')
+              : t('notifications:card.planOverdue')}
+            {toast.planType ? ` · ${t(`notifications:planTypes.${toast.planType}`)}` : null}
           </span>
         </span>
         <Badge variant={toast.dismissed ? 'secondary' : 'destructive'}>
-          {toast.dismissed ? 'Dismissed' : 'Waiting'}
+          {toast.dismissed ? t('notifications:card.dismissed') : t('notifications:card.waiting')}
         </Badge>
       </button>
       <div className="flex flex-wrap justify-end gap-2">
@@ -57,10 +68,10 @@ export function NotificationItem({ toast, onDismiss, isDismissing }: Notificatio
           variant="outline"
           size="sm"
           onClick={handleMessage}
-          aria-label={`Message about ${toast.message}`}
+          aria-label={t('notifications:card.messageAria', { message })}
         >
           <MessageCircle className="h-4 w-4" aria-hidden="true" strokeWidth={1.5} />
-          Message
+          {t('notifications:card.message')}
         </Button>
         {!toast.dismissed ? (
           <Button
@@ -69,9 +80,9 @@ export function NotificationItem({ toast, onDismiss, isDismissing }: Notificatio
             size="sm"
             onClick={handleDismiss}
             disabled={isDismissing}
-            aria-label={`Don't show again: ${toast.message}`}
+            aria-label={t('notifications:card.dontShowAgainAria', { message })}
           >
-            Don&apos;t show again
+            {t('notifications:card.dontShowAgain')}
           </Button>
         ) : null}
       </div>

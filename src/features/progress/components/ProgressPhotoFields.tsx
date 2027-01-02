@@ -1,5 +1,6 @@
 import type { Control, FieldErrors, UseFormRegister } from 'react-hook-form'
 import { Controller } from 'react-hook-form'
+import { useTranslation } from 'react-i18next'
 import { DatePicker } from '@/components/ui/date-picker'
 import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
@@ -26,10 +27,11 @@ export function ProgressPhotoFields({
   onFile,
   onFileError,
 }: ProgressPhotoFieldsProps) {
+  const { t } = useTranslation()
   return (
     <>
       <div className="grid gap-1.5">
-        <Label>Photo</Label>
+        <Label>{t('progress:photoDialog.photo')}</Label>
         <PhotoDropzone previewUrl={previewUrl} onFile={onFile} onError={onFileError} />
         <input type="hidden" {...register('imageUrl')} />
         {(errors.imageUrl || fileError) && (
@@ -39,7 +41,7 @@ export function ProgressPhotoFields({
         )}
       </div>
       <div className="grid gap-1.5">
-        <Label htmlFor="progress-photo-date">Date</Label>
+        <Label htmlFor="progress-photo-date">{t('progress:photoDialog.date')}</Label>
         <Controller
           control={control}
           name="date"
@@ -60,10 +62,10 @@ export function ProgressPhotoFields({
         )}
       </div>
       <div className="grid gap-1.5">
-        <Label htmlFor="progress-photo-notes">Notes (optional)</Label>
+        <Label htmlFor="progress-photo-notes">{t('progress:photoDialog.notes')}</Label>
         <Textarea
           id="progress-photo-notes"
-          placeholder="Front, side, etc."
+          placeholder={t('progress:photoDialog.notesPlaceholder')}
           {...register('notes')}
         />
         <Controller
@@ -77,7 +79,7 @@ export function ProgressPhotoFields({
                 onCheckedChange={field.onChange}
               />
               <Label htmlFor="progress-photo-note-visible" className="text-sm font-normal">
-                Share note with client
+                {t('progress:photoDialog.share')}
               </Label>
             </div>
           )}

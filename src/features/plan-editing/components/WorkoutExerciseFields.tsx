@@ -1,4 +1,5 @@
 import { useFormContext } from 'react-hook-form'
+import { useTranslation } from 'react-i18next'
 import { FormField } from '@/components/shared/FormField'
 import { TimeUnitInput } from '@/components/shared/TimeUnitInput'
 import { Input } from '@/components/ui/input'
@@ -9,6 +10,7 @@ interface WorkoutExerciseFieldsProps {
 }
 
 export function WorkoutExerciseFields({ index }: WorkoutExerciseFieldsProps) {
+  const { t } = useTranslation()
   const {
     register,
     watch,
@@ -40,7 +42,7 @@ export function WorkoutExerciseFields({ index }: WorkoutExerciseFieldsProps) {
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <FormField
           id={`workout-exercise-${index}-name`}
-          label="Exercise name"
+          label={t('plans:common.exerciseName')}
           error={errors.exercises?.[index]?.name?.message}
         >
           {(aria) => <Input {...aria} {...register(`exercises.${index}.name`)} />}
@@ -48,7 +50,7 @@ export function WorkoutExerciseFields({ index }: WorkoutExerciseFieldsProps) {
         <div className="grid grid-cols-2 gap-3">
           <FormField
             id={`workout-exercise-${index}-sets`}
-            label="Target sets"
+            label={t('plans:workout.targetSets')}
             error={errors.exercises?.[index]?.targetSets?.message}
           >
             {(aria) => (
@@ -62,7 +64,7 @@ export function WorkoutExerciseFields({ index }: WorkoutExerciseFieldsProps) {
           </FormField>
           <FormField
             id={`workout-exercise-${index}-reps`}
-            label="Target reps"
+            label={t('plans:workout.targetReps')}
             error={errors.exercises?.[index]?.targetReps?.message}
           >
             {(aria) => (
@@ -81,24 +83,28 @@ export function WorkoutExerciseFields({ index }: WorkoutExerciseFieldsProps) {
         <TimeUnitInput
           name={`exercises.${index}.restSeconds`}
           id={`workout-exercise-${index}-rest`}
-          label="Rest interval"
+          label={t('plans:workout.restInterval')}
           error={errors.exercises?.[index]?.restSeconds?.message}
         />
-        <FormField id={`workout-exercise-${index}-tempo`} label="Rep tempo">
+        <FormField id={`workout-exercise-${index}-tempo`} label={t('plans:workout.repTempo')}>
           {(aria) => (
-            <Input {...aria} placeholder="e.g. 3-1-1" {...register(`exercises.${index}.tempo`)} />
+            <Input
+              {...aria}
+              placeholder={t('plans:workout.tempoPlaceholder')}
+              {...register(`exercises.${index}.tempo`)}
+            />
           )}
         </FormField>
       </div>
 
       <div className="grid gap-3">
-        <p className="text-sm font-medium">Intensity</p>
+        <p className="text-sm font-medium">{t('plans:workout.intensity')}</p>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-          {INTENSITY_METHODS.map(({ key, label }) => (
+          {INTENSITY_METHODS.map(({ key }) => (
             <FormField
               key={key}
               id={`workout-exercise-${index}-intensity-${key}`}
-              label={label}
+              label={t(`plans:workout.${key}`)}
               error={errors.exercises?.[index]?.intensity?.[key]?.message}
             >
               {(aria) => {
@@ -118,7 +124,7 @@ export function WorkoutExerciseFields({ index }: WorkoutExerciseFieldsProps) {
         </div>
       </div>
 
-      <FormField id={`workout-exercise-${index}-notes`} label="Notes">
+      <FormField id={`workout-exercise-${index}-notes`} label={t('plans:common.notes')}>
         {(aria) => <Input {...aria} {...register(`exercises.${index}.notes`)} />}
       </FormField>
     </div>

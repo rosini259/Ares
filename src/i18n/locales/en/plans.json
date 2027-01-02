@@ -1,0 +1,121 @@
+{
+  "builder": {
+    "description": "Build reusable workout, nutrition, and cardio plans, then assign them to clients.",
+    "yourPlans": "Your plans",
+    "loadError": "Couldn't load plans. Please try again.",
+    "empty": "You have no plans yet."
+  },
+  "common": {
+    "titleLabel": "Title",
+    "planTypeLabel": "Plan type",
+    "save": "Save changes",
+    "notes": "Notes",
+    "exerciseName": "Exercise name",
+    "sets": "Sets",
+    "reps": "Reps (rep-based)",
+    "duration": "Duration",
+    "targetCalories": "Target calories",
+    "addExercise": "Add exercise",
+    "exerciseRow": "Exercise {{index}}",
+    "removeExercise": "Remove exercise {{index}}",
+    "created": "Created {{date}}",
+    "createdToast": "Plan created",
+    "updatedToast": "Plan updated",
+    "missingPlan": "This plan no longer exists",
+    "missingTemplate": "This template no longer exists"
+  },
+  "newPlan": {
+    "trigger": "New plan",
+    "title": "New plan",
+    "description": "Create a reusable plan. You can assign it to a client later.",
+    "submit": "Create plan",
+    "error": "Something went wrong creating the plan. Please try again."
+  },
+  "edit": {
+    "title": "Edit {{title}}",
+    "templateDescription": "Updates this plan. Any plans already assigned to clients are copies and are unaffected.",
+    "assignedDescription": "Saves your changes to this plan.",
+    "error": "Something went wrong updating the plan. Please try again."
+  },
+  "assign": {
+    "title": "Assign {{title}}",
+    "description": "Creates a copy of this template as the client's active plan.",
+    "clientsLoadError": "Couldn't load clients. Please try again.",
+    "assignedTo": "{{title}} assigned to {{name}}",
+    "assigned": "Plan assigned",
+    "client": "Client",
+    "selectClient": "Select a client",
+    "checkpointDate": "Checkpoint date",
+    "checkInFrequency": "Check-in frequency",
+    "submit": "Assign to client"
+  },
+  "delete": {
+    "defaultTitle": "Delete plan?",
+    "defaultAction": "Delete plan",
+    "templateTitle": "Delete template \"{{title}}\"?",
+    "templateDescription": "This deletes the template only. Plans already assigned to clients are copies and are not affected.",
+    "templateAction": "Delete template",
+    "planTitle": "Delete \"{{title}}\"?",
+    "planDescription": "This deletes the plan assigned to this client. Its existing check-ins are kept.",
+    "planAction": "Delete plan",
+    "deletedToast": "{{title}} deleted"
+  },
+  "card": {
+    "checkpoint": "Checkpoint {{date}}",
+    "noCheckpoint": "No checkpoint set",
+    "active": "Active",
+    "inactive": "Inactive",
+    "overdue": "Checkpoint overdue"
+  },
+  "workout": {
+    "targetSets": "Target sets",
+    "targetReps": "Target reps",
+    "restInterval": "Rest interval",
+    "repTempo": "Rep tempo",
+    "tempoPlaceholder": "e.g. 3-1-1",
+    "intensity": "Intensity",
+    "rpe": "RPE",
+    "rir": "RIR",
+    "percentage1rm": "% of 1RM"
+  },
+  "nutrition": {
+    "macros": {
+      "protein": "Protein (g)",
+      "carbs": "Carbs (g)",
+      "fat": "Fat (g)"
+    },
+    "macroShort": {
+      "protein": "Protein",
+      "carbs": "Carbs",
+      "fat": "Fat"
+    },
+    "targetWater": "Target water (L)",
+    "meals": "Meals",
+    "addMeal": "Add meal",
+    "mealRow": "Meal {{index}}",
+    "removeMeal": "Remove meal {{index}}",
+    "mealName": "Meal name",
+    "mealNamePlaceholder": "e.g. Breakfast",
+    "mealTime": "Time (optional)",
+    "mealTimePlaceholder": "e.g. 08:00",
+    "kcal": "Kcal",
+    "foodItems": "Food items",
+    "foodItemAria": "Meal {{meal}} food item {{item}}",
+    "foodItemPlaceholder": "e.g. 2 eggs",
+    "removeFoodItem": "Remove food item {{item}}",
+    "addFoodItem": "Add food item"
+  },
+  "meta": {
+    "goal": "Goal",
+    "subType": "Sub type",
+    "subTypeGroupAria": "Plan sub-type",
+    "other": "Other",
+    "customSubType": "Custom sub-type",
+    "customSubTypePlaceholder": "e.g. lower body focus",
+    "tags": "Tags",
+    "selectedTagsAria": "Selected plan tags"
+  },
+  "summary": {
+    "macros": "{{kcal}} kcal · P {{protein}} · C {{carbs}} · F {{fat}}"
+  }
+}

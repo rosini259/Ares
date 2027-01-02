@@ -120,6 +120,12 @@ Business logic and UI logic must never mix. The layering is fixed:
 
 - Do not reach for `React.memo`, `useMemo`, or `useCallback` by default. Add them only when there's a concrete, identifiable re-render or computation cost — premature memoization adds complexity without proven benefit and works against "self-documenting, simple code."
 
+### Library API hygiene
+
+- Never use a deprecated function, method, option, or pattern from any library.
+- Before using a library API, check the installed version's documentation or types. If the installed version marks something deprecated or documents a replacement, use the current API.
+- Do not copy outdated tutorials or snippets without checking them against the installed version.
+
 ---
 
 ## 4. Tailwind & Styling Rules
@@ -129,7 +135,7 @@ Business logic and UI logic must never mix. The layering is fixed:
 - Match the design system in `SPEC.md` §6 exactly: color roles, spacing scale, typography (Montserrat/Cabin), glassmorphism applied only where specified (modals, toasts, sidebar — never on ordinary cards).
 - **Reusable styles are `@apply` classes, never JS constants.** Shared style fragments used by more than one component (e.g. the focus/`aria-invalid` base shared by `Button`/`Badge`, or a shared destructive variant) are defined as named classes in `src/styles/globals.css` (`@layer components`, e.g. `.interactive-base { @apply focus-visible:ring-2 ... }`) and referenced by class name. Do **not** extract them into exported JS string variables/constants (a `.ts` module of `cva` base strings) — that duplicates the fragments in the bundle and bypasses the component-layer cascade. This applies to every shared fragment regardless of token count.
 - **Long inline `className`s:** any `className` string with **more than ~20 utility tokens** must not be left inline — extract it into a named `@apply` component class in `src/styles/globals.css` (inside `@layer components`, e.g. `.nav-link { @apply ... }`) and reference it by name. This complements the smaller-string rule in §3 (12–20 tokens → `clsx` named variant; ≤12 tokens → inline is fine).
-- **Logical direction utilities only (owner decision 2026-12-17):** new code uses logical Tailwind utilities (`ms-`, `me-`, `ps-`, `pe-`, `start-`, `end-`, `text-start`, `text-end`) instead of physical left/right ones, so the Arabic and RTL task (Milestone 9.9) can mirror layouts without a rewrite. Existing physical utilities are migrated during that task.
+- **Logical direction utilities only (owner decision 2026-12-17):** new code uses logical Tailwind utilities (`ms-`, `me-`, `ps-`, `pe-`, `start-`, `end-`, `text-start`, `text-end`) instead of physical left/right ones. The migration of existing physical utilities was completed in 9.9 (2026-12-31); the only accepted leftovers are symmetric centering (`left-1/2 -translate-x-1/2`, direction-neutral) and the exempt `src/components/ui/` primitives. RTL is driven by `<html lang="ar" dir="rtl">` plus Radix `Direction.Provider`; mirrored charts live in `src/features/progress/chartStyles.ts`.
 
 ---
 

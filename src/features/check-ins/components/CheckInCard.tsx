@@ -1,10 +1,12 @@
 import { CheckCircle2, Loader2 } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import type { CheckIn, Plan } from '@/data/types'
+import { formatDecimal } from '@/i18n/format'
 import { formatDate } from '@/lib/utils'
 import { buildCheckInChanges, getChangedCount } from '../checkInDiff/builders'
-import { DELETED_PLAN_LABEL, getLoggedChangedCount } from '../checkInGroups'
+import { getLoggedChangedCount } from '../checkInGroups'
 import { useMarkCheckInReviewed } from '../hooks/useMarkCheckInReviewed'
 import { CheckInChangesList } from './CheckInChangesList'
 
@@ -16,11 +18,6 @@ interface CheckInCardProps {
   onOpenReview?: () => void
 }
 
-const SOURCE_LABELS: Record<CheckIn['source'], string> = {
-  client_submitted: 'Client submitted',
-  coach_manual: 'Coach entered',
-}
-
 export function CheckInCard({
   plan,
   checkIn,
@@ -28,29 +25,41 @@ export function CheckInCard({
   showReviewActions = true,
   onOpenReview,
 }: CheckInCardProps) {
+  const { t } = useTranslation()
   const changes = plan ? buildCheckInChanges(plan, checkIn) : []
   const changedCount = plan ? getChangedCount(plan, checkIn) : getLoggedChangedCount(checkIn)
   const markReviewed = useMarkCheckInReviewed()
+  const sourceLabel =
+    checkIn.source === 'client_submitted'
+      ? t('checkIns:status.clientSubmitted')
+      : t('checkIns:status.coachEntered')
+  const water = checkIn.nutritionLog?.water
+  const bodyWeight = checkIn.nutritionLog?.bodyWeight
 
   const content = (
     <>
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
-          <h3 className="truncate font-medium">{clientName ?? plan?.title ?? 'Deleted plan'}</h3>
+          <h3 className="truncate font-medium">
+            {clientName ?? plan?.title ?? t('checkIns:deletedPlanTitle')}
+          </h3>
           <p className="text-muted-foreground text-xs">
-            {formatDate(checkIn.date)} · {SOURCE_LABELS[checkIn.source]}
+            {formatDate(checkIn.date)} · {sourceLabel}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          {!plan && <Badge variant="outline">{DELETED_PLAN_LABEL}</Badge>}
+          {!plan && <Badge variant="outline">{t('checkIns:deletedPlan')}</Badge>}
           {checkIn.reviewed ? (
-            <Badge className="bg-success/10 text-success">Reviewed</Badge>
+            <Badge className="bg-success/10 text-success">{t('checkIns:status.reviewed')}</Badge>
           ) : (
-            <Badge variant="secondary">Needs review</Badge>
+            <Badge variant="secondary">{t('checkIns:status.needsReview')}</Badge>
           )}
           {changedCount > 0 && (
             <Badge variant="outline">
-              {changedCount} {changedCount === 1 ? 'item' : 'items'} changed
+              {t('checkIns:counts.itemsChanged', {
+                count: changedCount,
+                value: formatDecimal(changedCount),
+              })}
             </Badge>
           )}
         </div>
@@ -72,7 +81,7 @@ export function CheckInCard({
             ) : (
               <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" strokeWidth={1.5} />
             )}
-            Mark reviewed
+            {t('checkIns:markReviewed')}
           </Button>
         </div>
       )}
@@ -81,24 +90,18 @@ export function CheckInCard({
         changes.length > 0 ? (
           <CheckInChangesList changes={changes} />
         ) : (
-          <p className="text-muted-foreground text-sm">All items as planned.</p>
+          <p className="text-muted-foreground text-sm">{t('checkIns:allAsPlanned')}</p>
         )
       ) : (
-        <p className="text-muted-foreground text-sm">
-          This plan was deleted. The check-in is kept, but there is no plan content to compare
-          against.
-        </p>
+        <p className="text-muted-foreground text-sm">{t('checkIns:deletedPlanNotice')}</p>
       )}
 
-      {(checkIn.nutritionLog?.water !== undefined ||
-        checkIn.nutritionLog?.bodyWeight !== undefined) && (
+      {(water !== undefined || bodyWeight !== undefined) && (
         <p className="text-muted-foreground text-sm">
-          {checkIn.nutritionLog?.water !== undefined && `Water: ${checkIn.nutritionLog.water} L`}
-          {checkIn.nutritionLog?.water !== undefined &&
-            checkIn.nutritionLog?.bodyWeight !== undefined &&
-            ' · '}
-          {checkIn.nutritionLog?.bodyWeight !== undefined &&
-            `Body weight: ${checkIn.nutritionLog.bodyWeight} kg`}
+          {water !== undefined && t('checkIns:nutrition.water', { value: formatDecimal(water) })}
+          {water !== undefined && bodyWeight !== undefined && ' · '}
+          {bodyWeight !== undefined &&
+            t('checkIns:nutrition.bodyWeight', { value: formatDecimal(bodyWeight) })}
         </p>
       )}
 
@@ -110,7 +113,7 @@ export function CheckInCard({
     <button
       type="button"
       onClick={onOpenReview}
-      className="bg-card hover:bg-muted/50 focus-ring active:scale-press flex w-full flex-col gap-3 rounded-md border p-4 text-left transition-all duration-150 hover:shadow-sm"
+      className="bg-card hover:bg-muted/50 focus-ring active:scale-press flex w-full flex-col gap-3 rounded-md border p-4 text-start transition-all duration-150 hover:shadow-sm"
     >
       {content}
     </button>

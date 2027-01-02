@@ -1,0 +1,46 @@
+{
+  "page": {
+    "description": "A history of every alert - including ones you have dismissed.",
+    "loadError": "Couldn't load your notifications. Please try again.",
+    "filterByType": "Filter by type",
+    "empty": "You have no notifications.",
+    "noMatches": "No notifications match the selected filters.",
+    "listAria": "Notifications",
+    "filters": {
+      "plan_overdue": "Plan overdue",
+      "package_expired": "Package expired"
+    }
+  },
+  "toast": {
+    "packageExpired": "{{name}}'s package expired",
+    "planOverdue": "{{name}}'s {{planType}} plan checkpoint is overdue"
+  },
+  "planTypes": {
+    "workout": "workout",
+    "nutrition": "nutrition",
+    "cardio": "cardio"
+  },
+  "card": {
+    "package": "Package",
+    "planOverdue": "Plan overdue",
+    "dismissed": "Dismissed",
+    "waiting": "Waiting",
+    "message": "Message",
+    "messageAria": "Message about {{message}}",
+    "dontShowAgain": "Don't show again",
+    "dontShowAgainAria": "Don't show again: {{message}}",
+    "messagingComing": "Messaging client is coming in Release 2"
+  },
+  "panel": {
+    "bellAria": "Notifications",
+    "bellAriaActive_one": "Notifications, {{value}} active",
+    "bellAriaActive_other": "Notifications, {{value}} active",
+    "regionAria": "Toast notifications",
+    "empty": "No active notifications.",
+    "listAria": "Active notifications",
+    "queued_one": "+{{value}} more notification queued",
+    "queued_other": "+{{value}} more notifications queued",
+    "close": "Close notification",
+    "dismissAria": "Don't show again for {{message}}"
+  }
+}

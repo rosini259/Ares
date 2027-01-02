@@ -1,4 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router'
+import { useTranslation } from 'react-i18next'
 import { PageContainer } from '@/components/layout/PageContainer'
 import { QueryErrorState } from '@/components/shared/QueryErrorState'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -7,14 +8,12 @@ import { CheckInInbox } from '@/features/check-ins/components/CheckInInbox'
 import { useCoach } from '@/hooks/useCoach'
 
 function CheckInsPage() {
+  const { t } = useTranslation()
   const coachQuery = useCoach()
 
   return (
-    <PageContainer
-      title="check-ins"
-      description="Review client-submitted check-ins. Open a client to see what changed and mark their submissions as reviewed."
-    >
-      <h2 className="font-heading mb-4 text-lg font-semibold">Clients</h2>
+    <PageContainer title="check-ins" description={t('checkIns:page.description')}>
+      <h2 className="font-heading mb-4 text-lg font-semibold">{t('checkIns:page.clients')}</h2>
       {coachQuery.isPending ? (
         <div className="grid gap-4">
           <Skeleton className="h-9" />
@@ -24,7 +23,7 @@ function CheckInsPage() {
         </div>
       ) : coachQuery.isError ? (
         <QueryErrorState
-          message="Couldn't load check-ins. Please try again."
+          message={t('checkIns:page.loadError')}
           onRetry={() => retryFailedQueries(coachQuery)}
         />
       ) : coachQuery.data ? (

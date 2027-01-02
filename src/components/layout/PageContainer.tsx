@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react'
 import { useEffect, useRef } from 'react'
+import { useTranslation } from 'react-i18next'
 import { cn } from '@/lib/utils'
-import { PAGE_TITLES, type PageKey } from '@/lib/pages'
+import type { PageKey } from '@/lib/pages'
 
 export interface PageContainerProps {
   title: PageKey
@@ -20,6 +21,7 @@ export function PageContainer({
   className,
   focusOnMount = false,
 }: PageContainerProps) {
+  const { t } = useTranslation()
   const headingRef = useRef<HTMLHeadingElement>(null)
 
   useEffect(() => {
@@ -41,7 +43,7 @@ export function PageContainer({
               focusOnMount && 'outline-none',
             )}
           >
-            {PAGE_TITLES[title]}
+            {t(`nav:titles.${title}`)}
           </h1>
           {description ? <p className="text-muted-foreground mt-1 text-sm">{description}</p> : null}
         </div>

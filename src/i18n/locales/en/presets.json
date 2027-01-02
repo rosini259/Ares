@@ -1,0 +1,76 @@
+{
+  "planTypes": {
+    "workout": "Workout",
+    "nutrition": "Nutrition",
+    "cardio": "Cardio"
+  },
+  "subTypes": {
+    "fullBody": "full body",
+    "upperLower": "upper & lower",
+    "ppl": "ppl",
+    "ulppl": "ulppl",
+    "arnold": "arnold",
+    "proSplit": "pro split",
+    "deficit": "deficit",
+    "maintain": "maintain",
+    "surplus": "surplus",
+    "liss": "LISS",
+    "miss": "MISS",
+    "hiit": "HIIT",
+    "fartlek": "Fartlek Training",
+    "circuit": "Circuit Training",
+    "other": "other"
+  },
+  "subSubTypes": {
+    "upper": "upper",
+    "lower": "lower",
+    "push": "push",
+    "pull": "pull",
+    "legs": "legs",
+    "chestBack": "chest & back",
+    "shouldersArms": "shoulders & arms",
+    "chest": "chest",
+    "back": "back",
+    "biTri": "bi&tri",
+    "shoulder": "shoulder",
+    "other": "other"
+  },
+  "tags": {
+    "intermittentFasting": "Intermittent Fasting",
+    "vegetarian": "Vegetarian",
+    "vegan": "Vegan",
+    "highProtein": "High-Protein",
+    "lowCarb": "Low-Carb",
+    "lowFat": "Low-Fat",
+    "keto": "Keto"
+  },
+  "clientTags": {
+    "weightLoss": "Weight Loss",
+    "strength": "Strength",
+    "nutritionOnly": "Nutrition-only",
+    "vip": "VIP",
+    "newClient": "New Client"
+  },
+  "cadence": {
+    "daily": {
+      "label": "Daily",
+      "badge": "Daily check-ins",
+      "description": "Verify the client logged and completed today's workout and nutrition correctly; fix plan issues if needed."
+    },
+    "weekly": {
+      "label": "Weekly",
+      "badge": "Weekly check-ins",
+      "description": "Confirm the client did everything right over the past 7 days and is ready for the next week."
+    },
+    "monthly": {
+      "label": "Monthly",
+      "badge": "Monthly check-ins",
+      "description": "Confirm the client hit the estimated progress goal set for this period."
+    }
+  },
+  "tiers": {
+    "starter": "starter",
+    "pro": "pro",
+    "elite": "elite"
+  }
+}

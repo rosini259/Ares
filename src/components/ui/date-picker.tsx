@@ -1,11 +1,21 @@
 import { useState } from 'react'
 import { Calendar as CalendarIcon, ChevronLeft, ChevronRight } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
+import { toLocalizedDigits } from '@/i18n/format'
 import { cn } from '@/lib/utils'
 
-const WEEKDAY_LABELS = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa']
+const WEEKDAY_KEYS = [
+  'common:datePicker.weekday0',
+  'common:datePicker.weekday1',
+  'common:datePicker.weekday2',
+  'common:datePicker.weekday3',
+  'common:datePicker.weekday4',
+  'common:datePicker.weekday5',
+  'common:datePicker.weekday6',
+] as const
 
 function toISODate(date: Date): string {
   const year = date.getFullYear()
@@ -110,6 +120,8 @@ export function DatePicker({
   ariaDescribedBy,
   minDate,
 }: DatePickerProps) {
+  const { t, i18n } = useTranslation()
+  const locale = i18n.language === 'ar' ? 'ar-EG' : undefined
   const [open, setOpen] = useState(false)
   const [month, setMonth] = useState(() => (value ? new Date(`${value}T00:00:00`) : new Date()))
   const [draft, setDraft] = useState<DateInputDraft | null>(null)
@@ -149,18 +161,18 @@ export function DatePicker({
           type="text"
           inputMode="numeric"
           value={textValue}
-          placeholder="YYYY-MM-DD"
+          placeholder={t('common:datePicker.placeholder')}
           aria-invalid={ariaInvalid}
           aria-describedby={ariaDescribedBy}
           onChange={(event) => handleTextChange(event.target.value)}
-          className="pr-10"
+          className="pe-10"
         />
         <PopoverTrigger asChild>
           <button
             type="button"
-            aria-label="Open calendar"
+            aria-label={t('common:datePicker.openCalendar')}
             aria-haspopup="dialog"
-            className="focus-ring text-muted-foreground hover:text-foreground absolute top-0 right-0 flex h-9 w-10 items-center justify-center rounded-r-md transition-colors duration-150"
+            className="focus-ring text-muted-foreground hover:text-foreground absolute end-0 top-0 flex h-9 w-10 items-center justify-center rounded-e-md transition-colors duration-150"
           >
             <CalendarIcon className="h-4 w-4" aria-hidden="true" strokeWidth={1.5} />
           </button>
@@ -170,7 +182,7 @@ export function DatePicker({
         <div className="p-3">
           <div className="flex items-center justify-between gap-2">
             <p className="text-sm font-medium" aria-live="polite">
-              {month.toLocaleDateString(undefined, { month: 'long', year: 'numeric' })}
+              {month.toLocaleDateString(locale, { month: 'long', year: 'numeric' })}
             </p>
             <div className="flex items-center gap-1">
               <Button
@@ -178,33 +190,41 @@ export function DatePicker({
                 variant="ghost"
                 size="icon-sm"
                 onClick={() => setMonth((current) => addMonths(current, -1))}
-                aria-label="Previous month"
+                aria-label={t('common:datePicker.previousMonth')}
               >
-                <ChevronLeft className="h-4 w-4" aria-hidden="true" strokeWidth={1.5} />
+                <ChevronLeft
+                  className="h-4 w-4 rtl:rotate-180"
+                  aria-hidden="true"
+                  strokeWidth={1.5}
+                />
               </Button>
               <Button
                 type="button"
                 variant="ghost"
                 size="icon-sm"
                 onClick={() => setMonth((current) => addMonths(current, 1))}
-                aria-label="Next month"
+                aria-label={t('common:datePicker.nextMonth')}
               >
-                <ChevronRight className="h-4 w-4" aria-hidden="true" strokeWidth={1.5} />
+                <ChevronRight
+                  className="h-4 w-4 rtl:rotate-180"
+                  aria-hidden="true"
+                  strokeWidth={1.5}
+                />
               </Button>
             </div>
           </div>
 
           <div className="mt-3 grid grid-cols-7 gap-1 text-center">
-            {WEEKDAY_LABELS.map((label) => (
-              <span key={label} className="text-muted-foreground text-xs font-medium">
-                {label}
+            {WEEKDAY_KEYS.map((key) => (
+              <span key={key} className="text-muted-foreground text-xs font-medium">
+                {t(key)}
               </span>
             ))}
           </div>
 
           <div
             role="grid"
-            aria-label="Calendar"
+            aria-label={t('common:datePicker.calendar')}
             className="mt-1 grid grid-cols-7 gap-1 text-center"
           >
             {buildDays(month).map((cell) => {
@@ -220,7 +240,7 @@ export function DatePicker({
                   type="button"
                   onClick={() => selectDay(date)}
                   disabled={isDisabled}
-                  aria-label={date.toLocaleDateString(undefined, {
+                  aria-label={date.toLocaleDateString(locale, {
                     weekday: 'long',
                     year: 'numeric',
                     month: 'long',
@@ -236,7 +256,7 @@ export function DatePicker({
                       'text-muted-foreground/50 cursor-not-allowed hover:bg-transparent',
                   )}
                 >
-                  {date.getDate()}
+                  {toLocalizedDigits(String(date.getDate()))}
                 </button>
               )
             })}

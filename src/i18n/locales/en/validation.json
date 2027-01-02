@@ -1,0 +1,66 @@
+{
+  "client": {
+    "nameRequired": "Name is required",
+    "phoneRequired": "Phone is required",
+    "emailRequired": "Email is required",
+    "emailInvalid": "Enter a valid email address"
+  },
+  "coach": {
+    "nameRequired": "Name is required",
+    "nameTooLong": "Name is too long",
+    "emailRequired": "Email is required",
+    "emailInvalid": "Enter a valid email address",
+    "bioTooLong": "Bio must be 500 characters or fewer"
+  },
+  "plan": {
+    "atLeastOne": "Must be at least 1",
+    "exerciseNameRequired": "Exercise name is required",
+    "macroWhole": "{{label}} must be a whole number",
+    "macroMin": "{{label}} must be 0 or more",
+    "exerciseIdMissing": "Exercise id is missing",
+    "setsMin": "Sets must be at least 1",
+    "repsMin": "Reps must be at least 1",
+    "addExercise": "Add at least one exercise",
+    "mealIdMissing": "Meal id is missing",
+    "mealNameRequired": "Meal name is required",
+    "itemBlank": "Item cannot be blank",
+    "addFoodItem": "Add at least one food item",
+    "caloriesWhole": "Calories must be a whole number",
+    "caloriesMinZero": "Calories must be 0 or more",
+    "caloriesMinOne": "Calories must be at least 1",
+    "waterMin": "Water must be 0 or more",
+    "addMeal": "Add at least one meal",
+    "mealSumMismatch": "Meal {{label}} ({{sum}}) must equal target ({{target}})",
+    "enterRepsOrDuration": "Enter reps or a duration",
+    "titleRequired": "Title is required",
+    "selectClient": "Select a client",
+    "checkpointRequired": "Checkpoint date is required",
+    "dateFormat": "Use YYYY-MM-DD format",
+    "checkpointPast": "Checkpoint date cannot be in the past",
+    "selectFrequency": "Select a check-in frequency"
+  },
+  "labels": {
+    "calories": "calories",
+    "protein": "protein",
+    "carbs": "carbs",
+    "fat": "fat",
+    "proteinCap": "Protein",
+    "carbsCap": "Carbs",
+    "fatCap": "Fat"
+  },
+  "progress": {
+    "dateRequired": "Date is required",
+    "dateFormat": "Use YYYY-MM-DD format",
+    "imageRequired": "Image is required",
+    "required": "Required",
+    "minZero": "Must be 0 or more"
+  },
+  "subscription": {
+    "titleRequired": "Title is required",
+    "titleTooLong": "Title is too long",
+    "durationMin": "Duration must be at least 1 day",
+    "tooLong": "Too long",
+    "pricePositive": "Price must be positive",
+    "tooHigh": "Too high"
+  }
+}

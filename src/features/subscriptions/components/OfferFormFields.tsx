@@ -1,4 +1,5 @@
 import type { FieldErrors, UseFormRegister } from 'react-hook-form'
+import { useTranslation } from 'react-i18next'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
@@ -21,10 +22,11 @@ export function OfferFormFields({
   priceId,
   descriptionId,
 }: OfferFormFieldsProps) {
+  const { t } = useTranslation()
   return (
     <>
       <div className="grid gap-1.5">
-        <Label htmlFor={titleId}>Title</Label>
+        <Label htmlFor={titleId}>{t('subscriptions:fields.title')}</Label>
         <Input
           id={titleId}
           aria-invalid={errors.title ? true : undefined}
@@ -38,7 +40,7 @@ export function OfferFormFields({
         ) : null}
       </div>
       <div className="grid gap-1.5">
-        <Label htmlFor={durationId}>Duration (days)</Label>
+        <Label htmlFor={durationId}>{t('subscriptions:fields.duration')}</Label>
         <Input
           id={durationId}
           type="number"
@@ -54,7 +56,7 @@ export function OfferFormFields({
         ) : null}
       </div>
       <div className="grid gap-1.5">
-        <Label htmlFor={priceId}>Price ($)</Label>
+        <Label htmlFor={priceId}>{t('subscriptions:fields.price')}</Label>
         <Input
           id={priceId}
           type="number"
@@ -71,7 +73,7 @@ export function OfferFormFields({
         ) : null}
       </div>
       <div className="grid gap-1.5">
-        <Label htmlFor={descriptionId}>Description</Label>
+        <Label htmlFor={descriptionId}>{t('subscriptions:fields.description')}</Label>
         <Textarea
           id={descriptionId}
           rows={3}

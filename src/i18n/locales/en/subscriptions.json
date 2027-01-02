@@ -1,0 +1,89 @@
+{
+  "page": {
+    "description": "Create and manage your own subscription plans and assign them to clients.",
+    "offersHeading": "Your offers",
+    "loadError": "Couldn't load offers. Please try again.",
+    "empty": "You have no subscription offers yet.",
+    "offerDeleted": "{{title}} deleted",
+    "offerMissing": "This offer no longer exists"
+  },
+  "offerCard": {
+    "created": "Created {{date}}",
+    "price": "${{price}}",
+    "day_one": "{{value}} day",
+    "day_other": "{{value}} days",
+    "months": "{{value}} month(s)"
+  },
+  "create": {
+    "newOffer": "New offer",
+    "title": "New subscription offer",
+    "description": "Create a subscription plan you can assign to clients.",
+    "creating": "Creating…",
+    "submit": "Create offer",
+    "createdToast": "Subscription offer created"
+  },
+  "edit": {
+    "title": "Edit {{title}}",
+    "description": "Update this subscription offer. Assigned packages are not affected.",
+    "saving": "Saving…",
+    "submit": "Save changes",
+    "updatedToast": "{{title}} updated"
+  },
+  "fields": {
+    "title": "Title",
+    "duration": "Duration (days)",
+    "price": "Price ($)",
+    "description": "Description"
+  },
+  "delete": {
+    "title": "Delete {{title}}?",
+    "description": "This will permanently delete this offer. Assigned client packages are not affected.",
+    "confirm": "Delete offer"
+  },
+  "assign": {
+    "title": "Assign {{title}}",
+    "description": "Applies this offer to the selected client and renews their package.",
+    "client": "Client",
+    "search": "Search clients",
+    "showArchived": "Show archived clients",
+    "listLabel": "Clients",
+    "noClients": "No clients found.",
+    "hint": "This will set the client's package expiry to {{days}} days from now and reactivate the client if archived.",
+    "assigning": "Assigning…",
+    "submit": "Assign to client",
+    "selectClient": "Select a client",
+    "offerNotFound": "Offer not found",
+    "clientNotFound": "Client not found",
+    "packageNotFound": "Package not found",
+    "assignedTo": "{{title}} assigned to {{client}}",
+    "assignedFallback": "Subscription assigned",
+    "loadError": "Couldn't load clients. Please try again."
+  },
+  "package": {
+    "loadError": "Couldn't load this client's package. Please try again.",
+    "empty": "No package found for this client.",
+    "heading": "Package expiry",
+    "headingWithOffer": "Package expiry — {{title}}",
+    "expired": "Expired {{elapsed}}",
+    "expires": "Expires {{elapsed}}",
+    "expiredBadge": "Expired",
+    "activeBadge": "Active",
+    "archivedNote": "Client is archived due to expired package. Renew to reactivate.",
+    "renew": "Renew package",
+    "extend": "Extend package"
+  },
+  "renew": {
+    "title": "Renew package for {{name}}",
+    "description": "Set a new expiry date. This will reactivate the client if archived.",
+    "label": "New expiry date",
+    "expiryRequired": "Expiry date is required",
+    "invalidDate": "Invalid date",
+    "enterValidDate": "Enter a valid date",
+    "mustBeFuture": "Expiry must be in the future",
+    "clientNotFound": "Client not found",
+    "packageNotFound": "Package not found",
+    "renewing": "Renewing…",
+    "submit": "Renew package",
+    "renewedToast": "{{name}} package renewed"
+  }
+}

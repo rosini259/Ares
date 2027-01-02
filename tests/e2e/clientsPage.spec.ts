@@ -38,9 +38,20 @@ test('coach sees a loading fallback while a client page chunk loads', async ({ p
   const chunkGate = new Promise<void>((resolve) => {
     gate.release = resolve
   })
+  // The production build preloads the route-definition chunk from index.html;
+  // blocking it stops the app from booting, so delay only the lazy page chunk.
+  const html = await (await page.request.get('/')).text()
+  const preloadedRouteChunks = new Set(
+    [...html.matchAll(/\/assets\/_clientId-[^"]+\.js/g)].map((match) => match[0]),
+  )
   await page.route(
     /\/src\/routes\/clients\/\$clientId\.tsx\?.*tsr-split=component|\/assets\/_clientId-[^/]+\.js$/,
     async (route) => {
+      const pathname = new URL(route.request().url()).pathname
+      if (preloadedRouteChunks.has(pathname)) {
+        await route.continue()
+        return
+      }
       await chunkGate
       await route.continue()
     },

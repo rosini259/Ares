@@ -1,12 +1,16 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Bell } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
+import type { Toast } from '@/data/types'
 import { ToastCard } from '@/features/notifications/components/ToastCard'
 import { useActiveToasts } from '@/features/notifications/hooks/useActiveToasts'
+import { useToastMessage } from '@/features/notifications/useToastMessage'
 import { useDismissToast } from '@/features/notifications/hooks/useDismissToast'
 import { shouldOpenToastPanel } from '@/features/notifications/toastPanel'
 import { useCoach } from '@/hooks/useCoach'
+import { toLocalizedDigits } from '@/i18n/format'
 import { cn } from '@/lib/utils'
 
 const MAX_VISIBLE_TOASTS = 5
@@ -16,7 +20,13 @@ function isDesktopViewport(): boolean {
   return window.matchMedia('(min-width: 1024px)').matches
 }
 
+function ToastLiveMessage({ toast }: { toast: Toast }) {
+  const message = useToastMessage(toast)
+  return <p>{message}</p>
+}
+
 export function ToastHost() {
+  const { t } = useTranslation()
   const { data: coach } = useCoach()
   const coachId = coach?.id ?? ''
   const { data: toasts } = useActiveToasts(coachId)
@@ -69,7 +79,14 @@ export function ToastHost() {
         type="button"
         variant="ghost"
         size="icon"
-        aria-label={count > 0 ? `Notifications, ${count} active` : 'Notifications'}
+        aria-label={
+          count > 0
+            ? t('notifications:panel.bellAriaActive', {
+                count,
+                value: toLocalizedDigits(String(count)),
+              })
+            : t('notifications:panel.bellAria')
+        }
         aria-expanded={open}
         aria-controls={TOAST_PANEL_ID}
         onClick={() => setOpen((previous) => !previous)}
@@ -81,26 +98,29 @@ export function ToastHost() {
             aria-hidden="true"
             className="bg-destructive text-destructive-foreground absolute -end-1 -top-1 min-w-5 rounded-full px-1 text-center text-xs font-medium"
           >
-            {count}
+            {toLocalizedDigits(String(count))}
           </span>
         ) : null}
       </Button>
       <div role="status" aria-live="polite" aria-atomic="false" className="sr-only">
         {active.map((toast) => (
-          <p key={toast.id}>{toast.message}</p>
+          <ToastLiveMessage key={toast.id} toast={toast} />
         ))}
       </div>
       {createPortal(
         <section
           id={TOAST_PANEL_ID}
-          aria-label="Toast notifications"
+          aria-label={t('notifications:panel.regionAria')}
           inert={!open}
-          className={cn('toast-panel', open ? 'translate-x-0' : 'invisible translate-x-full')}
+          className={cn(
+            'toast-panel',
+            open ? 'translate-x-0' : 'invisible translate-x-full rtl:-translate-x-full',
+          )}
         >
           {visible.length === 0 ? (
-            <p className="text-muted-foreground text-sm">No active notifications.</p>
+            <p className="text-muted-foreground text-sm">{t('notifications:panel.empty')}</p>
           ) : (
-            <ul className="flex flex-col gap-2" aria-label="Active notifications">
+            <ul className="flex flex-col gap-2" aria-label={t('notifications:panel.listAria')}>
               {visible.map((toast) => (
                 <ToastCard
                   key={toast.id}
@@ -114,7 +134,10 @@ export function ToastHost() {
           )}
           {pendingCount > 0 ? (
             <p className="text-muted-foreground text-center text-xs">
-              +{pendingCount} more notification{pendingCount === 1 ? '' : 's'} queued
+              {t('notifications:panel.queued', {
+                count: pendingCount,
+                value: toLocalizedDigits(String(pendingCount)),
+              })}
             </p>
           ) : null}
         </section>,

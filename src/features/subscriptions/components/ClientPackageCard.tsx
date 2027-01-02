@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { CalendarDays } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { QueryErrorState } from '@/components/shared/QueryErrorState'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -14,6 +15,7 @@ interface ClientPackageCardProps {
 }
 
 export function ClientPackageCard({ client }: ClientPackageCardProps) {
+  const { t } = useTranslation()
   const { data: pkg, isPending, isError, refetch } = useClientPackage(client.id)
   const [renewOpen, setRenewOpen] = useState(false)
 
@@ -23,17 +25,14 @@ export function ClientPackageCard({ client }: ClientPackageCardProps) {
 
   if (isError) {
     return (
-      <QueryErrorState
-        message="Couldn't load this client's package. Please try again."
-        onRetry={() => refetch()}
-      />
+      <QueryErrorState message={t('subscriptions:package.loadError')} onRetry={() => refetch()} />
     )
   }
 
   if (!pkg) {
     return (
       <div className="bg-card rounded-md border p-4">
-        <p className="text-muted-foreground text-sm">No package found for this client.</p>
+        <p className="text-muted-foreground text-sm">{t('subscriptions:package.empty')}</p>
       </div>
     )
   }
@@ -41,8 +40,8 @@ export function ClientPackageCard({ client }: ClientPackageCardProps) {
   const isExpired = new Date(pkg.expiryDate).getTime() <= Date.now() || !pkg.isActive
   const elapsed = formatElapsed(pkg.expiryDate)
   const heading = pkg.subscriptionOfferTitle
-    ? `Package expiry — ${pkg.subscriptionOfferTitle}`
-    : 'Package expiry'
+    ? t('subscriptions:package.headingWithOffer', { title: pkg.subscriptionOfferTitle })
+    : t('subscriptions:package.heading')
 
   return (
     <>
@@ -55,23 +54,25 @@ export function ClientPackageCard({ client }: ClientPackageCardProps) {
             </p>
             <p className="text-sm font-medium">{formatDate(pkg.expiryDate)}</p>
             <p className="text-muted-foreground text-xs">
-              {isExpired ? `Expired ${elapsed}` : `Expires ${elapsed}`}
+              {isExpired
+                ? t('subscriptions:package.expired', { elapsed })
+                : t('subscriptions:package.expires', { elapsed })}
             </p>
           </div>
           {isExpired ? (
-            <Badge variant="destructive">Expired</Badge>
+            <Badge variant="destructive">{t('subscriptions:package.expiredBadge')}</Badge>
           ) : (
-            <Badge className="bg-success/10 text-success border-success/20">Active</Badge>
+            <Badge className="bg-success/10 text-success border-success/20">
+              {t('subscriptions:package.activeBadge')}
+            </Badge>
           )}
         </div>
         {!client.isActive && isExpired ? (
-          <p className="text-muted-foreground text-xs">
-            Client is archived due to expired package. Renew to reactivate.
-          </p>
+          <p className="text-muted-foreground text-xs">{t('subscriptions:package.archivedNote')}</p>
         ) : null}
         <div className="flex justify-end">
           <Button type="button" variant="outline" size="sm" onClick={() => setRenewOpen(true)}>
-            {isExpired ? 'Renew package' : 'Extend package'}
+            {isExpired ? t('subscriptions:package.renew') : t('subscriptions:package.extend')}
           </Button>
         </div>
       </div>

@@ -1,0 +1,81 @@
+{
+  "appName": "Ares Coach App",
+  "loading": "Loading…",
+  "tryAgain": "Try again",
+  "goHome": "Go to Home",
+  "close": "Close",
+  "cancel": "Cancel",
+  "delete": "Delete",
+  "edit": "Edit",
+  "assign": "Assign",
+  "editAction": "Edit {{title}}",
+  "assignAction": "Assign {{title}} to a client",
+  "deleteAction": "Delete {{title}}",
+  "reorderAction": "Reorder {{label}}",
+  "skipToContent": "Skip to main content",
+  "loadingPage": "Loading page",
+  "clearFilters": "Clear filters",
+  "notFound": {
+    "description": "The page you are looking for does not exist or has moved."
+  },
+  "routeError": {
+    "description": "The page could not be shown. Try again, or return to the home page."
+  },
+  "home": {
+    "description": "Overview of your coaching business — revenue, active clients, and pending check-ins.",
+    "activeClients": "Active clients",
+    "viewAllClients": "View all clients",
+    "monthlyRevenue": "monthly revenue",
+    "estimatedRevenue": "Estimated monthly · ${{amount}} per client",
+    "checkInsToReview": "Check-ins to review",
+    "allCaughtUp": "All caught up — no pending check-ins.",
+    "pendingReview_one": "{{value}} check-in needs your review.",
+    "pendingReview_other": "{{value}} check-ins need your review.",
+    "reviewCheckIns": "Review check-ins",
+    "loadError": "Couldn't load your dashboard. Please try again."
+  },
+  "elapsed": {
+    "today": "today",
+    "inDays_zero": "in {{value}} days",
+    "inDays_one": "in {{value}} day",
+    "inDays_other": "in {{value}} days",
+    "hoursAgo_zero": "{{value}} hours ago",
+    "hoursAgo_one": "{{value}} hour ago",
+    "hoursAgo_other": "{{value}} hours ago",
+    "daysAgo_zero": "{{value}} days ago",
+    "daysAgo_one": "{{value}} day ago",
+    "daysAgo_other": "{{value}} days ago"
+  },
+  "timeUnit": {
+    "seconds": "sec",
+    "minutes": "min",
+    "unitLabel": "{{label}} unit"
+  },
+  "carousel": {
+    "previous": "Previous slide",
+    "next": "Next slide"
+  },
+  "pagination": {
+    "navigation": "pagination",
+    "previous": "Previous",
+    "next": "Next",
+    "previousAria": "Go to previous page",
+    "nextAria": "Go to next page",
+    "more": "More pages"
+  },
+  "globalError": "Something went wrong. Please try again.",
+  "datePicker": {
+    "placeholder": "YYYY-MM-DD",
+    "openCalendar": "Open calendar",
+    "previousMonth": "Previous month",
+    "nextMonth": "Next month",
+    "calendar": "Calendar",
+    "weekday0": "Su",
+    "weekday1": "Mo",
+    "weekday2": "Tu",
+    "weekday3": "We",
+    "weekday4": "Th",
+    "weekday5": "Fr",
+    "weekday6": "Sa"
+  }
+}

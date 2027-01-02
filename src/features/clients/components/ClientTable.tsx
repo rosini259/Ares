@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { QueryErrorState } from '@/components/shared/QueryErrorState'
 import { Table, TableBody } from '@/components/ui/table'
 import type { Client } from '@/data/types'
@@ -30,6 +31,7 @@ export function ClientTable({
   onReactivate,
   onEditTags,
 }: ClientTableProps) {
+  const { t } = useTranslation()
   if (isPending) {
     return (
       <Table>
@@ -46,13 +48,13 @@ export function ClientTable({
   }
 
   if (isError) {
-    return <QueryErrorState message="Couldn't load clients. Please try again." onRetry={onRetry} />
+    return <QueryErrorState message={t('clients:page.loadError')} onRetry={onRetry} />
   }
 
   if (clients.length === 0) {
     return (
       <p className="text-muted-foreground text-sm">
-        {hasFilters ? 'No clients match your current filters.' : 'You have no clients yet.'}
+        {hasFilters ? t('clients:page.emptyFiltered') : t('clients:page.empty')}
       </p>
     )
   }

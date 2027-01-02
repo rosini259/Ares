@@ -1,4 +1,6 @@
+import { useTranslation } from 'react-i18next'
 import type { PlanContent } from '@/data/types'
+import { formatDecimal } from '@/i18n/format'
 
 interface PlanContentSummaryProps {
   content: PlanContent
@@ -14,13 +16,18 @@ function exerciseSummary(content: Extract<PlanContent, { exercises: unknown[] }>
 }
 
 export function PlanContentSummary({ content }: PlanContentSummaryProps) {
+  const { t } = useTranslation()
   if ('exercises' in content) {
     return <p className="text-muted-foreground truncate text-sm">{exerciseSummary(content)}</p>
   }
   return (
     <p className="text-muted-foreground truncate text-sm">
-      {content.targetCalories} kcal · P {content.targetMacros.protein} · C{' '}
-      {content.targetMacros.carbs} · F {content.targetMacros.fat}
+      {t('plans:summary.macros', {
+        kcal: formatDecimal(content.targetCalories),
+        protein: formatDecimal(content.targetMacros.protein),
+        carbs: formatDecimal(content.targetMacros.carbs),
+        fat: formatDecimal(content.targetMacros.fat),
+      })}
     </p>
   )
 }

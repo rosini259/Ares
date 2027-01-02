@@ -1,0 +1,72 @@
+{
+  "notFound": {
+    "description": "This client could not be found, or you do not have access to it.",
+    "body": "Client not found."
+  },
+  "description": "Plans, check-ins, progress, and notes for {{name}}.",
+  "loadingDescription": "Loading client details.",
+  "loadErrorDescription": "Client details could not be loaded.",
+  "loadError": "Couldn't load this client. Please try again.",
+  "backToClients": "Back to clients",
+  "sectionsLabel": "{{name}} sections",
+  "sections": {
+    "overview": "Overview",
+    "progress": "Progress",
+    "checkins": "Check-ins",
+    "plans": "Plans",
+    "notes": "Notes"
+  },
+  "info": {
+    "editTagsAria": "Edit tags for {{name}}",
+    "editTags": "Edit tags",
+    "noTags": "No tags yet.",
+    "message": "Message",
+    "messagingComing": "Messaging {{name}} is coming in Release 2",
+    "startDate": "Start date",
+    "checkInStreak": "Check-in streak",
+    "streakError": "Couldn't load streak.",
+    "streakDays_one": "{{value}} day",
+    "streakDays_other": "{{value}} days"
+  },
+  "overview": {
+    "loadError": "Couldn't load this client's overview. Please try again.",
+    "weightChange": "Weight change",
+    "weightKg": "{{value}} kg",
+    "noWeight": "No weight recorded yet.",
+    "assignedPlans": "Assigned plans",
+    "noPlans": "No assigned plans yet.",
+    "active": "Active",
+    "assignedOn": "Assigned {{date}}"
+  },
+  "activity": {
+    "heading": "Activity",
+    "loadError": "Couldn't load activity. Please try again.",
+    "empty": "No activity yet.",
+    "showAll": "Show all ({{value}})",
+    "showLatest": "Show latest {{value}}"
+  },
+  "notes": {
+    "loadError": "Couldn't load review notes. Please try again.",
+    "empty": "No notes written during check-in reviews yet.",
+    "clientMissing": "This client no longer exists",
+    "saved": "Note saved",
+    "privacy": "These notes are private and only visible to you.",
+    "coachHeading": "Coach notes",
+    "privateNoteLabel": "Private note about {{name}}",
+    "placeholder": "Write a private note about this client.",
+    "save": "Save note",
+    "fromReviewsHeading": "From check-in reviews"
+  },
+  "checkInsSection": {
+    "heading": "Check-ins",
+    "reviewButton": "Review check-ins",
+    "deletedPlan": "Deleted plan",
+    "empty": "No check-ins logged for this client yet.",
+    "loadError": "Couldn't load check-ins. Please try again."
+  },
+  "plansSection": {
+    "heading": "Plans",
+    "loadError": "Couldn't load this client's plans. Please try again.",
+    "empty": "This client has no assigned plans yet."
+  }
+}

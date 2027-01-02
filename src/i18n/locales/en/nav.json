@@ -1,0 +1,21 @@
+{
+  "mainNavigation": "Main navigation",
+  "openNavigation": "Open navigation",
+  "closeNavigation": "Close navigation",
+  "switchToLightMode": "Switch to light mode",
+  "switchToDarkMode": "Switch to dark mode",
+  "activeNotificationCount_one": "{{value}} active notification",
+  "activeNotificationCount_other": "{{value}} active notifications",
+  "titles": {
+    "home": "Home",
+    "clients": "Clients",
+    "plan-builder": "Plan Builder",
+    "check-ins": "Check-ins",
+    "notifications": "Notifications",
+    "subscriptions": "Subscriptions",
+    "settings": "Settings",
+    "client-detail": "Client",
+    "not-found": "Page not found",
+    "error": "Something went wrong"
+  }
+}

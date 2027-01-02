@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { ClipboardCheck } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { QueryErrorState } from '@/components/shared/QueryErrorState'
 import { retryFailedQueries } from '@/lib/queryRetry'
 import { Button } from '@/components/ui/button'
@@ -15,6 +16,7 @@ interface CheckInsSectionProps {
 }
 
 export function CheckInsSection({ client }: CheckInsSectionProps) {
+  const { t } = useTranslation()
   const [reviewOpen, setReviewOpen] = useState(false)
   const checkInsQuery = useCheckIns(client.id)
   const plansQuery = usePlansForClient(client.id)
@@ -23,7 +25,7 @@ export function CheckInsSection({ client }: CheckInsSectionProps) {
     return (
       <section aria-labelledby="client-checkins-heading">
         <h2 id="client-checkins-heading" className="font-heading mb-3 text-xl font-semibold">
-          Check-ins
+          {t('clientPage:checkInsSection.heading')}
         </h2>
         <div className="grid gap-4">
           <Skeleton className="h-24" />
@@ -37,10 +39,10 @@ export function CheckInsSection({ client }: CheckInsSectionProps) {
     return (
       <section aria-labelledby="client-checkins-heading">
         <h2 id="client-checkins-heading" className="font-heading mb-3 text-xl font-semibold">
-          Check-ins
+          {t('clientPage:checkInsSection.heading')}
         </h2>
         <QueryErrorState
-          message="Couldn't load check-ins. Please try again."
+          message={t('clientPage:checkInsSection.loadError')}
           onRetry={() => retryFailedQueries(checkInsQuery, plansQuery)}
         />
       </section>
@@ -65,12 +67,12 @@ export function CheckInsSection({ client }: CheckInsSectionProps) {
     <section aria-labelledby="client-checkins-heading">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <h2 id="client-checkins-heading" className="font-heading text-xl font-semibold">
-          Check-ins
+          {t('clientPage:checkInsSection.heading')}
         </h2>
         {hasCheckIns && (
           <Button type="button" variant="outline" size="sm" onClick={() => setReviewOpen(true)}>
             <ClipboardCheck className="h-4 w-4" aria-hidden="true" strokeWidth={1.5} />
-            Review check-ins
+            {t('clientPage:checkInsSection.reviewButton')}
           </Button>
         )}
       </div>
@@ -101,7 +103,9 @@ export function CheckInsSection({ client }: CheckInsSectionProps) {
           })}
           {orphanCheckIns.length > 0 && (
             <div className="grid gap-3">
-              <h3 className="text-muted-foreground text-sm font-medium">Deleted plan</h3>
+              <h3 className="text-muted-foreground text-sm font-medium">
+                {t('clientPage:checkInsSection.deletedPlan')}
+              </h3>
               <div className="grid gap-3">
                 {orphanCheckIns.map((checkIn) => (
                   <CheckInCard
@@ -118,7 +122,7 @@ export function CheckInsSection({ client }: CheckInsSectionProps) {
           )}
         </div>
       ) : (
-        <p className="text-muted-foreground text-sm">No check-ins logged for this client yet.</p>
+        <p className="text-muted-foreground text-sm">{t('clientPage:checkInsSection.empty')}</p>
       )}
 
       <ClientCheckInModal

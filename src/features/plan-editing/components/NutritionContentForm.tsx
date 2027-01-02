@@ -1,18 +1,20 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useEffect, useRef } from 'react'
 import { FormProvider, useFieldArray, useForm, useWatch } from 'react-hook-form'
+import { useTranslation } from 'react-i18next'
 import { FormField } from '@/components/shared/FormField'
 import { FormSubmitButton } from '@/components/shared/FormSubmitButton'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import type { PlanContent } from '@/data/types'
+import { formatNumber } from '@/i18n/format'
 import { isContentEqual } from '@/lib/utils'
 import { nutritionContentSchema } from '@/lib/validation/plan'
 import { SortableListEditor } from '@/features/plan-editing/components/SortableListEditor'
 import { NutritionMealFields } from './NutritionMealFields'
 import {
   createMeal,
-  MACRO_LABELS,
+  MACRO_KEYS,
   NUTRITION_DEFAULT_VALUES,
   type NutritionFormInput,
   type NutritionFormValues,
@@ -37,6 +39,7 @@ export function NutritionContentForm({
   submitDisabled,
   onDirtyChange,
 }: NutritionContentFormProps) {
+  const { t } = useTranslation()
   const parsedInitial = nutritionContentSchema.safeParse(initialContent)
   const form = useForm<NutritionFormInput, unknown, NutritionFormValues>({
     resolver: zodResolver(nutritionContentSchema),
@@ -59,7 +62,7 @@ export function NutritionContentForm({
       <form onSubmit={handleSubmit(onSubmit)} className="grid gap-4" noValidate>
         <FormField
           id="nutrition-calories"
-          label="Target calories"
+          label={t('plans:common.targetCalories')}
           error={errors.targetCalories?.message}
         >
           {(aria) => (
@@ -68,11 +71,11 @@ export function NutritionContentForm({
         </FormField>
 
         <div className="grid grid-cols-3 gap-3">
-          {MACRO_LABELS.map(({ key, label }) => (
+          {MACRO_KEYS.map((key) => (
             <FormField
               key={key}
               id={`nutrition-${key}`}
-              label={label}
+              label={t(`plans:nutrition.macros.${key}`)}
               error={errors.targetMacros?.[key]?.message}
             >
               {(aria) => (
@@ -89,7 +92,7 @@ export function NutritionContentForm({
 
         <FormField
           id="nutrition-water"
-          label="Target water (L)"
+          label={t('plans:nutrition.targetWater')}
           error={errors.targetWater?.message}
         >
           {(aria) => (
@@ -98,16 +101,18 @@ export function NutritionContentForm({
         </FormField>
 
         <div className="grid gap-3">
-          <p className="text-sm font-medium">Meals</p>
+          <p className="text-sm font-medium">{t('plans:nutrition.meals')}</p>
 
           <SortableListEditor
             rows={fields}
-            rowLabel={(index) => `Meal ${index + 1}`}
-            removeAriaLabel={(index) => `Remove meal ${index + 1}`}
+            rowLabel={(index) => t('plans:nutrition.mealRow', { index: formatNumber(index + 1) })}
+            removeAriaLabel={(index) =>
+              t('plans:nutrition.removeMeal', { index: formatNumber(index + 1) })
+            }
             onReorder={move}
             onRemove={remove}
             onAdd={() => append(createMeal())}
-            addLabel="Add meal"
+            addLabel={t('plans:nutrition.addMeal')}
             canRemove={() => fields.length > 1}
           >
             {(_, index) => (
@@ -116,7 +121,7 @@ export function NutritionContentForm({
           </SortableListEditor>
         </div>
 
-        <FormField id="nutrition-notes" label="Notes">
+        <FormField id="nutrition-notes" label={t('plans:common.notes')}>
           {(aria) => <Textarea {...aria} {...register('notes')} />}
         </FormField>
 

@@ -1,8 +1,19 @@
 import '@testing-library/jest-dom/vitest'
 import { MotionGlobalConfig } from 'framer-motion'
-import { vi } from 'vitest'
+import { afterEach, vi } from 'vitest'
+import i18next from 'i18next'
+import { LANGUAGE_STORAGE_KEY, applyDocumentLanguage, initI18n } from '../src/i18n/i18n'
 
 MotionGlobalConfig.skipAnimations = true
+initI18n()
+
+afterEach(async () => {
+  if (i18next.language !== 'en') {
+    await i18next.changeLanguage('en')
+    applyDocumentLanguage('en')
+  }
+  window.localStorage.removeItem(LANGUAGE_STORAGE_KEY)
+})
 
 window.HTMLElement.prototype.hasPointerCapture = () => false
 window.HTMLElement.prototype.setPointerCapture = () => undefined
@@ -12,6 +23,7 @@ window.scrollTo = () => undefined
 
 Object.defineProperty(window, 'matchMedia', {
   writable: true,
+  configurable: true,
   value: vi.fn().mockImplementation((query: string) => ({
     matches: false,
     media: query,

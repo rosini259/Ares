@@ -1,20 +1,28 @@
 import { create } from 'zustand'
+import { readStorageItem, writeStorageItem } from '@/lib/storage'
 
 export type Theme = 'light' | 'dark'
 
 export const THEME_STORAGE_KEY = 'ares-theme'
 
-function getInitialTheme(): Theme {
-  if (typeof window === 'undefined') {
+function isTheme(value: unknown): value is Theme {
+  return value === 'light' || value === 'dark'
+}
+
+function getSystemTheme(): Theme {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
     return 'light'
   }
-  return window.localStorage.getItem(THEME_STORAGE_KEY) === 'dark' ? 'dark' : 'light'
+  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+}
+
+function getInitialTheme(): Theme {
+  const stored = readStorageItem(THEME_STORAGE_KEY)
+  return isTheme(stored) ? stored : getSystemTheme()
 }
 
 function persistTheme(theme: Theme): void {
-  if (typeof window !== 'undefined') {
-    window.localStorage.setItem(THEME_STORAGE_KEY, theme)
-  }
+  writeStorageItem(THEME_STORAGE_KEY, theme)
 }
 
 export interface UiState {

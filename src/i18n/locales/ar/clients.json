@@ -1,0 +1,80 @@
+{
+  "page": {
+    "description": "أنشئ عملاءك واعرضهم وابحث فيهم ووسمهم وأرشفهم.",
+    "statusFilterLabel": "تصفية العملاء حسب الحالة",
+    "status": {
+      "active": "نشط",
+      "archived": "مؤرشف",
+      "all": "الكل"
+    },
+    "searchPlaceholder": "ابحث عن العملاء",
+    "searchAria": "ابحث عن العملاء",
+    "clearSearch": "مسح البحث",
+    "loading": "جارٍ تحميل العملاء.",
+    "tagsLabel": "الوسوم",
+    "loadError": "تعذّر تحميل العملاء. حاول مرة أخرى.",
+    "empty": "ليس لديك عملاء بعد.",
+    "emptyFiltered": "لا يوجد عملاء يطابقون عوامل التصفية الحالية."
+  },
+  "table": {
+    "name": "الاسم",
+    "contact": "التواصل",
+    "tags": "الوسوم",
+    "status": "الحالة",
+    "created": "تاريخ الإنشاء",
+    "actions": "الإجراءات"
+  },
+  "row": {
+    "active": "نشط",
+    "archived": "مؤرشف",
+    "editTagsAria": "تعديل وسوم {{name}}",
+    "archiveAria": "أرشفة {{name}}",
+    "reactivateAria": "إعادة تفعيل {{name}}"
+  },
+  "pagination": {
+    "previous": "السابق",
+    "next": "التالي",
+    "previousAria": "الصفحة السابقة",
+    "nextAria": "الصفحة التالية",
+    "pageInfo": "صفحة {{page}} من {{total}}"
+  },
+  "newClient": {
+    "add": "إضافة عميل",
+    "title": "إضافة عميل",
+    "description": "أضف عميلًا جديدًا إلى قائمتك.",
+    "formError": "حدث خطأ أثناء إنشاء العميل. حاول مرة أخرى.",
+    "created": "تم إنشاء العميل",
+    "name": "الاسم",
+    "phone": "الهاتف",
+    "email": "البريد الإلكتروني",
+    "intakeNotes": "ملاحظات الاستقبال",
+    "intakePlaceholder": "الأهداف، الخلفية، أي شيء مهم.",
+    "tags": "الوسوم",
+    "create": "إنشاء العميل"
+  },
+  "archive": {
+    "title": "أرشفة {{name}}؟",
+    "description": "يُخفى العملاء المؤرشفون من القائمة النشطة مع الاحتفاظ بكل بياناتهم.",
+    "action": "أرشفة",
+    "toast": "تمت أرشفة {{name}}"
+  },
+  "reactivate": {
+    "title": "إعادة تفعيل {{name}}؟",
+    "description": "يعيد {{name}} إلى قائمة العملاء النشطين مع الاحتفاظ بكل بياناته.",
+    "action": "إعادة تفعيل",
+    "toast": "تمت إعادة تفعيل {{name}}"
+  },
+  "tags": {
+    "pickAria": "اختر الوسوم",
+    "empty": "لا توجد وسوم بعد.",
+    "placeholder": "أضف وسمًا مخصصًا",
+    "customAria": "وسم مخصص",
+    "addCustomAria": "إضافة وسم مخصص",
+    "editTitle": "تعديل وسوم {{name}}",
+    "editDescription": "اختر أو أضف وسومًا لهذا العميل.",
+    "save": "حفظ التغييرات",
+    "saving": "جارٍ الحفظ.",
+    "updated": "تم تحديث الوسوم",
+    "missing": "هذا العميل لم يعد موجودًا"
+  }
+}

@@ -1,10 +1,11 @@
 import type { FieldErrors, UseFormRegister } from 'react-hook-form'
+import { useTranslation } from 'react-i18next'
 import { FormField } from '@/components/shared/FormField'
 import { Input } from '@/components/ui/input'
 import type { NutritionFormInput } from './nutritionFormModel'
 import { MealItemsField } from './MealItemsField'
 
-import { MACRO_LABELS } from './nutritionFormModel'
+import { MACRO_KEYS } from './nutritionFormModel'
 
 interface NutritionMealFieldsProps {
   index: number
@@ -13,24 +14,33 @@ interface NutritionMealFieldsProps {
 }
 
 export function NutritionMealFields({ index, register, errors }: NutritionMealFieldsProps) {
+  const { t } = useTranslation()
   return (
     <div className="grid gap-3">
       <FormField
         id={`nutrition-meal-${index}-name`}
-        label="Meal name"
+        label={t('plans:nutrition.mealName')}
         error={errors.meals?.[index]?.name?.message}
       >
         {(aria) => (
-          <Input {...aria} placeholder="e.g. Breakfast" {...register(`meals.${index}.name`)} />
+          <Input
+            {...aria}
+            placeholder={t('plans:nutrition.mealNamePlaceholder')}
+            {...register(`meals.${index}.name`)}
+          />
         )}
       </FormField>
       <FormField
         id={`nutrition-meal-${index}-time`}
-        label="Time (optional)"
+        label={t('plans:nutrition.mealTime')}
         error={errors.meals?.[index]?.time?.message}
       >
         {(aria) => (
-          <Input {...aria} placeholder="e.g. 08:00" {...register(`meals.${index}.time`)} />
+          <Input
+            {...aria}
+            placeholder={t('plans:nutrition.mealTimePlaceholder')}
+            {...register(`meals.${index}.time`)}
+          />
         )}
       </FormField>
 
@@ -39,7 +49,7 @@ export function NutritionMealFields({ index, register, errors }: NutritionMealFi
       <div className="grid grid-cols-4 gap-2">
         <FormField
           id={`nutrition-meal-${index}-calories`}
-          label="Kcal"
+          label={t('plans:nutrition.kcal')}
           error={errors.meals?.[index]?.targetCalories?.message}
         >
           {(aria) => (
@@ -51,11 +61,11 @@ export function NutritionMealFields({ index, register, errors }: NutritionMealFi
             />
           )}
         </FormField>
-        {MACRO_LABELS.map(({ key, short }) => (
+        {MACRO_KEYS.map((key) => (
           <FormField
             key={key}
             id={`nutrition-meal-${index}-${key}`}
-            label={short}
+            label={t(`plans:nutrition.macroShort.${key}`)}
             error={errors.meals?.[index]?.targetMacros?.[key]?.message}
           >
             {(aria) => (

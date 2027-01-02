@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import {
   OTHER_OPTION,
   getPlanSubSubTypePresets,
@@ -9,6 +10,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { planSubSubTypeLabel, planSubTypeLabel, planTagLabel } from '@/lib/presetLabels'
 import { cn } from '@/lib/utils'
 
 interface PlanMetaFieldsProps {
@@ -30,7 +32,9 @@ export function PlanMetaFields({
   tags,
   onTagsChange,
 }: PlanMetaFieldsProps) {
-  const planTypeLabel = type === 'nutrition' ? 'Goal' : 'Plan type'
+  const { t } = useTranslation()
+  const subTypeHeading =
+    type === 'nutrition' ? t('plans:meta.goal') : t('plans:common.planTypeLabel')
   const subTypeOptions = getPlanSubTypePresets(type)
   const tagPresets = getPlanTagPresets(type)
   const subSubTypeOptions = type === 'workout' ? getPlanSubSubTypePresets(subType ?? '') : []
@@ -48,8 +52,8 @@ export function PlanMetaFields({
   return (
     <div className="grid gap-4">
       <div className="grid gap-1.5">
-        <p className="text-sm font-medium">{planTypeLabel}</p>
-        <div role="group" aria-label={planTypeLabel} className="flex flex-wrap gap-2">
+        <p className="text-sm font-medium">{subTypeHeading}</p>
+        <div role="group" aria-label={subTypeHeading} className="flex flex-wrap gap-2">
           {subTypeOptions.map((option) => {
             const isSelected = subType === option
             return (
@@ -65,7 +69,7 @@ export function PlanMetaFields({
                     : 'border-border bg-background text-muted-foreground hover:bg-muted',
                 )}
               >
-                {option}
+                {planSubTypeLabel(t, option)}
               </button>
             )
           })}
@@ -74,8 +78,12 @@ export function PlanMetaFields({
 
       {subSubTypeOptions.length > 0 && (
         <div className="grid gap-1.5">
-          <p className="text-sm font-medium">Sub type</p>
-          <div role="group" aria-label="Plan sub-type" className="flex flex-wrap gap-2">
+          <p className="text-sm font-medium">{t('plans:meta.subType')}</p>
+          <div
+            role="group"
+            aria-label={t('plans:meta.subTypeGroupAria')}
+            className="flex flex-wrap gap-2"
+          >
             {plainSubSubOptions.map((option) => {
               const isSelected = subSubType === option
               return (
@@ -91,7 +99,7 @@ export function PlanMetaFields({
                       : 'border-border bg-background text-muted-foreground hover:bg-muted',
                   )}
                 >
-                  {option}
+                  {planSubSubTypeLabel(t, option)}
                 </button>
               )
             })}
@@ -106,16 +114,16 @@ export function PlanMetaFields({
                   : 'border-border bg-background text-muted-foreground hover:bg-muted',
               )}
             >
-              Other
+              {t('plans:meta.other')}
             </button>
           </div>
           {editingCustomSubSub && (
             <div className="grid gap-1.5">
-              <Label htmlFor="plan-sub-subtype-custom">Custom sub-type</Label>
+              <Label htmlFor="plan-sub-subtype-custom">{t('plans:meta.customSubType')}</Label>
               <Input
                 id="plan-sub-subtype-custom"
                 value={subSubType ?? ''}
-                placeholder="e.g. lower body focus"
+                placeholder={t('plans:meta.customSubTypePlaceholder')}
                 onChange={(event) => onSubSubTypeChange(event.target.value)}
               />
             </div>
@@ -125,7 +133,7 @@ export function PlanMetaFields({
 
       {tagPresets.length > 0 && (
         <div className="grid gap-1.5">
-          <p className="text-sm font-medium">Tags</p>
+          <p className="text-sm font-medium">{t('plans:meta.tags')}</p>
           <div className="flex flex-wrap gap-2">
             {tagPresets.map((tag) => {
               const isSelected = tags.includes(tag)
@@ -138,7 +146,7 @@ export function PlanMetaFields({
                   aria-pressed={isSelected}
                   onClick={() => toggleTag(tag)}
                 >
-                  {tag}
+                  {planTagLabel(t, tag)}
                 </Button>
               )
             })}
@@ -147,12 +155,15 @@ export function PlanMetaFields({
       )}
 
       {(subType || subSubType || tags.length > 0) && (
-        <div className="flex flex-wrap items-center gap-1.5" aria-label="Selected plan tags">
-          {subSubType && <Badge variant="secondary">{subSubType}</Badge>}
-          {subType && <Badge variant="secondary">{subType}</Badge>}
+        <div
+          className="flex flex-wrap items-center gap-1.5"
+          aria-label={t('plans:meta.selectedTagsAria')}
+        >
+          {subSubType && <Badge variant="secondary">{planSubSubTypeLabel(t, subSubType)}</Badge>}
+          {subType && <Badge variant="secondary">{planSubTypeLabel(t, subType)}</Badge>}
           {tags.map((tag) => (
             <Badge key={tag} variant="secondary">
-              {tag}
+              {planTagLabel(t, tag)}
             </Badge>
           ))}
         </div>

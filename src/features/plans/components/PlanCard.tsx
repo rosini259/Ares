@@ -1,9 +1,15 @@
 import { CalendarClock } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import type { Plan } from '@/data/types'
 import { Badge } from '@/components/ui/badge'
 import { CardActions } from '@/components/shared/CardActions'
-import { CADENCE_DESCRIPTIONS, CADENCE_LABELS } from '@/lib/checkInCadence'
-import { PLAN_TYPE_LABELS } from '@/lib/planPresets'
+import {
+  cadenceBadge,
+  cadenceDescription,
+  planSubSubTypeLabel,
+  planSubTypeLabel,
+  planTypeLabel,
+} from '@/lib/presetLabels'
 import { formatDate, startOfToday } from '@/lib/utils'
 
 interface PlanCardProps {
@@ -13,8 +19,12 @@ interface PlanCardProps {
 }
 
 export function PlanCard({ plan, onEdit, onDelete }: PlanCardProps) {
+  const { t } = useTranslation()
   const isOverdue =
     plan.checkpointDate !== null && new Date(`${plan.checkpointDate}T00:00:00`) < startOfToday()
+  const subType = planSubTypeLabel(t, plan.subType)
+  const subSubType = planSubSubTypeLabel(t, plan.subSubType)
+  const subtitle = plan.subSubType ? `${subSubType} — ${subType}` : subType
 
   return (
     <div className="bg-card flex h-full flex-col gap-3 rounded-md border p-4">
@@ -24,34 +34,30 @@ export function PlanCard({ plan, onEdit, onDelete }: PlanCardProps) {
           <p className="text-muted-foreground flex items-center gap-1 text-xs">
             <CalendarClock className="h-3 w-3" aria-hidden="true" strokeWidth={1.5} />
             {plan.checkpointDate
-              ? `Checkpoint ${formatDate(plan.checkpointDate)}`
-              : 'No checkpoint set'}
+              ? t('plans:card.checkpoint', { date: formatDate(plan.checkpointDate) })
+              : t('plans:card.noCheckpoint')}
           </p>
         </div>
-        <Badge variant="secondary">{PLAN_TYPE_LABELS[plan.type]}</Badge>
+        <Badge variant="secondary">{planTypeLabel(t, plan.type)}</Badge>
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
-        {(plan.subSubType || plan.subType) && (
-          <Badge variant="outline">
-            {plan.subSubType ? `${plan.subSubType} — ${plan.subType}` : plan.subType}
-          </Badge>
-        )}
+        {(plan.subSubType || plan.subType) && <Badge variant="outline">{subtitle}</Badge>}
         {plan.isActive ? (
-          <Badge className="bg-success/10 text-success">Active</Badge>
+          <Badge className="bg-success/10 text-success">{t('plans:card.active')}</Badge>
         ) : (
           <Badge variant="secondary" className="text-muted-foreground">
-            Inactive
+            {t('plans:card.inactive')}
           </Badge>
         )}
-        {isOverdue && <Badge variant="destructive">Checkpoint overdue</Badge>}
+        {isOverdue && <Badge variant="destructive">{t('plans:card.overdue')}</Badge>}
         {plan.checkInFrequency && (
-          <Badge variant="outline">{CADENCE_LABELS[plan.checkInFrequency]} check-ins</Badge>
+          <Badge variant="outline">{cadenceBadge(t, plan.checkInFrequency)}</Badge>
         )}
       </div>
       {plan.checkInFrequency && (
         <p className="text-muted-foreground text-xs">
-          {CADENCE_DESCRIPTIONS[plan.checkInFrequency]}
+          {cadenceDescription(t, plan.checkInFrequency)}
         </p>
       )}
 

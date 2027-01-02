@@ -1,10 +1,11 @@
+import i18next from 'i18next'
 import { z } from 'zod'
 
 const dateField = z
   .string()
   .trim()
-  .min(1, 'Date is required')
-  .regex(/^\d{4}-\d{2}-\d{2}$/, 'Use YYYY-MM-DD format')
+  .min(1, { error: () => i18next.t('validation:progress.dateRequired') })
+  .regex(/^\d{4}-\d{2}-\d{2}$/, { error: () => i18next.t('validation:progress.dateFormat') })
 
 const optionalNotesField = z
   .string()
@@ -15,7 +16,10 @@ const optionalNotesField = z
 const noteVisibleToClientField = z.boolean().optional().default(false)
 
 export const progressPhotoFormSchema = z.object({
-  imageUrl: z.string().trim().min(1, 'Image is required'),
+  imageUrl: z
+    .string()
+    .trim()
+    .min(1, { error: () => i18next.t('validation:progress.imageRequired') }),
   date: dateField,
   notes: optionalNotesField,
   noteVisibleToClient: noteVisibleToClientField,
@@ -27,7 +31,11 @@ export type ProgressPhotoFormInput = z.input<typeof progressPhotoFormSchema>
 const requiredPositiveNumber = z
   .union([z.string(), z.number()])
   .transform((value) => (value === '' ? Number.NaN : Number(value)))
-  .pipe(z.number({ error: 'Required' }).min(0, 'Must be 0 or more'))
+  .pipe(
+    z
+      .number({ error: () => i18next.t('validation:progress.required') })
+      .min(0, { error: () => i18next.t('validation:progress.minZero') }),
+  )
 
 export const bodyMeasurementFormSchema = z.object({
   date: dateField,

@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { IntentLink } from '@/components/shared/IntentLink'
 import { PageContainer } from '@/components/layout/PageContainer'
 import { Button } from '@/components/ui/button'
@@ -8,20 +9,17 @@ export interface RouteErrorProps {
 }
 
 export function RouteError({ reset }: RouteErrorProps) {
+  const { t } = useTranslation()
   return (
-    <PageContainer
-      title="error"
-      description="The page could not be shown. Try again, or return to the home page."
-      focusOnMount
-    >
+    <PageContainer title="error" description={t('common:routeError.description')} focusOnMount>
       <div className="flex flex-wrap gap-2">
         {reset ? (
           <Button type="button" onClick={reset}>
-            Try again
+            {t('common:tryAgain')}
           </Button>
         ) : null}
         <Button asChild variant="outline">
-          <IntentLink to="/">Go to Home</IntentLink>
+          <IntentLink to="/">{t('common:goHome')}</IntentLink>
         </Button>
       </div>
     </PageContainer>

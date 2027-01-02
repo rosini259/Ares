@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import {
   Dialog,
   DialogClose,
@@ -18,6 +19,7 @@ interface ArchiveClientDialogProps {
 }
 
 export function ArchiveClientDialog({ client, onClose }: ArchiveClientDialogProps) {
+  const { t } = useTranslation()
   const archiveClient = useArchiveClient()
   const push = useActionToastStore((s) => s.push)
 
@@ -26,7 +28,7 @@ export function ArchiveClientDialog({ client, onClose }: ArchiveClientDialogProp
       return
     }
     await archiveClient.mutateAsync(client.id)
-    push(`${client.name} archived`)
+    push(t('clients:archive.toast', { name: client.name }))
     onClose()
   }
 
@@ -41,15 +43,13 @@ export function ArchiveClientDialog({ client, onClose }: ArchiveClientDialogProp
     >
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Archive {client?.name}?</DialogTitle>
-          <DialogDescription>
-            Archived clients are hidden from the active list but all their data is kept.
-          </DialogDescription>
+          <DialogTitle>{t('clients:archive.title', { name: client?.name ?? '' })}</DialogTitle>
+          <DialogDescription>{t('clients:archive.description')}</DialogDescription>
         </DialogHeader>
         <DialogFooter>
           <DialogClose asChild>
             <Button type="button" variant="outline">
-              Cancel
+              {t('common:cancel')}
             </Button>
           </DialogClose>
           <Button
@@ -58,7 +58,7 @@ export function ArchiveClientDialog({ client, onClose }: ArchiveClientDialogProp
             onClick={handleArchive}
             disabled={archiveClient.isPending}
           >
-            Archive
+            {t('clients:archive.action')}
           </Button>
         </DialogFooter>
       </DialogContent>

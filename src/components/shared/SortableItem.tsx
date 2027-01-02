@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { useSortable } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import { GripVertical } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { cn } from '@/lib/utils'
 
 interface SortableItemProps {
@@ -13,6 +14,7 @@ interface SortableItemProps {
 }
 
 export function SortableItem({ id, label, children, removeAction, className }: SortableItemProps) {
+  const { t } = useTranslation()
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id,
   })
@@ -33,7 +35,7 @@ export function SortableItem({ id, label, children, removeAction, className }: S
           <button
             type="button"
             className="focus-ring text-muted-foreground hover:text-foreground shrink-0 cursor-grab touch-none rounded-sm p-1"
-            aria-label={`Reorder ${label}`}
+            aria-label={t('common:reorderAction', { label })}
             {...attributes}
             {...listeners}
           >

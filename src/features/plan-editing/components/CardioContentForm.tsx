@@ -1,6 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useEffect, useRef } from 'react'
 import { FormProvider, useFieldArray, useForm, useWatch } from 'react-hook-form'
+import { useTranslation } from 'react-i18next'
 import { z } from 'zod'
 import { FormField } from '@/components/shared/FormField'
 import { FormSubmitButton } from '@/components/shared/FormSubmitButton'
@@ -8,6 +9,7 @@ import { SortableListEditor } from '@/features/plan-editing/components/SortableL
 import { TimeUnitInput } from '@/components/shared/TimeUnitInput'
 import { Input } from '@/components/ui/input'
 import type { PlanContent } from '@/data/types'
+import { formatNumber } from '@/i18n/format'
 import { isContentEqual } from '@/lib/utils'
 import { cardioContentSchema } from '@/lib/validation/plan'
 
@@ -39,6 +41,7 @@ export function CardioContentForm({
   submitDisabled,
   onDirtyChange,
 }: CardioContentFormProps) {
+  const { t } = useTranslation()
   const parsedInitial = cardioContentSchema.safeParse(initialContent)
   const form = useForm<CardioFormInput, unknown, CardioFormValues>({
     resolver: zodResolver(cardioContentSchema),
@@ -63,12 +66,14 @@ export function CardioContentForm({
       <form onSubmit={handleSubmit(onSubmit)} className="grid gap-4" noValidate>
         <SortableListEditor
           rows={fields}
-          rowLabel={(index) => `Exercise ${index + 1}`}
-          removeAriaLabel={(index) => `Remove exercise ${index + 1}`}
+          rowLabel={(index) => t('plans:common.exerciseRow', { index: formatNumber(index + 1) })}
+          removeAriaLabel={(index) =>
+            t('plans:common.removeExercise', { index: formatNumber(index + 1) })
+          }
           onReorder={move}
           onRemove={remove}
           onAdd={() => append(createCardioExercise())}
-          addLabel="Add exercise"
+          addLabel={t('plans:common.addExercise')}
           canRemove={() => fields.length > 1}
         >
           {(_, index) => (
@@ -76,14 +81,14 @@ export function CardioContentForm({
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <FormField
                   id={`cardio-exercise-${index}-name`}
-                  label="Exercise name"
+                  label={t('plans:common.exerciseName')}
                   error={errors.exercises?.[index]?.name?.message}
                 >
                   {(aria) => <Input {...aria} {...register(`exercises.${index}.name`)} />}
                 </FormField>
                 <FormField
                   id={`cardio-exercise-${index}-sets`}
-                  label="Sets"
+                  label={t('plans:common.sets')}
                   error={errors.exercises?.[index]?.sets?.message}
                 >
                   {(aria) => (
@@ -99,7 +104,7 @@ export function CardioContentForm({
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <FormField
                   id={`cardio-exercise-${index}-reps`}
-                  label="Reps (rep-based)"
+                  label={t('plans:common.reps')}
                   error={errors.exercises?.[index]?.reps?.message}
                 >
                   {(aria) => (
@@ -114,14 +119,14 @@ export function CardioContentForm({
                 <TimeUnitInput
                   name={`exercises.${index}.durationSeconds`}
                   id={`cardio-exercise-${index}-duration`}
-                  label="Duration"
+                  label={t('plans:common.duration')}
                   error={errors.exercises?.[index]?.durationSeconds?.message}
                 />
               </div>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <FormField
                   id={`cardio-exercise-${index}-calories`}
-                  label="Target calories"
+                  label={t('plans:common.targetCalories')}
                   error={errors.exercises?.[index]?.targetCalories?.message}
                 >
                   {(aria) => (
@@ -133,7 +138,7 @@ export function CardioContentForm({
                     />
                   )}
                 </FormField>
-                <FormField id={`cardio-exercise-${index}-notes`} label="Notes">
+                <FormField id={`cardio-exercise-${index}-notes`} label={t('plans:common.notes')}>
                   {(aria) => <Input {...aria} {...register(`exercises.${index}.notes`)} />}
                 </FormField>
               </div>

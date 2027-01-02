@@ -1,5 +1,12 @@
 import type { CheckIn, Plan } from '@/data/types'
-import { formatCountDelta, formatDuration, formatSignedDuration } from './formatting'
+import { formatNumber } from '@/i18n/format'
+import {
+  countUnitLabel,
+  formatCountDelta,
+  formatDuration,
+  formatSignedDuration,
+  unitLabel,
+} from './formatting'
 import { toChange } from './utils'
 import type { CheckInChange, ComparisonMode } from './types'
 import { isCardioPlan } from './types'
@@ -41,9 +48,9 @@ function cardioChange(
       if (delta !== 0) parts.push(formatSignedDuration(delta))
     }
     for (const part of [
-      formatCountDelta(entry.actualReps, prev.actualReps, 'rep', 'reps'),
-      formatCountDelta(entry.actualSets, prev.actualSets, 'set', 'sets'),
-      formatCountDelta(entry.actualCaloriesBurned, prev.actualCaloriesBurned, 'kcal', 'kcal'),
+      formatCountDelta(entry.actualReps, prev.actualReps, 'rep'),
+      formatCountDelta(entry.actualSets, prev.actualSets, 'set'),
+      formatCountDelta(entry.actualCaloriesBurned, prev.actualCaloriesBurned, 'kcal'),
     ]) {
       if (part) parts.push(part)
     }
@@ -61,9 +68,9 @@ function cardioChange(
       if (delta !== 0) parts.push(formatSignedDuration(delta))
     }
     for (const part of [
-      formatCountDelta(entry.actualReps, exercise.reps, 'rep', 'reps'),
-      formatCountDelta(entry.actualSets, exercise.sets, 'set', 'sets'),
-      formatCountDelta(entry.actualCaloriesBurned, exercise.targetCalories, 'kcal', 'kcal'),
+      formatCountDelta(entry.actualReps, exercise.reps, 'rep'),
+      formatCountDelta(entry.actualSets, exercise.sets, 'set'),
+      formatCountDelta(entry.actualCaloriesBurned, exercise.targetCalories, 'kcal'),
     ]) {
       if (part) parts.push(part)
     }
@@ -71,9 +78,12 @@ function cardioChange(
   if (!exercise) {
     if (entry.actualDurationSeconds !== undefined)
       parts.push(formatDuration(entry.actualDurationSeconds))
-    if (entry.actualReps !== undefined) parts.push(`${entry.actualReps} reps`)
-    if (entry.actualSets !== undefined) parts.push(`${entry.actualSets} sets`)
-    if (entry.actualCaloriesBurned !== undefined) parts.push(`${entry.actualCaloriesBurned} kcal`)
+    if (entry.actualReps !== undefined)
+      parts.push(`${formatNumber(entry.actualReps)} ${countUnitLabel('rep', entry.actualReps)}`)
+    if (entry.actualSets !== undefined)
+      parts.push(`${formatNumber(entry.actualSets)} ${countUnitLabel('set', entry.actualSets)}`)
+    if (entry.actualCaloriesBurned !== undefined)
+      parts.push(`${formatNumber(entry.actualCaloriesBurned)} ${unitLabel('kcal')}`)
   }
   return parts.join(' · ')
 }

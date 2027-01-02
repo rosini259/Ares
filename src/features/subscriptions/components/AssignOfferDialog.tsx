@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import i18next from 'i18next'
+import { useTranslation } from 'react-i18next'
 import { z } from 'zod'
 import { QueryErrorState } from '@/components/shared/QueryErrorState'
 import { Button } from '@/components/ui/button'
@@ -11,6 +13,7 @@ import {
 } from '@/components/ui/dialog'
 import { Skeleton } from '@/components/ui/skeleton'
 import type { Client, SubscriptionOffer } from '@/data/types'
+import { formatDecimal } from '@/i18n/format'
 import { useClients } from '@/features/clients/hooks/useClients'
 import { useCoach } from '@/hooks/useCoach'
 import { useActionToastStore } from '@/stores/actionToastStore'
@@ -18,7 +21,10 @@ import { useAssignSubscriptionOffer } from '../hooks/useAssignSubscriptionOffer'
 import { OfferClientPicker } from './OfferClientPicker'
 
 const assignSchema = z.object({
-  clientId: z.string().trim().min(1, 'Select a client'),
+  clientId: z
+    .string()
+    .trim()
+    .min(1, { error: () => i18next.t('subscriptions:assign.selectClient') }),
 })
 
 interface AssignOfferBodyProps {
@@ -48,6 +54,7 @@ function AssignOfferBody({
   onIncludeArchivedChange,
   onAssign,
 }: AssignOfferBodyProps) {
+  const { t } = useTranslation()
   return (
     <div className="grid gap-4">
       <OfferClientPicker
@@ -62,12 +69,11 @@ function AssignOfferBody({
       />
       {offer ? (
         <p className="text-muted-foreground text-xs">
-          This will set the client&apos;s package expiry to {offer.durationDays} days from now and
-          reactivate the client if archived.
+          {t('subscriptions:assign.hint', { days: formatDecimal(offer.durationDays) })}
         </p>
       ) : null}
       <Button type="button" onClick={onAssign} disabled={!clientId || isAssigning}>
-        {isAssigning ? 'Assigning…' : 'Assign to client'}
+        {isAssigning ? t('subscriptions:assign.assigning') : t('subscriptions:assign.submit')}
       </Button>
     </div>
   )
@@ -79,6 +85,7 @@ interface AssignOfferDialogProps {
 }
 
 export function AssignOfferDialog({ offer, onClose }: AssignOfferDialogProps) {
+  const { t } = useTranslation()
   const [clientId, setClientId] = useState('')
   const [search, setSearch] = useState('')
   const [includeArchived, setIncludeArchived] = useState(true)
@@ -115,7 +122,7 @@ export function AssignOfferDialog({ offer, onClose }: AssignOfferDialogProps) {
   async function handleAssign(): Promise<void> {
     const parsed = assignSchema.safeParse({ clientId })
     if (!parsed.success) {
-      setError(parsed.error.issues[0]?.message ?? 'Select a client')
+      setError(parsed.error.issues[0]?.message ?? t('subscriptions:assign.selectClient'))
       return
     }
     if (!offer || !coach) return
@@ -127,13 +134,17 @@ export function AssignOfferDialog({ offer, onClose }: AssignOfferDialogProps) {
     })
     if (!result.success) {
       const reason = result.reason
-      if (reason === 'offer_not_found') setError('Offer not found')
-      else if (reason === 'client_not_found') setError('Client not found')
-      else setError('Package not found')
+      if (reason === 'offer_not_found') setError(t('subscriptions:assign.offerNotFound'))
+      else if (reason === 'client_not_found') setError(t('subscriptions:assign.clientNotFound'))
+      else setError(t('subscriptions:assign.packageNotFound'))
       return
     }
     const clientName = clients?.clients.find((c) => c.id === parsed.data.clientId)?.name
-    push(clientName ? `${offer.title} assigned to ${clientName}` : 'Subscription assigned')
+    push(
+      clientName
+        ? t('subscriptions:assign.assignedTo', { title: offer.title, client: clientName })
+        : t('subscriptions:assign.assignedFallback'),
+    )
     setClientId('')
     onClose()
   }
@@ -142,16 +153,16 @@ export function AssignOfferDialog({ offer, onClose }: AssignOfferDialogProps) {
     <Dialog open={offer !== null} onOpenChange={handleClose}>
       <DialogContent className="dialog-scroll-body">
         <DialogHeader>
-          <DialogTitle>Assign {offer?.title}</DialogTitle>
-          <DialogDescription>
-            Applies this offer to the selected client and renews their package.
-          </DialogDescription>
+          <DialogTitle>
+            {t('subscriptions:assign.title', { title: offer?.title ?? '' })}
+          </DialogTitle>
+          <DialogDescription>{t('subscriptions:assign.description')}</DialogDescription>
         </DialogHeader>
         {isPending ? (
           <Skeleton className="h-32" />
         ) : isError || !clients ? (
           <QueryErrorState
-            message="Couldn't load clients. Please try again."
+            message={t('subscriptions:assign.loadError')}
             onRetry={() => refetch()}
           />
         ) : (
