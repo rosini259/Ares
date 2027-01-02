@@ -1,0 +1,121 @@
+{
+  "builder": {
+    "description": "أنشئ خطط تمرين وتغذية وكارديو قابلة لإعادة الاستخدام، ثم عيّنها للعملاء.",
+    "yourPlans": "خططك",
+    "loadError": "تعذّر تحميل الخطط. حاول مرة أخرى.",
+    "empty": "ليس لديك خطط بعد."
+  },
+  "common": {
+    "titleLabel": "العنوان",
+    "planTypeLabel": "نوع الخطة",
+    "save": "حفظ التغييرات",
+    "notes": "ملاحظات",
+    "exerciseName": "اسم التمرين",
+    "sets": "المجموعات",
+    "reps": "التكرارات (للتمارين التكرارية)",
+    "duration": "المدة",
+    "targetCalories": "السعرات المستهدفة",
+    "addExercise": "إضافة تمرين",
+    "exerciseRow": "تمرين {{index}}",
+    "removeExercise": "حذف التمرين {{index}}",
+    "created": "أُنشئت في {{date}}",
+    "createdToast": "تم إنشاء الخطة",
+    "updatedToast": "تم تحديث الخطة",
+    "missingPlan": "هذه الخطة لم تعد موجودة",
+    "missingTemplate": "هذا القالب لم يعد موجودًا"
+  },
+  "newPlan": {
+    "trigger": "خطة جديدة",
+    "title": "خطة جديدة",
+    "description": "أنشئ خطة قابلة لإعادة الاستخدام. يمكنك تعيينها لعميل لاحقًا.",
+    "submit": "إنشاء الخطة",
+    "error": "حدث خطأ أثناء إنشاء الخطة. حاول مرة أخرى."
+  },
+  "edit": {
+    "title": "تعديل {{title}}",
+    "templateDescription": "يحدّث هذه الخطة. أي خطط معيّنة للعملاء هي نسخ مستقلة ولا تتأثر.",
+    "assignedDescription": "يحفظ تغييراتك على هذه الخطة.",
+    "error": "حدث خطأ أثناء تحديث الخطة. حاول مرة أخرى."
+  },
+  "assign": {
+    "title": "تعيين {{title}}",
+    "description": "ينشئ نسخة من هذا القالب كخطة نشطة للعميل.",
+    "clientsLoadError": "تعذّر تحميل العملاء. حاول مرة أخرى.",
+    "assignedTo": "تم تعيين {{title}} إلى {{name}}",
+    "assigned": "تم تعيين الخطة",
+    "client": "العميل",
+    "selectClient": "اختر عميلًا",
+    "checkpointDate": "تاريخ نقطة المراجعة",
+    "checkInFrequency": "تكرار المتابعة",
+    "submit": "تعيين إلى العميل"
+  },
+  "delete": {
+    "defaultTitle": "حذف الخطة؟",
+    "defaultAction": "حذف الخطة",
+    "templateTitle": "حذف القالب \"{{title}}\"؟",
+    "templateDescription": "هذا يحذف القالب فقط. الخطط المعيّنة للعملاء هي نسخ مستقلة ولا تتأثر.",
+    "templateAction": "حذف القالب",
+    "planTitle": "حذف \"{{title}}\"؟",
+    "planDescription": "هذا يحذف الخطة المعيّنة لهذا العميل. تُحفظ متابعاته السابقة.",
+    "planAction": "حذف الخطة",
+    "deletedToast": "تم حذف {{title}}"
+  },
+  "card": {
+    "checkpoint": "نقطة المراجعة {{date}}",
+    "noCheckpoint": "لم تُحدَّد نقطة مراجعة",
+    "active": "نشطة",
+    "inactive": "غير نشطة",
+    "overdue": "نقطة المراجعة متأخرة"
+  },
+  "workout": {
+    "targetSets": "المجموعات المستهدفة",
+    "targetReps": "التكرارات المستهدفة",
+    "restInterval": "فترة الراحة",
+    "repTempo": "إيقاع التكرار",
+    "tempoPlaceholder": "مثال: ٣-١-١",
+    "intensity": "الشدة",
+    "rpe": "RPE",
+    "rir": "RIR",
+    "percentage1rm": "٪ من 1RM"
+  },
+  "nutrition": {
+    "macros": {
+      "protein": "البروتين (جم)",
+      "carbs": "الكربوهيدرات (جم)",
+      "fat": "الدهون (جم)"
+    },
+    "macroShort": {
+      "protein": "بروتين",
+      "carbs": "كربوهيدرات",
+      "fat": "دهون"
+    },
+    "targetWater": "الماء المستهدف (لتر)",
+    "meals": "الوجبات",
+    "addMeal": "إضافة وجبة",
+    "mealRow": "وجبة {{index}}",
+    "removeMeal": "حذف الوجبة {{index}}",
+    "mealName": "اسم الوجبة",
+    "mealNamePlaceholder": "مثال: الفطور",
+    "mealTime": "الوقت (اختياري)",
+    "mealTimePlaceholder": "مثال: ٠٨:٠٠",
+    "kcal": "سعرة",
+    "foodItems": "عناصر الطعام",
+    "foodItemAria": "وجبة {{meal}} عنصر الطعام {{item}}",
+    "foodItemPlaceholder": "مثال: بيضتان",
+    "removeFoodItem": "حذف عنصر الطعام {{item}}",
+    "addFoodItem": "إضافة عنصر طعام"
+  },
+  "meta": {
+    "goal": "الهدف",
+    "subType": "النوع الفرعي",
+    "subTypeGroupAria": "النوع الفرعي للخطة",
+    "other": "أخرى",
+    "customSubType": "نوع فرعي مخصص",
+    "customSubTypePlaceholder": "مثال: تركيز على الجزء السفلي",
+    "tags": "الوسوم",
+    "selectedTagsAria": "وسوم الخطة المحددة"
+  },
+  "summary": {
+    "macros": "{{kcal}} سعرة · ب {{protein}} · ك {{carbs}} · د {{fat}}"
+  }
+}

@@ -1,0 +1,80 @@
+{
+  "page": {
+    "description": "Create, view, search, tag, and archive your clients.",
+    "statusFilterLabel": "Filter clients by status",
+    "status": {
+      "active": "Active",
+      "archived": "Archived",
+      "all": "All"
+    },
+    "searchPlaceholder": "Search clients",
+    "searchAria": "Search clients",
+    "clearSearch": "Clear search",
+    "loading": "Loading clients…",
+    "tagsLabel": "Tags",
+    "loadError": "Couldn't load clients. Please try again.",
+    "empty": "You have no clients yet.",
+    "emptyFiltered": "No clients match your current filters."
+  },
+  "table": {
+    "name": "Name",
+    "contact": "Contact",
+    "tags": "Tags",
+    "status": "Status",
+    "created": "Created",
+    "actions": "Actions"
+  },
+  "row": {
+    "active": "Active",
+    "archived": "Archived",
+    "editTagsAria": "Edit tags for {{name}}",
+    "archiveAria": "Archive {{name}}",
+    "reactivateAria": "Reactivate {{name}}"
+  },
+  "pagination": {
+    "previous": "Previous",
+    "next": "Next",
+    "previousAria": "Previous page",
+    "nextAria": "Next page",
+    "pageInfo": "Page {{page}} of {{total}}"
+  },
+  "newClient": {
+    "add": "Add client",
+    "title": "Add client",
+    "description": "Add a new client to your list.",
+    "formError": "Something went wrong creating the client. Please try again.",
+    "created": "Client created",
+    "name": "Name",
+    "phone": "Phone",
+    "email": "Email",
+    "intakeNotes": "Intake notes",
+    "intakePlaceholder": "Goals, background, anything important.",
+    "tags": "Tags",
+    "create": "Create client"
+  },
+  "archive": {
+    "title": "Archive {{name}}?",
+    "description": "Archived clients are hidden from the active list but all their data is kept.",
+    "action": "Archive",
+    "toast": "{{name}} archived"
+  },
+  "reactivate": {
+    "title": "Reactivate {{name}}?",
+    "description": "Restores {{name}} to the active client list. All their data is kept.",
+    "action": "Reactivate",
+    "toast": "{{name}} reactivated"
+  },
+  "tags": {
+    "pickAria": "Select tags",
+    "empty": "No tags yet.",
+    "placeholder": "Add a custom tag",
+    "customAria": "Custom tag",
+    "addCustomAria": "Add custom tag",
+    "editTitle": "Edit tags for {{name}}",
+    "editDescription": "Select or add tags for this client.",
+    "save": "Save changes",
+    "saving": "Saving.",
+    "updated": "Tags updated",
+    "missing": "This client no longer exists"
+  }
+}

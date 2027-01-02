@@ -1,0 +1,93 @@
+{
+  "page": {
+    "description": "أنشئ خطط اشتراكك الخاصة وأدرها وعيّنها للعملاء.",
+    "offersHeading": "عروضك",
+    "loadError": "تعذّر تحميل العروض. حاول مرة أخرى.",
+    "empty": "ليس لديك عروض اشتراك بعد.",
+    "offerDeleted": "تم حذف {{title}}",
+    "offerMissing": "هذا العرض لم يعد موجودًا"
+  },
+  "offerCard": {
+    "created": "أُنشئ في {{date}}",
+    "price": "${{price}}",
+    "day_zero": "{{value}} يوم",
+    "day_one": "{{value}} يوم",
+    "day_two": "{{value}} يومان",
+    "day_few": "{{value}} أيام",
+    "day_many": "{{value}} يومًا",
+    "day_other": "{{value}} يوم",
+    "months": "{{value}} شهر"
+  },
+  "create": {
+    "newOffer": "عرض جديد",
+    "title": "عرض اشتراك جديد",
+    "description": "أنشئ خطة اشتراك يمكنك تعيينها للعملاء.",
+    "creating": "جارٍ الإنشاء…",
+    "submit": "إنشاء العرض",
+    "createdToast": "تم إنشاء عرض الاشتراك"
+  },
+  "edit": {
+    "title": "تعديل {{title}}",
+    "description": "حدّث عرض الاشتراك هذا. لا تتأثر الحزم المعيّنة.",
+    "saving": "جارٍ الحفظ…",
+    "submit": "حفظ التغييرات",
+    "updatedToast": "تم تحديث {{title}}"
+  },
+  "fields": {
+    "title": "العنوان",
+    "duration": "المدة (أيام)",
+    "price": "السعر ($)",
+    "description": "الوصف"
+  },
+  "delete": {
+    "title": "حذف {{title}}؟",
+    "description": "سيتم حذف هذا العرض نهائيًا. لا تتأثر حزم العملاء المعيّنة.",
+    "confirm": "حذف العرض"
+  },
+  "assign": {
+    "title": "تعيين {{title}}",
+    "description": "يطبّق هذا العرض على العميل المحدد ويجدّد حزمته.",
+    "client": "العميل",
+    "search": "البحث عن عملاء",
+    "showArchived": "إظهار العملاء المؤرشفين",
+    "listLabel": "العملاء",
+    "noClients": "لم يُعثر على عملاء.",
+    "hint": "سيؤدي هذا إلى تعيين انتهاء حزمة العميل بعد {{days}} يومًا من الآن وإعادة تنشيط العميل إذا كان مؤرشفًا.",
+    "assigning": "جارٍ التعيين…",
+    "submit": "تعيين إلى العميل",
+    "selectClient": "اختر عميلًا",
+    "offerNotFound": "العرض غير موجود",
+    "clientNotFound": "العميل غير موجود",
+    "packageNotFound": "الحزمة غير موجودة",
+    "assignedTo": "تم تعيين {{title}} إلى {{client}}",
+    "assignedFallback": "تم تعيين الاشتراك",
+    "loadError": "تعذّر تحميل العملاء. حاول مرة أخرى."
+  },
+  "package": {
+    "loadError": "تعذّر تحميل حزمة هذا العميل. حاول مرة أخرى.",
+    "empty": "لم يُعثر على حزمة لهذا العميل.",
+    "heading": "انتهاء الحزمة",
+    "headingWithOffer": "انتهاء الحزمة — {{title}}",
+    "expired": "انتهت {{elapsed}}",
+    "expires": "تنتهي {{elapsed}}",
+    "expiredBadge": "منتهية",
+    "activeBadge": "نشطة",
+    "archivedNote": "تمت أرشفة العميل بسبب انتهاء الحزمة. جدّد لإعادة تنشيطه.",
+    "renew": "تجديد الحزمة",
+    "extend": "تمديد الحزمة"
+  },
+  "renew": {
+    "title": "تجديد حزمة {{name}}",
+    "description": "عيّن تاريخ انتهاء جديدًا. سيؤدي هذا إلى إعادة تنشيط العميل إذا كان مؤرشفًا.",
+    "label": "تاريخ الانتهاء الجديد",
+    "expiryRequired": "تاريخ الانتهاء مطلوب",
+    "invalidDate": "تاريخ غير صالح",
+    "enterValidDate": "أدخل تاريخًا صالحًا",
+    "mustBeFuture": "يجب أن يكون تاريخ الانتهاء في المستقبل",
+    "clientNotFound": "العميل غير موجود",
+    "packageNotFound": "الحزمة غير موجودة",
+    "renewing": "جارٍ التجديد…",
+    "submit": "تجديد الحزمة",
+    "renewedToast": "تم تجديد حزمة {{name}}"
+  }
+}

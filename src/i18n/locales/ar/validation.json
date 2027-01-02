@@ -1,0 +1,66 @@
+{
+  "client": {
+    "nameRequired": "الاسم مطلوب",
+    "phoneRequired": "رقم الهاتف مطلوب",
+    "emailRequired": "البريد الإلكتروني مطلوب",
+    "emailInvalid": "أدخل عنوان بريد إلكتروني صالحًا"
+  },
+  "coach": {
+    "nameRequired": "الاسم مطلوب",
+    "nameTooLong": "الاسم طويل جدًا",
+    "emailRequired": "البريد الإلكتروني مطلوب",
+    "emailInvalid": "أدخل عنوان بريد إلكتروني صالحًا",
+    "bioTooLong": "يجب ألا تتجاوز النبذة ٥٠٠ حرف"
+  },
+  "plan": {
+    "atLeastOne": "يجب أن تكون ١ على الأقل",
+    "exerciseNameRequired": "اسم التمرين مطلوب",
+    "macroWhole": "{{label}} يجب أن يكون عددًا صحيحًا",
+    "macroMin": "{{label}} يجب أن يكون ٠ أو أكثر",
+    "exerciseIdMissing": "معرّف التمرين مفقود",
+    "setsMin": "يجب أن تكون المجموعات ١ على الأقل",
+    "repsMin": "يجب أن تكون التكرارات ١ على الأقل",
+    "addExercise": "أضف تمرينًا واحدًا على الأقل",
+    "mealIdMissing": "معرّف الوجبة مفقود",
+    "mealNameRequired": "اسم الوجبة مطلوب",
+    "itemBlank": "لا يمكن أن يكون العنصر فارغًا",
+    "addFoodItem": "أضف عنصر طعام واحدًا على الأقل",
+    "caloriesWhole": "السعرات الحرارية يجب أن تكون عددًا صحيحًا",
+    "caloriesMinZero": "السعرات الحرارية يجب أن تكون ٠ أو أكثر",
+    "caloriesMinOne": "يجب أن تكون السعرات الحرارية ١ على الأقل",
+    "waterMin": "الماء يجب أن يكون ٠ أو أكثر",
+    "addMeal": "أضف وجبة واحدة على الأقل",
+    "mealSumMismatch": "وجبة {{label}} ({{sum}}) يجب أن تساوي الهدف ({{target}})",
+    "enterRepsOrDuration": "أدخل التكرارات أو المدة",
+    "titleRequired": "العنوان مطلوب",
+    "selectClient": "اختر عميلًا",
+    "checkpointRequired": "تاريخ نقطة المراجعة مطلوب",
+    "dateFormat": "استخدم الصيغة YYYY-MM-DD",
+    "checkpointPast": "لا يمكن أن يكون تاريخ نقطة المراجعة في الماضي",
+    "selectFrequency": "اختر تكرار المتابعة"
+  },
+  "labels": {
+    "calories": "السعرات الحرارية",
+    "protein": "البروتين",
+    "carbs": "الكربوهيدرات",
+    "fat": "الدهون",
+    "proteinCap": "البروتين",
+    "carbsCap": "الكربوهيدرات",
+    "fatCap": "الدهون"
+  },
+  "progress": {
+    "dateRequired": "التاريخ مطلوب",
+    "dateFormat": "استخدم الصيغة YYYY-MM-DD",
+    "imageRequired": "الصورة مطلوبة",
+    "required": "مطلوب",
+    "minZero": "يجب أن يكون ٠ أو أكثر"
+  },
+  "subscription": {
+    "titleRequired": "العنوان مطلوب",
+    "titleTooLong": "العنوان طويل جدًا",
+    "durationMin": "يجب أن تكون المدة يومًا واحدًا على الأقل",
+    "tooLong": "طويل جدًا",
+    "pricePositive": "يجب أن يكون السعر موجبًا",
+    "tooHigh": "مرتفع جدًا"
+  }
+}

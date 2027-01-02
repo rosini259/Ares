@@ -1,0 +1,53 @@
+{
+  "page": {
+    "description": "سجل بكل التنبيهات — بما فيها التي أخفيتها.",
+    "loadError": "تعذّر تحميل الإشعارات. حاول مرة أخرى.",
+    "filterByType": "التصفية حسب النوع",
+    "empty": "ليس لديك إشعارات.",
+    "noMatches": "لا توجد إشعارات تطابق عوامل التصفية المحددة.",
+    "listAria": "الإشعارات",
+    "filters": {
+      "plan_overdue": "خطة متأخرة",
+      "package_expired": "باقة منتهية"
+    }
+  },
+  "toast": {
+    "packageExpired": "انتهت باقة {{name}}",
+    "planOverdue": "تأخرت نقطة مراجعة خطة {{planType}} لـ {{name}}"
+  },
+  "planTypes": {
+    "workout": "التمرين",
+    "nutrition": "التغذية",
+    "cardio": "الكارديو"
+  },
+  "card": {
+    "package": "باقة",
+    "planOverdue": "خطة متأخرة",
+    "dismissed": "تم الإخفاء",
+    "waiting": "قيد الانتظار",
+    "message": "مراسلة",
+    "messageAria": "مراسلة بخصوص {{message}}",
+    "dontShowAgain": "لا تُظهره مرة أخرى",
+    "dontShowAgainAria": "لا تُظهره مرة أخرى: {{message}}",
+    "messagingComing": "مراسلة العملاء ستتوفر في الإصدار الثاني"
+  },
+  "panel": {
+    "bellAria": "الإشعارات",
+    "bellAriaActive_zero": "لا توجد إشعارات نشطة",
+    "bellAriaActive_one": "الإشعارات، إشعار نشط واحد",
+    "bellAriaActive_two": "الإشعارات، إشعاران نشطان",
+    "bellAriaActive_few": "الإشعارات، {{value}} إشعارات نشطة",
+    "bellAriaActive_many": "الإشعارات، {{value}} إشعارًا نشطًا",
+    "bellAriaActive_other": "الإشعارات، {{value}} إشعار نشط",
+    "regionAria": "إشعارات التنبيه",
+    "empty": "لا توجد إشعارات نشطة.",
+    "listAria": "الإشعارات النشطة",
+    "queued_one": "إشعار واحد إضافي في الانتظار +{{value}}",
+    "queued_two": "إشعاران إضافيان في الانتظار +{{value}}",
+    "queued_few": "+{{value}} إشعارات إضافية في الانتظار",
+    "queued_many": "+{{value}} إشعارًا إضافيًا في الانتظار",
+    "queued_other": "+{{value}} إشعار إضافي في الانتظار",
+    "close": "إغلاق الإشعار",
+    "dismissAria": "لا تُظهره مرة أخرى لـ {{message}}"
+  }
+}

@@ -1,0 +1,76 @@
+{
+  "planTypes": {
+    "workout": "تمارين",
+    "nutrition": "تغذية",
+    "cardio": "كارديو"
+  },
+  "subTypes": {
+    "fullBody": "الجسم الكامل",
+    "upperLower": "علوي وسفلي",
+    "ppl": "دفع / سحب / أرجل",
+    "ulppl": "علوي / سفلي / دفع / سحب / أرجل",
+    "arnold": "أرنولد",
+    "proSplit": "تقسيم احترافي",
+    "deficit": "عجز",
+    "maintain": "الحفاظ",
+    "surplus": "فائض",
+    "liss": "LISS",
+    "miss": "MISS",
+    "hiit": "HIIT",
+    "fartlek": "تدريب فارتلك",
+    "circuit": "تدريب الدوائر",
+    "other": "أخرى"
+  },
+  "subSubTypes": {
+    "upper": "علوي",
+    "lower": "سفلي",
+    "push": "دفع",
+    "pull": "سحب",
+    "legs": "أرجل",
+    "chestBack": "صدر وظهر",
+    "shouldersArms": "أكتاف وذراعان",
+    "chest": "صدر",
+    "back": "ظهر",
+    "biTri": "ذراعان (باي وتراي)",
+    "shoulder": "كتف",
+    "other": "أخرى"
+  },
+  "tags": {
+    "intermittentFasting": "الصيام المتقطع",
+    "vegetarian": "نباتي",
+    "vegan": "نباتي صرف",
+    "highProtein": "عالي البروتين",
+    "lowCarb": "قليل الكربوهيدرات",
+    "lowFat": "قليل الدهون",
+    "keto": "كيتو"
+  },
+  "clientTags": {
+    "weightLoss": "خسارة الوزن",
+    "strength": "قوة",
+    "nutritionOnly": "تغذية فقط",
+    "vip": "VIP",
+    "newClient": "عميل جديد"
+  },
+  "cadence": {
+    "daily": {
+      "label": "يومي",
+      "badge": "متابعة يومية",
+      "description": "تأكد من أن العميل سجّل تمرين اليوم وتغذيته بشكل صحيح؛ وأصلح مشاكل الخطة عند الحاجة."
+    },
+    "weekly": {
+      "label": "أسبوعي",
+      "badge": "متابعة أسبوعية",
+      "description": "أكّد أن العميل التزم بكل شيء خلال آخر ٧ أيام وأنه جاهز للأسبوع القادم."
+    },
+    "monthly": {
+      "label": "شهري",
+      "badge": "متابعة شهرية",
+      "description": "أكّد أن العميل حقق هدف التقدم المقدّر لهذه الفترة."
+    }
+  },
+  "tiers": {
+    "starter": "المبتدئ",
+    "pro": "الاحترافي",
+    "elite": "النخبة"
+  }
+}

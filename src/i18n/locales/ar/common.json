@@ -1,0 +1,94 @@
+{
+  "appName": "Ares Coach App",
+  "loading": "جارٍ التحميل…",
+  "tryAgain": "حاول مرة أخرى",
+  "goHome": "الذهاب إلى الرئيسية",
+  "close": "إغلاق",
+  "cancel": "إلغاء",
+  "delete": "حذف",
+  "edit": "تعديل",
+  "assign": "تعيين",
+  "editAction": "تعديل {{title}}",
+  "assignAction": "تعيين {{title}} لعميل",
+  "deleteAction": "حذف {{title}}",
+  "reorderAction": "إعادة ترتيب {{label}}",
+  "skipToContent": "تخطَّ إلى المحتوى الرئيسي",
+  "loadingPage": "جارٍ تحميل الصفحة",
+  "clearFilters": "مسح عوامل التصفية",
+  "notFound": {
+    "description": "الصفحة التي تبحث عنها غير موجودة أو تم نقلها."
+  },
+  "routeError": {
+    "description": "تعذّر عرض الصفحة. حاول مرة أخرى، أو عُد إلى الصفحة الرئيسية."
+  },
+  "home": {
+    "description": "نظرة عامة على أعمال التدريب الخاصة بك — الإيرادات والعملاء النشطون والمتابعات المعلّقة.",
+    "activeClients": "العملاء النشطون",
+    "viewAllClients": "عرض جميع العملاء",
+    "monthlyRevenue": "الإيرادات الشهرية",
+    "estimatedRevenue": "الإيرادات الشهرية المقدّرة · ${{amount}} لكل عميل",
+    "checkInsToReview": "متابعات بانتظار المراجعة",
+    "allCaughtUp": "تم إنجاز كل شيء — لا توجد متابعات معلّقة.",
+    "pendingReview_zero": "{{value}} متابعة تحتاج إلى مراجعتك.",
+    "pendingReview_one": "متابعة واحدة تحتاج إلى مراجعتك.",
+    "pendingReview_two": "متابعتان تحتاجان إلى مراجعتك.",
+    "pendingReview_few": "{{value}} متابعات تحتاج إلى مراجعتك.",
+    "pendingReview_many": "{{value}} متابعة تحتاج إلى مراجعتك.",
+    "pendingReview_other": "{{value}} متابعة تحتاج إلى مراجعتك.",
+    "reviewCheckIns": "مراجعة المتابعات",
+    "loadError": "تعذّر تحميل لوحة التحكم. حاول مرة أخرى."
+  },
+  "elapsed": {
+    "today": "اليوم",
+    "inDays_zero": "خلال {{value}} يوم",
+    "inDays_one": "خلال يوم واحد",
+    "inDays_two": "خلال يومين",
+    "inDays_few": "خلال {{value}} أيام",
+    "inDays_many": "خلال {{value}} يومًا",
+    "inDays_other": "خلال {{value}} يوم",
+    "hoursAgo_zero": "منذ {{value}} ساعة",
+    "hoursAgo_one": "منذ ساعة واحدة",
+    "hoursAgo_two": "منذ ساعتين",
+    "hoursAgo_few": "منذ {{value}} ساعات",
+    "hoursAgo_many": "منذ {{value}} ساعة",
+    "hoursAgo_other": "منذ {{value}} ساعة",
+    "daysAgo_zero": "منذ {{value}} يوم",
+    "daysAgo_one": "منذ يوم واحد",
+    "daysAgo_two": "منذ يومين",
+    "daysAgo_few": "منذ {{value}} أيام",
+    "daysAgo_many": "منذ {{value}} يومًا",
+    "daysAgo_other": "منذ {{value}} يوم"
+  },
+  "timeUnit": {
+    "seconds": "ث",
+    "minutes": "د",
+    "unitLabel": "وحدة {{label}}"
+  },
+  "carousel": {
+    "previous": "الشريحة السابقة",
+    "next": "الشريحة التالية"
+  },
+  "pagination": {
+    "navigation": "ترقيم الصفحات",
+    "previous": "السابق",
+    "next": "التالي",
+    "previousAria": "الانتقال إلى الصفحة السابقة",
+    "nextAria": "الانتقال إلى الصفحة التالية",
+    "more": "المزيد من الصفحات"
+  },
+  "globalError": "حدث خطأ ما. حاول مرة أخرى.",
+  "datePicker": {
+    "placeholder": "YYYY-MM-DD",
+    "openCalendar": "فتح التقويم",
+    "previousMonth": "الشهر السابق",
+    "nextMonth": "الشهر التالي",
+    "calendar": "التقويم",
+    "weekday0": "أحد",
+    "weekday1": "اثنين",
+    "weekday2": "ثلاثاء",
+    "weekday3": "أربعاء",
+    "weekday4": "خميس",
+    "weekday5": "جمعة",
+    "weekday6": "سبت"
+  }
+}

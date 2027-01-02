@@ -1,0 +1,77 @@
+{
+  "page": {
+    "description": "Review client-submitted check-ins. Open a client to see what changed and mark their submissions as reviewed.",
+    "clients": "Clients",
+    "loadError": "Couldn't load check-ins. Please try again."
+  },
+  "inbox": {
+    "filter": "Filter check-ins by status",
+    "all": "All",
+    "submitted": "Submitted",
+    "reviewed": "Reviewed",
+    "empty": "No check-ins yet. Submissions will wait here until you review them.",
+    "emptySubmitted": "No submitted check-ins in this filter.",
+    "emptyReviewed": "No reviewed check-ins in this filter.",
+    "submittedOn": "Submitted {{date}}"
+  },
+  "status": {
+    "needsReview": "Needs review",
+    "reviewed": "Reviewed",
+    "clientSubmitted": "Client submitted",
+    "coachEntered": "Coach entered"
+  },
+  "deletedPlan": "(deleted)",
+  "deletedPlanTitle": "Deleted plan",
+  "deletedPlanNotice": "This plan was deleted. The check-in is kept, but there is no plan content to compare against.",
+  "markReviewed": "Mark reviewed",
+  "markAsReviewed": "Mark as reviewed",
+  "checkInsMarkedReviewed": "Check-ins marked as reviewed",
+  "allAsPlanned": "All items as planned.",
+  "counts": {
+    "itemsChanged_one": "{{value}} item changed",
+    "itemsChanged_other": "{{value}} items changed",
+    "checkIns_one": "{{value}} check-in",
+    "checkIns_other": "{{value}} check-ins",
+    "changes_one": "{{value}} change",
+    "changes_other": "{{value}} changes"
+  },
+  "list": {
+    "coachNote": "Coach note",
+    "coachNoteSaved": "Coach note (saved)",
+    "coachNotePlaceholder": "Private note on this change",
+    "coachNoteAria": "Coach note on {{name}}",
+    "save": "Save",
+    "vsLast": "vs last session: {{text}}",
+    "note": "Note: {{notes}}",
+    "coachNoteDisplay": "Coach note: {{note}}"
+  },
+  "modal": {
+    "vsPlan": "Vs plan",
+    "vsPrevious": "Vs previous",
+    "compareLabel": "Compare changes against",
+    "description": "{{checkIns}} · {{changes}}. {{hint}}",
+    "expandHint": "Expand a category to review the details.",
+    "message": "Message {{name}}",
+    "messagePlaceholder": "Messaging {{name}} is coming in Release 2"
+  },
+  "nutrition": {
+    "water": "Water: {{value}} L",
+    "bodyWeight": "Body weight: {{value}} kg"
+  },
+  "diff": {
+    "addedItem": "Added item",
+    "itemRemoved": "Item removed from plan",
+    "macrosInline": "P {{protein}} C {{carbs}} F {{fat}}"
+  },
+  "units": {
+    "rep_one": "rep",
+    "rep_other": "reps",
+    "set_one": "set",
+    "set_other": "sets",
+    "kcal": "kcal",
+    "kg": "kg",
+    "protein": "P",
+    "carbs": "C",
+    "fat": "F"
+  }
+}

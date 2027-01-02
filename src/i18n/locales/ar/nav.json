@@ -1,0 +1,25 @@
+{
+  "mainNavigation": "التنقل الرئيسي",
+  "openNavigation": "فتح القائمة",
+  "closeNavigation": "إغلاق القائمة",
+  "switchToLightMode": "التبديل إلى الوضع الفاتح",
+  "switchToDarkMode": "التبديل إلى الوضع الداكن",
+  "activeNotificationCount_zero": "لا توجد إشعارات نشطة",
+  "activeNotificationCount_one": "إشعار نشط واحد",
+  "activeNotificationCount_two": "إشعاران نشطان",
+  "activeNotificationCount_few": "{{value}} إشعارات نشطة",
+  "activeNotificationCount_many": "{{value}} إشعارًا نشطًا",
+  "activeNotificationCount_other": "{{value}} إشعار نشط",
+  "titles": {
+    "home": "الرئيسية",
+    "clients": "العملاء",
+    "plan-builder": "منشئ الخطط",
+    "check-ins": "المتابعات",
+    "notifications": "الإشعارات",
+    "subscriptions": "الاشتراكات",
+    "settings": "الإعدادات",
+    "client-detail": "العميل",
+    "not-found": "الصفحة غير موجودة",
+    "error": "حدث خطأ ما"
+  }
+}

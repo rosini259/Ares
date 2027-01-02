@@ -1,0 +1,97 @@
+{
+  "page": {
+    "description": "راجع المتابعات التي يرسلها العملاء. افتح بطاقة عميل لترى ما تغيّر وعلّم متابعاته كمُراجَعة.",
+    "clients": "العملاء",
+    "loadError": "تعذّر تحميل المتابعات. حاول مرة أخرى."
+  },
+  "inbox": {
+    "filter": "تصفية المتابعات حسب الحالة",
+    "all": "الكل",
+    "submitted": "بانتظار المراجعة",
+    "reviewed": "تمت المراجعة",
+    "empty": "لا توجد متابعات بعد. ستظهر هنا المتابعات المرسلة حتى تراجعها.",
+    "emptySubmitted": "لا توجد متابعات مرسلة في هذه التصفية.",
+    "emptyReviewed": "لا توجد متابعات مُراجَعة في هذه التصفية.",
+    "submittedOn": "أُرسلت في {{date}}"
+  },
+  "status": {
+    "needsReview": "بحاجة لمراجعة",
+    "reviewed": "تمت المراجعة",
+    "clientSubmitted": "أرسلها العميل",
+    "coachEntered": "أدخلها المدرب"
+  },
+  "deletedPlan": "(محذوف)",
+  "deletedPlanTitle": "خطة محذوفة",
+  "deletedPlanNotice": "تم حذف هذه الخطة. المتابعة محفوظة، لكن لا يوجد محتوى خطة للمقارنة معه.",
+  "markReviewed": "تعليم كمُراجَعة",
+  "markAsReviewed": "تعليم الكل كمُراجَع",
+  "checkInsMarkedReviewed": "تم تعليم المتابعات كمُراجَعة",
+  "allAsPlanned": "كل العناصر حسب الخطة.",
+  "counts": {
+    "itemsChanged_zero": "لم يتغيّر أي عنصر",
+    "itemsChanged_one": "تغيّر عنصر واحد",
+    "itemsChanged_two": "تغيّر عنصران",
+    "itemsChanged_few": "تغيّرت {{value}} عناصر",
+    "itemsChanged_many": "تغيّر {{value}} عنصرًا",
+    "itemsChanged_other": "تغيّر {{value}} عنصر",
+    "checkIns_zero": "لا متابعات",
+    "checkIns_one": "متابعة واحدة",
+    "checkIns_two": "متابعتان",
+    "checkIns_few": "{{value}} متابعات",
+    "checkIns_many": "{{value}} متابعة",
+    "checkIns_other": "{{value}} متابعة",
+    "changes_zero": "لا تغييرات",
+    "changes_one": "تغيير واحد",
+    "changes_two": "تغييران",
+    "changes_few": "{{value}} تغييرات",
+    "changes_many": "{{value}} تغييرًا",
+    "changes_other": "{{value}} تغيير"
+  },
+  "list": {
+    "coachNote": "ملاحظة المدرب",
+    "coachNoteSaved": "ملاحظة المدرب (محفوظة)",
+    "coachNotePlaceholder": "ملاحظة خاصة على هذا التغيير",
+    "coachNoteAria": "ملاحظة المدرب على {{name}}",
+    "save": "حفظ",
+    "vsLast": "مقارنة بالجلسة السابقة: {{text}}",
+    "note": "ملاحظة: {{notes}}",
+    "coachNoteDisplay": "ملاحظة المدرب: {{note}}"
+  },
+  "modal": {
+    "vsPlan": "مقارنة بالخطة",
+    "vsPrevious": "مقارنة بالسابقة",
+    "compareLabel": "قارن التغييرات مع",
+    "description": "{{checkIns}} · {{changes}}. {{hint}}",
+    "expandHint": "وسّع فئة لمراجعة التفاصيل.",
+    "message": "مراسلة {{name}}",
+    "messagePlaceholder": "مراسلة {{name}} ستتوفر في الإصدار الثاني"
+  },
+  "nutrition": {
+    "water": "الماء: {{value}} لتر",
+    "bodyWeight": "وزن الجسم: {{value}} كجم"
+  },
+  "diff": {
+    "addedItem": "عنصر مضاف",
+    "itemRemoved": "عنصر محذوف من الخطة",
+    "macrosInline": "ب {{protein}} ك {{carbs}} د {{fat}}"
+  },
+  "units": {
+    "rep_zero": "تكرار",
+    "rep_one": "تكرار",
+    "rep_two": "تكرارين",
+    "rep_few": "تكرارات",
+    "rep_many": "تكرارًا",
+    "rep_other": "تكرار",
+    "set_zero": "مجموعة",
+    "set_one": "مجموعة",
+    "set_two": "مجموعتين",
+    "set_few": "مجموعات",
+    "set_many": "مجموعة",
+    "set_other": "مجموعة",
+    "kcal": "سعرة",
+    "kg": "كجم",
+    "protein": "ب",
+    "carbs": "ك",
+    "fat": "د"
+  }
+}

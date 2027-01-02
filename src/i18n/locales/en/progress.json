@@ -1,0 +1,117 @@
+{
+  "weight": {
+    "heading": "Body weight",
+    "loadError": "Couldn't load body weight. Please try again.",
+    "summary": "{{first}} kg → {{latest}} kg",
+    "changed": "· changed {{value}} kg",
+    "singleWeight": "{{weight}} kg",
+    "recordedOn": "recorded {{date}}",
+    "empty": "No body weight recorded yet.",
+    "deltaTitle": "Change per check-in",
+    "deltaEmpty": "No change to compare yet — record a second weighing.",
+    "seriesWeight": "Weight (kg)",
+    "seriesChange": "Change (kg)",
+    "axisUnit": " kg",
+    "deltaTooltip": "{{value}} kg"
+  },
+  "measurements": {
+    "heading": "Measurements",
+    "add": "Add measurement",
+    "loadError": "Couldn't load measurements. Please try again.",
+    "clickHint": "Click a point to edit that measurement.",
+    "empty": "No measurements recorded yet.",
+    "series": {
+      "waist": "Waist",
+      "chest": "Chest",
+      "hips": "Hips",
+      "arms": "Arms",
+      "thighs": "Thighs"
+    },
+    "fields": {
+      "waist": "Waist (cm)",
+      "chest": "Chest (cm)",
+      "hips": "Hips (cm)",
+      "arms": "Arms (cm)",
+      "thighs": "Thighs (cm)"
+    }
+  },
+  "photos": {
+    "heading": "Progress photos",
+    "add": "Add photo",
+    "loadError": "Couldn't load progress photos. Please try again.",
+    "empty": "No progress photos yet.",
+    "alt": "Progress on {{date}}",
+    "previewAria": "Preview photo from {{date}}",
+    "editAria": "Edit photo from {{date}}",
+    "preview": "Preview",
+    "edit": "Edit",
+    "private": "private",
+    "visibleToClient": "(visible to client)",
+    "dialogTitle": "Progress photo - {{date}}",
+    "fallbackTitle": "Preview"
+  },
+  "photoDialog": {
+    "addTitle": "Add progress photo",
+    "editTitle": "Edit progress photo",
+    "addDescription": "Upload a new progress photo. Date is YYYY-MM-DD.",
+    "editDescription": "Update the photo or its details. Date is YYYY-MM-DD.",
+    "addSubmit": "Add photo",
+    "saveSubmit": "Save changes",
+    "photo": "Photo",
+    "date": "Date",
+    "notes": "Notes (optional)",
+    "notesPlaceholder": "Front, side, etc.",
+    "share": "Share note with client",
+    "saveError": "Something went wrong saving the photo. Please try again.",
+    "addedToast": "Progress photo added",
+    "updatedToast": "Progress photo updated",
+    "deletedToast": "Progress photo deleted",
+    "deleteTitle": "Delete photo?",
+    "deleteConfirm": "This will permanently delete the progress photo from {{date}}. This cannot be undone."
+  },
+  "dropzone": {
+    "fileAria": "Progress photo file",
+    "previewAlt": "Progress preview",
+    "prompt": "Drag and drop a photo here, or click to browse",
+    "hint": "PNG, JPG up to 8MB",
+    "replace": "Click or drop to replace",
+    "notImage": "Please select an image file.",
+    "tooLarge": "Image must be smaller than 8MB.",
+    "readFailed": "Failed to read image."
+  },
+  "measurementDialog": {
+    "addTitle": "Add measurement",
+    "editTitle": "Edit measurement",
+    "addDescription": "Record body measurements for this client. Date is YYYY-MM-DD.",
+    "editDescription": "Correct the measurements for this date. Date is YYYY-MM-DD.",
+    "addSubmit": "Add measurement",
+    "saveSubmit": "Save changes",
+    "date": "Date",
+    "notes": "Notes (optional)",
+    "notesPlaceholder": "e.g. fasted, post-workout, conditions",
+    "coachNoteHint": "Coach note — visible here in the client's timeline.",
+    "share": "Share note with client",
+    "saveError": "Something went wrong saving the measurement. Please try again.",
+    "addedToast": "Measurement added",
+    "updatedToast": "Measurement updated",
+    "deletedToast": "Measurement deleted",
+    "deleteTitle": "Delete measurement?",
+    "deleteConfirm": "This will permanently delete the measurement from {{date}}. This cannot be undone."
+  },
+  "compliance": {
+    "heading": "{{label}} compliance",
+    "periodLabel": "{{label}} compliance period",
+    "loadError": "Couldn't load compliance. Please try again.",
+    "periods": {
+      "week": "Week",
+      "month": "Month",
+      "90day": "90 days"
+    },
+    "adherence": "Adherence",
+    "cadence": "Cadence",
+    "itemsOnPlan": "{{completed}} of {{expected}} items on plan",
+    "noItems": "No items logged",
+    "periodsChecked": "{{completed}} of {{expected}} periods checked in",
+    "noPeriods": "No periods due"
+  }
+}

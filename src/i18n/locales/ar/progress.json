@@ -1,0 +1,117 @@
+{
+  "weight": {
+    "heading": "وزن الجسم",
+    "loadError": "تعذّر تحميل وزن الجسم. حاول مرة أخرى.",
+    "summary": "{{first}} كجم ← {{latest}} كجم",
+    "changed": "· تغيّر {{value}} كجم",
+    "singleWeight": "{{weight}} كجم",
+    "recordedOn": "مسجّل في {{date}}",
+    "empty": "لم يُسجّل وزن الجسم بعد.",
+    "deltaTitle": "التغيير لكل متابعة",
+    "deltaEmpty": "لا يوجد تغيير للمقارنة بعد — سجّل وزنة ثانية.",
+    "seriesWeight": "الوزن (كجم)",
+    "seriesChange": "التغيير (كجم)",
+    "axisUnit": " كجم",
+    "deltaTooltip": "{{value}} كجم"
+  },
+  "measurements": {
+    "heading": "القياسات",
+    "add": "إضافة قياس",
+    "loadError": "تعذّر تحميل القياسات. حاول مرة أخرى.",
+    "clickHint": "اضغط على نقطة لتعديل ذلك القياس.",
+    "empty": "لم تُسجّل قياسات بعد.",
+    "series": {
+      "waist": "الخصر",
+      "chest": "الصدر",
+      "hips": "الأرداف",
+      "arms": "الذراعان",
+      "thighs": "الفخذان"
+    },
+    "fields": {
+      "waist": "الخصر (سم)",
+      "chest": "الصدر (سم)",
+      "hips": "الأرداف (سم)",
+      "arms": "الذراعان (سم)",
+      "thighs": "الفخذان (سم)"
+    }
+  },
+  "photos": {
+    "heading": "صور التقدم",
+    "add": "إضافة صورة",
+    "loadError": "تعذّر تحميل صور التقدم. حاول مرة أخرى.",
+    "empty": "لا توجد صور تقدم بعد.",
+    "alt": "التقدم في {{date}}",
+    "previewAria": "معاينة صورة {{date}}",
+    "editAria": "تعديل صورة {{date}}",
+    "preview": "معاينة",
+    "edit": "تعديل",
+    "private": "خاصة",
+    "visibleToClient": "(ظاهرة للعميل)",
+    "dialogTitle": "صورة التقدم - {{date}}",
+    "fallbackTitle": "معاينة"
+  },
+  "photoDialog": {
+    "addTitle": "إضافة صورة تقدم",
+    "editTitle": "تعديل صورة التقدم",
+    "addDescription": "ارفع صورة تقدم جديدة. التاريخ بصيغة YYYY-MM-DD.",
+    "editDescription": "حدّث الصورة أو تفاصيلها. التاريخ بصيغة YYYY-MM-DD.",
+    "addSubmit": "إضافة صورة",
+    "saveSubmit": "حفظ التغييرات",
+    "photo": "الصورة",
+    "date": "التاريخ",
+    "notes": "ملاحظات (اختياري)",
+    "notesPlaceholder": "أمامي، جانبي، إلخ.",
+    "share": "مشاركة الملاحظة مع العميل",
+    "saveError": "حدث خطأ أثناء حفظ الصورة. حاول مرة أخرى.",
+    "addedToast": "تمت إضافة صورة التقدم",
+    "updatedToast": "تم تحديث صورة التقدم",
+    "deletedToast": "تم حذف صورة التقدم",
+    "deleteTitle": "حذف الصورة؟",
+    "deleteConfirm": "سيتم حذف صورة التقدم بتاريخ {{date}} نهائيًا. لا يمكن التراجع عن ذلك."
+  },
+  "dropzone": {
+    "fileAria": "ملف صورة التقدم",
+    "previewAlt": "معاينة التقدم",
+    "prompt": "اسحب صورة وأفلتها هنا، أو اضغط للاختيار",
+    "hint": "PNG أو JPG حتى ٨ ميجابايت",
+    "replace": "اضغط أو أفلت لاستبدالها",
+    "notImage": "يرجى اختيار ملف صورة.",
+    "tooLarge": "يجب أن يكون حجم الصورة أقل من ٨ ميجابايت.",
+    "readFailed": "فشلت قراءة الصورة."
+  },
+  "measurementDialog": {
+    "addTitle": "إضافة قياس",
+    "editTitle": "تعديل القياس",
+    "addDescription": "سجّل قياسات الجسم لهذا العميل. التاريخ بصيغة YYYY-MM-DD.",
+    "editDescription": "صحّح القياسات لهذا التاريخ. التاريخ بصيغة YYYY-MM-DD.",
+    "addSubmit": "إضافة قياس",
+    "saveSubmit": "حفظ التغييرات",
+    "date": "التاريخ",
+    "notes": "ملاحظات (اختياري)",
+    "notesPlaceholder": "مثال: صائم، بعد التمرين، الظروف",
+    "coachNoteHint": "ملاحظة المدرب — تظهر هنا في خط العميل الزمني.",
+    "share": "مشاركة الملاحظة مع العميل",
+    "saveError": "حدث خطأ أثناء حفظ القياس. حاول مرة أخرى.",
+    "addedToast": "تمت إضافة القياس",
+    "updatedToast": "تم تحديث القياس",
+    "deletedToast": "تم حذف القياس",
+    "deleteTitle": "حذف القياس؟",
+    "deleteConfirm": "سيتم حذف القياس بتاريخ {{date}} نهائيًا. لا يمكن التراجع عن ذلك."
+  },
+  "compliance": {
+    "heading": "التزام {{label}}",
+    "periodLabel": "فترة التزام {{label}}",
+    "loadError": "تعذّر تحميل الالتزام. حاول مرة أخرى.",
+    "periods": {
+      "week": "أسبوع",
+      "month": "شهر",
+      "90day": "٩٠ يومًا"
+    },
+    "adherence": "الالتزام بالخطة",
+    "cadence": "الانتظام",
+    "itemsOnPlan": "{{completed}} من {{expected}} عناصر حسب الخطة",
+    "noItems": "لم تُسجّل عناصر",
+    "periodsChecked": "{{completed}} من {{expected}} فترات تمت متابعتها",
+    "noPeriods": "لا توجد فترات مستحقة"
+  }
+}
