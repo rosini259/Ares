@@ -1,5 +1,6 @@
 import type { Control, FieldErrors, UseFormRegister } from 'react-hook-form'
 import { Controller } from 'react-hook-form'
+import { useTranslation } from 'react-i18next'
 import { DatePicker } from '@/components/ui/date-picker'
 import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
@@ -17,10 +18,11 @@ export function MeasurementDetailsFields({
   control,
   errors,
 }: MeasurementDetailsFieldsProps) {
+  const { t } = useTranslation()
   return (
     <>
       <div className="grid gap-1.5">
-        <Label htmlFor="measurement-date">Date</Label>
+        <Label htmlFor="measurement-date">{t('progress:measurementDialog.date')}</Label>
         <Controller
           control={control}
           name="date"
@@ -41,14 +43,14 @@ export function MeasurementDetailsFields({
         )}
       </div>
       <div className="grid gap-1.5">
-        <Label htmlFor="measurement-notes">Notes (optional)</Label>
+        <Label htmlFor="measurement-notes">{t('progress:measurementDialog.notes')}</Label>
         <Textarea
           id="measurement-notes"
-          placeholder="e.g. fasted, post-workout, conditions"
+          placeholder={t('progress:measurementDialog.notesPlaceholder')}
           {...register('notes')}
         />
         <p className="text-muted-foreground text-xs">
-          Coach note — visible here in the client's timeline.
+          {t('progress:measurementDialog.coachNoteHint')}
         </p>
         <Controller
           control={control}
@@ -61,7 +63,7 @@ export function MeasurementDetailsFields({
                 onCheckedChange={field.onChange}
               />
               <Label htmlFor="measurement-note-visible" className="text-sm font-normal">
-                Share note with client
+                {t('progress:measurementDialog.share')}
               </Label>
             </div>
           )}

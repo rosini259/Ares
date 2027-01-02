@@ -22,8 +22,4 @@ export const NUTRITION_DEFAULT_VALUES: NutritionFormInput = {
   notes: '',
 }
 
-export const MACRO_LABELS = [
-  { key: 'protein', label: 'Protein (g)', short: 'Protein' },
-  { key: 'carbs', label: 'Carbs (g)', short: 'Carbs' },
-  { key: 'fat', label: 'Fat (g)', short: 'Fat' },
-] as const
+export const MACRO_KEYS = ['protein', 'carbs', 'fat'] as const

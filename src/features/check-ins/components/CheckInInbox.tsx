@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { MotionGrid, MotionGridItem } from '@/components/shared/MotionGrid'
 import { QueryErrorState } from '@/components/shared/QueryErrorState'
 import { retryFailedQueries } from '@/lib/queryRetry'
@@ -6,6 +7,7 @@ import { Badge } from '@/components/ui/badge'
 import { SegmentedControl } from '@/components/ui/segmented'
 import { Skeleton } from '@/components/ui/skeleton'
 import { formatDate } from '@/lib/utils'
+import { formatDecimal } from '@/i18n/format'
 import { useAllCheckIns } from '@/features/check-ins/hooks/useAllCheckIns'
 import { useClients } from '@/features/clients/hooks/useClients'
 import { usePlansForCoach } from '@/features/plans/hooks/usePlansForCoach'
@@ -16,17 +18,14 @@ const ALL_CLIENTS_PAGE_SIZE = Number.MAX_SAFE_INTEGER
 
 type StatusFilter = 'all' | 'submitted' | 'reviewed'
 
-const FILTER_OPTIONS: { value: StatusFilter; label: string }[] = [
-  { value: 'all', label: 'All' },
-  { value: 'submitted', label: 'Submitted' },
-  { value: 'reviewed', label: 'Reviewed' },
-]
+const FILTER_VALUES: StatusFilter[] = ['all', 'submitted', 'reviewed']
 
 interface CheckInInboxProps {
   coachId: string
 }
 
 export function CheckInInbox({ coachId }: CheckInInboxProps) {
+  const { t } = useTranslation()
   const [filter, setFilter] = useState<StatusFilter>('all')
   const [selectedClientId, setSelectedClientId] = useState<string | null>(null)
   const checkInsQuery = useAllCheckIns(coachId)
@@ -37,6 +36,10 @@ export function CheckInInbox({ coachId }: CheckInInboxProps) {
     page: 1,
     pageSize: ALL_CLIENTS_PAGE_SIZE,
   })
+  const filterOptions = FILTER_VALUES.map((value) => ({
+    value,
+    label: t(`checkIns:inbox.${value}`),
+  }))
 
   const checkIns = checkInsQuery.data
   const plans = plansQuery.data
@@ -56,7 +59,7 @@ export function CheckInInbox({ coachId }: CheckInInboxProps) {
   if (checkInsQuery.isError || plansQuery.isError || clientsQuery.isError) {
     return (
       <QueryErrorState
-        message="Couldn't load check-ins. Please try again."
+        message={t('checkIns:page.loadError')}
         onRetry={() => retryFailedQueries(checkInsQuery, plansQuery, clientsQuery)}
       />
     )
@@ -79,18 +82,18 @@ export function CheckInInbox({ coachId }: CheckInInboxProps) {
       <SegmentedControl
         value={filter}
         onChange={setFilter}
-        options={FILTER_OPTIONS}
-        label="Filter check-ins by status"
+        options={filterOptions}
+        label={t('checkIns:inbox.filter')}
         className="w-1/2"
       />
 
       {summaries.length === 0 ? (
-        <p className="text-muted-foreground text-sm">
-          No check-ins yet. Submissions will wait here until you review them.
-        </p>
+        <p className="text-muted-foreground text-sm">{t('checkIns:inbox.empty')}</p>
       ) : visible.length === 0 ? (
         <p className="text-muted-foreground text-sm">
-          No {filter === 'submitted' ? 'submitted' : 'reviewed'} check-ins in this filter.
+          {filter === 'submitted'
+            ? t('checkIns:inbox.emptySubmitted')
+            : t('checkIns:inbox.emptyReviewed')}
         </p>
       ) : (
         <MotionGrid className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -99,22 +102,27 @@ export function CheckInInbox({ coachId }: CheckInInboxProps) {
               <button
                 type="button"
                 onClick={() => setSelectedClientId(summary.client.id)}
-                className="card-interactive flex h-full w-full flex-col gap-3 text-left"
+                className="card-interactive flex h-full w-full flex-col gap-3 text-start"
               >
                 <div className="flex items-start justify-between gap-2">
                   <h3 className="truncate font-medium">{summary.client.name}</h3>
                   {summary.hasUnreviewed ? (
-                    <Badge variant="secondary">Submitted</Badge>
+                    <Badge variant="secondary">{t('checkIns:inbox.submitted')}</Badge>
                   ) : (
-                    <Badge className="bg-success/10 text-success">Reviewed</Badge>
+                    <Badge className="bg-success/10 text-success">
+                      {t('checkIns:inbox.reviewed')}
+                    </Badge>
                   )}
                 </div>
                 <p className="text-muted-foreground text-xs">
-                  Submitted {formatDate(summary.latestDate)}
+                  {t('checkIns:inbox.submittedOn', { date: formatDate(summary.latestDate) })}
                 </p>
                 <div>
                   <Badge variant="outline">
-                    {summary.changedCount} {summary.changedCount === 1 ? 'item' : 'items'} changed
+                    {t('checkIns:counts.itemsChanged', {
+                      count: summary.changedCount,
+                      value: formatDecimal(summary.changedCount),
+                    })}
                   </Badge>
                 </div>
               </button>

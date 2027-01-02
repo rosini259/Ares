@@ -1,6 +1,7 @@
 import { createRootRoute, Outlet, useRouterState } from '@tanstack/react-router'
 import { LazyMotion, MotionConfig, domAnimation, m } from 'framer-motion'
 import { useEffect, type MouseEvent } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Sidebar } from '@/components/layout/Sidebar'
 import { TopBar } from '@/components/layout/TopBar'
 import { ErrorBoundary } from '@/components/shared/ErrorBoundary'
@@ -16,6 +17,7 @@ const PAGE_ENTER_ANIMATE = { opacity: 1, y: 0 }
 const PAGE_ENTER_TRANSITION = { duration: 0.18, ease: 'easeOut' } as const
 
 function RootLayout() {
+  const { t } = useTranslation()
   const theme = useUiStore((s) => s.theme)
   const pathname = useRouterState({ select: (state) => state.location.pathname })
   const { data: coach } = useCoach()
@@ -46,7 +48,7 @@ function RootLayout() {
         >
           <div className="bg-background text-foreground flex min-h-screen">
             <a href="#main-content" onClick={handleSkipClick} className="skip-link">
-              Skip to main content
+              {t('common:skipToContent')}
             </a>
             <Sidebar />
             <div className="flex min-w-0 flex-1 flex-col">

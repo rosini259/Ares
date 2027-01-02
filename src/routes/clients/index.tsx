@@ -1,6 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { useEffect, useState } from 'react'
 import { LoaderCircle, Search, X } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { PageContainer } from '@/components/layout/PageContainer'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
@@ -17,16 +18,13 @@ import { useCoach } from '@/hooks/useCoach'
 import type { Client } from '@/data/types'
 import type { ClientSort, ClientStatus } from '@/lib/queryKeys'
 import { FilterChipGroup } from '@/components/shared/FilterChipGroup'
+import { clientTagLabel } from '@/lib/presetLabels'
 
 const PAGE_SIZE = 10
-
-const STATUS_OPTIONS: { value: ClientStatus; label: string }[] = [
-  { value: 'active', label: 'Active' },
-  { value: 'archived', label: 'Archived' },
-  { value: 'all', label: 'All' },
-]
+const STATUS_VALUES: ClientStatus[] = ['active', 'archived', 'all']
 
 function ClientsPage() {
+  const { t } = useTranslation()
   const [query, setQuery] = useState('')
   const [debouncedQuery, setDebouncedQuery] = useState('')
   const [status, setStatus] = useState<ClientStatus>('active')
@@ -67,7 +65,9 @@ function ClientsPage() {
   }
 
   function handleTagToggle(tag: string) {
-    setSelectedTags((prev) => (prev.includes(tag) ? prev.filter((t) => t !== tag) : [...prev, tag]))
+    setSelectedTags((prev) =>
+      prev.includes(tag) ? prev.filter((item) => item !== tag) : [...prev, tag],
+    )
     setPage(1)
   }
 
@@ -97,16 +97,21 @@ function ClientsPage() {
     setPage(totalPages)
   }
 
+  const statusOptions = STATUS_VALUES.map((value) => ({
+    value,
+    label: t(`clients:page.status.${value}`),
+  }))
+
   return (
     <PageContainer
       title="clients"
-      description="Create, view, search, tag, and archive your clients."
+      description={t('clients:page.description')}
       actions={<NewClientDialog />}
     >
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div className="relative w-full max-w-xs">
           <Search
-            className="text-muted-foreground pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2"
+            className="text-muted-foreground pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2"
             aria-hidden="true"
             strokeWidth={1.5}
           />
@@ -116,18 +121,18 @@ function ClientsPage() {
             type="search"
             value={query}
             onChange={(event) => handleQueryChange(event.target.value)}
-            placeholder="Search clients"
-            aria-label="Search clients"
-            className="pr-8 pl-9"
+            placeholder={t('clients:page.searchPlaceholder')}
+            aria-label={t('clients:page.searchAria')}
+            className="ps-9 pe-8"
           />
           {query && (
             <Button
               type="button"
               variant="ghost"
               size="icon"
-              className="text-muted-foreground hover:text-foreground absolute top-1/2 right-1 h-7 w-7 -translate-y-1/2"
+              className="text-muted-foreground hover:text-foreground absolute end-1 top-1/2 h-7 w-7 -translate-y-1/2"
               onClick={() => handleQueryChange('')}
-              aria-label="Clear search"
+              aria-label={t('clients:page.clearSearch')}
             >
               <X className="h-4 w-4" aria-hidden="true" strokeWidth={1.5} />
             </Button>
@@ -136,8 +141,8 @@ function ClientsPage() {
         <SegmentedControl
           value={status}
           onChange={handleStatusChange}
-          options={STATUS_OPTIONS}
-          label="Filter clients by status"
+          options={statusOptions}
+          label={t('clients:page.statusFilterLabel')}
           className="w-1/2"
         />
       </div>
@@ -160,14 +165,14 @@ function ClientsPage() {
       {isFetching && !isPending ? (
         <p role="status" className="text-muted-foreground mt-2 flex items-center gap-2 text-sm">
           <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden="true" />
-          Loading clients…
+          {t('clients:page.loading')}
         </p>
       ) : null}
 
       {availableTags.length > 0 && (
         <FilterChipGroup
-          label="Tags"
-          options={availableTags.map((tag) => ({ value: tag, label: tag }))}
+          label={t('clients:page.tagsLabel')}
+          options={availableTags.map((tag) => ({ value: tag, label: clientTagLabel(t, tag) }))}
           selected={selectedTags}
           onToggle={handleTagToggle}
         />

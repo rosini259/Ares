@@ -1,5 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { PageContainer } from '@/components/layout/PageContainer'
 import { QueryErrorState } from '@/components/shared/QueryErrorState'
 import { retryFailedQueries } from '@/lib/queryRetry'
@@ -11,12 +12,10 @@ import { useNotifications } from '@/features/notifications/hooks/useNotification
 import { FilterChipGroup } from '@/components/shared/FilterChipGroup'
 import { NotificationItem } from '@/features/notifications/components/NotificationItem'
 
-const TYPE_FILTERS: { value: ToastType; label: string }[] = [
-  { value: 'plan_overdue', label: 'Plan overdue' },
-  { value: 'package_expired', label: 'Package expired' },
-]
+const TYPE_FILTERS: ToastType[] = ['plan_overdue', 'package_expired']
 
 function NotificationsPage() {
+  const { t } = useTranslation()
   const coachQuery = useCoach()
   const coachId = coachQuery.data?.id ?? ''
   const notificationsQuery = useNotifications(coachId)
@@ -25,16 +24,13 @@ function NotificationsPage() {
 
   function handleTypeToggle(type: ToastType): void {
     setSelectedTypes((prev) =>
-      prev.includes(type) ? prev.filter((t) => t !== type) : [...prev, type],
+      prev.includes(type) ? prev.filter((item) => item !== type) : [...prev, type],
     )
   }
 
   if (coachQuery.isPending || notificationsQuery.isPending) {
     return (
-      <PageContainer
-        title="notifications"
-        description="A history of every alert — including ones you have dismissed."
-      >
+      <PageContainer title="notifications" description={t('notifications:page.description')}>
         <div className="grid gap-3">
           <Skeleton className="h-24 w-full" />
           <Skeleton className="h-24 w-full" />
@@ -46,12 +42,9 @@ function NotificationsPage() {
 
   if (coachQuery.isError || notificationsQuery.isError) {
     return (
-      <PageContainer
-        title="notifications"
-        description="A history of every alert — including ones you have dismissed."
-      >
+      <PageContainer title="notifications" description={t('notifications:page.description')}>
         <QueryErrorState
-          message="Couldn't load your notifications. Please try again."
+          message={t('notifications:page.loadError')}
           onRetry={() => retryFailedQueries(coachQuery, notificationsQuery)}
         />
       </PageContainer>
@@ -61,15 +54,16 @@ function NotificationsPage() {
   const items = notificationsQuery.data ?? []
   const visible =
     selectedTypes.length === 0 ? items : items.filter((toast) => selectedTypes.includes(toast.type))
+  const filterOptions = TYPE_FILTERS.map((value) => ({
+    value,
+    label: t(`notifications:page.filters.${value}`),
+  }))
 
   return (
-    <PageContainer
-      title="notifications"
-      description="A history of every alert — including ones you have dismissed."
-    >
+    <PageContainer title="notifications" description={t('notifications:page.description')}>
       <FilterChipGroup
-        label="Filter by type"
-        options={TYPE_FILTERS}
+        label={t('notifications:page.filterByType')}
+        options={filterOptions}
         selected={selectedTypes}
         onToggle={handleTypeToggle}
         trailing={
@@ -79,19 +73,17 @@ function NotificationsPage() {
               onClick={() => setSelectedTypes([])}
               className="text-muted-foreground hover:text-foreground text-xs underline"
             >
-              Clear filters
+              {t('common:clearFilters')}
             </button>
           ) : null
         }
       />
       {items.length === 0 ? (
-        <p className="text-muted-foreground text-sm">You have no notifications.</p>
+        <p className="text-muted-foreground text-sm">{t('notifications:page.empty')}</p>
       ) : visible.length === 0 ? (
-        <p className="text-muted-foreground text-sm">
-          No notifications match the selected filters.
-        </p>
+        <p className="text-muted-foreground text-sm">{t('notifications:page.noMatches')}</p>
       ) : (
-        <ul className="grid gap-3" aria-label="Notifications">
+        <ul className="grid gap-3" aria-label={t('notifications:page.listAria')}>
           {visible.map((toast) => (
             <NotificationItem
               key={toast.id}

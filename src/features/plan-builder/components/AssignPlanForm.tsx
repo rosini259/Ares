@@ -1,5 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Controller, useForm } from 'react-hook-form'
+import { useTranslation } from 'react-i18next'
 import { FormField } from '@/components/shared/FormField'
 import { Button } from '@/components/ui/button'
 import { DatePicker } from '@/components/ui/date-picker'
@@ -12,14 +13,11 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { SegmentedControl } from '@/components/ui/segmented'
-import type { Client } from '@/data/types'
+import type { CheckInFrequency, Client } from '@/data/types'
+import { cadenceLabel } from '@/lib/presetLabels'
 import { assignPlanSchema, type AssignPlanValues } from '@/lib/validation/plan'
 
-const FREQUENCY_OPTIONS: { value: AssignPlanValues['checkInFrequency']; label: string }[] = [
-  { value: 'daily', label: 'Daily' },
-  { value: 'weekly', label: 'Weekly' },
-  { value: 'monthly', label: 'Monthly' },
-]
+const FREQUENCY_VALUES: CheckInFrequency[] = ['daily', 'weekly', 'monthly']
 
 function todayISO(): string {
   const now = new Date()
@@ -33,6 +31,7 @@ interface AssignPlanFormProps {
 }
 
 export function AssignPlanForm({ clients, isSubmitting, onSubmit }: AssignPlanFormProps) {
+  const { t } = useTranslation()
   const {
     control,
     handleSubmit,
@@ -44,10 +43,18 @@ export function AssignPlanForm({ clients, isSubmitting, onSubmit }: AssignPlanFo
     defaultValues: { clientId: '', checkpointDate: '', checkInFrequency: 'weekly' },
   })
   const frequency = watch('checkInFrequency')
+  const frequencyOptions = FREQUENCY_VALUES.map((value) => ({
+    value,
+    label: cadenceLabel(t, value),
+  }))
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="grid gap-4" noValidate>
-      <FormField id="assign-client" label="Client" error={errors.clientId?.message}>
+      <FormField
+        id="assign-client"
+        label={t('plans:assign.client')}
+        error={errors.clientId?.message}
+      >
         {(aria) => (
           <Controller
             control={control}
@@ -55,7 +62,7 @@ export function AssignPlanForm({ clients, isSubmitting, onSubmit }: AssignPlanFo
             render={({ field }) => (
               <Select value={field.value} onValueChange={field.onChange}>
                 <SelectTrigger {...aria}>
-                  <SelectValue placeholder="Select a client" />
+                  <SelectValue placeholder={t('plans:assign.selectClient')} />
                 </SelectTrigger>
                 <SelectContent>
                   {clients.map((client) => (
@@ -72,7 +79,7 @@ export function AssignPlanForm({ clients, isSubmitting, onSubmit }: AssignPlanFo
 
       <FormField
         id="assign-checkpoint"
-        label="Checkpoint date"
+        label={t('plans:assign.checkpointDate')}
         error={errors.checkpointDate?.message}
       >
         {(aria) => (
@@ -92,12 +99,12 @@ export function AssignPlanForm({ clients, isSubmitting, onSubmit }: AssignPlanFo
       </FormField>
 
       <div className="grid gap-1.5">
-        <Label>Check-in frequency</Label>
+        <Label>{t('plans:assign.checkInFrequency')}</Label>
         <SegmentedControl
           value={frequency}
           onChange={(next) => setValue('checkInFrequency', next)}
-          options={FREQUENCY_OPTIONS}
-          label="Check-in frequency"
+          options={frequencyOptions}
+          label={t('plans:assign.checkInFrequency')}
         />
         {errors.checkInFrequency && (
           <p role="alert" className="text-destructive-text text-xs">
@@ -107,7 +114,7 @@ export function AssignPlanForm({ clients, isSubmitting, onSubmit }: AssignPlanFo
       </div>
 
       <Button type="submit" disabled={!isDirty || isSubmitting}>
-        Assign to client
+        {t('plans:assign.submit')}
       </Button>
     </form>
   )

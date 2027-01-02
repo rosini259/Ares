@@ -1,6 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
 import { Loader2, Save } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import type { Coach } from '@/data/types'
 import { useActionToastStore } from '@/stores/actionToastStore'
@@ -14,6 +15,7 @@ interface CoachProfileSectionProps {
 }
 
 export function CoachProfileSection({ coach }: CoachProfileSectionProps) {
+  const { t } = useTranslation()
   const updateProfile = useUpdateCoachProfile()
   const push = useActionToastStore((s) => s.push)
 
@@ -49,11 +51,11 @@ export function CoachProfileSection({ coach }: CoachProfileSectionProps) {
       {
         onSuccess: (result) => {
           if (!result.success) {
-            push('Coach profile not found')
+            push(t('settings:profile.notFound'))
             return
           }
           reset(values)
-          push('Profile updated')
+          push(t('settings:profile.updated'))
         },
       },
     )
@@ -62,7 +64,7 @@ export function CoachProfileSection({ coach }: CoachProfileSectionProps) {
   return (
     <section aria-labelledby="settings-profile-heading">
       <h2 id="settings-profile-heading" className="font-heading mb-3 text-lg font-semibold">
-        Profile
+        {t('settings:profile.heading')}
       </h2>
       <form
         onSubmit={handleSubmit(handleSave)}
@@ -84,7 +86,9 @@ export function CoachProfileSection({ coach }: CoachProfileSectionProps) {
             ) : (
               <Save className="h-4 w-4" aria-hidden="true" strokeWidth={1.5} />
             )}
-            {updateProfile.isPending ? 'Saving…' : 'Save changes'}
+            {updateProfile.isPending
+              ? t('settings:profile.saving')
+              : t('settings:profile.saveChanges')}
           </Button>
         </div>
       </form>

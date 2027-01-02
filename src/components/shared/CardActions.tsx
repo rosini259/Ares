@@ -1,4 +1,5 @@
 import { PenLine, Trash2, UserPlus } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 
 interface CardActionsProps {
@@ -9,6 +10,7 @@ interface CardActionsProps {
 }
 
 export function CardActions({ title, onEdit, onAssign, onDelete }: CardActionsProps) {
+  const { t } = useTranslation()
   return (
     <div className="mt-auto flex flex-wrap items-center gap-2">
       <Button
@@ -16,10 +18,10 @@ export function CardActions({ title, onEdit, onAssign, onDelete }: CardActionsPr
         variant="outline"
         size="sm"
         onClick={onEdit}
-        aria-label={`Edit ${title}`}
+        aria-label={t('common:editAction', { title })}
       >
         <PenLine className="h-3.5 w-3.5" aria-hidden="true" strokeWidth={1.5} />
-        Edit
+        {t('common:edit')}
       </Button>
       {onAssign && (
         <Button
@@ -27,22 +29,22 @@ export function CardActions({ title, onEdit, onAssign, onDelete }: CardActionsPr
           variant="outline"
           size="sm"
           onClick={onAssign}
-          aria-label={`Assign ${title} to a client`}
+          aria-label={t('common:assignAction', { title })}
         >
           <UserPlus className="h-3.5 w-3.5" aria-hidden="true" strokeWidth={1.5} />
-          Assign
+          {t('common:assign')}
         </Button>
       )}
       <Button
         type="button"
         variant="outline"
         size="sm"
-        className="text-destructive-text ml-auto"
+        className="text-destructive-text ms-auto"
         onClick={onDelete}
-        aria-label={`Delete ${title}`}
+        aria-label={t('common:deleteAction', { title })}
       >
         <Trash2 className="h-3.5 w-3.5" aria-hidden="true" strokeWidth={1.5} />
-        Delete
+        {t('common:delete')}
       </Button>
     </div>
   )

@@ -1,9 +1,11 @@
 import { Menu, Moon, Sun } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { ToastHost } from '@/features/notifications/components/ToastHost'
 import { useUiStore } from '@/stores/uiStore'
 
 export function TopBar() {
+  const { t } = useTranslation()
   const theme = useUiStore((s) => s.theme)
   const toggleTheme = useUiStore((s) => s.toggleTheme)
   const setSidebarOpen = useUiStore((s) => s.setSidebarOpen)
@@ -16,7 +18,7 @@ export function TopBar() {
         size="icon"
         className="lg:hidden"
         onClick={() => setSidebarOpen(true)}
-        aria-label="Open navigation"
+        aria-label={t('nav:openNavigation')}
       >
         <Menu className="h-5 w-5" aria-hidden="true" strokeWidth={1.5} />
       </Button>
@@ -27,7 +29,7 @@ export function TopBar() {
           variant="ghost"
           size="icon"
           onClick={toggleTheme}
-          aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+          aria-label={theme === 'dark' ? t('nav:switchToLightMode') : t('nav:switchToDarkMode')}
         >
           {theme === 'dark' ? (
             <Sun className="h-5 w-5" aria-hidden="true" strokeWidth={1.5} />

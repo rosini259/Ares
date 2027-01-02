@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { CheckIn, Plan } from '@/data/types'
+import { switchLanguage } from '@/i18n/i18n'
 import { buildCheckInChanges, getChangedCount } from '@/features/check-ins/checkInDiff/builders'
 import { buildWorkoutChanges } from '@/features/check-ins/checkInDiff/workout'
 import { buildCardioChanges } from '@/features/check-ins/checkInDiff/cardio'
@@ -359,5 +360,27 @@ describe('buildLastSessionChanges', () => {
       },
     })
     expect(buildLastSessionChanges([only]).size).toBe(0)
+  })
+})
+
+describe('localized check-in changes', () => {
+  it('formats workout deltas with Arabic units and Arabic-Indic digits', async () => {
+    await switchLanguage('ar')
+    const checkIn = workoutCheckIn({
+      workoutLog: {
+        exercises: [
+          {
+            planExerciseId: 'ex-1',
+            status: 'changed',
+            actualSets: 5,
+            actualReps: 10,
+            actualWeight: 82.5,
+            timestamp: '2026-07-01T12:00:00.000Z',
+          },
+        ],
+      },
+    })
+    const [change] = buildWorkoutChanges(workoutPlan, checkIn)
+    expect(change?.change).toBe('+١ مجموعة · +٢ تكرارين · ٨٢.٥ كجم')
   })
 })

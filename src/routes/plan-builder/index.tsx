@@ -1,5 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { PageContainer } from '@/components/layout/PageContainer'
 import { MotionGrid, MotionGridItem } from '@/components/shared/MotionGrid'
 import { QueryErrorState } from '@/components/shared/QueryErrorState'
@@ -15,6 +16,7 @@ import { DeletePlanDialog } from '@/features/plans/components/DeletePlanDialog'
 import { EditPlanDialog } from '@/features/plans/components/EditPlanDialog'
 
 function PlanBuilderPage() {
+  const { t } = useTranslation()
   const coachQuery = useCoach()
   const coach = coachQuery.data
   const templatesQuery = usePlanTemplates(coach?.id ?? '')
@@ -28,10 +30,10 @@ function PlanBuilderPage() {
   return (
     <PageContainer
       title="plan-builder"
-      description="Build reusable workout, nutrition, and cardio plans, then assign them to clients."
+      description={t('plans:builder.description')}
       actions={<NewPlanDialog />}
     >
-      <h2 className="font-heading mb-4 text-lg font-semibold">Your plans</h2>
+      <h2 className="font-heading mb-4 text-lg font-semibold">{t('plans:builder.yourPlans')}</h2>
       {isPending ? (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <Skeleton className="h-40" />
@@ -40,7 +42,7 @@ function PlanBuilderPage() {
         </div>
       ) : isError ? (
         <QueryErrorState
-          message="Couldn't load plans. Please try again."
+          message={t('plans:builder.loadError')}
           onRetry={() => retryFailedQueries(coachQuery, templatesQuery)}
         />
       ) : templates && templates.length > 0 ? (
@@ -57,7 +59,7 @@ function PlanBuilderPage() {
           ))}
         </MotionGrid>
       ) : (
-        <p className="text-muted-foreground text-sm">You have no plans yet.</p>
+        <p className="text-muted-foreground text-sm">{t('plans:builder.empty')}</p>
       )}
 
       <EditPlanDialog

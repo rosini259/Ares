@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -43,6 +44,7 @@ interface EditClientTagsFormProps {
 }
 
 function EditClientTagsForm({ client, onClose }: EditClientTagsFormProps) {
+  const { t } = useTranslation()
   const [tags, setTags] = useState<string[]>(client.tags)
   const updateTags = useUpdateClientTags()
   const push = useActionToastStore((s) => s.push)
@@ -58,11 +60,11 @@ function EditClientTagsForm({ client, onClose }: EditClientTagsFormProps) {
       {
         onSuccess: (result) => {
           if (!result.success) {
-            push('This client no longer exists')
+            push(t('clients:tags.missing'))
             onClose()
             return
           }
-          push('Tags updated')
+          push(t('clients:tags.updated'))
           onClose()
         },
       },
@@ -72,13 +74,13 @@ function EditClientTagsForm({ client, onClose }: EditClientTagsFormProps) {
   return (
     <>
       <DialogHeader>
-        <DialogTitle>Edit tags for {client.name}</DialogTitle>
-        <DialogDescription>Select or add tags for this client.</DialogDescription>
+        <DialogTitle>{t('clients:tags.editTitle', { name: client.name })}</DialogTitle>
+        <DialogDescription>{t('clients:tags.editDescription')}</DialogDescription>
       </DialogHeader>
       <div className="grid gap-4">
         <TagPicker coachId={client.coachId} value={tags} onChange={setTags} />
         <Button type="button" onClick={handleSave} disabled={!dirty || updateTags.isPending}>
-          {updateTags.isPending ? 'Saving…' : 'Save changes'}
+          {updateTags.isPending ? t('clients:tags.saving') : t('clients:tags.save')}
         </Button>
       </div>
     </>

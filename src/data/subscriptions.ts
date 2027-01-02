@@ -2,7 +2,7 @@ import { recordActivity } from './activityLog'
 import { clone } from './clone'
 import { getCurrentCoach } from './coach'
 import { createId, getDatabase } from './fixtures'
-import { formatDate } from '@/lib/utils'
+import { formatDateOnly } from '@/lib/utils'
 import type { ActionResult, Client, ClientPackage, Coach, Result, SubscriptionOffer } from './types'
 
 export function getCoachSubscription(
@@ -37,7 +37,7 @@ export function renewClientPackage(
   pkg.expiryDate = newExpiryDate
   pkg.isActive = true
   client.isActive = true
-  recordActivity(clientId, `Package renewed until ${formatDate(newExpiryDate)}`)
+  recordActivity(clientId, `Package renewed until ${formatDateOnly(newExpiryDate)}`)
 
   return { success: true, data: { client: clone(client), package: clone(pkg) } }
 }

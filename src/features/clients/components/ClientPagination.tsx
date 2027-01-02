@@ -1,6 +1,8 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { Pagination, PaginationContent, PaginationItem } from '@/components/ui/pagination'
+import { toLocalizedDigits } from '@/i18n/format'
 
 export interface ClientPaginationProps {
   page: number
@@ -15,6 +17,7 @@ export function ClientPagination({
   onPageChange,
   onPrefetchPage,
 }: ClientPaginationProps) {
+  const { t } = useTranslation()
   const canGoPrevious = page > 1
   const canGoNext = page < totalPages
 
@@ -34,15 +37,18 @@ export function ClientPagination({
             onMouseEnter={() => prefetchPage(page - 1)}
             onFocus={() => prefetchPage(page - 1)}
             disabled={!canGoPrevious}
-            aria-label="Previous page"
+            aria-label={t('clients:pagination.previousAria')}
           >
-            <ChevronLeft aria-hidden="true" />
-            Previous
+            <ChevronLeft className="rtl:rotate-180" aria-hidden="true" />
+            {t('clients:pagination.previous')}
           </Button>
         </PaginationItem>
         <PaginationItem>
           <span className="text-muted-foreground px-2 text-sm">
-            Page {page} of {totalPages}
+            {t('clients:pagination.pageInfo', {
+              page: toLocalizedDigits(String(page)),
+              total: toLocalizedDigits(String(totalPages)),
+            })}
           </span>
         </PaginationItem>
         <PaginationItem>
@@ -53,10 +59,10 @@ export function ClientPagination({
             onMouseEnter={() => prefetchPage(page + 1)}
             onFocus={() => prefetchPage(page + 1)}
             disabled={!canGoNext}
-            aria-label="Next page"
+            aria-label={t('clients:pagination.nextAria')}
           >
-            Next
-            <ChevronRight aria-hidden="true" />
+            {t('clients:pagination.next')}
+            <ChevronRight className="rtl:rotate-180" aria-hidden="true" />
           </Button>
         </PaginationItem>
       </PaginationContent>

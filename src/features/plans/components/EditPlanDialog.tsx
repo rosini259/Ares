@@ -1,6 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
+import { useTranslation } from 'react-i18next'
 import {
   Dialog,
   DialogContent,
@@ -27,16 +28,6 @@ interface EditPlanDialogProps {
   mode: PlanEditMode
 }
 
-const COPY: Record<PlanEditMode, { description: string }> = {
-  template: {
-    description:
-      'Updates this plan. Any plans already assigned to clients are copies and are unaffected.',
-  },
-  assigned: {
-    description: 'Saves your changes to this plan.',
-  },
-}
-
 export function EditPlanDialog({ plan, open, onClose, mode }: EditPlanDialogProps) {
   return (
     <Dialog
@@ -61,9 +52,9 @@ interface EditPlanFormProps {
 }
 
 function EditPlanForm({ plan, mode, onClose }: EditPlanFormProps) {
+  const { t } = useTranslation()
   const updatePlan = useUpdatePlan()
   const push = useActionToastStore((s) => s.push)
-  const copy = COPY[mode]
   const [subType, setSubType] = useState<string | null>(plan.subType)
   const [subSubType, setSubSubType] = useState<string | null>(plan.subSubType)
   const [tags, setTags] = useState<string[]>(plan.tags)
@@ -97,11 +88,11 @@ function EditPlanForm({ plan, mode, onClose }: EditPlanFormProps) {
     }
     const onSuccess = (result: Result<Plan, string>) => {
       if (!result.success) {
-        push('This plan no longer exists')
+        push(t('plans:common.missingPlan'))
         onClose()
         return
       }
-      push('Plan updated')
+      push(t('plans:common.updatedToast'))
       onClose()
     }
     updatePlan.mutate(
@@ -122,12 +113,16 @@ function EditPlanForm({ plan, mode, onClose }: EditPlanFormProps) {
   return (
     <>
       <DialogHeader>
-        <DialogTitle>Edit {plan.title}</DialogTitle>
-        <DialogDescription>{copy.description}</DialogDescription>
+        <DialogTitle>{t('plans:edit.title', { title: plan.title })}</DialogTitle>
+        <DialogDescription>
+          {mode === 'template'
+            ? t('plans:edit.templateDescription')
+            : t('plans:edit.assignedDescription')}
+        </DialogDescription>
       </DialogHeader>
       <div className="grid gap-4">
         <div className="grid gap-1.5">
-          <Label htmlFor="edit-plan-title">Title</Label>
+          <Label htmlFor="edit-plan-title">{t('plans:common.titleLabel')}</Label>
           <Input
             id="edit-plan-title"
             aria-invalid={errors.title ? true : undefined}
@@ -153,11 +148,9 @@ function EditPlanForm({ plan, mode, onClose }: EditPlanFormProps) {
           key={plan.id}
           type={plan.type}
           initialContent={plan.content}
-          submitLabel="Save changes"
+          submitLabel={t('plans:common.save')}
           isSubmitting={updatePlan.isPending}
-          error={
-            updatePlan.isError ? 'Something went wrong updating the plan. Please try again.' : null
-          }
+          error={updatePlan.isError ? t('plans:edit.error') : null}
           onSubmit={handleSubmitContent}
           submitDisabled={!hasChanges}
           onDirtyChange={setContentDirty}

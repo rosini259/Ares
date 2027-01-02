@@ -1,5 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
+import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -45,6 +46,7 @@ interface EditOfferFormProps {
 }
 
 function EditOfferForm({ offer, onClose }: EditOfferFormProps) {
+  const { t } = useTranslation()
   const { data: coach } = useCoach()
   const updateOffer = useUpdateSubscriptionOffer()
   const push = useActionToastStore((s) => s.push)
@@ -77,11 +79,11 @@ function EditOfferForm({ offer, onClose }: EditOfferFormProps) {
       {
         onSuccess: (result) => {
           if (!result.success) {
-            push('This offer no longer exists')
+            push(t('subscriptions:page.offerMissing'))
             onClose()
             return
           }
-          push(`${values.title} updated`)
+          push(t('subscriptions:edit.updatedToast', { title: values.title }))
           onClose()
         },
       },
@@ -91,10 +93,8 @@ function EditOfferForm({ offer, onClose }: EditOfferFormProps) {
   return (
     <>
       <DialogHeader>
-        <DialogTitle>Edit {offer.title}</DialogTitle>
-        <DialogDescription>
-          Update this subscription offer. Assigned packages are not affected.
-        </DialogDescription>
+        <DialogTitle>{t('subscriptions:edit.title', { title: offer.title })}</DialogTitle>
+        <DialogDescription>{t('subscriptions:edit.description')}</DialogDescription>
       </DialogHeader>
       <form onSubmit={handleSubmit(handleUpdate)} className="grid gap-4" noValidate>
         <OfferFormFields
@@ -106,7 +106,7 @@ function EditOfferForm({ offer, onClose }: EditOfferFormProps) {
           descriptionId="edit-offer-description"
         />
         <Button type="submit" disabled={!isDirty || updateOffer.isPending}>
-          {updateOffer.isPending ? 'Saving…' : 'Save changes'}
+          {updateOffer.isPending ? t('subscriptions:edit.saving') : t('subscriptions:edit.submit')}
         </Button>
       </form>
     </>

@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import {
   Dialog,
   DialogContent,
@@ -20,6 +21,7 @@ interface AssignPlanDialogProps {
 }
 
 export function AssignPlanDialog({ template, onClose }: AssignPlanDialogProps) {
+  const { t } = useTranslation()
   const assignPlan = useAssignPlanToClient()
   const push = useActionToastStore((s) => s.push)
   const {
@@ -48,12 +50,16 @@ export function AssignPlanDialog({ template, onClose }: AssignPlanDialogProps) {
       {
         onSuccess: (result) => {
           if (!result.success) {
-            push('This template no longer exists')
+            push(t('plans:common.missingTemplate'))
             onClose()
             return
           }
           const clientName = clients?.clients.find((client) => client.id === values.clientId)?.name
-          push(clientName ? `${template.title} assigned to ${clientName}` : 'Plan assigned')
+          push(
+            clientName
+              ? t('plans:assign.assignedTo', { title: template.title, name: clientName })
+              : t('plans:assign.assigned'),
+          )
           onClose()
         },
       },
@@ -71,18 +77,13 @@ export function AssignPlanDialog({ template, onClose }: AssignPlanDialogProps) {
     >
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Assign {template?.title}</DialogTitle>
-          <DialogDescription>
-            Creates a copy of this template as the client&apos;s active plan.
-          </DialogDescription>
+          <DialogTitle>{t('plans:assign.title', { title: template?.title ?? '' })}</DialogTitle>
+          <DialogDescription>{t('plans:assign.description')}</DialogDescription>
         </DialogHeader>
         {isPending ? (
           <Skeleton className="h-48" />
         ) : isError || !clients ? (
-          <QueryErrorState
-            message="Couldn't load clients. Please try again."
-            onRetry={() => refetch()}
-          />
+          <QueryErrorState message={t('plans:assign.clientsLoadError')} onRetry={() => refetch()} />
         ) : (
           <AssignPlanForm
             clients={clients.clients}

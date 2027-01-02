@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import { ImageIcon, Upload } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { MAX_IMAGE_FILE_BYTES, readFileAsDataUrl } from '@/lib/imageFile'
 
 interface PhotoDropzoneProps {
@@ -9,24 +10,25 @@ interface PhotoDropzoneProps {
 }
 
 export function PhotoDropzone({ previewUrl, onFile, onError }: PhotoDropzoneProps) {
+  const { t } = useTranslation()
   const inputRef = useRef<HTMLInputElement>(null)
   const [dragActive, setDragActive] = useState(false)
 
   async function handleFile(file: File): Promise<void> {
     onError(null)
     if (!file.type.startsWith('image/')) {
-      onError('Please select an image file.')
+      onError(t('progress:dropzone.notImage'))
       return
     }
     if (file.size > MAX_IMAGE_FILE_BYTES) {
-      onError('Image must be smaller than 8MB.')
+      onError(t('progress:dropzone.tooLarge'))
       return
     }
     try {
       const dataUrl = await readFileAsDataUrl(file)
       onFile(dataUrl)
     } catch {
-      onError('Failed to read image.')
+      onError(t('progress:dropzone.readFailed'))
     }
   }
 
@@ -48,7 +50,7 @@ export function PhotoDropzone({ previewUrl, onFile, onError }: PhotoDropzoneProp
         type="file"
         accept="image/*"
         className="hidden"
-        aria-label="Progress photo file"
+        aria-label={t('progress:dropzone.fileAria')}
         onChange={async (event) => {
           const file = event.target.files?.[0]
           if (file) await handleFile(file)
@@ -76,7 +78,7 @@ export function PhotoDropzone({ previewUrl, onFile, onError }: PhotoDropzoneProp
         {previewUrl ? (
           <img
             src={previewUrl}
-            alt="Progress preview"
+            alt={t('progress:dropzone.previewAlt')}
             className="max-h-48 w-auto rounded-md object-contain"
           />
         ) : (
@@ -92,14 +94,14 @@ export function PhotoDropzone({ previewUrl, onFile, onError }: PhotoDropzoneProp
                 />
               )}
             </span>
-            <span className="text-sm font-medium">
-              Drag and drop a photo here, or click to browse
-            </span>
-            <span className="text-muted-foreground text-xs">PNG, JPG up to 8MB</span>
+            <span className="text-sm font-medium">{t('progress:dropzone.prompt')}</span>
+            <span className="text-muted-foreground text-xs">{t('progress:dropzone.hint')}</span>
           </>
         )}
         {previewUrl && (
-          <span className="text-muted-foreground mt-2 text-xs">Click or drop to replace</span>
+          <span className="text-muted-foreground mt-2 text-xs">
+            {t('progress:dropzone.replace')}
+          </span>
         )}
       </button>
     </div>

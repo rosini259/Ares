@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 
@@ -8,6 +9,7 @@ interface QueryErrorStateProps {
 }
 
 export function QueryErrorState({ message, onRetry, className }: QueryErrorStateProps) {
+  const { t } = useTranslation()
   return (
     <div
       role="alert"
@@ -15,7 +17,7 @@ export function QueryErrorState({ message, onRetry, className }: QueryErrorState
     >
       <p className="text-sm">{message}</p>
       <Button type="button" variant="outline" onClick={onRetry}>
-        Try again
+        {t('common:tryAgain')}
       </Button>
     </div>
   )

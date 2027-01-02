@@ -1,11 +1,7 @@
 import { z } from 'zod'
 import { workoutContentSchema } from '@/lib/validation/plan'
 
-export const INTENSITY_METHODS = [
-  { key: 'rpe', label: 'RPE' },
-  { key: 'rir', label: 'RIR' },
-  { key: 'percentage1rm', label: '% of 1RM' },
-] as const
+export const INTENSITY_METHODS = [{ key: 'rpe' }, { key: 'rir' }, { key: 'percentage1rm' }] as const
 
 export type IntensityKey = (typeof INTENSITY_METHODS)[number]['key']
 

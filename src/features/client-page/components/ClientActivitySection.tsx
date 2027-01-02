@@ -1,9 +1,11 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { QueryErrorState } from '@/components/shared/QueryErrorState'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import type { ActivityLogEntry } from '@/data/types'
 import { useActivityLog } from '@/features/clients/hooks/useActivityLog'
+import { formatNumber } from '@/i18n/format'
 import { formatDate } from '@/lib/utils'
 
 const INITIAL_VISIBLE_ENTRIES = 5
@@ -20,6 +22,7 @@ interface ActivityBodyProps {
 }
 
 function ActivityBody({ entries, isPending, isError, onRetry }: ActivityBodyProps) {
+  const { t } = useTranslation()
   const [showAll, setShowAll] = useState(false)
   const allEntries = entries ?? []
   const visibleEntries = showAll ? allEntries : allEntries.slice(0, INITIAL_VISIBLE_ENTRIES)
@@ -35,14 +38,14 @@ function ActivityBody({ entries, isPending, isError, onRetry }: ActivityBodyProp
   if (isError) {
     return (
       <QueryErrorState
-        message="Couldn't load activity. Please try again."
+        message={t('clientPage:activity.loadError')}
         onRetry={onRetry}
         className="border-0 p-0"
       />
     )
   }
   if (allEntries.length === 0) {
-    return <p className="text-muted-foreground text-sm">No activity yet.</p>
+    return <p className="text-muted-foreground text-sm">{t('clientPage:activity.empty')}</p>
   }
   return (
     <>
@@ -67,7 +70,15 @@ function ActivityBody({ entries, isPending, isError, onRetry }: ActivityBodyProp
           aria-controls="overview-activity-list"
           onClick={() => setShowAll((previous) => !previous)}
         >
-          {showAll ? `Show latest ${INITIAL_VISIBLE_ENTRIES}` : `Show all (${allEntries.length})`}
+          {showAll
+            ? t('clientPage:activity.showLatest', {
+                count: INITIAL_VISIBLE_ENTRIES,
+                value: formatNumber(INITIAL_VISIBLE_ENTRIES),
+              })
+            : t('clientPage:activity.showAll', {
+                count: allEntries.length,
+                value: formatNumber(allEntries.length),
+              })}
         </Button>
       ) : null}
     </>
@@ -75,12 +86,13 @@ function ActivityBody({ entries, isPending, isError, onRetry }: ActivityBodyProp
 }
 
 export function ClientActivitySection({ clientId }: ClientActivitySectionProps) {
+  const { t } = useTranslation()
   const { data: entries, isPending, isError, refetch } = useActivityLog(clientId)
 
   return (
     <section aria-labelledby="overview-activity-heading">
       <h2 id="overview-activity-heading" className="font-heading mb-3 text-lg font-semibold">
-        Activity
+        {t('clientPage:activity.heading')}
       </h2>
       <ActivityBody
         entries={entries}

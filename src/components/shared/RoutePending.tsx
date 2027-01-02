@@ -1,9 +1,11 @@
+import { useTranslation } from 'react-i18next'
 import { Skeleton } from '@/components/ui/skeleton'
 
 export function RoutePending() {
+  const { t } = useTranslation()
   return (
     <section
-      aria-label="Loading page"
+      aria-label={t('common:loadingPage')}
       aria-busy="true"
       className="px-4 py-6 sm:px-6 lg:px-8"
       data-testid="route-pending"
@@ -18,7 +20,7 @@ export function RoutePending() {
         <Skeleton className="h-28 w-full" />
       </div>
       <span role="status" className="sr-only">
-        Loading page
+        {t('common:loadingPage')}
       </span>
     </section>
   )

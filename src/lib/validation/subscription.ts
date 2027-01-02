@@ -1,9 +1,21 @@
+import i18next from 'i18next'
 import { z } from 'zod'
 
 export const subscriptionOfferSchema = z.object({
-  title: z.string().trim().min(1, 'Title is required').max(60, 'Title is too long'),
-  durationDays: z.number().int().min(1, 'Duration must be at least 1 day').max(3650, 'Too long'),
-  price: z.number().min(0, 'Price must be positive').max(100000, 'Too high'),
+  title: z
+    .string()
+    .trim()
+    .min(1, { error: () => i18next.t('validation:subscription.titleRequired') })
+    .max(60, { error: () => i18next.t('validation:subscription.titleTooLong') }),
+  durationDays: z
+    .number()
+    .int({ error: () => i18next.t('validation:subscription.durationMin') })
+    .min(1, { error: () => i18next.t('validation:subscription.durationMin') })
+    .max(3650, { error: () => i18next.t('validation:subscription.tooLong') }),
+  price: z
+    .number()
+    .min(0, { error: () => i18next.t('validation:subscription.pricePositive') })
+    .max(100000, { error: () => i18next.t('validation:subscription.tooHigh') }),
   description: z.string().optional(),
 })
 

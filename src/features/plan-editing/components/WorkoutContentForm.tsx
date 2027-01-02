@@ -1,8 +1,10 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useEffect, useRef } from 'react'
 import { FormProvider, useFieldArray, useForm, useWatch } from 'react-hook-form'
+import { useTranslation } from 'react-i18next'
 import { SortableListEditor } from '@/features/plan-editing/components/SortableListEditor'
 import type { PlanContent } from '@/data/types'
+import { formatNumber } from '@/i18n/format'
 import { isContentEqual } from '@/lib/utils'
 import { FormSubmitButton } from '@/components/shared/FormSubmitButton'
 import { workoutContentSchema } from '@/lib/validation/plan'
@@ -33,6 +35,7 @@ export function WorkoutContentForm({
   submitDisabled,
   onDirtyChange,
 }: WorkoutContentFormProps) {
+  const { t } = useTranslation()
   const parsedInitial = workoutContentSchema.safeParse(initialContent)
   const form = useForm<WorkoutFormInput, unknown, WorkoutFormValues>({
     resolver: zodResolver(workoutContentSchema),
@@ -56,12 +59,14 @@ export function WorkoutContentForm({
       <form onSubmit={handleSubmit(onSubmit)} className="grid gap-4" noValidate>
         <SortableListEditor
           rows={fields}
-          rowLabel={(index) => `Exercise ${index + 1}`}
-          removeAriaLabel={(index) => `Remove exercise ${index + 1}`}
+          rowLabel={(index) => t('plans:common.exerciseRow', { index: formatNumber(index + 1) })}
+          removeAriaLabel={(index) =>
+            t('plans:common.removeExercise', { index: formatNumber(index + 1) })
+          }
           onReorder={move}
           onRemove={remove}
           onAdd={() => append(createExercise())}
-          addLabel="Add exercise"
+          addLabel={t('plans:common.addExercise')}
           canRemove={() => fields.length > 1}
         >
           {(_, index) => <WorkoutExerciseFields index={index} />}

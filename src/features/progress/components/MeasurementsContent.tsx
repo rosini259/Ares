@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import {
   CartesianGrid,
   Legend,
@@ -11,8 +12,15 @@ import {
 import { QueryErrorState } from '@/components/shared/QueryErrorState'
 import { Skeleton } from '@/components/ui/skeleton'
 import type { BodyMeasurement } from '@/data/types'
-import { formatDateOnly, isRecord } from '@/lib/utils'
-import { CHART_MARGIN, CHART_TOOLTIP_STYLE, CHART_TOOLTIP_TEXT_STYLE } from '../chartStyles'
+import { formatDecimal } from '@/i18n/format'
+import { formatDisplayDateOnly, isRecord } from '@/lib/utils'
+import {
+  CHART_TOOLTIP_STYLE,
+  CHART_TOOLTIP_TEXT_STYLE,
+  chartMargin,
+  xAxisProps,
+  yAxisProps,
+} from '../chartStyles'
 
 const MEASUREMENT_KEYS = ['waist', 'chest', 'hips', 'arms', 'thighs'] as const
 
@@ -22,14 +30,6 @@ const MEASUREMENT_COLORS: Record<(typeof MEASUREMENT_KEYS)[number], string> = {
   hips: 'hsl(var(--warning))',
   arms: 'hsl(var(--muted-foreground))',
   thighs: 'hsl(var(--destructive))',
-}
-
-const MEASUREMENT_LABELS: Record<(typeof MEASUREMENT_KEYS)[number], string> = {
-  waist: 'Waist',
-  chest: 'Chest',
-  hips: 'Hips',
-  arms: 'Arms',
-  thighs: 'Thighs',
 }
 
 function measurementKeysPresent(
@@ -101,9 +101,11 @@ export function MeasurementsContent({
   onRetry,
   onEdit,
 }: MeasurementsContentProps) {
+  const { t, i18n } = useTranslation()
+  const isRtl = i18n.language === 'ar'
   const measurementData = (measurements ?? []).map((measurement) => ({
     ...measurement,
-    label: formatDateOnly(measurement.date),
+    label: formatDisplayDateOnly(measurement.date),
     rawDate: measurement.date,
   }))
   const presentKeys = measurementKeysPresent(measurements ?? [])
@@ -124,7 +126,7 @@ export function MeasurementsContent({
   if (isError) {
     return (
       <QueryErrorState
-        message="Couldn't load measurements. Please try again."
+        message={t('progress:measurements.loadError')}
         onRetry={onRetry}
         className="border-0 p-0"
       />
@@ -134,10 +136,10 @@ export function MeasurementsContent({
     return (
       <div className="grid gap-3">
         <ResponsiveContainer width="100%" height={240}>
-          <LineChart data={measurementData} margin={CHART_MARGIN} onClick={handleChartClick}>
+          <LineChart data={measurementData} margin={chartMargin(isRtl)} onClick={handleChartClick}>
             <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-            <XAxis dataKey="label" stroke="hsl(var(--muted-foreground))" fontSize={12} />
-            <YAxis stroke="hsl(var(--muted-foreground))" fontSize={12} />
+            <XAxis dataKey="label" {...xAxisProps(isRtl)} />
+            <YAxis {...yAxisProps(isRtl)} tickFormatter={(value) => formatDecimal(Number(value))} />
             <Tooltip
               contentStyle={CHART_TOOLTIP_STYLE}
               labelStyle={CHART_TOOLTIP_TEXT_STYLE}
@@ -149,7 +151,7 @@ export function MeasurementsContent({
                 key={key}
                 type="monotone"
                 dataKey={key}
-                name={MEASUREMENT_LABELS[key]}
+                name={t(`progress:measurements.series.${key}`)}
                 stroke={MEASUREMENT_COLORS[key]}
                 strokeWidth={2}
                 dot={<MeasurementDot color={MEASUREMENT_COLORS[key]} onEditId={handleEditId} />}
@@ -160,9 +162,9 @@ export function MeasurementsContent({
             ))}
           </LineChart>
         </ResponsiveContainer>
-        <p className="text-muted-foreground text-xs">Click a point to edit that measurement.</p>
+        <p className="text-muted-foreground text-xs">{t('progress:measurements.clickHint')}</p>
       </div>
     )
   }
-  return <p className="text-muted-foreground text-sm">No measurements recorded yet.</p>
+  return <p className="text-muted-foreground text-sm">{t('progress:measurements.empty')}</p>
 }

@@ -211,6 +211,26 @@ describe('Settings page', () => {
     expect(await within(panel).findByText(SEEDED_POPUP_TEXT)).toBeInTheDocument()
   })
 
+  it('switches the interface to Arabic, persists the choice and mirrors the document', async () => {
+    const user = userEvent.setup()
+    renderAt('/settings')
+    await screen.findByRole('heading', { name: 'Settings' })
+
+    await user.click(await screen.findByRole('button', { name: 'العربية' }))
+
+    expect(await screen.findByRole('heading', { name: 'الإعدادات' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 2, name: 'اللغة' })).toBeInTheDocument()
+    expect(document.documentElement.lang).toBe('ar')
+    expect(document.documentElement.dir).toBe('rtl')
+    expect(window.localStorage.getItem('ares-language')).toBe('ar')
+
+    await user.click(screen.getByRole('button', { name: 'English' }))
+    expect(await screen.findByRole('heading', { name: 'Settings' })).toBeInTheDocument()
+    expect(document.documentElement.lang).toBe('en')
+    expect(document.documentElement.dir).toBe('ltr')
+    expect(window.localStorage.getItem('ares-language')).toBe('en')
+  })
+
   it('keeps every notification on the Notifications page when popups are off', async () => {
     setToastPopupsEnabled(ids['coach-1'], false)
     renderAt('/notifications')

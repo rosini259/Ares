@@ -1,14 +1,28 @@
+import i18next from 'i18next'
 import { z } from 'zod'
 
+import { formatDecimal } from '@/i18n/format'
 import { startOfToday } from '@/lib/utils'
+
+const t = (key: string, options: Record<string, unknown> = {}): string =>
+  i18next.t(`validation:${key}`, options)
 
 const optionalPositiveInt = z
   .union([z.string(), z.number(), z.null()])
   .transform((value) => (value === '' || value === null ? undefined : Number(value)))
-  .pipe(z.number().int().min(1, 'Must be at least 1').optional())
+  .pipe(
+    z
+      .number()
+      .int({ error: () => t('plan.atLeastOne') })
+      .min(1, { error: () => t('plan.atLeastOne') })
+      .optional(),
+  )
   .optional()
 
-const exerciseNameSchema = z.string().trim().min(1, 'Exercise name is required')
+const exerciseNameSchema = z
+  .string()
+  .trim()
+  .min(1, { error: () => t('plan.exerciseNameRequired') })
 
 const optionalText = z
   .string()
@@ -17,13 +31,16 @@ const optionalText = z
 
 const optionalNotes = optionalText
 
-const macroTarget = (label: string) =>
-  z.coerce.number().int(`${label} must be a whole number`).min(0, `${label} must be 0 or more`)
+const macroTarget = (labelKey: string) =>
+  z.coerce
+    .number()
+    .int({ error: () => t('plan.macroWhole', { label: t(`labels.${labelKey}`) }) })
+    .min(0, { error: () => t('plan.macroMin', { label: t(`labels.${labelKey}`) }) })
 
 const targetMacrosSchema = z.object({
-  protein: macroTarget('Protein'),
-  carbs: macroTarget('Carbs'),
-  fat: macroTarget('Fat'),
+  protein: macroTarget('proteinCap'),
+  carbs: macroTarget('carbsCap'),
+  fat: macroTarget('fatCap'),
 })
 
 const workoutIntensitySchema = z.object({
@@ -36,29 +53,43 @@ export const workoutContentSchema = z.object({
   exercises: z
     .array(
       z.object({
-        id: z.string().min(1, 'Exercise id is missing'),
+        id: z.string().min(1, { error: () => t('plan.exerciseIdMissing') }),
         name: exerciseNameSchema,
-        targetSets: z.coerce.number().int().min(1, 'Sets must be at least 1'),
-        targetReps: z.coerce.number().int().min(1, 'Reps must be at least 1'),
+        targetSets: z.coerce
+          .number()
+          .int({ error: () => t('plan.setsMin') })
+          .min(1, { error: () => t('plan.setsMin') }),
+        targetReps: z.coerce
+          .number()
+          .int({ error: () => t('plan.repsMin') })
+          .min(1, { error: () => t('plan.repsMin') }),
         restSeconds: optionalPositiveInt,
         intensity: workoutIntensitySchema.optional(),
         tempo: optionalText.optional(),
         notes: optionalNotes.optional(),
       }),
     )
-    .min(1, 'Add at least one exercise'),
+    .min(1, { error: () => t('plan.addExercise') }),
 })
 
 export const mealSchema = z.object({
-  id: z.string().min(1, 'Meal id is missing'),
-  name: z.string().trim().min(1, 'Meal name is required'),
+  id: z.string().min(1, { error: () => t('plan.mealIdMissing') }),
+  name: z
+    .string()
+    .trim()
+    .min(1, { error: () => t('plan.mealNameRequired') }),
   items: z
-    .array(z.string().trim().min(1, 'Item cannot be blank'))
-    .min(1, 'Add at least one food item'),
+    .array(
+      z
+        .string()
+        .trim()
+        .min(1, { error: () => t('plan.itemBlank') }),
+    )
+    .min(1, { error: () => t('plan.addFoodItem') }),
   targetCalories: z.coerce
     .number()
-    .int('Calories must be a whole number')
-    .min(0, 'Calories must be 0 or more'),
+    .int({ error: () => t('plan.caloriesWhole') })
+    .min(0, { error: () => t('plan.caloriesMinZero') }),
 
   targetMacros: targetMacrosSchema,
   time: optionalText.optional(),
@@ -68,11 +99,11 @@ export const nutritionContentSchema = z
   .object({
     targetCalories: z.coerce
       .number()
-      .int('Calories must be a whole number')
-      .min(1, 'Calories must be at least 1'),
+      .int({ error: () => t('plan.caloriesWhole') })
+      .min(1, { error: () => t('plan.caloriesMinOne') }),
     targetMacros: targetMacrosSchema,
-    targetWater: z.coerce.number().min(0, 'Water must be 0 or more'),
-    meals: z.array(mealSchema).min(1, 'Add at least one meal'),
+    targetWater: z.coerce.number().min(0, { error: () => t('plan.waterMin') }),
+    meals: z.array(mealSchema).min(1, { error: () => t('plan.addMeal') }),
     notes: optionalNotes.optional(),
   })
   .superRefine((data, ctx) => {
@@ -118,7 +149,11 @@ export const nutritionContentSchema = z
         ctx.addIssue({
           code: 'custom',
           path: [check.path],
-          message: `Meal ${check.label} (${check.sum}) must equal target (${check.target})`,
+          message: t('plan.mealSumMismatch', {
+            label: t(`labels.${check.label}`),
+            sum: formatDecimal(check.sum),
+            target: formatDecimal(check.target),
+          }),
         })
       }
     }
@@ -126,11 +161,14 @@ export const nutritionContentSchema = z
 
 const cardioExerciseSchema = z
   .object({
-    id: z.string().min(1, 'Exercise id is missing'),
+    id: z.string().min(1, { error: () => t('plan.exerciseIdMissing') }),
     name: exerciseNameSchema,
     reps: optionalPositiveInt,
     durationSeconds: optionalPositiveInt,
-    sets: z.coerce.number().int().min(1, 'Sets must be at least 1'),
+    sets: z.coerce
+      .number()
+      .int({ error: () => t('plan.setsMin') })
+      .min(1, { error: () => t('plan.setsMin') }),
     targetCalories: optionalPositiveInt,
     notes: optionalNotes.optional(),
   })
@@ -139,32 +177,35 @@ const cardioExerciseSchema = z
       ctx.addIssue({
         code: 'custom',
         path: ['reps'],
-        message: 'Enter reps or a duration',
+        message: t('plan.enterRepsOrDuration'),
       })
     }
   })
 
 export const cardioContentSchema = z.object({
-  exercises: z.array(cardioExerciseSchema).min(1, 'Add at least one exercise'),
+  exercises: z.array(cardioExerciseSchema).min(1, { error: () => t('plan.addExercise') }),
 })
 
 export const planTitleSchema = z.object({
-  title: z.string().trim().min(1, 'Title is required'),
+  title: z
+    .string()
+    .trim()
+    .min(1, { error: () => t('plan.titleRequired') }),
 })
 
 export type PlanTitleValues = z.infer<typeof planTitleSchema>
 
 export const assignPlanSchema = z.object({
-  clientId: z.string().min(1, 'Select a client'),
+  clientId: z.string().min(1, { error: () => t('plan.selectClient') }),
   checkpointDate: z
     .string()
-    .min(1, 'Checkpoint date is required')
-    .regex(/^\d{4}-\d{2}-\d{2}$/, 'Use YYYY-MM-DD format')
+    .min(1, { error: () => t('plan.checkpointRequired') })
+    .regex(/^\d{4}-\d{2}-\d{2}$/, { error: () => t('plan.dateFormat') })
     .refine((value) => new Date(`${value}T00:00:00`) >= startOfToday(), {
-      message: 'Checkpoint date cannot be in the past',
+      error: () => t('plan.checkpointPast'),
     }),
   checkInFrequency: z.enum(['daily', 'weekly', 'monthly'], {
-    message: 'Select a check-in frequency',
+    error: () => t('plan.selectFrequency'),
   }),
 })
 

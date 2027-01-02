@@ -1,9 +1,11 @@
 import { IntentLink } from '@/components/shared/IntentLink'
 import { Archive, RotateCcw, Tag } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { TableCell, TableRow } from '@/components/ui/table'
 import type { Client } from '@/data/types'
+import { clientTagLabel } from '@/lib/presetLabels'
 import { formatDate } from '@/lib/utils'
 
 interface ClientRowProps {
@@ -14,6 +16,7 @@ interface ClientRowProps {
 }
 
 export function ClientRow({ client, onArchive, onReactivate, onEditTags }: ClientRowProps) {
+  const { t } = useTranslation()
   const clientLinkParams = { clientId: client.id }
 
   return (
@@ -35,17 +38,17 @@ export function ClientRow({ client, onArchive, onReactivate, onEditTags }: Clien
         <div className="flex flex-wrap gap-1">
           {client.tags.map((tag) => (
             <Badge key={tag} variant="secondary">
-              {tag}
+              {clientTagLabel(t, tag)}
             </Badge>
           ))}
         </div>
       </TableCell>
       <TableCell>
         {client.isActive ? (
-          <Badge className="bg-success/10 text-success">Active</Badge>
+          <Badge className="bg-success/10 text-success">{t('clients:row.active')}</Badge>
         ) : (
           <Badge variant="secondary" className="text-muted-foreground">
-            Archived
+            {t('clients:row.archived')}
           </Badge>
         )}
       </TableCell>
@@ -58,8 +61,8 @@ export function ClientRow({ client, onArchive, onReactivate, onEditTags }: Clien
               variant="ghost"
               size="icon"
               onClick={() => onEditTags(client)}
-              aria-label={`Edit tags for ${client.name}`}
-              title={`Edit tags for ${client.name}`}
+              aria-label={t('clients:row.editTagsAria', { name: client.name })}
+              title={t('clients:row.editTagsAria', { name: client.name })}
             >
               <Tag className="h-4 w-4" aria-hidden="true" strokeWidth={1.5} />
             </Button>
@@ -70,8 +73,8 @@ export function ClientRow({ client, onArchive, onReactivate, onEditTags }: Clien
               variant="ghost"
               size="icon"
               onClick={() => onArchive(client)}
-              aria-label={`Archive ${client.name}`}
-              title={`Archive ${client.name}`}
+              aria-label={t('clients:row.archiveAria', { name: client.name })}
+              title={t('clients:row.archiveAria', { name: client.name })}
             >
               <Archive className="h-4 w-4" aria-hidden="true" strokeWidth={1.5} />
             </Button>
@@ -81,8 +84,8 @@ export function ClientRow({ client, onArchive, onReactivate, onEditTags }: Clien
               variant="ghost"
               size="icon"
               onClick={() => onReactivate(client)}
-              aria-label={`Reactivate ${client.name}`}
-              title={`Reactivate ${client.name}`}
+              aria-label={t('clients:row.reactivateAria', { name: client.name })}
+              title={t('clients:row.reactivateAria', { name: client.name })}
             >
               <RotateCcw className="h-4 w-4" aria-hidden="true" strokeWidth={1.5} />
             </Button>

@@ -1,4 +1,5 @@
 import { ChevronDown, ChevronUp, ChevronsUpDown } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { Skeleton } from '@/components/ui/skeleton'
 import { TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import type { ClientSort, ClientSortField } from '@/lib/queryKeys'
@@ -44,16 +45,27 @@ interface ClientTableHeadProps {
 }
 
 export function ClientTableHead({ sort, onSortChange }: ClientTableHeadProps) {
+  const { t } = useTranslation()
   return (
     <TableHeader>
       <TableRow>
-        <SortableHeader field="name" label="Name" sort={sort} onSortChange={onSortChange} />
-        <TableHead>Contact</TableHead>
-        <TableHead>Tags</TableHead>
-        <TableHead>Status</TableHead>
-        <SortableHeader field="createdAt" label="Created" sort={sort} onSortChange={onSortChange} />
+        <SortableHeader
+          field="name"
+          label={t('clients:table.name')}
+          sort={sort}
+          onSortChange={onSortChange}
+        />
+        <TableHead>{t('clients:table.contact')}</TableHead>
+        <TableHead>{t('clients:table.tags')}</TableHead>
+        <TableHead>{t('clients:table.status')}</TableHead>
+        <SortableHeader
+          field="createdAt"
+          label={t('clients:table.created')}
+          sort={sort}
+          onSortChange={onSortChange}
+        />
         <TableHead>
-          <span className="sr-only">Actions</span>
+          <span className="sr-only">{t('clients:table.actions')}</span>
         </TableHead>
       </TableRow>
     </TableHeader>

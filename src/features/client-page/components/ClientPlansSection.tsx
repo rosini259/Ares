@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { QueryErrorState } from '@/components/shared/QueryErrorState'
 import { MotionGrid, MotionGridItem } from '@/components/shared/MotionGrid'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -8,20 +9,16 @@ import { DeletePlanDialog } from '@/features/plans/components/DeletePlanDialog'
 import { usePlansForClient } from '@/features/plans/hooks/usePlansForClient'
 import { EditPlanDialog } from '@/features/plans/components/EditPlanDialog'
 import { PlanCard } from '@/features/plans/components/PlanCard'
+import { planTypeLabel } from '@/lib/presetLabels'
 
 const TYPE_ORDER: PlanType[] = ['workout', 'nutrition', 'cardio']
-
-const TYPE_LABELS: Record<PlanType, string> = {
-  workout: 'Workout',
-  nutrition: 'Nutrition',
-  cardio: 'Cardio',
-}
 
 interface ClientPlansSectionProps {
   clientId: string
 }
 
 export function ClientPlansSection({ clientId }: ClientPlansSectionProps) {
+  const { t } = useTranslation()
   const { data: plans, isPending, isError, refetch } = usePlansForClient(clientId)
   const [editTarget, setEditTarget] = useState<Plan | null>(null)
   const [deleteTarget, setDeleteTarget] = useState<Plan | null>(null)
@@ -29,7 +26,7 @@ export function ClientPlansSection({ clientId }: ClientPlansSectionProps) {
   return (
     <section aria-labelledby="client-plans-heading">
       <h2 id="client-plans-heading" className="font-heading mb-3 text-xl font-semibold">
-        Plans
+        {t('clientPage:plansSection.heading')}
       </h2>
       {!isPending && plans && plans.length > 0 && (
         <div className="mb-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -38,7 +35,7 @@ export function ClientPlansSection({ clientId }: ClientPlansSectionProps) {
               key={type}
               clientId={clientId}
               planType={type}
-              label={TYPE_LABELS[type]}
+              label={planTypeLabel(t, type)}
             />
           ))}
         </div>
@@ -50,7 +47,7 @@ export function ClientPlansSection({ clientId }: ClientPlansSectionProps) {
         </div>
       ) : isError ? (
         <QueryErrorState
-          message="Couldn't load this client's plans. Please try again."
+          message={t('clientPage:plansSection.loadError')}
           onRetry={() => refetch()}
         />
       ) : plans && plans.length > 0 ? (
@@ -62,7 +59,7 @@ export function ClientPlansSection({ clientId }: ClientPlansSectionProps) {
           ))}
         </MotionGrid>
       ) : (
-        <p className="text-muted-foreground text-sm">This client has no assigned plans yet.</p>
+        <p className="text-muted-foreground text-sm">{t('clientPage:plansSection.empty')}</p>
       )}
 
       {editTarget && (

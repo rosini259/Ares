@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useFormContext } from 'react-hook-form'
+import { useTranslation } from 'react-i18next'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { SegmentedControl } from '@/components/ui/segmented'
@@ -13,18 +14,19 @@ interface TimeUnitInputProps {
   error?: string
 }
 
-const UNIT_OPTIONS: { value: TimeUnit; label: string }[] = [
-  { value: 'seconds', label: 'sec' },
-  { value: 'minutes', label: 'min' },
-]
-
 export function TimeUnitInput({ name, id, label, error }: TimeUnitInputProps) {
+  const { t } = useTranslation()
   const { watch, setValue } = useFormContext()
   const [unit, setUnit] = useState<TimeUnit>('seconds')
   const watchedSeconds = watch(name)
   const seconds = typeof watchedSeconds === 'number' ? watchedSeconds : undefined
   const unitFactor = unit === 'minutes' ? 60 : 1
   const displayValue = seconds == null ? '' : seconds / unitFactor
+
+  const unitOptions: { value: TimeUnit; label: string }[] = [
+    { value: 'seconds', label: t('common:timeUnit.seconds') },
+    { value: 'minutes', label: t('common:timeUnit.minutes') },
+  ]
 
   function handleChange(raw: string) {
     if (raw === '') {
@@ -52,8 +54,8 @@ export function TimeUnitInput({ name, id, label, error }: TimeUnitInputProps) {
         <SegmentedControl
           value={unit}
           onChange={setUnit}
-          options={UNIT_OPTIONS}
-          label={`${label} unit`}
+          options={unitOptions}
+          label={t('common:timeUnit.unitLabel', { label })}
           className="w-auto"
         />
       </div>

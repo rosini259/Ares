@@ -1,5 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Controller, useForm } from 'react-hook-form'
+import { useTranslation } from 'react-i18next'
 import { FormSubmitButton } from '@/components/shared/FormSubmitButton'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -15,6 +16,7 @@ interface NewClientFormProps {
 }
 
 export function NewClientForm({ coachId, isSubmitting, error, onSubmit }: NewClientFormProps) {
+  const { t } = useTranslation()
   const {
     register,
     handleSubmit,
@@ -28,7 +30,7 @@ export function NewClientForm({ coachId, isSubmitting, error, onSubmit }: NewCli
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="grid gap-4" noValidate>
       <div className="grid gap-1.5">
-        <Label htmlFor="client-name">Name</Label>
+        <Label htmlFor="client-name">{t('clients:newClient.name')}</Label>
         <Input
           id="client-name"
           autoComplete="name"
@@ -45,7 +47,7 @@ export function NewClientForm({ coachId, isSubmitting, error, onSubmit }: NewCli
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div className="grid gap-1.5">
-          <Label htmlFor="client-phone">Phone</Label>
+          <Label htmlFor="client-phone">{t('clients:newClient.phone')}</Label>
           <Input
             id="client-phone"
             type="tel"
@@ -63,7 +65,7 @@ export function NewClientForm({ coachId, isSubmitting, error, onSubmit }: NewCli
         </div>
 
         <div className="grid gap-1.5">
-          <Label htmlFor="client-email">Email</Label>
+          <Label htmlFor="client-email">{t('clients:newClient.email')}</Label>
           <Input
             id="client-email"
             type="email"
@@ -81,16 +83,16 @@ export function NewClientForm({ coachId, isSubmitting, error, onSubmit }: NewCli
       </div>
 
       <div className="grid gap-1.5">
-        <Label htmlFor="client-notes">Intake notes</Label>
+        <Label htmlFor="client-notes">{t('clients:newClient.intakeNotes')}</Label>
         <Textarea
           id="client-notes"
-          placeholder="Goals, background, anything important."
+          placeholder={t('clients:newClient.intakePlaceholder')}
           {...register('intakeNotes')}
         />
       </div>
 
       <div className="grid gap-1.5">
-        <Label>Tags</Label>
+        <Label>{t('clients:newClient.tags')}</Label>
         <Controller
           control={control}
           name="tags"
@@ -101,7 +103,7 @@ export function NewClientForm({ coachId, isSubmitting, error, onSubmit }: NewCli
       </div>
 
       <FormSubmitButton
-        label="Create client"
+        label={t('clients:newClient.create')}
         isSubmitting={isSubmitting}
         error={error}
         disabled={!isDirty}

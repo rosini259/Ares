@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Loader2, Save } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
@@ -13,6 +14,7 @@ interface CoachNoteEditorProps {
 }
 
 function CoachNoteEditor({ checkInId, change, onSave, isSaving }: CoachNoteEditorProps) {
+  const { t } = useTranslation()
   const current = change.coachNote ?? ''
   const [draft, setDraft] = useState<string | null>(null)
   const value = draft ?? current
@@ -29,15 +31,15 @@ function CoachNoteEditor({ checkInId, change, onSave, isSaving }: CoachNoteEdito
         htmlFor={`coach-note-${checkInId}-${change.key}`}
         className="text-muted-foreground text-xs"
       >
-        {current ? 'Coach note (saved)' : 'Coach note'}
+        {current ? t('checkIns:list.coachNoteSaved') : t('checkIns:list.coachNote')}
       </Label>
       <div className="flex items-start gap-2">
         <Textarea
           id={`coach-note-${checkInId}-${change.key}`}
           value={value}
           onChange={(event) => setDraft(event.target.value)}
-          placeholder="Private note on this change"
-          aria-label={`Coach note on ${change.name}`}
+          placeholder={t('checkIns:list.coachNotePlaceholder')}
+          aria-label={t('checkIns:list.coachNoteAria', { name: change.name })}
           className="min-h-10 text-sm"
         />
         <Button
@@ -52,7 +54,7 @@ function CoachNoteEditor({ checkInId, change, onSave, isSaving }: CoachNoteEdito
           ) : (
             <Save className="h-3.5 w-3.5" aria-hidden="true" strokeWidth={1.5} />
           )}
-          Save
+          {t('checkIns:list.save')}
         </Button>
       </div>
     </div>
@@ -79,8 +81,9 @@ export function CheckInChangesList({
   onCoachNoteChange,
   isNoteSaving = false,
 }: CheckInChangesListProps) {
+  const { t } = useTranslation()
   if (changes.length === 0) {
-    return <p className="text-muted-foreground text-sm">All items as planned.</p>
+    return <p className="text-muted-foreground text-sm">{t('checkIns:allAsPlanned')}</p>
   }
   return (
     <ul className="divide-y rounded-md border">
@@ -97,8 +100,16 @@ export function CheckInChangesList({
               </span>
             </span>
             {change.change && <p>{change.change}</p>}
-            {vsLastText && <p className="text-muted-foreground">vs last session: {vsLastText}</p>}
-            {change.notes && <p className="text-muted-foreground">Note: {change.notes}</p>}
+            {vsLastText && (
+              <p className="text-muted-foreground">
+                {t('checkIns:list.vsLast', { text: vsLastText })}
+              </p>
+            )}
+            {change.notes && (
+              <p className="text-muted-foreground">
+                {t('checkIns:list.note', { notes: change.notes })}
+              </p>
+            )}
             {onCoachNoteChange && checkInId ? (
               <CoachNoteEditor
                 checkInId={checkInId}
@@ -114,7 +125,9 @@ export function CheckInChangesList({
                 }
               />
             ) : change.coachNote ? (
-              <p className="text-muted-foreground">Coach note: {change.coachNote}</p>
+              <p className="text-muted-foreground">
+                {t('checkIns:list.coachNoteDisplay', { note: change.coachNote })}
+              </p>
             ) : null}
           </li>
         )

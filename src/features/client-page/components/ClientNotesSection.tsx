@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Loader2, LockKeyhole, Save } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { QueryErrorState } from '@/components/shared/QueryErrorState'
 import { retryFailedQueries } from '@/lib/queryRetry'
 import { Button } from '@/components/ui/button'
@@ -63,6 +64,7 @@ interface ReviewNotesBodyProps {
 }
 
 function ReviewNotesBody({ notes, isPending, isError, onRetry }: ReviewNotesBodyProps) {
+  const { t } = useTranslation()
   if (isPending) {
     return (
       <div className="grid gap-3">
@@ -72,14 +74,10 @@ function ReviewNotesBody({ notes, isPending, isError, onRetry }: ReviewNotesBody
     )
   }
   if (isError) {
-    return (
-      <QueryErrorState message="Couldn't load review notes. Please try again." onRetry={onRetry} />
-    )
+    return <QueryErrorState message={t('clientPage:notes.loadError')} onRetry={onRetry} />
   }
   if (notes.length === 0) {
-    return (
-      <p className="text-muted-foreground text-sm">No notes written during check-in reviews yet.</p>
-    )
+    return <p className="text-muted-foreground text-sm">{t('clientPage:notes.empty')}</p>
   }
   return (
     <div className="grid gap-3">
@@ -101,6 +99,7 @@ interface ClientNotesSectionProps {
 }
 
 export function ClientNotesSection({ client }: ClientNotesSectionProps) {
+  const { t } = useTranslation()
   const checkInsQuery = useCheckIns(client.id)
   const plansQuery = usePlansForClient(client.id)
   const checkIns = checkInsQuery.data
@@ -118,11 +117,11 @@ export function ClientNotesSection({ client }: ClientNotesSectionProps) {
       {
         onSuccess: (result) => {
           if (!result.success) {
-            push('This client no longer exists')
+            push(t('clientPage:notes.clientMissing'))
             return
           }
           setDraft(null)
-          push('Note saved')
+          push(t('clientPage:notes.saved'))
         },
       },
     )
@@ -134,21 +133,23 @@ export function ClientNotesSection({ client }: ClientNotesSectionProps) {
     <div className="grid gap-6">
       <p className="text-muted-foreground flex items-center gap-1.5 text-sm">
         <LockKeyhole className="h-4 w-4" aria-hidden="true" strokeWidth={1.5} />
-        These notes are private and only visible to you.
+        {t('clientPage:notes.privacy')}
       </p>
 
       <section aria-labelledby="notes-coach-heading">
         <h2 id="notes-coach-heading" className="font-heading mb-3 text-lg font-semibold">
-          Coach notes
+          {t('clientPage:notes.coachHeading')}
         </h2>
         <div className="bg-card grid gap-3 rounded-md border p-4">
           <div className="grid gap-1.5">
-            <Label htmlFor="client-coach-notes">Private note about {client.name}</Label>
+            <Label htmlFor="client-coach-notes">
+              {t('clientPage:notes.privateNoteLabel', { name: client.name })}
+            </Label>
             <Textarea
               id="client-coach-notes"
               value={currentNotes}
               onChange={(event) => setDraft(event.target.value)}
-              placeholder="Write a private note about this client…"
+              placeholder={t('clientPage:notes.placeholder')}
             />
           </div>
           <div className="flex justify-end">
@@ -163,7 +164,7 @@ export function ClientNotesSection({ client }: ClientNotesSectionProps) {
               ) : (
                 <Save className="h-4 w-4" aria-hidden="true" strokeWidth={1.5} />
               )}
-              Save note
+              {t('clientPage:notes.save')}
             </Button>
           </div>
         </div>
@@ -171,7 +172,7 @@ export function ClientNotesSection({ client }: ClientNotesSectionProps) {
 
       <section aria-labelledby="notes-review-heading">
         <h2 id="notes-review-heading" className="font-heading mb-3 text-lg font-semibold">
-          From check-in reviews
+          {t('clientPage:notes.fromReviewsHeading')}
         </h2>
         <ReviewNotesBody
           notes={reviewNotes}

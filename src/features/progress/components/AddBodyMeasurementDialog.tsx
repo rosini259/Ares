@@ -1,6 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
+import { useTranslation } from 'react-i18next'
 import {
   Dialog,
   DialogContent,
@@ -14,7 +15,7 @@ import {
   type BodyMeasurementFormInput,
   type BodyMeasurementFormValues,
 } from '@/lib/validation/progress'
-import { toDateInputValue } from '@/lib/utils'
+import { formatDisplayDateOnly, toDateInputValue } from '@/lib/utils'
 import { useActionToastStore } from '@/stores/actionToastStore'
 import { useAddBodyMeasurement } from '@/features/progress/hooks/useAddBodyMeasurement'
 import { useDeleteBodyMeasurement } from '@/features/progress/hooks/useDeleteBodyMeasurement'
@@ -87,6 +88,7 @@ interface AddBodyMeasurementFormProps {
 }
 
 function AddBodyMeasurementForm({ clientId, measurement, onClose }: AddBodyMeasurementFormProps) {
+  const { t } = useTranslation()
   const addMeasurement = useAddBodyMeasurement()
   const updateMeasurement = useUpdateBodyMeasurement()
   const deleteMeasurement = useDeleteBodyMeasurement()
@@ -121,7 +123,7 @@ function AddBodyMeasurementForm({ clientId, measurement, onClose }: AddBodyMeasu
         {
           onSuccess: (result) => {
             if (!result.success) return
-            push('Measurement updated')
+            push(t('progress:measurementDialog.updatedToast'))
             onClose()
           },
         },
@@ -132,7 +134,7 @@ function AddBodyMeasurementForm({ clientId, measurement, onClose }: AddBodyMeasu
       { clientId, data: payload },
       {
         onSuccess: () => {
-          push('Measurement added')
+          push(t('progress:measurementDialog.addedToast'))
           onClose()
         },
       },
@@ -146,7 +148,7 @@ function AddBodyMeasurementForm({ clientId, measurement, onClose }: AddBodyMeasu
       {
         onSuccess: (result) => {
           if (!result.success) return
-          push('Measurement deleted')
+          push(t('progress:measurementDialog.deletedToast'))
           setConfirmDeleteOpen(false)
           onClose()
         },
@@ -161,11 +163,15 @@ function AddBodyMeasurementForm({ clientId, measurement, onClose }: AddBodyMeasu
   return (
     <>
       <DialogHeader>
-        <DialogTitle>{isEditing ? 'Edit measurement' : 'Add measurement'}</DialogTitle>
+        <DialogTitle>
+          {isEditing
+            ? t('progress:measurementDialog.editTitle')
+            : t('progress:measurementDialog.addTitle')}
+        </DialogTitle>
         <DialogDescription>
           {isEditing
-            ? 'Correct the measurements for this date. Date is YYYY-MM-DD.'
-            : 'Record body measurements for this client. Date is YYYY-MM-DD.'}
+            ? t('progress:measurementDialog.editDescription')
+            : t('progress:measurementDialog.addDescription')}
         </DialogDescription>
       </DialogHeader>
       <form onSubmit={handleSubmit(onSubmit)} className="grid gap-4" noValidate>
@@ -173,12 +179,16 @@ function AddBodyMeasurementForm({ clientId, measurement, onClose }: AddBodyMeasu
         <MeasurementFields register={register} errors={errors} />
         {isError && (
           <p role="alert" className="text-destructive-text text-sm">
-            Something went wrong saving the measurement. Please try again.
+            {t('progress:measurementDialog.saveError')}
           </p>
         )}
         <DialogFormActions
           isPending={isPending}
-          submitLabel={isEditing ? 'Save changes' : 'Add measurement'}
+          submitLabel={
+            isEditing
+              ? t('progress:measurementDialog.saveSubmit')
+              : t('progress:measurementDialog.addSubmit')
+          }
           onCancel={onClose}
           onDelete={isEditing ? () => setConfirmDeleteOpen(true) : undefined}
         />
@@ -187,10 +197,10 @@ function AddBodyMeasurementForm({ clientId, measurement, onClose }: AddBodyMeasu
       <ConfirmDeleteDialog
         open={confirmDeleteOpen}
         onOpenChange={setConfirmDeleteOpen}
-        title="Delete measurement?"
-        description={`This will permanently delete the measurement from ${
-          measurement ? toDateInputValue(measurement.date) : ''
-        }. This cannot be undone.`}
+        title={t('progress:measurementDialog.deleteTitle')}
+        description={t('progress:measurementDialog.deleteConfirm', {
+          date: measurement ? formatDisplayDateOnly(measurement.date) : '',
+        })}
         onConfirm={handleDelete}
       />
     </>

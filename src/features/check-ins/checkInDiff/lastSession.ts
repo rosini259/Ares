@@ -1,5 +1,10 @@
 import type { CheckIn } from '@/data/types'
-import { formatDeltaWithUnit, formatSignedDelta, formatSignedDuration } from './formatting'
+import {
+  formatCountDelta,
+  formatDeltaWithUnit,
+  formatSignedDuration,
+  unitLabel,
+} from './formatting'
 
 interface ActualFields {
   sets?: number
@@ -13,16 +18,12 @@ interface ActualFields {
 
 function formatLastActuals(current: ActualFields, last: ActualFields): string {
   const parts: string[] = []
-  if (current.sets !== undefined && last.sets !== undefined && current.sets !== last.sets) {
-    const delta = current.sets - last.sets
-    parts.push(formatDeltaWithUnit(delta, Math.abs(delta) === 1 ? 'set' : 'sets'))
-  }
-  if (current.reps !== undefined && last.reps !== undefined && current.reps !== last.reps) {
-    const delta = current.reps - last.reps
-    parts.push(formatDeltaWithUnit(delta, Math.abs(delta) === 1 ? 'rep' : 'reps'))
-  }
+  const setsDelta = formatCountDelta(current.sets, last.sets, 'set')
+  if (setsDelta) parts.push(setsDelta)
+  const repsDelta = formatCountDelta(current.reps, last.reps, 'rep')
+  if (repsDelta) parts.push(repsDelta)
   if (current.weight !== undefined && last.weight !== undefined && current.weight !== last.weight) {
-    parts.push(`${formatSignedDelta(current.weight - last.weight)} kg`)
+    parts.push(formatDeltaWithUnit(current.weight - last.weight, unitLabel('kg')))
   }
   if (
     current.durationSeconds !== undefined &&
@@ -36,26 +37,26 @@ function formatLastActuals(current: ActualFields, last: ActualFields): string {
     last.caloriesBurned !== undefined &&
     current.caloriesBurned !== last.caloriesBurned
   ) {
-    parts.push(`${formatSignedDelta(current.caloriesBurned - last.caloriesBurned)} kcal`)
+    parts.push(formatDeltaWithUnit(current.caloriesBurned - last.caloriesBurned, unitLabel('kcal')))
   }
   if (
     current.calories !== undefined &&
     last.calories !== undefined &&
     current.calories !== last.calories
   ) {
-    parts.push(`${formatSignedDelta(current.calories - last.calories)} kcal`)
+    parts.push(formatDeltaWithUnit(current.calories - last.calories, unitLabel('kcal')))
   }
   if (current.macros && last.macros) {
     const pairs = [
-      ['protein', 'P'],
-      ['carbs', 'C'],
-      ['fat', 'F'],
+      ['protein', 'protein'],
+      ['carbs', 'carbs'],
+      ['fat', 'fat'],
     ] as const
-    for (const [macroKey, label] of pairs) {
+    for (const [macroKey, unit] of pairs) {
       const cur = current.macros[macroKey]
       const prev = last.macros[macroKey]
       if (cur !== undefined && prev !== undefined && cur !== prev) {
-        parts.push(formatDeltaWithUnit(cur - prev, label))
+        parts.push(formatDeltaWithUnit(cur - prev, unitLabel(unit)))
       }
     }
   }

@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import {
   Bar,
   BarChart,
@@ -18,8 +19,15 @@ import {
   getWeightChange,
 } from '@/features/check-ins/checkInStats'
 import { useCheckIns } from '@/features/check-ins/hooks/useCheckIns'
+import { formatDecimal } from '@/i18n/format'
 import { formatDate, formatSigned } from '@/lib/utils'
-import { CHART_MARGIN, CHART_TOOLTIP_STYLE, CHART_TOOLTIP_TEXT_STYLE } from '../chartStyles'
+import {
+  CHART_TOOLTIP_STYLE,
+  CHART_TOOLTIP_TEXT_STYLE,
+  chartMargin,
+  xAxisProps,
+  yAxisProps,
+} from '../chartStyles'
 
 const WEIGHT_DOT = { r: 3 }
 
@@ -50,13 +58,16 @@ function BodyWeightBody({
   deltaData,
   hasDeltas,
 }: BodyWeightBodyProps) {
+  const { t, i18n } = useTranslation()
+  const isRtl = i18n.language === 'ar'
+
   if (isPending) {
     return <Skeleton className="h-40" />
   }
   if (isError) {
     return (
       <QueryErrorState
-        message="Couldn't load body weight. Please try again."
+        message={t('progress:weight.loadError')}
         onRetry={onRetry}
         className="border-0 p-0"
       />
@@ -66,10 +77,14 @@ function BodyWeightBody({
     return (
       <div className="grid gap-4">
         <ResponsiveContainer width="100%" height={240}>
-          <LineChart data={weightData} margin={CHART_MARGIN}>
+          <LineChart data={weightData} margin={chartMargin(isRtl)}>
             <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-            <XAxis dataKey="label" stroke="hsl(var(--muted-foreground))" fontSize={12} />
-            <YAxis stroke="hsl(var(--muted-foreground))" fontSize={12} unit=" kg" />
+            <XAxis dataKey="label" {...xAxisProps(isRtl)} />
+            <YAxis
+              {...yAxisProps(isRtl)}
+              unit={t('progress:weight.axisUnit')}
+              tickFormatter={(value) => formatDecimal(Number(value))}
+            />
             <Tooltip
               contentStyle={CHART_TOOLTIP_STYLE}
               labelStyle={CHART_TOOLTIP_TEXT_STYLE}
@@ -78,7 +93,7 @@ function BodyWeightBody({
             <Line
               type="monotone"
               dataKey="weight"
-              name="Weight (kg)"
+              name={t('progress:weight.seriesWeight')}
               stroke="hsl(var(--accent))"
               strokeWidth={2}
               dot={WEIGHT_DOT}
@@ -86,35 +101,41 @@ function BodyWeightBody({
           </LineChart>
         </ResponsiveContainer>
         <div className="grid gap-1">
-          <h3 className="text-muted-foreground text-sm font-medium">Change per check-in</h3>
+          <h3 className="text-muted-foreground text-sm font-medium">
+            {t('progress:weight.deltaTitle')}
+          </h3>
           {hasDeltas ? (
             <ResponsiveContainer width="100%" height={160}>
-              <BarChart data={deltaData} margin={CHART_MARGIN}>
+              <BarChart data={deltaData} margin={chartMargin(isRtl)}>
                 <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-                <XAxis dataKey="label" stroke="hsl(var(--muted-foreground))" fontSize={12} />
-                <YAxis stroke="hsl(var(--muted-foreground))" fontSize={12} unit=" kg" />
+                <XAxis dataKey="label" {...xAxisProps(isRtl)} />
+                <YAxis
+                  {...yAxisProps(isRtl)}
+                  unit={t('progress:weight.axisUnit')}
+                  tickFormatter={(value) => formatDecimal(Number(value))}
+                />
                 <Tooltip
                   contentStyle={CHART_TOOLTIP_STYLE}
                   labelStyle={CHART_TOOLTIP_TEXT_STYLE}
                   itemStyle={CHART_TOOLTIP_TEXT_STYLE}
                   formatter={(value: unknown) => {
                     const delta = typeof value === 'number' ? value : null
-                    return delta === null ? '-' : `${delta > 0 ? '+' : ''}${delta} kg`
+                    if (delta === null) return '-'
+                    const signed = `${delta > 0 ? '+' : ''}${formatDecimal(delta)}`
+                    return t('progress:weight.deltaTooltip', { value: signed })
                   }}
                 />
                 <ReferenceLine y={0} stroke="hsl(var(--muted-foreground))" />
                 <Bar
                   dataKey="delta"
-                  name="Change (kg)"
+                  name={t('progress:weight.seriesChange')}
                   fill="hsl(var(--accent))"
                   radius={[2, 2, 0, 0]}
                 />
               </BarChart>
             </ResponsiveContainer>
           ) : (
-            <p className="text-muted-foreground text-sm">
-              No change to compare yet — record a second weighing.
-            </p>
+            <p className="text-muted-foreground text-sm">{t('progress:weight.deltaEmpty')}</p>
           )}
         </div>
       </div>
@@ -123,12 +144,14 @@ function BodyWeightBody({
   if (weightData.length === 1) {
     return (
       <p className="text-lg font-medium">
-        {weightData[0]?.weight} kg{' '}
-        <span className="text-muted-foreground text-sm">recorded {weightData[0]?.label}</span>
+        {t('progress:weight.singleWeight', { weight: formatDecimal(weightData[0]?.weight ?? 0) })}{' '}
+        <span className="text-muted-foreground text-sm">
+          {t('progress:weight.recordedOn', { date: weightData[0]?.label ?? '' })}
+        </span>
       </p>
     )
   }
-  return <p className="text-muted-foreground text-sm">No body weight recorded yet.</p>
+  return <p className="text-muted-foreground text-sm">{t('progress:weight.empty')}</p>
 }
 
 interface BodyWeightSectionProps {
@@ -136,6 +159,7 @@ interface BodyWeightSectionProps {
 }
 
 export function BodyWeightSection({ clientId }: BodyWeightSectionProps) {
+  const { t } = useTranslation()
   const { data: checkIns, isPending, isError, refetch } = useCheckIns(clientId)
 
   const weightData = getBodyWeightPoints(checkIns ?? []).map((point) => ({
@@ -154,17 +178,20 @@ export function BodyWeightSection({ clientId }: BodyWeightSectionProps) {
   return (
     <section aria-labelledby="progress-weight-heading" className="bg-card rounded-md border p-4">
       <h2 id="progress-weight-heading" className="font-heading mb-3 font-semibold">
-        Body weight
+        {t('progress:weight.heading')}
       </h2>
       {weightData.length >= 2 && firstWeight !== undefined && latestWeight !== undefined && (
         <p className="mb-3 text-sm">
           <span className="font-medium">
-            {firstWeight} kg → {latestWeight} kg
+            {t('progress:weight.summary', {
+              first: formatDecimal(firstWeight),
+              latest: formatDecimal(latestWeight),
+            })}
           </span>
           {weightChange !== null && (
             <span className="text-muted-foreground">
               {' '}
-              · changed {formatSigned(weightChange)} kg
+              {t('progress:weight.changed', { value: formatSigned(weightChange) })}
             </span>
           )}
         </p>

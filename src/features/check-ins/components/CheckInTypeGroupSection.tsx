@@ -1,8 +1,11 @@
 import { ChevronDown } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { Badge } from '@/components/ui/badge'
+import { formatDecimal } from '@/i18n/format'
+import { planTypeLabel } from '@/lib/presetLabels'
 import { cn, formatDate } from '@/lib/utils'
 import type { CheckInTypeGroup } from '../checkInGroups'
-import { DELETED_PLAN_LABEL, getLoggedChangedCount, TYPE_LABELS } from '../checkInGroups'
+import { getLoggedChangedCount } from '../checkInGroups'
 import type { UpdateCheckInItemCoachNoteInput } from '../hooks/useUpdateCheckInItemCoachNote'
 import { CheckInChangesList } from './CheckInChangesList'
 
@@ -21,6 +24,7 @@ export function CheckInTypeGroupSection({
   isNoteSaving,
   onCoachNoteChange,
 }: CheckInTypeGroupSectionProps) {
+  const { t } = useTranslation()
   const groupChanges = group.entries.reduce(
     (sum, entry) =>
       sum + (entry.plan ? entry.changes.length : getLoggedChangedCount(entry.checkIn)),
@@ -34,16 +38,22 @@ export function CheckInTypeGroupSection({
         aria-expanded={isExpanded}
         aria-controls={`checkin-group-${group.type}`}
         onClick={onToggle}
-        className="interactive-base hover:bg-muted/50 focus-ring flex w-full items-center justify-between gap-2 rounded-md px-4 py-3 text-left transition-colors duration-150"
+        className="interactive-base hover:bg-muted/50 focus-ring flex w-full items-center justify-between gap-2 rounded-md px-4 py-3 text-start transition-colors duration-150"
       >
         <span className="flex flex-wrap items-center gap-2">
-          <span className="font-medium">{TYPE_LABELS[group.type]}</span>
+          <span className="font-medium">{planTypeLabel(t, group.type)}</span>
           <Badge variant="outline">
-            {group.entries.length} {group.entries.length === 1 ? 'check-in' : 'check-ins'}
+            {t('checkIns:counts.checkIns', {
+              count: group.entries.length,
+              value: formatDecimal(group.entries.length),
+            })}
           </Badge>
           {groupChanges > 0 && (
             <Badge variant="outline">
-              {groupChanges} {groupChanges === 1 ? 'change' : 'changes'}
+              {t('checkIns:counts.changes', {
+                count: groupChanges,
+                value: formatDecimal(groupChanges),
+              })}
             </Badge>
           )}
         </span>
@@ -55,50 +65,51 @@ export function CheckInTypeGroupSection({
       </button>
       {isExpanded && (
         <div id={`checkin-group-${group.type}`} className="grid gap-4 px-4 pb-4">
-          {group.entries.map((entry) => (
-            <div key={entry.checkIn.id} className="grid gap-2">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="text-sm font-medium">{formatDate(entry.checkIn.date)}</p>
-                <div className="flex flex-wrap items-center gap-2">
-                  {!entry.plan && <Badge variant="outline">{DELETED_PLAN_LABEL}</Badge>}
-                  {entry.checkIn.reviewed ? (
-                    <Badge className="bg-success/10 text-success">Reviewed</Badge>
-                  ) : (
-                    <Badge variant="secondary">Needs review</Badge>
-                  )}
+          {group.entries.map((entry) => {
+            const water = entry.checkIn.nutritionLog?.water
+            const bodyWeight = entry.checkIn.nutritionLog?.bodyWeight
+            return (
+              <div key={entry.checkIn.id} className="grid gap-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="text-sm font-medium">{formatDate(entry.checkIn.date)}</p>
+                  <div className="flex flex-wrap items-center gap-2">
+                    {!entry.plan && <Badge variant="outline">{t('checkIns:deletedPlan')}</Badge>}
+                    {entry.checkIn.reviewed ? (
+                      <Badge className="bg-success/10 text-success">
+                        {t('checkIns:status.reviewed')}
+                      </Badge>
+                    ) : (
+                      <Badge variant="secondary">{t('checkIns:status.needsReview')}</Badge>
+                    )}
+                  </div>
                 </div>
-              </div>
-              {entry.plan ? (
-                <CheckInChangesList
-                  changes={entry.changes}
-                  checkInId={entry.checkIn.id}
-                  isNoteSaving={isNoteSaving}
-                  onCoachNoteChange={onCoachNoteChange}
-                />
-              ) : (
-                <p className="text-muted-foreground text-sm">
-                  This plan was deleted. The check-in is kept, but there is no plan content to
-                  compare against.
-                </p>
-              )}
-              {entry.checkIn.nutritionLog &&
-                (entry.checkIn.nutritionLog.water !== undefined ||
-                  entry.checkIn.nutritionLog.bodyWeight !== undefined) && (
+                {entry.plan ? (
+                  <CheckInChangesList
+                    changes={entry.changes}
+                    checkInId={entry.checkIn.id}
+                    isNoteSaving={isNoteSaving}
+                    onCoachNoteChange={onCoachNoteChange}
+                  />
+                ) : (
+                  <p className="text-muted-foreground text-sm">{t('checkIns:deletedPlanNotice')}</p>
+                )}
+                {(water !== undefined || bodyWeight !== undefined) && (
                   <p className="text-muted-foreground text-sm">
-                    {entry.checkIn.nutritionLog.water !== undefined &&
-                      `Water: ${entry.checkIn.nutritionLog.water} L`}
-                    {entry.checkIn.nutritionLog.water !== undefined &&
-                      entry.checkIn.nutritionLog.bodyWeight !== undefined &&
-                      ' · '}
-                    {entry.checkIn.nutritionLog.bodyWeight !== undefined &&
-                      `Body weight: ${entry.checkIn.nutritionLog.bodyWeight} kg`}
+                    {water !== undefined &&
+                      t('checkIns:nutrition.water', { value: formatDecimal(water) })}
+                    {water !== undefined && bodyWeight !== undefined && ' · '}
+                    {bodyWeight !== undefined &&
+                      t('checkIns:nutrition.bodyWeight', {
+                        value: formatDecimal(bodyWeight),
+                      })}
                   </p>
                 )}
-              {entry.checkIn.coachNotes && (
-                <p className="text-muted-foreground text-sm">{entry.checkIn.coachNotes}</p>
-              )}
-            </div>
-          ))}
+                {entry.checkIn.coachNotes && (
+                  <p className="text-muted-foreground text-sm">{entry.checkIn.coachNotes}</p>
+                )}
+              </div>
+            )
+          })}
         </div>
       )}
     </div>

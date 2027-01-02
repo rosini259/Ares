@@ -1,8 +1,10 @@
 import { useState } from 'react'
 import { Plus } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
+import { clientTagLabel } from '@/lib/presetLabels'
 import { cn } from '@/lib/utils'
 import { useAllTags } from '../hooks/useAllTags'
 
@@ -13,6 +15,7 @@ export interface TagPickerProps {
 }
 
 export function TagPicker({ coachId, value, onChange }: TagPickerProps) {
+  const { t } = useTranslation()
   const { data: tags, isPending } = useAllTags(coachId)
   const [customTag, setCustomTag] = useState('')
 
@@ -47,7 +50,7 @@ export function TagPicker({ coachId, value, onChange }: TagPickerProps) {
 
   return (
     <div className="grid gap-2">
-      <div role="group" aria-label="Select tags" className="flex flex-wrap gap-2">
+      <div role="group" aria-label={t('clients:tags.pickAria')} className="flex flex-wrap gap-2">
         {availableTags.map((tag) => {
           const selected = value.includes(tag)
           return (
@@ -63,12 +66,14 @@ export function TagPicker({ coachId, value, onChange }: TagPickerProps) {
                   : 'bg-background text-muted-foreground hover:bg-muted border',
               )}
             >
-              {tag}
+              {clientTagLabel(t, tag)}
             </button>
           )
         })}
       </div>
-      {availableTags.length === 0 && <p className="text-muted-foreground text-xs">No tags yet.</p>}
+      {availableTags.length === 0 && (
+        <p className="text-muted-foreground text-xs">{t('clients:tags.empty')}</p>
+      )}
       <div className="flex items-center gap-2">
         <Input
           value={customTag}
@@ -79,8 +84,8 @@ export function TagPicker({ coachId, value, onChange }: TagPickerProps) {
               addCustomTag()
             }
           }}
-          placeholder="Add a custom tag"
-          aria-label="Custom tag"
+          placeholder={t('clients:tags.placeholder')}
+          aria-label={t('clients:tags.customAria')}
           className="h-8"
         />
         <Button
@@ -88,7 +93,7 @@ export function TagPicker({ coachId, value, onChange }: TagPickerProps) {
           variant="outline"
           size="sm"
           onClick={addCustomTag}
-          aria-label="Add custom tag"
+          aria-label={t('clients:tags.addCustomAria')}
         >
           <Plus className="h-4 w-4" aria-hidden="true" strokeWidth={1.5} />
         </Button>

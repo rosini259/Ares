@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import type { BodyMeasurement } from '@/data/types'
 import { useBodyMeasurements } from '@/features/progress/hooks/useBodyMeasurements'
@@ -10,6 +11,7 @@ interface MeasurementsSectionProps {
 }
 
 export function MeasurementsSection({ clientId, onAdd, onEdit }: MeasurementsSectionProps) {
+  const { t } = useTranslation()
   const { data: measurements, isPending, isError, refetch } = useBodyMeasurements(clientId)
 
   return (
@@ -19,10 +21,10 @@ export function MeasurementsSection({ clientId, onAdd, onEdit }: MeasurementsSec
     >
       <div className="mb-3 flex items-center justify-between gap-2">
         <h2 id="progress-measurements-heading" className="font-heading font-semibold">
-          Measurements
+          {t('progress:measurements.heading')}
         </h2>
         <Button type="button" size="sm" variant="outline" onClick={onAdd}>
-          Add measurement
+          {t('progress:measurements.add')}
         </Button>
       </div>
       <MeasurementsContent

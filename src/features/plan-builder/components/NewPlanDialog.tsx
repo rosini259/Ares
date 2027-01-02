@@ -2,6 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { Plus } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import {
   Dialog,
   DialogContent,
@@ -24,6 +25,7 @@ import { PlanMetaFields } from '@/features/plan-editing/components/PlanMetaField
 import { PlanTypePicker } from './PlanTypePicker'
 
 export function NewPlanDialog() {
+  const { t } = useTranslation()
   const [open, setOpen] = useState(false)
   const [type, setType] = useState<PlanType>('workout')
   const [subType, setSubType] = useState<string | null>(null)
@@ -80,7 +82,7 @@ export function NewPlanDialog() {
       },
       {
         onSuccess: () => {
-          push('Plan created')
+          push(t('plans:common.createdToast'))
           setOpen(false)
           resetState()
         },
@@ -101,20 +103,18 @@ export function NewPlanDialog() {
       <DialogTrigger asChild>
         <Button>
           <Plus className="h-4 w-4" aria-hidden="true" strokeWidth={1.5} />
-          New plan
+          {t('plans:newPlan.trigger')}
         </Button>
       </DialogTrigger>
       <DialogContent className="dialog-scroll-body">
         <DialogHeader>
-          <DialogTitle>New plan</DialogTitle>
-          <DialogDescription>
-            Create a reusable plan. You can assign it to a client later.
-          </DialogDescription>
+          <DialogTitle>{t('plans:newPlan.title')}</DialogTitle>
+          <DialogDescription>{t('plans:newPlan.description')}</DialogDescription>
         </DialogHeader>
         {coach ? (
           <div className="grid gap-4">
             <div className="grid gap-1.5">
-              <Label htmlFor="plan-title">Title</Label>
+              <Label htmlFor="plan-title">{t('plans:common.titleLabel')}</Label>
               <Input
                 id="plan-title"
                 aria-invalid={errors.title ? true : undefined}
@@ -128,7 +128,7 @@ export function NewPlanDialog() {
               )}
             </div>
             <div className="grid gap-1.5">
-              <Label>Plan type</Label>
+              <Label>{t('plans:common.planTypeLabel')}</Label>
               <PlanTypePicker
                 value={type}
                 onChange={(nextType) => {
@@ -151,13 +151,9 @@ export function NewPlanDialog() {
             <PlanContentForm
               key={type}
               type={type}
-              submitLabel="Create plan"
+              submitLabel={t('plans:newPlan.submit')}
               isSubmitting={createTemplate.isPending}
-              error={
-                createTemplate.isError
-                  ? 'Something went wrong creating the plan. Please try again.'
-                  : null
-              }
+              error={createTemplate.isError ? t('plans:newPlan.error') : null}
               onSubmit={handleCreate}
               submitDisabled={!hasChanges}
               onDirtyChange={setContentDirty}

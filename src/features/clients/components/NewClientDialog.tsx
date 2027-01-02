@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Plus } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import {
   Dialog,
   DialogContent,
@@ -17,6 +18,7 @@ import { useCreateClient } from '../hooks/useCreateClient'
 import { NewClientForm } from './NewClientForm'
 
 export function NewClientDialog() {
+  const { t } = useTranslation()
   const [open, setOpen] = useState(false)
   const { data: coach } = useCoach()
   const createClient = useCreateClient()
@@ -24,7 +26,7 @@ export function NewClientDialog() {
 
   async function handleSubmit(values: ClientFormValues) {
     await createClient.mutateAsync(values)
-    push('Client created')
+    push(t('clients:newClient.created'))
     setOpen(false)
   }
 
@@ -33,23 +35,19 @@ export function NewClientDialog() {
       <DialogTrigger asChild>
         <Button>
           <Plus className="h-4 w-4" aria-hidden="true" strokeWidth={1.5} />
-          Add client
+          {t('clients:newClient.add')}
         </Button>
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Add client</DialogTitle>
-          <DialogDescription>Add a new client to your list.</DialogDescription>
+          <DialogTitle>{t('clients:newClient.title')}</DialogTitle>
+          <DialogDescription>{t('clients:newClient.description')}</DialogDescription>
         </DialogHeader>
         {coach ? (
           <NewClientForm
             coachId={coach.id}
             isSubmitting={createClient.isPending}
-            error={
-              createClient.isError
-                ? 'Something went wrong creating the client. Please try again.'
-                : null
-            }
+            error={createClient.isError ? t('clients:newClient.formError') : null}
             onSubmit={handleSubmit}
           />
         ) : (

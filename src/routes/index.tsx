@@ -1,4 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router'
+import { useTranslation } from 'react-i18next'
 import { PageContainer } from '@/components/layout/PageContainer'
 import { IntentLink } from '@/components/shared/IntentLink'
 import { QueryErrorState } from '@/components/shared/QueryErrorState'
@@ -10,10 +11,13 @@ import { useCoach } from '@/hooks/useCoach'
 import { useAllCheckIns } from '@/features/check-ins/hooks/useAllCheckIns'
 import { useCoachSubscription } from '@/features/subscriptions/hooks/useCoachSubscription'
 import { useClients } from '@/features/clients/hooks/useClients'
+import { formatNumber, toLocalizedDigits } from '@/i18n/format'
+import { tierLabel } from '@/lib/presetLabels'
 
 const REVENUE_PER_ACTIVE_CLIENT = 149
 
 function HomePage() {
+  const { t } = useTranslation()
   const coachQuery = useCoach()
   const coachId = coachQuery.data?.id ?? ''
   const subscriptionQuery = useCoachSubscription(coachId)
@@ -27,10 +31,7 @@ function HomePage() {
 
   if (coachQuery.isPending) {
     return (
-      <PageContainer
-        title="home"
-        description="Overview of your coaching business — revenue, active clients, and pending check-ins."
-      >
+      <PageContainer title="home" description={t('common:home.description')}>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <Skeleton className="h-28 w-full" />
           <Skeleton className="h-28 w-full" />
@@ -47,12 +48,9 @@ function HomePage() {
     clientsQuery.isError
   ) {
     return (
-      <PageContainer
-        title="home"
-        description="Overview of your coaching business — revenue, active clients, and pending check-ins."
-      >
+      <PageContainer title="home" description={t('common:home.description')}>
         <QueryErrorState
-          message="Couldn't load your dashboard. Please try again."
+          message={t('common:home.loadError')}
           onRetry={() =>
             retryFailedQueries(coachQuery, subscriptionQuery, checkInsQuery, clientsQuery)
           }
@@ -72,58 +70,66 @@ function HomePage() {
   const pendingCheckIns = (checkIns ?? []).filter((c) => !c.reviewed).length
 
   return (
-    <PageContainer
-      title="home"
-      description="Overview of your coaching business — revenue, active clients, and pending check-ins."
-    >
+    <PageContainer title="home" description={t('common:home.description')}>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <div className="bg-card flex flex-col gap-1 rounded-md border p-4">
-          <p className="text-muted-foreground text-xs tracking-wide uppercase">Active clients</p>
+          <p className="text-muted-foreground text-xs tracking-wide uppercase">
+            {t('common:home.activeClients')}
+          </p>
           {clientsPending ? (
             <Skeleton className="h-8 w-16" />
           ) : (
-            <p className="text-2xl font-semibold">{activeClients}</p>
+            <p className="text-2xl font-semibold">{formatNumber(activeClients)}</p>
           )}
           <p className="text-muted-foreground text-xs">
             <IntentLink to="/clients" className="text-accent-text hover:underline">
-              View all clients
+              {t('common:home.viewAllClients')}
             </IntentLink>
           </p>
         </div>
 
         <div className="bg-card flex flex-col gap-1 rounded-md border p-4">
-          <p className="text-muted-foreground text-xs tracking-wide uppercase">monthly revenue</p>
+          <p className="text-muted-foreground text-xs tracking-wide uppercase">
+            {t('common:home.monthlyRevenue')}
+          </p>
           {clientsPending ? (
             <Skeleton className="h-8 w-24" />
           ) : (
-            <p className="text-2xl font-semibold">${revenue.toLocaleString()}</p>
+            <p className="text-2xl font-semibold">
+              ${toLocalizedDigits(revenue.toLocaleString('en-US'))}
+            </p>
           )}
           <p className="text-muted-foreground text-xs">
-            Estimated monthly · ${REVENUE_PER_ACTIVE_CLIENT} per client
+            {t('common:home.estimatedRevenue', {
+              amount: toLocalizedDigits(String(REVENUE_PER_ACTIVE_CLIENT)),
+            })}
           </p>
           {tier ? (
             <Badge variant="secondary" className="mt-2 w-fit capitalize">
-              {tier}
+              {tierLabel(t, tier)}
             </Badge>
           ) : null}
         </div>
 
         <div className="bg-card flex flex-col gap-2 rounded-md border p-4">
           <p className="text-muted-foreground text-xs tracking-wide uppercase">
-            Check-ins to review
+            {t('common:home.checkInsToReview')}
           </p>
           {checkInsPending ? (
             <Skeleton className="h-8 w-12" />
           ) : (
-            <p className="text-2xl font-semibold">{pendingCheckIns}</p>
+            <p className="text-2xl font-semibold">{formatNumber(pendingCheckIns)}</p>
           )}
           <p className="text-muted-foreground text-xs">
             {pendingCheckIns === 0
-              ? 'All caught up — no pending check-ins.'
-              : `${pendingCheckIns} ${pendingCheckIns === 1 ? 'check-in needs' : 'check-ins need'} your review.`}
+              ? t('common:home.allCaughtUp')
+              : t('common:home.pendingReview', {
+                  count: pendingCheckIns,
+                  value: toLocalizedDigits(String(pendingCheckIns)),
+                })}
           </p>
           <Button asChild variant="outline" size="sm" className="mt-2 w-fit">
-            <IntentLink to="/check-ins">Review check-ins</IntentLink>
+            <IntentLink to="/check-ins">{t('common:home.reviewCheckIns')}</IntentLink>
           </Button>
         </div>
       </div>

@@ -1,17 +1,19 @@
+import i18next from 'i18next'
 import { MutationCache, QueryCache, QueryClient } from '@tanstack/react-query'
 import { useActionToastStore } from '@/stores/actionToastStore'
 
 export const GLOBAL_ERROR_MESSAGE = 'Something went wrong. Please try again.'
 
 function pushGlobalErrorToast(): void {
+  const message = i18next.t('common:globalError')
   const { toasts, push } = useActionToastStore.getState()
   const alreadyShown = toasts.some(
-    (toast) => toast.variant === 'error' && toast.message === GLOBAL_ERROR_MESSAGE,
+    (toast) => toast.variant === 'error' && toast.message === message,
   )
   if (alreadyShown) {
     return
   }
-  push(GLOBAL_ERROR_MESSAGE, 'error')
+  push(message, 'error')
 }
 
 export function createQueryClient(): QueryClient {

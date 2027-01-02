@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import {
   Dialog,
   DialogClose,
@@ -18,6 +19,7 @@ interface ReactivateClientDialogProps {
 }
 
 export function ReactivateClientDialog({ client, onClose }: ReactivateClientDialogProps) {
+  const { t } = useTranslation()
   const reactivateClient = useReactivateClient()
   const push = useActionToastStore((s) => s.push)
 
@@ -26,7 +28,7 @@ export function ReactivateClientDialog({ client, onClose }: ReactivateClientDial
       return
     }
     await reactivateClient.mutateAsync(client.id)
-    push(`${client.name} reactivated`)
+    push(t('clients:reactivate.toast', { name: client.name }))
     onClose()
   }
 
@@ -41,19 +43,19 @@ export function ReactivateClientDialog({ client, onClose }: ReactivateClientDial
     >
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Reactivate {client?.name}?</DialogTitle>
+          <DialogTitle>{t('clients:reactivate.title', { name: client?.name ?? '' })}</DialogTitle>
           <DialogDescription>
-            Restores {client?.name} to the active client list. All their data is kept.
+            {t('clients:reactivate.description', { name: client?.name ?? '' })}
           </DialogDescription>
         </DialogHeader>
         <DialogFooter>
           <DialogClose asChild>
             <Button type="button" variant="outline">
-              Cancel
+              {t('common:cancel')}
             </Button>
           </DialogClose>
           <Button type="button" onClick={handleReactivate} disabled={reactivateClient.isPending}>
-            Reactivate
+            {t('clients:reactivate.action')}
           </Button>
         </DialogFooter>
       </DialogContent>

@@ -1,9 +1,10 @@
 import { useLocation } from '@tanstack/react-router'
 import { Bell, ClipboardCheck, CreditCard, FilePen, Home, Settings, Users } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { IntentLink } from '@/components/shared/IntentLink'
 import { SidebarDrawer } from '@/components/layout/SidebarDrawer'
+import { formatNumber } from '@/i18n/format'
 import { cn } from '@/lib/utils'
-import { PAGE_TITLES } from '@/lib/pages'
 import { useActiveToasts } from '@/features/notifications/hooks/useActiveToasts'
 import { useCoach } from '@/hooks/useCoach'
 
@@ -23,24 +24,27 @@ function useActiveNav(): (to: string) => boolean {
 }
 
 function NotificationBadge() {
+  const { t } = useTranslation()
   const { data: coach } = useCoach()
   const { data: toasts } = useActiveToasts(coach?.id ?? '')
   const count = toasts?.length ?? 0
   if (count === 0) return null
+  const countValue = formatNumber(count)
   return (
     <span
-      aria-label={`${count} active notifications`}
-      className="bg-destructive text-destructive-foreground ml-auto rounded-full px-2 py-0.5 text-xs font-medium"
+      aria-label={t('nav:activeNotificationCount', { count, value: countValue })}
+      className="bg-destructive text-destructive-foreground ms-auto rounded-full px-2 py-0.5 text-xs font-medium"
     >
-      {count}
+      {countValue}
     </span>
   )
 }
 
 function NavList() {
+  const { t } = useTranslation()
   const isActive = useActiveNav()
   return (
-    <nav aria-label="Main navigation" className="flex flex-1 flex-col gap-1 px-3">
+    <nav aria-label={t('nav:mainNavigation')} className="flex flex-1 flex-col gap-1 px-3">
       {navItems.map(({ to, key, icon: Icon }) => (
         <IntentLink
           key={to}
@@ -54,7 +58,7 @@ function NavList() {
           )}
         >
           <Icon className="h-5 w-5 shrink-0" aria-hidden="true" strokeWidth={1.5} />
-          {PAGE_TITLES[key]}
+          {t(`nav:titles.${key}`)}
           {key === 'notifications' ? <NotificationBadge /> : null}
         </IntentLink>
       ))}
@@ -63,10 +67,11 @@ function NavList() {
 }
 
 function Brand() {
+  const { t } = useTranslation()
   return (
     <div className="flex h-14 shrink-0 items-center border-b px-4">
       <IntentLink to="/" className="font-heading focus-ring text-lg font-semibold tracking-tight">
-        Ares Coach App
+        {t('common:appName')}
       </IntentLink>
     </div>
   )
@@ -75,7 +80,7 @@ function Brand() {
 export function Sidebar() {
   return (
     <>
-      <aside className="bg-surface sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-r lg:flex">
+      <aside className="bg-surface sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-e lg:flex">
         <Brand />
         <NavList />
       </aside>

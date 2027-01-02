@@ -1,6 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
+import { useTranslation } from 'react-i18next'
 import {
   Dialog,
   DialogContent,
@@ -10,7 +11,7 @@ import {
 } from '@/components/ui/dialog'
 import type { ProgressPhoto } from '@/data/types'
 import { progressPhotoFormSchema, type ProgressPhotoFormInput } from '@/lib/validation/progress'
-import { toDateInputValue } from '@/lib/utils'
+import { formatDisplayDateOnly, toDateInputValue } from '@/lib/utils'
 import { useActionToastStore } from '@/stores/actionToastStore'
 import { useAddProgressPhoto } from '@/features/progress/hooks/useAddProgressPhoto'
 import { useDeleteProgressPhoto } from '@/features/progress/hooks/useDeleteProgressPhoto'
@@ -67,6 +68,7 @@ interface AddProgressPhotoFormProps {
 }
 
 function AddProgressPhotoForm({ clientId, photo, onClose }: AddProgressPhotoFormProps) {
+  const { t } = useTranslation()
   const addPhoto = useAddProgressPhoto()
   const updatePhoto = useUpdateProgressPhoto()
   const deletePhoto = useDeleteProgressPhoto()
@@ -103,7 +105,7 @@ function AddProgressPhotoForm({ clientId, photo, onClose }: AddProgressPhotoForm
         {
           onSuccess: (result) => {
             if (!result.success) return
-            push('Progress photo updated')
+            push(t('progress:photoDialog.updatedToast'))
             onClose()
           },
         },
@@ -114,7 +116,7 @@ function AddProgressPhotoForm({ clientId, photo, onClose }: AddProgressPhotoForm
       { clientId, ...base },
       {
         onSuccess: () => {
-          push('Progress photo added')
+          push(t('progress:photoDialog.addedToast'))
           onClose()
         },
       },
@@ -128,7 +130,7 @@ function AddProgressPhotoForm({ clientId, photo, onClose }: AddProgressPhotoForm
       {
         onSuccess: (result) => {
           if (!result.success) return
-          push('Progress photo deleted')
+          push(t('progress:photoDialog.deletedToast'))
           setConfirmDeleteOpen(false)
           onClose()
         },
@@ -142,11 +144,13 @@ function AddProgressPhotoForm({ clientId, photo, onClose }: AddProgressPhotoForm
   return (
     <>
       <DialogHeader>
-        <DialogTitle>{isEditing ? 'Edit progress photo' : 'Add progress photo'}</DialogTitle>
+        <DialogTitle>
+          {isEditing ? t('progress:photoDialog.editTitle') : t('progress:photoDialog.addTitle')}
+        </DialogTitle>
         <DialogDescription>
           {isEditing
-            ? 'Update the photo or its details. Date is YYYY-MM-DD.'
-            : 'Upload a new progress photo. Date is YYYY-MM-DD.'}
+            ? t('progress:photoDialog.editDescription')
+            : t('progress:photoDialog.addDescription')}
         </DialogDescription>
       </DialogHeader>
       <form onSubmit={handleSubmit(onSubmit)} className="grid gap-4" noValidate>
@@ -161,12 +165,14 @@ function AddProgressPhotoForm({ clientId, photo, onClose }: AddProgressPhotoForm
         />
         {isError && (
           <p role="alert" className="text-destructive-text text-sm">
-            Something went wrong saving the photo. Please try again.
+            {t('progress:photoDialog.saveError')}
           </p>
         )}
         <DialogFormActions
           isPending={isPending}
-          submitLabel={isEditing ? 'Save changes' : 'Add photo'}
+          submitLabel={
+            isEditing ? t('progress:photoDialog.saveSubmit') : t('progress:photoDialog.addSubmit')
+          }
           onCancel={onClose}
           onDelete={isEditing ? () => setConfirmDeleteOpen(true) : undefined}
         />
@@ -175,10 +181,10 @@ function AddProgressPhotoForm({ clientId, photo, onClose }: AddProgressPhotoForm
       <ConfirmDeleteDialog
         open={confirmDeleteOpen}
         onOpenChange={setConfirmDeleteOpen}
-        title="Delete photo?"
-        description={`This will permanently delete the progress photo from ${
-          photo ? toDateInputValue(photo.date) : ''
-        }. This cannot be undone.`}
+        title={t('progress:photoDialog.deleteTitle')}
+        description={t('progress:photoDialog.deleteConfirm', {
+          date: photo ? formatDisplayDateOnly(photo.date) : '',
+        })}
         onConfirm={handleDelete}
       />
     </>

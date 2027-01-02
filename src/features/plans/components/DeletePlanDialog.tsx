@@ -1,3 +1,5 @@
+import type { TFunction } from 'i18next'
+import { useTranslation } from 'react-i18next'
 import {
   AlertDialog,
   AlertDialogAction,
@@ -23,29 +25,33 @@ interface DeleteCopy {
   action: string
 }
 
-function getDeleteCopy(plan: Plan | null): DeleteCopy {
+function getDeleteCopy(plan: Plan | null, t: TFunction): DeleteCopy {
   if (!plan) {
-    return { title: 'Delete plan?', description: '', action: 'Delete plan' }
+    return {
+      title: t('plans:delete.defaultTitle'),
+      description: '',
+      action: t('plans:delete.defaultAction'),
+    }
   }
   if (plan.clientId === null) {
     return {
-      title: `Delete template "${plan.title}"?`,
-      description:
-        'This deletes the template only. Plans already assigned to clients are copies and are not affected.',
-      action: 'Delete template',
+      title: t('plans:delete.templateTitle', { title: plan.title }),
+      description: t('plans:delete.templateDescription'),
+      action: t('plans:delete.templateAction'),
     }
   }
   return {
-    title: `Delete "${plan.title}"?`,
-    description: 'This deletes the plan assigned to this client. Its existing check-ins are kept.',
-    action: 'Delete plan',
+    title: t('plans:delete.planTitle', { title: plan.title }),
+    description: t('plans:delete.planDescription'),
+    action: t('plans:delete.planAction'),
   }
 }
 
 export function DeletePlanDialog({ plan, onClose }: DeletePlanDialogProps) {
+  const { t } = useTranslation()
   const deletePlan = useDeletePlan()
   const push = useActionToastStore((s) => s.push)
-  const copy = getDeleteCopy(plan)
+  const copy = getDeleteCopy(plan, t)
 
   function handleDelete(): void {
     if (!plan) {
@@ -56,11 +62,11 @@ export function DeletePlanDialog({ plan, onClose }: DeletePlanDialogProps) {
       {
         onSuccess: (result) => {
           if (!result.success) {
-            push('This plan no longer exists')
+            push(t('plans:common.missingPlan'))
             onClose()
             return
           }
-          push(`${plan.title} deleted`)
+          push(t('plans:delete.deletedToast', { title: plan.title }))
           onClose()
         },
       },
@@ -82,7 +88,7 @@ export function DeletePlanDialog({ plan, onClose }: DeletePlanDialogProps) {
           <AlertDialogDescription>{copy.description}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>Cancel</AlertDialogCancel>
+          <AlertDialogCancel>{t('common:cancel')}</AlertDialogCancel>
           <AlertDialogAction
             className="destructive-base"
             onClick={handleDelete}
