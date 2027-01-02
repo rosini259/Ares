@@ -15,29 +15,54 @@ const ROUTES = [
 ] as const
 
 const THEME_STORAGE_KEY = 'ares-theme'
+const LANGUAGE_STORAGE_KEY = 'ares-language'
 
 function axe(page: Page) {
   return new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
 }
 
-for (const theme of ['light', 'dark'] as const) {
-  for (const route of ROUTES) {
-    test(`no serious or critical axe violations on ${route} (${theme})`, async ({ page }) => {
-      await page.emulateMedia({ reducedMotion: 'reduce' })
-      await page.addInitScript(({ key, value }) => window.localStorage.setItem(key, value), {
-        key: THEME_STORAGE_KEY,
-        value: theme,
-      })
-      await page.goto(route)
-      await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
-      await page.waitForTimeout(700)
+for (const language of ['en', 'ar'] as const) {
+  for (const theme of ['light', 'dark'] as const) {
+    for (const route of ROUTES) {
+      test(`no serious or critical axe violations on ${route} (${theme}, ${language})`, async ({
+        page,
+      }) => {
+        await page.emulateMedia({ reducedMotion: 'reduce' })
+        await page.addInitScript(
+          ({
+            themeKey,
+            themeValue,
+            languageKey,
+            languageValue,
+          }: {
+            themeKey: string
+            themeValue: string
+            languageKey: string
+            languageValue: string
+          }) => {
+            window.localStorage.setItem(themeKey, themeValue)
+            window.localStorage.setItem(languageKey, languageValue)
+          },
+          {
+            themeKey: THEME_STORAGE_KEY,
+            themeValue: theme,
+            languageKey: LANGUAGE_STORAGE_KEY,
+            languageValue: language,
+          },
+        )
+        await page.goto(route)
+        await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+        await expect(page.locator('html')).toHaveAttribute('lang', language)
+        await expect(page.locator('html')).toHaveAttribute('dir', language === 'ar' ? 'rtl' : 'ltr')
+        await page.waitForTimeout(700)
 
-      const results = await axe(page).analyze()
-      const serious = results.violations.filter(
-        (violation) => violation.impact === 'critical' || violation.impact === 'serious',
-      )
-      expect(serious).toEqual([])
-    })
+        const results = await axe(page).analyze()
+        const serious = results.violations.filter(
+          (violation) => violation.impact === 'critical' || violation.impact === 'serious',
+        )
+        expect(serious).toEqual([])
+      })
+    }
   }
 }
 
