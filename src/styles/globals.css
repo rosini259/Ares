@@ -31,8 +31,8 @@
   --color-ring: hsl(var(--ring));
   --color-input: hsl(var(--input));
 
-  --font-sans: 'Cabin Variable', ui-sans-serif, system-ui, sans-serif;
-  --font-heading: 'Montserrat Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-body);
+  --font-heading: var(--font-heading-family);
 
   --radius-lg: 8px;
   --radius-md: 6px;
@@ -44,6 +44,9 @@
 }
 
 :root {
+  --font-body: 'Cabin Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-heading-family: 'Montserrat Variable', ui-sans-serif, system-ui, sans-serif;
+
   --background: 0 0% 100%;
   --foreground: 0 0% 9%;
 
@@ -74,6 +77,11 @@
   --secondary-foreground: var(--foreground);
   --ring: var(--accent);
   --input: var(--border);
+}
+
+html[lang='ar'] {
+  --font-body: 'Tajawal', ui-sans-serif, system-ui, sans-serif;
+  --font-heading-family: 'Beiruti Variable', ui-sans-serif, system-ui, sans-serif;
 }
 
 .dark {
@@ -165,7 +173,7 @@
   body {
     background-color: hsl(var(--background));
     color: hsl(var(--foreground));
-    font-family: var(--font-sans);
+    font-family: var(--font-body);
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -289,5 +297,25 @@
     width: 100%;
     border-radius: var(--radius-md);
     object-fit: contain;
+  }
+
+  .boot-loader {
+    @apply text-muted-foreground flex min-h-screen flex-col items-center justify-center gap-3 text-sm;
+  }
+
+  .boot-loader-spinner {
+    @apply border-muted-foreground/40 border-t-accent size-6 animate-spin rounded-full border-2;
+  }
+
+  .boot-loader-text-ar {
+    display: none;
+  }
+
+  html[lang='ar'] .boot-loader-text-en {
+    display: none;
+  }
+
+  html[lang='ar'] .boot-loader-text-ar {
+    display: inline;
   }
 }

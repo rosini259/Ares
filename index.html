@@ -5,9 +5,42 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>ares</title>
+    <script>
+      ;(() => {
+        const root = document.documentElement
+        const read = (key) => {
+          try {
+            return localStorage.getItem(key)
+          } catch {
+            return null
+          }
+        }
+        const theme = read('ares-theme')
+        const prefersDark =
+          typeof window.matchMedia === 'function' &&
+          window.matchMedia('(prefers-color-scheme: dark)').matches
+        if (theme === 'dark' || (theme !== 'light' && prefersDark)) {
+          root.classList.add('dark')
+        }
+        const language = read('ares-language')
+        if (language === 'ar') {
+          root.lang = 'ar'
+          root.dir = 'rtl'
+        } else if (language === 'en') {
+          root.lang = 'en'
+          root.dir = 'ltr'
+        }
+      })()
+    </script>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div class="boot-loader" role="status" aria-live="polite">
+        <span class="boot-loader-spinner" aria-hidden="true"></span>
+        <span class="boot-loader-text-en">Loading…</span>
+        <span class="boot-loader-text-ar" lang="ar">جارٍ التحميل…</span>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
